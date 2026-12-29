@@ -81,9 +81,10 @@ class NativeBridge(
          * 6 = "keepAlive" op (foreground playback service so music keeps playing in the background). Same rule: feature-detect >= 6.
          * 7 = "audio.*" ops (local audio files played by PlaybackService, which keeps playing after the home key).
          *     keepAlive is now a no-op. Same rule: feature-detect >= 7.
+         * 10 = foreground model downloads and catalogued model removal.
          */
         // 8 = http ตั้ง authHeader ได้ เนทีฟเติมคีย์จากตู้นิรภัยเอง คีย์ไม่ต้องไปถึง JS
-        const val BRIDGE_API = 9
+        const val BRIDGE_API = 10
         /** header ที่เนทีฟเติมค่าจากตู้นิรภัยได้ (นอกรายการนี้ไม่รับ) */
         val AUTH_HEADERS = setOf("x-goog-api-key")
         internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
@@ -267,8 +268,19 @@ class NativeBridge(
             // ---- on-device chat model (bridge 5) ----
             "llm.status" -> send(done().put("llm", llm.status()))
             "llm.download" -> llmOp(send, id, op) { flag ->
-                llm.download(m.optString("model"), flag) { p -> send(JSONObject().put("progress", p)) }
-                JSONObject().put("installed", llm.isInstalled())
+                val model = m.optString("model")
+                LlmDownloadService.await(host.activity, model, flag) { p ->
+                    send(JSONObject().put("progress", p))
+                }
+                val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
+                JSONObject().put("installed", llm.isVerifiedInstalled(spec))
+            }
+            "llm.download.cancel" -> {
+                LlmDownloadService.cancel(host.activity)
+                send(done().put("cancelled", true))
+            }
+            "llm.delete" -> llmOp(send, id, op) {
+                JSONObject().put("deleted", llm.delete(m.optString("model")))
             }
             "llm.load" -> llmOp(send, id, op) {
                 val low = llm.load(m.optString("model"), m.optBoolean("guard", true))

@@ -1,0 +1,67 @@
+/// MiM's bounded ASCII arithmetic preflight.
+/// This is a routing hint only: the existing JavaScript classifier remains the
+/// compatibility fallback and the specialist remains responsible for calculation.
+namespace mim.blood;
+
+priv fn digit(c: u8) -> bool { c >= '0' && c <= '9' }
+
+priv fn skip_spaces(data: [u8], start: u64) -> u64 {
+    let at: u64 = start
+    while at < data.len() && (data[at] == ' ' || data[at] == '\t' || data[at] == '\n' || data[at] == '\r') {
+        at += 1
+    }
+    at
+}
+
+priv fn parse_number(data: [u8], start: u64) -> Option<u64> {
+    let at: u64 = skip_spaces(data, start)
+    if at >= data.len() { return .None }
+    let signed_at = if data[at] == '-' { at + 1 } else { at }
+    let whole: u64 = 0
+    let fraction: u64 = 0
+    let cursor: u64 = signed_at
+    while cursor < data.len() && digit(data[cursor]) {
+        whole += 1
+        cursor += 1
+    }
+    let decimal_end: u64 = cursor
+    if decimal_end < data.len() && data[decimal_end] == '.' {
+        decimal_end += 1
+        while decimal_end < data.len() && digit(data[decimal_end]) {
+            fraction += 1
+            decimal_end += 1
+        }
+        if fraction == 0 { return .None }
+    }
+    if whole == 0 { return .None }
+    .Some(skip_spaces(data, decimal_end))
+}
+
+priv fn ascii_operator(c: u8) -> bool {
+    c == '+' || c == '-' || c == '*' || c == '/' || c == 'x' || c == 'X'
+}
+
+pub fn math_candidate(data: [u8]) -> u32 {
+    if data.len() == 0 || data.len() > 256 { return 0 }
+    let .Some(left_end) = parse_number(data, 0) else { return 0 }
+    if left_end >= data.len() || !ascii_operator(data[left_end]) { return 0 }
+    let .Some(right_end) = parse_number(data, left_end + 1) else { return 0 }
+    let at: u64 = skip_spaces(data, right_end)
+    if at < data.len() && data[at] == '=' {
+        at = skip_spaces(data, at + 1)
+    }
+    if at < data.len() && data[at] == '?' { at += 1 }
+    if skip_spaces(data, at) != data.len() { return 0 }
+    1
+}
+
+@export("nino_mim_math_candidate")
+pub fn nino_mim_math_candidate(data: [u8]) -> u32 {
+    math_candidate(data)
+}
+
+/// Package entry also roots the exported preflight in the cdylib.
+pub fn main() -> u32 {
+    let sample: [u8; 3] = [49, 43, 50]
+    math_candidate(sample)
+}

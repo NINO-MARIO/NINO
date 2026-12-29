@@ -10,6 +10,38 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = read('chat.html');
 const sw = read('service-worker.js');
 const mimRuntime = read('mim/mim.js');
+
+const bloodBuild = read('tools/ci/build-mim-blood.sh');
+const mimBuild = read('tools/ci/build-mim.sh');
+const webPrepare = read('tools/ci/prepare-web.sh');
+assert.ok(bloodBuild.includes('"$BLOOD_BIN" build mim.blood.main -o "$OUT" --emit cdylib --target wasm32-unknown-unknown'),
+  'Blood builder emits the pinned WASM target with the pinned compiler');
+assert.ok(bloodBuild.includes('node "$REPO/tools/test/mim-blood-wasm.test.mjs" "$OUT"'),
+  'Blood build runs its ABI and arithmetic regression against the compiled WASM');
+assert.ok(mimBuild.includes('tools/ci/build-mim-blood.sh') && webPrepare.includes('tools/ci/build-mim.sh'),
+  'the normal web/APK preparation path includes Blood compilation and its regression');
+
+
+const classifierContext = {
+  NINO: { BloodCore: { isAsciiMathCandidate: value => value === '7/2' } }
+};
+vm.runInNewContext(read('mim/engine/71-task-classifier.js'), classifierContext, {
+  filename: 'mim/engine/71-task-classifier.js'
+});
+const TaskClassifier = classifierContext.NINO.TaskClassifier;
+assert.strictEqual(TaskClassifier.classify('ช่วยคำนวณ 12 × 3 เท่าไหร่').task, 'math.calculate',
+  'Thai arithmetic keeps the JavaScript classifier path');
+assert.strictEqual(TaskClassifier.classify('7/2').task, 'math.calculate',
+  'Blood may provide a positive ASCII arithmetic preflight hint');
+const factual = TaskClassifier.classify('ข่าวนี้จริงไหม');
+assert.strictEqual(factual.kind, 'evidence_required', 'factual yes/no questions require evidence');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(factual.input.evidence)), [],
+  'an evidence-required route must not invent evidence');
+assert.strictEqual(TaskClassifier.classify('คุณเป็น AI ใช่ไหม').kind, 'chat',
+  'generic yes/no chat remains ordinary chat');
+assert.strictEqual(TaskClassifier.classify('ฉันชอบเลข 12 และ 3').kind, 'chat',
+  'ambiguous numbers must not trigger specialist routing');
+
 const warmupAt = mimRuntime.indexOf('function warmRustCore()');
 const bootAt = mimRuntime.indexOf('function boot() {');
 const retryGuardAt = mimRuntime.indexOf('if (state.booted) return Promise.resolve(true);', bootAt);
@@ -21,6 +53,8 @@ assert.ok(mimRuntime.includes('loader.load()'), 'MiM uses the local Rust loader 
 const loaderSource = read('mim/rust-core-loader.js');
 assert.ok(loaderSource.includes('nino-retry=') && loaderSource.includes('retry += 1;'), 'failed module imports use a fresh URL on retry');
 assert.ok(sw.includes("path.indexOf('/mim/rust-core/')>=0") && sw.includes('ignoreSearch:true'), 'query-busted Rust modules resolve to the same offline precache entry');
+assert.ok(sw.includes("path.indexOf('/mim/blood-core/')>=0"), 'Blood module paths share the local WASM cache policy');
+assert.ok(sw.includes("'./mim/blood-core/mim_blood.wasm'"), 'Blood WASM is included in the offline base cache');
 
 const srcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)]
   .map(m => m[1])
@@ -49,6 +83,8 @@ const before = (a, b) => assert.ok(at(a) < at(b), a + ' must load before ' + b);
 before('mim/engine/00-core.js', 'mim/engine/02-brain-registry.js');
 before('mim/engine/00-core.js', 'mim/rust-core-loader.js');
 before('mim/rust-core-loader.js', 'mim/engine/35-lexicon.js');
+before('mim/rust-core-loader.js', 'mim/blood-core-loader.js');
+before('mim/blood-core-loader.js', 'mim/engine/71-task-classifier.js');
 before('mim/engine/02-brain-registry.js', 'mim/engine/10-text.js');
 before('mim/engine/10-text.js', 'mim/engine/20-store.js');
 before('mim/engine/20-store.js', 'mim/engine/30-retrieval.js');

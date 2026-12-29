@@ -421,6 +421,39 @@
     .hud { background:rgba(5,15,28,.94)!important; }
     .hero,.door.open { filter:none!important; }
   }
+  /* Native LLM library: a dedicated full-screen model workspace, independent of chat visibility. */
+  .home-chat-library { padding: 7px 10px; min-height: 38px!important; font-size: 12px!important; white-space: nowrap; }
+  .toast { z-index:50; }
+  .llm-library { position:fixed; inset:0; z-index:42; display:none; flex-direction:column; background:#050b16; color:#e8f4ff; }
+  .llm-library.open { display:flex; }
+  .llm-library-head { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:62px; padding:10px 14px; border-bottom:1px solid rgba(117,229,255,.25); background:#0b1728; }
+  .llm-library-head strong { display:block; font-size:17px; }
+  .llm-library-head small { display:block; margin-top:3px; color:#9cb5cf; font-size:11px; }
+  .llm-library-head-actions { display:flex; gap:7px; }
+  .llm-library button { min-height:40px; padding:7px 11px; border:1px solid rgba(117,229,255,.3); border-radius:11px; background:#132a43; color:#ecf8ff; font:600 12px system-ui,sans-serif; }
+  .llm-library button:disabled { opacity:.4; }
+  .llm-library-content { flex:1; min-height:0; overflow:auto; padding:13px; padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)); }
+  .llm-library-summary,.llm-model-card,.llm-library-test { border:1px solid rgba(117,229,255,.2); border-radius:15px; background:linear-gradient(145deg,#10243a,#091525); padding:13px; margin-bottom:11px; }
+  .llm-library-summary>div:first-child,.llm-library-summary>div:nth-child(2) { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; font-size:12px; }
+  .llm-library-summary>div span,.llm-model-meta,.llm-model-state,.llm-library-footnote { color:#9db5ce; }
+  .llm-library-summary p { margin:8px 0 0; color:#a9c7de; font-size:11px; line-height:1.45; }
+  .llm-library-progress { margin-top:12px; padding-top:10px; border-top:1px solid rgba(117,229,255,.15); }
+  .llm-library-progress>div { display:flex; justify-content:space-between; font-size:12px; }
+  .llm-library-progress progress { width:100%; height:9px; margin:9px 0; accent-color:#75e5ff; }
+  .llm-library-models { display:grid; grid-template-columns:1fr; gap:10px; }
+  .llm-model-card { margin:0; }
+  .llm-model-head { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .llm-model-head h3 { margin:0; font-size:15px; }
+  .llm-model-chip { padding:4px 7px; border:1px solid rgba(117,229,255,.25); border-radius:999px; color:#9feeff; font-size:10px; white-space:nowrap; }
+  .llm-model-meta { margin:7px 0; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+  .llm-model-state { margin:8px 0; font-size:11px; }
+  .llm-model-actions { display:flex; flex-wrap:wrap; gap:7px; }
+  .llm-model-actions button.primary { background:linear-gradient(135deg,#087d9e,#435fb0); color:#fff; }
+  .llm-model-actions button.danger { border-color:rgba(255,127,145,.35); color:#ffb9c4; }
+  .llm-library-test pre { margin:8px 0 0; max-height:140px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:#cdefff; font:12px/1.5 ui-monospace,monospace; }
+  .llm-library-footnote { font-size:10px; line-height:1.5; margin:12px 2px; }
+  @media(min-width:560px) { .llm-library-content { padding:18px; max-width:900px; width:100%; margin:0 auto; } .llm-library-models { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(prefers-reduced-motion:reduce) { .llm-library * { scroll-behavior:auto!important; } }
 </style>
 <link rel="stylesheet" href="../ui/command-atelier.css">
 </head>
@@ -441,6 +474,7 @@
   <section class="home-chat" id="home-chat" aria-label="คุยกับ NINO แบบออฟไลน์">
     <div class="home-chat-meta">
       <span class="home-chat-status" id="home-chat-status">กำลังตรวจสอบโมเดลออฟไลน์...</span>
+      <button class="home-chat-library" id="home-chat-library" type="button">จัดการ LLM</button>
       <button class="home-chat-download" id="home-chat-download" type="button" hidden>ดาวน์โหลดโมเดล</button>
     </div>
     <form class="home-chat-row" id="home-chat-form">
@@ -472,6 +506,33 @@
 <section class="drawer" id="drawer" aria-label="ลิ้นชักแอป" aria-hidden="true">
   <div class="drawer-head"><span>แอปทั้งหมด</span><button type="button" class="drawer-close" id="drawer-close">ปิด</button></div>
   <div class="drawer-grid" id="drawer-grid"></div>
+</section>
+<section class="llm-library" id="llm-library" aria-label="คลังโมเดลภาษา" aria-hidden="true">
+  <header class="llm-library-head">
+    <div><strong>LLM Library</strong><small>โมเดลภาษาในเครื่อง · ทำงานออฟไลน์</small></div>
+    <div class="llm-library-head-actions">
+      <button type="button" id="llm-library-refresh">รีเฟรช</button>
+      <button type="button" id="llm-library-close">ปิด</button>
+    </div>
+  </header>
+  <div class="llm-library-content">
+    <section class="llm-library-summary" aria-live="polite">
+      <div><span>สถานะ Native</span><strong id="llm-library-runtime">กำลังตรวจสอบ...</strong></div>
+      <div><span>พื้นที่โมเดล</span><strong id="llm-library-storage">กำลังอ่าน...</strong></div>
+      <p id="llm-library-note">ดาวน์โหลดเมื่อกดยืนยันเท่านั้น ไฟล์จะถูกตรวจสอบ SHA-256 ก่อนใช้งาน</p>
+      <div class="llm-library-progress" id="llm-library-progress" hidden>
+        <div><span id="llm-library-progress-name">กำลังดาวน์โหลด</span><b id="llm-library-progress-value">0%</b></div>
+        <progress id="llm-library-progress-bar" max="100" value="0"></progress>
+        <button type="button" id="llm-library-cancel">ยกเลิกการดาวน์โหลด</button>
+      </div>
+    </section>
+    <div class="llm-library-models" id="llm-library-models"></div>
+    <section class="llm-library-test">
+      <strong>ทดสอบโมเดล</strong>
+      <pre id="llm-library-test-output">เลือกโมเดลที่ติดตั้งแล้ว แล้วกด “ทดสอบ”</pre>
+    </section>
+    <p class="llm-library-footnote">โมเดลแต่ละตัวมีใบอนุญาตและความต้องการหน่วยความจำต่างกัน รายการนี้แสดงเฉพาะโมเดลที่ NINO ปักเวอร์ชันและตรวจสอบไฟล์ได้</p>
+  </div>
 </section>
 <section class="home-term" id="home-term" aria-label="เทอร์มินัล" aria-hidden="true">
   <header class="home-term-head">
@@ -522,6 +583,7 @@
   // NDS is a first-class Home app; its native activity is always registered in this build.
   // NDS stays visible beside the NINO home icon; it is never hidden in the collapsed quick dock.
   var DRAWER_SYSTEM = [
+    { id: 'llm', label: 'คลัง LLM', kind: 'llm' },
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
     { id: 'settings', label: 'ตั้งค่า', kind: 'settings' }
   ];
@@ -633,6 +695,10 @@
     }
     if (item.kind === 'terminal') {
       openHomeTerminal();
+      return;
+    }
+    if (item.kind === 'llm') {
+      openLlmLibrary();
       return;
     }
     if (item.kind === 'nino' || item.kind === 'app' || item.kind === 'settings' || item.kind === 'store') {
@@ -751,7 +817,7 @@
     var ic = document.createElement('span');
     ic.className = 'icon';
     ic.setAttribute('aria-hidden', 'true');
-    ic.textContent = item.kind === 'nds' ? 'DS' : item.label.charAt(0);
+    ic.textContent = item.kind === 'nds' ? 'DS' : item.kind === 'llm' ? 'AI' : item.label.charAt(0);
     var lb = document.createElement('span');
     lb.className = 'label';
     lb.textContent = item.label;
@@ -1588,7 +1654,9 @@
   };
   window.ninoHomeLlmProgress = function (event) {
     var h = event && homeChatRequests[event.id];
-    if (h && h.progress) h.progress(Math.max(0, Math.min(100, Number(event.progress) || 0)));
+    var pct = Math.max(0, Math.min(100, Number(event.progress) || 0));
+    if (h && h.progress) h.progress(pct);
+    if (llmLibraryIsOpen()) renderLlmLibraryProgress(pct);
   };
   window.ninoHomeLlmChunk = function (event) {
     var h = event && homeChatRequests[event.id];
@@ -1597,29 +1665,39 @@
 
   function homeModelInfo() {
     var st = homeLlmStatus || {};
-    var id = st.model || HOME_DEFAULT_MODEL;
     var list = Array.isArray(st.models) ? st.models : [];
+    var preferred = '';
+    try { preferred = localStorage.getItem('nino.llm.model') || ''; } catch (e) { preferred = ''; }
+    var id = list.some(function (m) { return m && m.id === preferred; }) ? preferred : (st.model || HOME_DEFAULT_MODEL);
     var spec = list.find(function (m) { return m && m.id === id; });
-    return { id: id, installed: !!(spec ? spec.installed : st.installed), bytes: Number(spec ? spec.bytes : st.bytes) || 0,
-      loaded: !!st.loaded && (!st.loadedModel || st.loadedModel === id), libraryOk: !!st.libraryOk };
+    return { id: id, name: spec && spec.name || 'โมเดลภาษา', quant: spec && spec.quant || 'GGUF',
+      license: spec && spec.license || '', installed: !!(spec ? spec.installed : st.installed),
+      bytes: Number(spec ? spec.bytes : st.bytes) || 0,
+      loaded: !!(spec ? spec.loaded : st.loaded) && (!st.loadedModel || st.loadedModel === id),
+      libraryOk: !!st.libraryOk };
   }
 
   function renderHomeLlmStatus() {
     var m = homeModelInfo();
-    homeChatDownloadEl.hidden = !m.libraryOk || m.installed;
-    homeChatDownloadEl.textContent = 'ดาวน์โหลด Qwen3 0.6B · ' + Math.max(1, Math.round(m.bytes / 1048576)) + ' MiB';
+    var d = homeLlmStatus && homeLlmStatus.download || {};
+    homeChatDownloadEl.hidden = !m.libraryOk || m.installed || ((d.state === 'downloading' || d.state === 'queued') && d.model === m.id);
+    homeChatDownloadEl.textContent = 'ดาวน์โหลด ' + m.name + ' · ' + Math.max(1, Math.round(m.bytes / 1048576)) + ' MiB';
     homeChatInputEl.disabled = !m.libraryOk;
     homeChatSendEl.disabled = !m.libraryOk || homeChatBusy;
     if (!m.libraryOk) {
       homeChatStatusEl.textContent = 'อุปกรณ์นี้ยังไม่รองรับโมเดลออฟไลน์';
       homeChatSay('ตอนนี้เครื่องนี้ยังไม่รองรับการรันโมเดลภาษาในเครื่อง');
+    } else if (d.state === 'downloading' && d.model === m.id) {
+      homeChatStatusEl.textContent = 'กำลังดาวน์โหลด ' + m.name + ' ' + (Number(d.progress) || 0) + '%';
+      homeChatSay('กำลังเตรียมโมเดลออฟไลน์ค่ะ');
     } else if (!m.installed) {
-      homeChatStatusEl.textContent = 'ยังไม่ได้ติดตั้งโมเดลภาษาในเครื่อง';
-      homeChatSay('สวัสดีค่ะ ฉันอยู่ตรงนี้แล้ว ดาวน์โหลดโมเดลออฟไลน์ก่อน แล้วเราจะคุยกันได้โดยไม่ต้องใช้อินเทอร์เน็ต');
+      homeChatStatusEl.textContent = 'ยังไม่ได้ติดตั้ง ' + m.name;
+      homeChatSay('สวัสดีค่ะ เปิดคลัง LLM เพื่อเลือกและดาวน์โหลดโมเดลที่ต้องการได้เลย');
     } else {
-      homeChatStatusEl.textContent = m.loaded ? 'Qwen3 0.6B Q8_0 · ออฟไลน์พร้อมคุย' : 'Qwen3 0.6B Q8_0 ติดตั้งแล้ว · โหลดเมื่อส่งข้อความ';
-      homeChatSay('สวัสดีค่ะ ฉันพร้อมคุยแบบออฟไลน์แล้ว ใช้โมเดลขนาดเล็ก จึงอาจตอบได้จำกัดกว่าระบบออนไลน์ค่ะ');
+      homeChatStatusEl.textContent = m.name + ' ' + m.quant + (m.loaded ? ' · ออฟไลน์พร้อมคุย' : ' · ติดตั้งแล้ว');
+      homeChatSay('สวัสดีค่ะ ฉันพร้อมคุยแบบออฟไลน์แล้ว');
     }
+    if (llmLibraryIsOpen()) renderLlmLibrary();
   }
 
   function refreshHomeLlmStatus() {
@@ -1649,6 +1727,7 @@
       NOT_INSTALLED: 'ยังไม่มีโมเดลในเครื่อง กดดาวน์โหลดก่อนนะคะ',
       NOT_LOADED: 'ยังโหลดโมเดลไม่สำเร็จ ลองส่งอีกครั้งได้ค่ะ',
       UNSUPPORTED_DEVICE: 'อุปกรณ์นี้ยังไม่รองรับโมเดลออฟไลน์',
+      SERVICE_START_FAILED: 'เริ่มระบบดาวน์โหลดเบื้องหลังไม่สำเร็จ ลองกดอีกครั้ง',
       LOW_MEMORY: 'หน่วยความจำว่างไม่พอสำหรับโหลดโมเดล ลองปิดแอปอื่นก่อน',
       STORAGE_LOW: 'พื้นที่จัดเก็บไม่พอสำหรับดาวน์โหลดโมเดล',
       CHECKSUM: 'ไฟล์โมเดลตรวจสอบไม่ผ่าน จึงยังไม่เปิดใช้งาน',
@@ -1740,7 +1819,7 @@
       homeLlmStatus = result.status || homeLlmStatus;
       renderHomeLlmStatus();
       homeChatStatusEl.textContent = 'ดาวน์โหลดและตรวจสอบไฟล์เรียบร้อยแล้ว';
-      homeChatSay('ติดตั้ง Qwen3 0.6B สำหรับคุยออฟไลน์เรียบร้อยแล้ว ลองพิมพ์คุยกับฉันได้เลยค่ะ');
+      homeChatSay('ติดตั้ง ' + m.name + ' สำหรับคุยออฟไลน์เรียบร้อยแล้ว ลองพิมพ์คุยได้เลยค่ะ');
     }).catch(function (e) {
       var code = String(e && e.message || 'DOWNLOAD_HTTP');
       homeChatSay(homeChatErrorText(code));
@@ -1760,10 +1839,249 @@
     homeChatSay('กำลังหยุดการทำงานค่ะ');
   }
 
+  // ---------- Native LLM Library: model catalog, storage, download, load, test and removal ----------
+  var llmLibraryPage = null;
+  var llmLibraryModels = null;
+  var llmLibraryRefreshTimer = 0;
+  var llmLibraryDownloadId = '';
+
+  function llmLibraryIsOpen() {
+    return !!(llmLibraryPage && llmLibraryPage.classList.contains('open'));
+  }
+
+  function llmFormatBytes(value) {
+    var n = Math.max(0, Number(value) || 0);
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GiB';
+    if (n >= 1048576) return (n / 1048576).toFixed(0) + ' MiB';
+    return Math.round(n / 1024) + ' KiB';
+  }
+
+  function llmButton(parent, label, className, disabled, action) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (className) b.className = className;
+    b.disabled = !!disabled;
+    b.addEventListener('click', action);
+    parent.appendChild(b);
+    return b;
+  }
+
+  function renderLlmLibraryProgress(value) {
+    var d = homeLlmStatus && homeLlmStatus.download || {};
+    var active = d.state === 'downloading' || d.state === 'queued';
+    var wrap = document.getElementById('llm-library-progress');
+    if (!wrap) return;
+    wrap.hidden = !active;
+    if (!active) return;
+    var pct = Math.max(0, Math.min(100, Number(value == null ? d.progress : value) || 0));
+    var spec = (homeLlmStatus.models || []).find(function (m) { return m.id === d.model; });
+    document.getElementById('llm-library-progress-name').textContent = spec ? spec.name : 'โมเดลภาษา';
+    document.getElementById('llm-library-progress-value').textContent = pct + '%';
+    document.getElementById('llm-library-progress-bar').value = pct;
+  }
+
+  function renderLlmLibrary() {
+    if (!llmLibraryPage) llmLibraryPage = document.getElementById('llm-library');
+    if (!llmLibraryModels) llmLibraryModels = document.getElementById('llm-library-models');
+    var st = homeLlmStatus || {};
+    var list = Array.isArray(st.models) ? st.models : [];
+    var installed = list.filter(function (m) { return m.installed; }).length;
+    document.getElementById('llm-library-runtime').textContent = st.libraryOk ? 'llama.cpp · พร้อมตรวจเครื่อง' : 'ไม่รองรับบนอุปกรณ์นี้';
+    document.getElementById('llm-library-storage').textContent =
+      llmFormatBytes(st.storageUsed) + ' ใช้ไป · ' + llmFormatBytes(st.storageFree) + ' ว่าง';
+    document.getElementById('llm-library-note').textContent = st.libraryOk
+      ? installed + ' / ' + list.length + ' โมเดลติดตั้งแล้ว · ไฟล์เก็บในพื้นที่ส่วนตัวของ NINO'
+      : 'ไม่พบ Native LLM runtime บนอุปกรณ์นี้';
+    renderLlmLibraryProgress();
+    llmLibraryModels.textContent = '';
+    if (!list.length) {
+      var empty = document.createElement('p');
+      empty.textContent = 'ยังอ่านรายการโมเดลไม่ได้ เปิด NINO บน Android แล้วลองรีเฟรชอีกครั้ง';
+      llmLibraryModels.appendChild(empty);
+      return;
+    }
+    var selected = homeModelInfo().id;
+    list.forEach(function (model) {
+      var card = document.createElement('article');
+      card.className = 'llm-model-card';
+      var head = document.createElement('div');
+      head.className = 'llm-model-head';
+      var title = document.createElement('h3');
+      title.textContent = model.name || model.id;
+      var chip = document.createElement('span');
+      chip.className = 'llm-model-chip';
+      chip.textContent = model.id === selected ? 'โมเดลหลัก' : (model.loaded ? 'กำลังใช้' : 'โมเดล');
+      head.appendChild(title);
+      head.appendChild(chip);
+      card.appendChild(head);
+
+      var meta = document.createElement('p');
+      meta.className = 'llm-model-meta';
+      meta.textContent = llmFormatBytes(model.bytes) + ' · RAM โดยประมาณ ' + llmFormatBytes(model.estimatedRamBytes) + ' · ' + (model.quant || 'GGUF') + ' · ' + (model.license || 'ใบอนุญาตระบุในแคตตาล็อก') + ' · ' + (model.arch || 'Native');
+      card.appendChild(meta);
+
+      var state = document.createElement('p');
+      state.className = 'llm-model-state';
+      state.textContent = model.loaded ? 'โหลดอยู่ในหน่วยความจำ'
+        : model.installed ? 'ติดตั้งแล้ว · พร้อมโหลดเข้า RAM'
+        : 'ยังไม่ได้ดาวน์โหลด';
+      card.appendChild(state);
+
+      var actions = document.createElement('div');
+      actions.className = 'llm-model-actions';
+      if (model.id !== selected) {
+        llmButton(actions, 'ตั้งเป็นโมเดลหลัก', '', !st.libraryOk, function () {
+          try { localStorage.setItem('nino.llm.model', model.id); } catch (e) {}
+          renderHomeLlmStatus();
+        });
+      }
+      if (!model.installed) {
+        llmButton(actions, 'ดาวน์โหลด ' + llmFormatBytes(model.bytes), 'primary',
+          !st.libraryOk || (st.download && (st.download.state === 'downloading' || st.download.state === 'queued')),
+          function () { startLlmLibraryDownload(model.id); });
+      } else {
+        llmButton(actions, model.loaded ? 'กำลังใช้งาน' : 'โหลดเข้า RAM', 'primary',
+          !st.libraryOk || !!(st.loaded && st.loadedModel && st.loadedModel !== model.id),
+          function () { loadLlmLibraryModel(model.id); });
+        llmButton(actions, 'ทดสอบ', '', !st.libraryOk || !!(st.loaded && st.loadedModel && st.loadedModel !== model.id), function () { testLlmLibraryModel(model.id); });
+        llmButton(actions, 'ลบโมเดล', 'danger', !!(st.download && st.download.state === 'downloading'),
+          function () { deleteLlmLibraryModel(model.id); });
+      }
+      card.appendChild(actions);
+      llmLibraryModels.appendChild(card);
+    });
+    if (st.loaded) {
+      var unloadCard = document.createElement('div');
+      unloadCard.className = 'llm-model-card';
+      var unloadTitle = document.createElement('strong');
+      unloadTitle.textContent = 'หน่วยความจำ Native';
+      var unloadText = document.createElement('p');
+      unloadText.className = 'llm-model-meta';
+      unloadText.textContent = 'กำลังใช้ ' + (st.loadedModel || 'โมเดลภาษา');
+      unloadCard.appendChild(unloadTitle);
+      unloadCard.appendChild(unloadText);
+      llmButton(unloadCard, 'ถอดโมเดลออกจาก RAM', '', false, function () {
+        homeChatCall('llmUnload', []).then(refreshLlmLibrary).catch(showLlmLibraryError);
+      });
+      llmLibraryModels.appendChild(unloadCard);
+    }
+  }
+
+  function scheduleLlmLibraryRefresh() {
+    if (llmLibraryRefreshTimer) clearTimeout(llmLibraryRefreshTimer);
+    var d = homeLlmStatus && homeLlmStatus.download || {};
+    if (llmLibraryIsOpen() && (d.state === 'downloading' || d.state === 'queued')) {
+      llmLibraryRefreshTimer = setTimeout(refreshLlmLibrary, 1100);
+    }
+  }
+
+  function openLlmLibrary() {
+    if (!llmLibraryPage) llmLibraryPage = document.getElementById('llm-library');
+    llmLibraryPage.classList.add('open');
+    llmLibraryPage.setAttribute('aria-hidden', 'false');
+    closeDrawer();
+    refreshLlmLibrary();
+  }
+
+  function closeLlmLibrary() {
+    if (!llmLibraryPage) return;
+    llmLibraryPage.classList.remove('open');
+    llmLibraryPage.setAttribute('aria-hidden', 'true');
+    if (llmLibraryRefreshTimer) clearTimeout(llmLibraryRefreshTimer);
+    llmLibraryRefreshTimer = 0;
+  }
+
+  function refreshLlmLibrary() {
+    return homeChatCall('llmStatus', []).then(function (result) {
+      homeLlmStatus = result.status || result;
+      renderHomeLlmStatus();
+      renderLlmLibrary();
+      scheduleLlmLibraryRefresh();
+      return homeLlmStatus;
+    }).catch(showLlmLibraryError);
+  }
+
+  function showLlmLibraryError(error) {
+    var code = String(error && error.message || 'INFERENCE_FAILED');
+    document.getElementById('llm-library-note').textContent = homeChatErrorText(code);
+    toast(homeChatErrorText(code));
+  }
+
+  function startLlmLibraryDownload(modelId) {
+    var model = (homeLlmStatus.models || []).find(function (m) { return m.id === modelId; });
+    if (!model || !homeLlmStatus.libraryOk || model.installed) return;
+    if (!window.confirm('ดาวน์โหลด ' + (model.name || model.id) + ' ขนาด ' + llmFormatBytes(model.bytes) + ' ใช่ไหม?')) return;
+    llmLibraryDownloadId = modelId;
+    homeChatCall('llmDownload', [modelId], {
+      progress: function (pct) { renderLlmLibraryProgress(pct); scheduleLlmLibraryRefresh(); }
+    }).then(function (result) {
+      homeLlmStatus = result.status || homeLlmStatus;
+      toast('ดาวน์โหลดและตรวจ SHA-256 เรียบร้อย');
+    }).catch(showLlmLibraryError).finally(function () {
+      llmLibraryDownloadId = '';
+      refreshLlmLibrary();
+    });
+    renderLlmLibrary();
+  }
+
+  function cancelLlmLibraryDownload() {
+    var bridge = window.NinoHome;
+    if (!bridge || typeof bridge.llmDownloadCancel !== 'function') return;
+    bridge.llmDownloadCancel();
+    toast('ส่งคำขอยกเลิกดาวน์โหลดแล้ว');
+    setTimeout(refreshLlmLibrary, 500);
+  }
+
+  function loadLlmLibraryModel(modelId) {
+    homeChatCall('llmLoad', [modelId]).then(function (result) {
+      homeLlmStatus = result.status || homeLlmStatus;
+      toast('โหลดโมเดลเข้า RAM แล้ว');
+      renderHomeLlmStatus();
+      renderLlmLibrary();
+    }).catch(function (error) { showLlmLibraryError(error); refreshLlmLibrary(); });
+  }
+
+  function testLlmLibraryModel(modelId) {
+    var output = document.getElementById('llm-library-test-output');
+    output.textContent = 'กำลังโหลดและทดสอบโมเดล...';
+    homeChatCall('llmLoad', [modelId]).then(function () {
+      var answer = '';
+      return homeChatCall('llmChat', [modelId, JSON.stringify([
+        { role: 'system', content: 'ตอบเป็นภาษาไทยสั้น ๆ และซื่อสัตย์' },
+        { role: 'user', content: 'ตอบเพียงคำว่า พร้อม แล้วบอกหนึ่งประโยคว่าคุณกำลังทำงานบนอุปกรณ์' }
+      ]), 96, 0.2], {
+        chunk: function (part) { answer = (answer + part).slice(0, 1500); output.textContent = answer || 'กำลังสร้างคำตอบ...'; }
+      }).then(function () {
+        output.textContent = answer || 'โมเดลไม่ได้ส่งข้อความกลับมา';
+        refreshLlmLibrary();
+      });
+    }).catch(function (error) {
+      output.textContent = homeChatErrorText(String(error && error.message || 'INFERENCE_FAILED'));
+    });
+  }
+
+  function deleteLlmLibraryModel(modelId) {
+    var model = (homeLlmStatus.models || []).find(function (m) { return m.id === modelId; });
+    if (!model || !model.installed) return;
+    if (!window.confirm('ลบ ' + (model.name || model.id) + ' ออกจากพื้นที่ของ NINO ใช่ไหม?')) return;
+    homeChatCall('llmDelete', [modelId]).then(function (result) {
+      homeLlmStatus = result.status || homeLlmStatus;
+      try { if (localStorage.getItem('nino.llm.model') === modelId) localStorage.removeItem('nino.llm.model'); } catch (e) {}
+      toast('ลบโมเดลแล้ว');
+      renderHomeLlmStatus();
+      renderLlmLibrary();
+    }).catch(showLlmLibraryError);
+  }
+
   function initHomeChat() {
     homeChatFormEl = document.getElementById('home-chat-form');
     homeChatFormEl.addEventListener('submit', function (e) { e.preventDefault(); sendHomeChat(); });
     homeChatDownloadEl.addEventListener('click', startHomeModelDownload);
+    document.getElementById('home-chat-library').addEventListener('click', openLlmLibrary);
+    document.getElementById('llm-library-close').addEventListener('click', closeLlmLibrary);
+    document.getElementById('llm-library-refresh').addEventListener('click', refreshLlmLibrary);
+    document.getElementById('llm-library-cancel').addEventListener('click', cancelLlmLibraryDownload);
     homeChatStopEl.addEventListener('click', stopHomeChat);
     homeChatInputEl.addEventListener('focus', function () { stageEl.classList.add('chat-input-active'); });
     homeChatInputEl.addEventListener('blur', function () {

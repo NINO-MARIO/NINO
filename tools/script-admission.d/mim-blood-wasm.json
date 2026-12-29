@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "tools/ci/build-mim-blood.sh",
+      "change": "A",
+      "purpose": "Build MiM's pinned Blood arithmetic preflight as a local freestanding WebAssembly module during shared OTA and APK preparation.",
+      "rationale": "The product must compile Blood from reviewed source, verify the compiler release checksum and module ABI, and package one identical module into the Android APK and OTA bundle.",
+      "reuse_check": "Extends the existing tools/ci/build-mim.sh and tools/ci/prepare-web.sh shared pipeline; uses the upstream pinned Blood installer and the existing Node test runner without creating another release workflow.",
+      "tests": [
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/mim-blood-wasm.test.mjs",
+      "change": "A",
+      "purpose": "Validate the generated MiM Blood WASM ABI, no-import boundary, allocator contract, and bounded arithmetic preflight.",
+      "rationale": "A malformed or capability-bearing WASM module must not be included in a product bundle; the test checks both accepted and rejected input shapes.",
+      "reuse_check": "Uses Node's built-in WebAssembly API and assert module already used by repository tests; adds no test framework or runtime dependency.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/blood-core-loader.js",
+      "change": "A",
+      "purpose": "Load the packaged local Blood WASM module and expose an optional synchronous arithmetic preflight to MiM.",
+      "rationale": "MiM needs to use Blood in its real task-routing path while preserving offline operation and the existing JavaScript fallback when WASM is unavailable.",
+      "reuse_check": "Follows the existing mim/rust-core-loader.js lifecycle and Service Worker local asset policy; does not add a network model, storage layer, or native bridge.",
+      "tests": [
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}

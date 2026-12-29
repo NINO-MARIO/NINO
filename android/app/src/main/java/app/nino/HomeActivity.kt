@@ -175,11 +175,23 @@ class HomeActivity : Activity() {
             startHomeLlmJob(requestId, "download") { cancel ->
                 val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
                 if (!llm.libraryOk()) throw LlmError("UNSUPPORTED_DEVICE")
-                llm.download(model, cancel) { pct ->
+                LlmDownloadService.await(this@HomeActivity, model, cancel) { pct ->
                     homeLlmEvent("ninoHomeLlmProgress", JSONObject().put("id", requestId).put("operation", "download").put("progress", pct))
                 }
-                if (!llm.isInstalled(spec)) throw LlmError("CHECKSUM")
+                if (!llm.isVerifiedInstalled(spec)) throw LlmError("CHECKSUM")
                 JSONObject().put("status", llm.status())
+            }
+        }
+
+        @JavascriptInterface
+        fun llmDownloadCancel() {
+            LlmDownloadService.cancel(this@HomeActivity)
+        }
+
+        @JavascriptInterface
+        fun llmDelete(requestId: String, model: String) {
+            startHomeLlmJob(requestId, "delete") {
+                JSONObject().put("deleted", llm.delete(model)).put("status", llm.status())
             }
         }
 

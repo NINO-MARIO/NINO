@@ -1,0 +1,9 @@
+{
+  "mim/blood-core/package.blood": "Pinned Blood package manifest for MiM's standalone freestanding WebAssembly component.",
+  "mim/blood-core/main.blood": "MiM's bounded Blood arithmetic-shape preflight, exported through a no-host-import WebAssembly ABI.",
+  "mim/blood-core/README.md": "Documents the Blood module's role, capability boundary, JavaScript fallback, and pre-alpha restrictions.",
+  "mim/blood-core-loader.js": "Loads the packaged local Blood WASM module and exposes its bounded arithmetic preflight to MiM.",
+  "tools/ci/build-mim-blood.sh": "Installs the pinned Blood compiler with checksum verification, builds the MiM WASM module, and checks its ABI.",
+  "tools/test/mim-blood-wasm.test.mjs": "Verifies the generated Blood WASM module has no host imports and enforces bounded arithmetic recognition.",
+  "tools/file-roles.d/mim-blood-wasm.json": "Sharded file-role registry entries for the MiM Blood package, loader, build script, and WASM ABI verification."
+}

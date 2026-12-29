@@ -1,0 +1,9 @@
+Package {
+    name: "mim-blood-core"
+    src: "."
+    entry: "mim.blood.main"
+    deps: []
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["nino_mim_math_candidate"] }
+}

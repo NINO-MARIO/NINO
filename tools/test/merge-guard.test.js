@@ -6,7 +6,7 @@ const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const {
-  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS,
+  REQUIRED_CHECKS, OPTIONAL_CHECKS, NDS_REQUIRED_CHECKS,
   SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
 } = require('../merge-guard.js');
 
@@ -18,7 +18,7 @@ const run = (name, status, conclusion, started_at, id) => ({
   ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
   ...(id === undefined ? { id: nextRunId++ } : (id !== null ? { id: id } : {}))
 });
-const allRequired = (withFlux, withNdsBrowser) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : [], withNdsBrowser ? NDS_REQUIRED_CHECKS.map(name => run(name)) : []);
+const allRequired = withNdsBrowser => REQUIRED_CHECKS.map(name => run(name)).concat(withNdsBrowser ? NDS_REQUIRED_CHECKS.map(name => run(name)) : []);
 const baseSha = 'a'.repeat(40);
 const validPR = { state: 'open', draft: false, mergeable: true, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
 
@@ -114,22 +114,25 @@ check('trusted-base admission and Script Filter regression are separate required
     assert.strictEqual(judge(allRequired().map(x => x.name === name ? run(x.name, 'completed', 'skipped') : x)).ok, false, name + ' skipped');
   }
 });
-check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths demand it', () => {
-  assert.strictEqual(judge(allRequired().concat([run(FLUX_SIM_VARIANTS[0])]), { requireFluxSim: true }).ok, false);
-  assert.strictEqual(judge(allRequired(true), { requireFluxSim: true }).ok, true);
-  assert.strictEqual(judge(allRequired(true).map(x => FLUX_SIM_VARIANTS.includes(x.name) ? run(x.name, 'completed', 'failure') : x), { requireFluxSim: true }).ok, false);
-  assert.strictEqual(judge(allRequired()).ok, true);
-  assert.ok(FLUX_SIM.includes('Build sim APK'));
+check('API 34/35 emulator diagnostics are not required for the production APK merge', () => {
+  const diagnostics = ['Build sim APK and run on emulator (API 34)', 'Build sim APK and run on emulator (API 35)']
+    .map(name => run(name, 'completed', 'failure'));
+  assert.strictEqual(judge(allRequired().concat(diagnostics)).ok, true);
+  assert.ok(REQUIRED_CHECKS.includes('Android local unit tests (PR only)'),
+    'local Android unit tests remain required; only API 34/35 emulator diagnostics are optional');
+  assert.ok(REQUIRED_CHECKS.includes('Android APK'));
+  assert.strictEqual(judge(allRequired().filter(x => x.name !== 'Android local unit tests (PR only)')).ok, false,
+    'missing Android local unit tests must block');
 });
 check('any observed NDS workflow result requires the complete browser and real-core matrix', () => {
   assert.strictEqual(NDS_REQUIRED_CHECKS.length, 6);
   assert.strictEqual(judge(allRequired()).ok, true, 'unrelated change must not inherit NDS browser checks');
   const partial = allRequired().concat([run(NDS_REQUIRED_CHECKS[0], 'completed', 'success')]);
   assert.strictEqual(judge(partial).ok, false, 'a single observed NDS check must not hide missing matrix results');
-  assert.strictEqual(judge(allRequired(false, true)).ok, true);
+  assert.strictEqual(judge(allRequired(true)).ok, true);
   for (const name of NDS_REQUIRED_CHECKS) {
-    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
-    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
+    assert.strictEqual(judge(allRequired(true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
+    assert.strictEqual(judge(allRequired(true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
   }
 });
 check('explicit false or unknown GitHub mergeability is rejected when supplied', () => {
@@ -169,6 +172,7 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(!shell.includes('PR" = "291'));
   assert.ok(!shell.includes('--mergeable='), 'preserve the trusted ancestor shell interface; live mergeability is reconciled from the PR resource');
   assert.ok(!shell.includes('--require-nds-browser='), 'NDS matrix admission is inferred by the shared judge from exact-head check identities');
+  assert.ok(!shell.includes('REQUIRE_FLUX_SIM') && !shell.includes('android-sim.yml'), 'emulator API 34/35 is not a path-based merge requirement');
   assert.ok(!shell.includes('games/nds/*'), 'do not expand an unmapped ancestor shell script');
   assert.ok(NDS_REQUIRED_CHECKS.includes('NDS real Rust core browser integration (Chromium)'));
   assert.ok(NDS_REQUIRED_CHECKS.includes('NDS CodeQL (java-kotlin)'));
@@ -180,7 +184,7 @@ function runMergeGuardCliFixture(options) {
   const root = path.resolve(__dirname, '../..');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-merge-guard-cli-'));
   const files = ['android/app/src/main/AndroidManifest.xml', 'games/nds/player.js'];
-  const names = REQUIRED_CHECKS.concat(FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS);
+  const names = REQUIRED_CHECKS.concat(NDS_REQUIRED_CHECKS);
   const checkRuns = names.map((name, index) => ({
     id: index + 1,
     name,
@@ -188,6 +192,13 @@ function runMergeGuardCliFixture(options) {
     conclusion: options.failedCheck === name ? 'failure' : 'success',
     started_at: '2026-12-27T00:00:00Z'
   }));
+  if (options.emulatorFailure) checkRuns.push({
+    id: checkRuns.length + 1,
+    name: 'Build sim APK and run on emulator (API 35)',
+    status: 'completed',
+    conclusion: 'failure',
+    started_at: '2026-12-27T00:01:00Z'
+  });
   const fixture = {
     state: 'open',
     draft: 'false',
@@ -240,18 +251,14 @@ if (args.includes('/pulls/507/files')) {
   }
 }
 
-check('merge-guard CLI executes the full path-sensitive Flux-Sim and NDS matrix', () => {
-  const result = runMergeGuardCliFixture();
+check('merge-guard CLI requires the production APK and NDS matrix, not emulator jobs', () => {
+  const result = runMergeGuardCliFixture({ emulatorFailure: true });
   assert.strictEqual(result.error, undefined, String(result.error || ''));
   assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
   assert.ok((result.stdout || '').includes('PASS required checks'));
   assert.ok((result.stdout || '').includes('PR metadata, current-base ancestry and every exact-head check-run stayed unchanged'));
 });
-check('merge-guard CLI rejects a failed API 35 check', () => {
-  const result = runMergeGuardCliFixture({ failedCheck: FLUX_SIM_VARIANTS[1] });
-  assert.notStrictEqual(result.status, 0);
-  assert.ok(((result.stdout || '') + (result.stderr || '')).includes(FLUX_SIM_VARIANTS[1] + ': latest required check must be success'));
-});
+
 check('merge-guard CLI rejects incomplete exact-head check-run pagination', () => {
   const result = runMergeGuardCliFixture({ truncated: true });
   assert.notStrictEqual(result.status, 0);

@@ -1,9 +1,9 @@
 /* Games and retried Rust modules add query strings; resolve them to their precached offline assets. */
-function gameLookup(req){const path=new URL(req.url).pathname;return path.indexOf('/games/')>=0||path.indexOf('/mim/rust-core/')>=0?{ignoreSearch:true}:undefined;}
+function gameLookup(req){const path=new URL(req.url).pathname;return path.indexOf('/games/')>=0||path.indexOf('/mim/rust-core/')>=0||path.indexOf('/mim/blood-core/')>=0?{ignoreSearch:true}:undefined;}
 function ovrMatch(req){return caches.open('nino-ovr').then((c)=>c.match(req.url.split('?')[0])).then((o)=>o||caches.match(req,gameLookup(req))).catch(()=>caches.match(req,gameLookup(req)));}
 importScripts('./version.js');
 const CACHE = 'nino-v' + self.NINO_VERSION + '-g' + (self.NINO_GEN || 1);
-const BASE_ASSETS = ['./', './index.html', './chat.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './assets/intro/intro-first.mp4', './assets/intro/intro-second.mp4', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js', './mim/rust-core/mim_rust.mjs', './mim/rust-core/mim_rust_bg.wasm'];
+const BASE_ASSETS = ['./', './index.html', './chat.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './assets/intro/intro-first.mp4', './assets/intro/intro-second.mp4', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js', './mim/rust-core/mim_rust.mjs', './mim/rust-core/mim_rust_bg.wasm', './mim/blood-core/mim_blood.wasm'];
 
 async function listAssets() {
   const list = BASE_ASSETS.slice();

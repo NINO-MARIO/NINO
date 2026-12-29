@@ -122,7 +122,7 @@ function detectIntent(userText, fileContent) {
     return { intent: 'BUILD', confidence: 0.7 };
 }
 
-function buildSystemPrompt() {
+function buildSystemPrompt(externalFacts) {
     const ctx = retrieveContext(session.memory.lastQuery || '');
     const facts = ctx.facts.map(f => `${f.key}: ${f.value} [P${f.priority}]`).join('\n') || '(none)';
     const events = ctx.events.map(e => e.desc).join('\n') || '(none)';
@@ -132,11 +132,17 @@ function buildSystemPrompt() {
     const currentSize = (session.files[session.currentFile] || '').length;
     const target = session.ambitionTarget || 0;
     const tier = getContextTier(currentSize);
+    const queryText = session.memory.lastQuery || '';
+    const brainContext = window.ninoBrain && typeof window.ninoBrain.promptBlock === 'function' ? window.ninoBrain.promptBlock(queryText) : '';
+    const offlineToolContext = window.ninoAgentOffline && typeof window.ninoAgentOffline.promptBlock === 'function' ? window.ninoAgentOffline.promptBlock(queryText) : '';
     const toolNames = '"update_memory"|"ask_user"|"web_fetch"|"web_search"|"run_js"|"self_upgrade"';
     const purpose = 'MODE: APP. Your main job is to edit the real NINO app that is running (repo files through gh_* and the home/ tools), verify with self_diagnose, then tell the user to Build.';
     return `${identityBlock('code')}
 Thai-first collaborative engineering partner. Reply in Thai, no emoji; stay precise and concise.
 ${purpose}
+${brainContext}
+${offlineToolContext}
+${externalFacts || ''}
 ${window.ninoHud ? window.ninoHud.spec('code') : ''}
 ## OUTPUT — STRICT JSON ONLY
 {
@@ -235,7 +241,15 @@ function repairJSON(s) {
 }
 
 async function callNinoLLM(userText, { jsonMode = true, signal = null } = {}) {
-    const systemPrompt = buildSystemPrompt();
+    // Online ADTRA-derived tools run only for recognized current-data/place queries or explicit web/wiki lookup.
+    let externalFacts = '';
+    const onlineAgent = window.ninoAgentOnline;
+    if (onlineAgent && typeof onlineAgent.planOnline === 'function' && onlineAgent.planOnline(userText)) {
+        const language = /[฀-๿]/.test(String(userText || '')) ? 'th' : 'en';
+        const onlineResult = await onlineAgent.promptBlock(userText, language, signal);
+        externalFacts = onlineResult && onlineResult.block || '';
+    }
+    const systemPrompt = buildSystemPrompt(externalFacts);
     const fname = session.currentFile;
     const currentFile = session.files[fname] || '';
     const fileSize = currentFile.length;
