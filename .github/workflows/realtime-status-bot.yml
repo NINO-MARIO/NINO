@@ -69,8 +69,8 @@ concurrency:
 jobs:
   publish:
     name: NINO Realtime Status Bot
-    # House jobs are excluded from check_run events: otherwise House -> Doraemon -> House would loop forever.
-    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot') && (github.event_name != 'check_run' || (github.event.check_run.name != 'NINO Realtime Status Bot' && github.event.check_run.name != 'house' && github.event.check_run.name != 'Terminal Agent browser integration' && github.event.check_run.name != 'บ้านของ Claude — รายงานจากโดราเอมอน')) }}
+    # GitHub Actions workflow lifecycles are captured by workflow_run; ignore their check-runs to prevent House/Doraemon feedback loops.
+    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot') && (github.event_name != 'check_run' || github.event.check_run.app.slug != 'github-actions') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
