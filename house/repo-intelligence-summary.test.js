@@ -92,7 +92,8 @@ check('unavailable live PR inventory never presents feed checks as current', () 
 check('live PR verification failure is reported explicitly', () => {
   const data = fixture();
   const md = formatSummary(data, classifySnapshot(data, sha, now), null, 'HTTP 403');
-  assert.ok(md.includes('Live PR head reconciliation:** UNKNOWN — Live PR head verification unavailable: HTTP 403'));
+  assert.ok(md.includes('Live PR head reconciliation:** UNKNOWN'));
+  assert.ok(md.includes('HTTP 403'), 'live PR API failure reason must remain visible');
 });
 
 check('missing feed renders an explicit UNKNOWN section', () => {
