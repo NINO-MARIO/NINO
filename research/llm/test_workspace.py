@@ -89,10 +89,13 @@ class WorkspaceTests(unittest.TestCase):
             source = root / "dialogues.jsonl"
             rows = []
             for index in range(10):
-                rows.append(json.dumps({"messages": [
-                    {"role": "user", "content": "คำถามทดสอบ %d" % index},
-                    {"role": "assistant", "content": "คำตอบทดสอบ %d" % index}
-                ]}, ensure_ascii=False))
+                rows.append(json.dumps({
+                    "messages": [
+                        {"role": "user", "content": "คำถามทดสอบ %d" % index},
+                        {"role": "assistant", "content": "คำตอบทดสอบ %d" % index}
+                    ],
+                    "metadata": {"source_type": "creator_authored"}
+                }, ensure_ascii=False))
             source.write_text("\n".join(rows) + "\n", encoding="utf-8")
             args = type("Args", (), {
                 "name": "dialogue-v1", "input": str(source), "root": str(root / "out"),
