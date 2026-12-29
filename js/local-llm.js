@@ -593,7 +593,8 @@
     };
   }
 
-  function streamEmitter(callback, requestId) {
+  var streamSequence = 0;
+  function streamEmitter(callback, requestId, source) {
     if (typeof callback !== 'function' || typeof requestId !== 'string' || !requestId) return null;
     var seq = 0, closed = false;
     function send(type, payload) {
@@ -602,7 +603,7 @@
       try { callback({ requestId: requestId, seq: ++seq, type: type, payload: payload }); } catch (e) { /* observer failure is isolated */ }
       if (terminal) closed = true;
     }
-    send('answer.start', { source: 'local-native', mode: 'provisional' });
+    send('answer.start', { source: source || 'local-native', mode: 'provisional' });
     return { send: send };
   }
 
@@ -673,6 +674,65 @@
     var isMim = a.purpose === 'mim';
     var messages = toMessages((a.systemInstruction ? a.systemInstruction + '\n\n' : '') + (isMim ? '' : CODE_RULES), a.contents, a.maxPrompt);
     if (!messages.length) throw new Error('ไม่มีข้อความให้ตอบ');
+
+    // The pinned bundled wllama v3 API supports stream:true and an async iterator.
+    // Use it only when a consumer explicitly requests real generation events.
+    if (typeof a.onStreamEvent === 'function') {
+      var requestId = 'mim-wllama-' + Date.now() + '-' + (++streamSequence);
+      var emitter = streamEmitter(a.onStreamEvent, requestId, 'local-wllama');
+      var rawStreamText = '', validationFailed = false;
+      var filter = thinkStreamFilter(function (chunk) {
+        if (emitter) emitter.send('answer.chunk', { text: chunk });
+      });
+      try {
+        var streamed = await withTimeout((async function () {
+          var iterator = await wl.createChatCompletion({
+            messages: messages,
+            max_tokens: Math.min(MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : MAX_OUT_TOKENS),
+            temperature: a.temperature != null ? Number(a.temperature) : 0.7,
+            top_p: 0.9,
+            stream: true,
+            abortSignal: a.signal
+          });
+          for await (var chunk of iterator) {
+            if (a.signal && a.signal.aborted) throw abortErr();
+            var delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta
+              ? chunk.choices[0].delta.content : '';
+            if (typeof delta !== 'string' || !delta) continue;
+            rawStreamText += delta;
+            filter.push(delta);
+          }
+          if (a.signal && a.signal.aborted) throw abortErr();
+          filter.finish();
+          var cleanRaw = String(rawStreamText).replace(/<think>[\\s\\S]*?(?:<\\/think>|$)/gi, '');
+          var why = isMim ? (cleanRaw.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanRaw);
+          if (why) { validationFailed = true; throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why); }
+          var finalText = typeof cleanResponse === 'function' ? cleanResponse(rawStreamText) : String(rawStreamText).trim();
+          if (!finalText) { validationFailed = true; throw new Error('คำตอบว่างเปล่า'); }
+          if (emitter) {
+            emitter.send('answer.replace', { text: finalText, reason: 'validated-final' });
+            emitter.send('answer.complete', { finishReason: 'stop' });
+          }
+          return finalText;
+        })(), genTimeoutMs, abandonRunner);
+        if (a.signal && a.signal.aborted) throw abortErr();
+        lastUsage = null; // wllama stream does not provide a verified aggregate usage record here
+        if (a.onChunk && streamed) a.onChunk(streamed);
+        return streamed;
+      } catch (error) {
+        if (emitter) {
+          if ((a.signal && a.signal.aborted) || (error && (error.name === 'AbortError' || error.code === 'CANCELLED'))) {
+            emitter.send('answer.cancelled', { reason: 'cancelled' });
+          } else {
+            emitter.send('answer.error', { code: validationFailed ? 'VALIDATION_FAILED' : (error && error.timeout ? 'TIMEOUT' : 'GENERATION_FAILED'), recoverable: false });
+          }
+        }
+        if (a.signal && a.signal.aborted) throw abortErr();
+        if (error && error.timeout) throw error;
+        throw error;
+      }
+    }
+
     var res = await withTimeout(wl.createChatCompletion({
       messages: messages,
       max_tokens: Math.min(MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : MAX_OUT_TOKENS),
@@ -683,8 +743,7 @@
     if (a.signal && a.signal.aborted) throw abortErr();
     lastUsage = (res && res.usage) || null; // ถ้าตัวรันให้จำนวนโทเคนมา ใช้ค่านั้น
     var raw = (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
-    // ตรวจก่อนลบรั้วโค้ดของคำตอบ (cleanResponse ตัด ``` หุ้มทั้งคำตอบออก จึงต้องดูข้อความดิบที่ตัด <think> แล้ว)
-    var cleanRaw = String(raw).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
+    var cleanRaw = String(raw).replace(/<think>[\\s\\S]*?(?:<\\/think>|$)/gi, '');
     var why = isMim ? (cleanRaw.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanRaw);
     if (why) throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why);
     var text = typeof cleanResponse === 'function' ? cleanResponse(raw) : String(raw).trim();
