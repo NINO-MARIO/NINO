@@ -2,6 +2,8 @@
 
 **Policy ID:** MIM-TRAIN-001  
 **Status:** Owner-directed engineering policy; implementation and runtime conformance must be evidenced separately.  
+**Companion constitution:** [`mim/MIM_CONSTITUTION.md`](MIM_CONSTITUTION.md).  
+**Teacher data prompt:** [`research/llm/TEACHER_PROMPT_V1.md`](../research/llm/TEACHER_PROMPT_V1.md).  
 **Applies to:** MiM base-model selection, data generation, supervised fine-tuning, distillation, preference optimization, evaluation, export, inference, and user-visible streaming.
 
 ## 1. Mission and governing principles
