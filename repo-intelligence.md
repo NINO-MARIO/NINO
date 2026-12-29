@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-29T14:16:18.993Z
+- Observed UTC: 2026-12-29T14:16:51.168Z
 - Main SHA: 21b4c43c68f9e7056005c058cdded4e64db71378
 - Main consistency: **Verified** (initial 21b4c43c68f9e7056005c058cdded4e64db71378; rechecked 21b4c43c68f9e7056005c058cdded4e64db71378)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 45 |
+| main_checks | **Verified** | 57 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 263 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -33,7 +33,7 @@
 
 ## Open pull requests
 
-- **#538 fix(flux-sim): provide emulator serial to ADB recovery** — main → fix/flux-sim-adb-serial-recovery-2026-12-29; head c4ae9c12b802c511928a0b8a4fdd4d389228ba8f; ancestry ahead (2 ahead / 0 behind); exact-head checks **In progress** (16); reviews 0. https://github.com/NINO-MARIO/NINO/pull/538
+- **#538 fix(flux-sim): provide emulator serial to ADB recovery** — main → fix/flux-sim-adb-serial-recovery-2026-12-29; head 37684d436ef2404c6d81987f1e5bc988339fb387; ancestry ahead (4 ahead / 0 behind); exact-head checks **In progress** (15); reviews 0. https://github.com/NINO-MARIO/NINO/pull/538
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
@@ -49,27 +49,28 @@
 
 ## Recent workflow job details
 
-- Run #52539197612 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: in_progress/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
-- Run #52539172290 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52539164046 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52539162833 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52539162565 NINO Realtime Status Bot [21b4c43]: in_progress/pending
-- Run #52539155742 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52539155687 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52539151652 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52539144316 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52539135000 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52539096798 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52539086008 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52539073219 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c4ae9c1]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
-- Run #52539073201 Trusted PR Script Water Treatment [c4ae9c1]: completed/success
-- Run #52539073128 NINO Realtime Status Bot [c4ae9c1]: completed/success
-- Run #52539073077 PR Freshness Watchdog [c4ae9c1]: completed/success
-- Run #52539073033 NINO Android APK [c4ae9c1]: in_progress/pending
-- Run #52539072978 NINO GitHub Workflow Quality [c4ae9c1]: completed/success
-- Run #52539072955 NINO Flux-Sim Android Emulator [c4ae9c1]: in_progress/pending
-- Run #52539072951 Script Filter Regression [c4ae9c1]: completed/success
+- Run #52539299631 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
+- Run #52539298899 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
+- Run #52539296420 NINO Repository Intelligence Tests [37684d4]: in_progress/pending
+- Run #52539296364 NINO Flux-Sim Android Emulator [37684d4]: pending/pending
+- Run #52539296334 บ้านของ Claude: แจ้งเตือนสถานะรีโป [37684d4]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
+- Run #52539296328 NINO Realtime Status Bot [37684d4]: pending/pending
+- Run #52539296318 NINO Required CodeQL [37684d4]: in_progress/pending
+- Run #52539296309 NINO GitHub Workflow Quality [37684d4]: in_progress/pending
+- Run #52539296299 Trusted PR Script Water Treatment [37684d4]: pending/pending
+- Run #52539296272 PR Freshness Watchdog [37684d4]: pending/pending
+- Run #52539296267 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
+- Run #52539296238 NINO Android APK [37684d4]: pending/pending
+- Run #52539296233 บ้านของ Claude: แจ้งเตือนสถานะรีโป [37684d4]: queued/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
+- Run #52539296218 Script Filter Regression [37684d4]: in_progress/pending
+- Run #52539292555 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #52539291868 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
+- Run #52539289464 NINO Realtime Status Bot [37684d4]: in_progress/pending
+- Run #52539288432 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
+- Run #52539285860 NINO Realtime Status Bot [21b4c43]: completed/cancelled
+- Run #52539284205 บ้านของ Claude: แจ้งเตือนสถานะรีโป [14e6c31]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Artifact nino-live-status-52538882405-1; 155051 bytes; expired=false; digest sha256:5f0a1eb08884d95ccbac5c73105c2c07e4ee77c02ad966ff974c50ab3a712db7
+- Artifact nino-live-status-52539162565-1; 162039 bytes; expired=false; digest sha256:3c438fa439ccaf5d04d2abf7d0db83fa0b8de89b2d61f64211639c7b3ce665b6
 - Artifact nino-live-status-52538988650-1; 156223 bytes; expired=false; digest sha256:5107bd71948d43f8f44041d517d1a78cf05df4e6161a286508dbf9fc37f194bd
 - Artifact nino-live-status-52539073128-1; 160535 bytes; expired=false; digest sha256:a339a11b7df4d600b54dfa98555413c9a406d358f70541f3c783ed36a763e6da
 - Artifact NINO-web-bundle; 34649046 bytes; expired=false; digest sha256:f62af137b0113e3ae26e2c341c40831e447ec93020e1dce3e396104c9090a133
@@ -88,7 +89,6 @@
 - Artifact NINO-web-bundle; 34648319 bytes; expired=false; digest sha256:543eacbe6bef787b2f99e76323a570766f11603615080d05cd528d9e68c6335f
 - Artifact nino-live-status-52527503769-1; 154447 bytes; expired=false; digest sha256:e906abaf4c403641cba330338425f18338997412792cea2aafe858164e1eaaaa
 - Artifact NINO-apk; 63306357 bytes; expired=false; digest sha256:5166394976c99e4f42e2e47c83584f31b8414878fa4aa78ac35abfde7ac1ef60
-- Artifact nino-live-status-52527340119-1; 169540 bytes; expired=false; digest sha256:c21c9487c2c4a1a53a226127899ed25f6e28e6bd718bd9588daa0fa6463abfab
 - Release web-fe98300 NINO web v1.0.1 · run 2875; published 2026-12-29T05:47:03Z; assets 3
 - Release web-fdf9fcf NINO web v1.0.1 · run 3062; published 2026-12-29T12:27:10Z; assets 3
 - Release web-d6e97d9 NINO web v1.0.1 · run 2851; published 2026-12-29T03:26:35Z; assets 3
@@ -99,10 +99,22 @@
 - Release web-7d1222a NINO web v1.0.1 · run 2885; published 2026-12-29T07:26:46Z; assets 3
 - Release web-73ec3a5 NINO web v1.0.1 · run 2877; published 2026-12-29T06:06:22Z; assets 3
 - Release web-6aacf30 NINO web v1.0.1 · run 2884; published 2026-12-29T07:26:54Z; assets 3
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
-- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
+- Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
@@ -179,7 +191,7 @@
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T12:16:24Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 52539073201; revision 2026-12-29T14:15:50Z
+- push / no action; actor NINO-MARIO; resource refs/heads/fix/flux-sim-adb-serial-recovery-2026-12-29; revision 37684d436ef2404c6d81987f1e5bc988339fb387
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
