@@ -2,11 +2,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {createStatusSession,renderStatusSession,cleanupStatusSession,validateSvg}=require('../status-engine');
 const dashboard=require('../../house/status-dashboard-svg.js');
+const gvsiSkill=fs.readFileSync(path.join(__dirname,'../../skills/system/repo-self/visual-situational-intelligence/Skill.md'),'utf8');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-status-test-')),at='2026-12-27T12:00:00.000Z';
 const source={source_id:'github-main',kind:'github',locator:'https://api.example.test/main?access_token=supersecret123',observed_at:at,revision:'abc123'};
 const observation={observation_id:'main-sha',source_id:'github-main',observed_at:at,status:'Verified',subject:'main',summary:'Live main ref was read with Bearer abcdefghijklmnop',revision:'abc123',evidence_ref:'github:refs/heads/main'};
 const model={title:'GIDEON\u202e STATUS',summary:'Evidence-backed sample.',items:[{id:'main',label:'Ma\u200bin <script>alert(1)</script>',status:'Verified',detail:'Current\u2060 main ref is available. 👩\u200D💻',evidence_ids:['main-sha']}],visualizations:[{type:'progress-ring',title:'Coverage',value:75},{type:'bar-chart',title:'Check outcomes',data:[{label:'Passed',value:4},{label:'Failed',value:1}]},{type:'system-map',title:'Flow',nodes:[{id:'a',label:'Source'},{id:'b',label:'Render'}],edges:[{from:'a',to:'b'}]}]};
 try{
+ assert.match(gvsiSkill,/four real stateful host controls/i);assert.match(gvsiSkill,/ภาพรวม[\s\S]*หลักฐาน[\s\S]*ความเชื่อมโยง[\s\S]*วงจรงาน/);assert.match(gvsiSkill,/repository SVG success is not chat-display proof/i);assert.match(gvsiSkill,/Do not paste raw SVG source as a substitute for the interactive report/i);
  assert.equal(validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>').valid,false);
  assert.equal(validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>').valid,true);
  assert.throws(()=>createStatusSession({tempRoot:root,sources:[source],observations:[observation],statusModel:{items:[{id:'x',label:'x',status:'Verified',detail:'',evidence_ids:['missing']}]}}),/unknown evidence/);
