@@ -27,6 +27,25 @@ function runtimeList(value,max){
 function resolveEventActivity(current,previousSnapshot){
  return current||(previousSnapshot&&previousSnapshot.event_activity)||null;
 }
+function sanitizeRepositoryEvent(event){
+ if(!event||typeof event!=='object'||!event.id||!event.type)return null;
+ const p=event.payload&&typeof event.payload==='object'?event.payload:{};
+ const issue=p.issue||null,pr=p.pull_request||null,comment=p.comment||null,review=p.review||null;
+ const check=p.check_run||null,run=p.workflow_run||null,release=p.release||null;
+ const deployment=p.deployment||null,deploymentStatus=p.deployment_status||null;
+ const resourceId=(comment&&comment.id)||(review&&review.id)||(check&&check.id)||(run&&run.id)||(release&&release.id)||(deploymentStatus&&deploymentStatus.id)||(deployment&&deployment.id)||null;
+ return {
+  event_id:runtimeText(String(event.id),64),type:runtimeText(event.type,64),action:runtimeText(p.action,48),
+  actor:runtimeText(event.actor&&event.actor.login,64),created_at:runtimeText(event.created_at,40),
+  ref:runtimeText(p.ref,160),before:runtimeText(p.before,64),after:runtimeText(p.head||p.after,64),
+  number:issue&&issue.number||pr&&pr.number||null,resource_id:resourceId,
+  state:runtimeText(issue&&issue.state||check&&check.status||run&&run.status||deploymentStatus&&deploymentStatus.state||p.state,32),
+  conclusion:runtimeText(check&&check.conclusion||run&&run.conclusion,32),
+  head_sha:runtimeText(pr&&pr.head&&pr.head.sha||check&&check.head_sha||run&&run.head_sha||p.sha,64),
+  tag:runtimeText(release&&release.tag_name,80),ref_type:runtimeText(p.ref_type,32),
+  app_slug:runtimeText(check&&check.app&&check.app.slug,80),revision_at:runtimeText(event.created_at,40)
+ };
+}
 function buildEventActivity(eventName,payload){
  if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
  const activity={type:runtimeText(eventName,48),action:runtimeText(payload.action,48)};
@@ -179,21 +198,25 @@ async function collect(o={}){
  const [meta,ref]=await Promise.all([attempt(()=>c.get(root)),attempt(()=>c.get(root+'/git/ref/heads/main'))]);
  const sha=ref.data&&ref.data.object&&ref.data.object.sha||null;
  if(!sha)limitations.push('Live main SHA unavailable.');
- const keys=['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning','protection','main_status','main_checks'];
+ const keys=['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning','protection','main_status','main_checks','events'];
  const urls=[
  root+'/branches?per_page='+PAGE,root+'/pulls?state=open&sort=updated&direction=desc&per_page='+PAGE,
  root+'/issues?state=open&sort=updated&direction=desc&per_page='+PAGE,root+'/actions/workflows?per_page='+PAGE,
  root+'/actions/runs?per_page='+PAGE,root+'/actions/artifacts?per_page='+PAGE,root+'/releases?per_page='+PAGE,
  root+'/rulesets?per_page='+PAGE,root+'/code-scanning/alerts?state=open&per_page='+PAGE,
  root+'/dependabot/alerts?state=open&per_page='+PAGE,root+'/secret-scanning/alerts?state=open&per_page='+PAGE,
- root+'/branches/main/protection',root+'/commits/'+sha+'/status',root+'/commits/'+sha+'/check-runs?per_page='+PAGE
+ root+'/branches/main/protection',root+'/commits/'+sha+'/status',root+'/commits/'+sha+'/check-runs?per_page='+PAGE,root+'/events?per_page='+PAGE
  ];
- const results=await Promise.all(urls.map((u,i)=>attempt(()=>i<=10?c.pages(u,i>=4&&i<=6?historyPageCap:MAX):(i===12||i===13)?c.pages(u,MAX):c.get(u))));
+ const results=await Promise.all(urls.map((u,i)=>attempt(()=>i<=10?c.pages(u,i>=4&&i<=6?historyPageCap:MAX):(i===12||i===13)?c.pages(u,MAX):i===14?c.pages(u,3):c.get(u))));
  const d={};keys.forEach((k,i)=>d[k]=results[i]);
- for(const k of ['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning','main_status','main_checks']) {
+ for(const k of ['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning','main_status','main_checks','events']) {
   if(d[k].status==='Verified'&&d[k].data&&!d[k].data.complete)d[k]=status('Partial',d[k].data,'Inventory exceeded the configured pagination cap.');
  }
  if(d.issues.status==='Verified'||d.issues.status==='Partial')d.issues=status(d.issues.data.complete?'Verified':'Partial',{...d.issues.data,items:d.issues.data.items.filter(x=>!x.pull_request)},d.issues.data.complete?null:'Issue inventory capped.');
+ if(d.events.status==='Verified'||d.events.status==='Partial'){
+  const items=(d.events.data.items||[]).map(sanitizeRepositoryEvent).filter(Boolean);
+  d.events=status(d.events.data.complete?'Verified':'Partial',{...d.events.data,items},d.events.data.complete?null:'Repository event history reached its three-page API window.');
+ }
  if(d.pulls.status==='Verified'||d.pulls.status==='Partial'){
   const prs=d.pulls.data.items.slice(0,50);
   const enriched=await Promise.all(prs.map(async p=>{
@@ -258,7 +281,7 @@ async function collect(o={}){
  const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.1.0',mode:'read-only'},pagination_policy:{page_size:PAGE,default_max_pages:MAX,history_max_pages:historyPageCap,history_domains:['runs','artifacts','releases']},
  repository:meta.data?{full_name:meta.data.full_name,default_branch:meta.data.default_branch,visibility:meta.data.visibility,html_url:meta.data.html_url}:{full_name:repo},
  observed_at:observed,snapshot_main_sha:sha,main_consistency:mainConsistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
- domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,
+ domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,repository_events:d.events,
  branch_protection:d.protection,security:{code_scanning:d.code_scanning,dependabot_alerts:d.dependabot,secret_scanning_alerts:d.secret_scanning},
  main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data?d.main_checks.data.items:null,statuses:d.main_status.data?d.main_status.data.items:null,pagination_complete:!!(d.main_checks.data&&d.main_checks.data.complete&&d.main_status.data&&d.main_status.data.complete)},
  local_ledgers:{bugs_worms:bugs,task_state:o.taskState?'Present':'Unknown',build_state:o.buildState?'Present':'Unknown',task_state_preview:o.taskState?String(o.taskState).split(/\r?\n/).slice(0,50).join('\n'):null,build_state_preview:o.buildState?String(o.buildState).split(/\r?\n/).slice(0,50).join('\n'):null},
@@ -273,12 +296,18 @@ async function collect(o={}){
  else for(const p of d.pulls.data)lines.push('- **#'+p.number+' '+esc(p.title)+'** — '+p.base+' → '+p.head+'; head '+(p.head_sha||'Unknown')+'; ancestry '+p.ancestry.status+' ('+(p.ancestry.ahead_by??'—')+' ahead / '+(p.ancestry.behind_by??'—')+' behind); exact-head checks **'+p.exact_head_checks.status+'** ('+p.exact_head_checks.total+'); reviews '+p.reviews.total+'. '+(p.url||''));
  lines.push('','## Issues and delivery','- Open issues excluding PRs: '+((d.issues.status==='Verified'||d.issues.status==='Partial')?d.issues.data.items.length+' ('+d.issues.status+')':'Unknown'));
  if(d.issues.data&&d.issues.data.items)for(const issue of d.issues.data.items.slice(0,30))lines.push('- Issue #'+issue.number+' '+esc(issue.title)+'; labels '+(issue.labels||[]).join(', ')+'; assignees '+(issue.assignees||[]).join(', ')+'. '+(issue.url||''));
- for(const k of ['runs','artifacts','releases','rulesets','protection','code_scanning','dependabot','secret_scanning'])lines.push('- '+k+': **'+d[k].status+'**'+(domains[k].count==null?'':' ('+domains[k].count+')'));
+ for(const k of ['runs','artifacts','releases','events','rulesets','protection','code_scanning','dependabot','secret_scanning'])lines.push('- '+k+': **'+d[k].status+'**'+(domains[k].count==null?'':' ('+domains[k].count+')'));
  lines.push('','## Recent workflow job details','');
  if(d.runs.data&&d.runs.data.items)for(const run of d.runs.data.items.slice(0,20)){const jobs=run.jobs&&run.jobs.items||[];const bad=jobs.filter(j=>j.conclusion&&j.conclusion!=='success');lines.push('- Run #'+run.id+' '+esc(run.name)+' ['+String(run.head_sha||'').slice(0,7)+']: '+run.status+'/'+(run.conclusion||'pending')+(bad.length?'; non-success jobs: '+bad.map(j=>esc(j.name)+'='+esc(j.conclusion)).join(', '):''));}
  if(d.artifacts.data&&d.artifacts.data.items)for(const artifact of d.artifacts.data.items.slice(0,20))lines.push('- Artifact '+esc(artifact.name)+'; '+artifact.size_in_bytes+' bytes; expired='+artifact.expired+'; digest '+esc(artifact.digest||'not supplied'));
  if(d.releases.data&&d.releases.data.items)for(const release of d.releases.data.items.slice(0,10))lines.push('- Release '+esc(release.tag_name)+' '+esc(release.name)+'; published '+esc(release.published_at||'not published')+'; assets '+((release.assets||[]).length));
  if(Array.isArray(snap.main_checks.check_runs))for(const check of snap.main_checks.check_runs)lines.push('- Main check '+esc(check.name)+': '+esc(check.status)+' / '+esc(check.conclusion||'pending'));
+ lines.push('','## Recent repository event ledger');
+ const recentEvents=d.events.data&&d.events.data.items||[];
+ if(d.events.status==='Verified'||d.events.status==='Partial'){
+  lines.push('- Event history: **'+d.events.status+'** · '+recentEvents.length+' redacted records (GitHub Events API window; no comment bodies or raw issue text).');
+  for(const event of recentEvents.slice(0,30))lines.push('- '+esc(event.type)+' '+esc(event.action||'')+' · '+esc(event.actor||'Unknown')+' · '+esc(event.number||event.resource_id||event.ref||'Unknown')+' · '+esc(event.revision_at||'Unknown'));
+ }else lines.push('- Event history: **'+d.events.status+'**; unavailable is not interpreted as no activity.');
  lines.push('','## Latest event observation');
  if(snap.event_activity)lines.push('- '+esc(snap.event_activity.type)+' / '+esc(snap.event_activity.action||'no action')+'; actor '+esc(snap.event_activity.actor||'Unknown')+'; resource '+esc(snap.event_activity.number||snap.event_activity.run_id||snap.event_activity.check_run_id||snap.event_activity.release_id||snap.event_activity.ref||'Unknown')+'; revision '+esc(snap.event_activity.revision_at||snap.event_activity.after||'Unknown'));
  else lines.push('- No event payload was available; retained event evidence is Unknown.');
@@ -310,4 +339,4 @@ async function main(){
  process.stdout.write(r.markdown);
 }
 if(require.main===module)main().catch(e=>{process.stderr.write(clean(e)+'\n');process.exitCode=1;});
-module.exports={collect,client,attempt,collectAgentRuntime,buildEventActivity,resolveEventActivity};
+module.exports={collect,client,attempt,collectAgentRuntime,buildEventActivity,resolveEventActivity,sanitizeRepositoryEvent};
