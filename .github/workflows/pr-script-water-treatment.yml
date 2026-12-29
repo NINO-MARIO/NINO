@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: pr-script-water-treatment-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   trusted-script-admission:
@@ -33,28 +33,59 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Require the event base to remain current main
+      - name: Resolve a stable live Main and PR snapshot
+        id: snapshot
         env:
-          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Invalid PR number"; exit 1; }
-          [[ "$PR_BASE_REF" == "main" ]] || { echo "::error::Every PR must target the moving main base; feature-branch bases are retired."; exit 1; }
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          CURRENT_MAIN="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$CURRENT_MAIN" != "$PR_BASE_SHA" ]]; then
-            echo "::error::main moved after this PR event; rerun the trusted admission check."
-            exit 1
-          fi
-          test "$(git rev-parse HEAD)" = "$PR_BASE_SHA"
-
+          for attempt in 1 2; do
+            git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+            MAIN_BEFORE="$(git rev-parse refs/remotes/origin/main)"
+            PR_JSON="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
+            PR_STATE="$(jq -r '.state' <<<"$PR_JSON")"
+            PR_MERGED="$(jq -r '.merged_at // empty' <<<"$PR_JSON")"
+            if [[ "$PR_STATE" != "open" || -n "$PR_MERGED" ]]; then
+              echo "active=false" >> "$GITHUB_OUTPUT"
+              echo "PR #$PR_NUMBER is already closed or merged; admission is not applicable."
+              exit 0
+            fi
+            PR_BASE_REF="$(jq -r '.base.ref // empty' <<<"$PR_JSON")"
+            PR_HEAD_SHA="$(jq -r '.head.sha // empty' <<<"$PR_JSON")"
+            [[ "$PR_BASE_REF" == "main" ]] || { echo "::error::PR must target the moving main base."; exit 1; }
+            [[ "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Live PR head SHA is malformed."; exit 1; }
+            git checkout --force --detach "$MAIN_BEFORE"
+            git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/${PR_NUMBER}/head"
+            FETCHED_HEAD="$(git rev-parse refs/remotes/pull/${PR_NUMBER}/head)"
+            MAIN_AFTER="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+            PR_AFTER="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
+            PR_HEAD_AFTER="$(jq -r '.head.sha // empty' <<<"$PR_AFTER")"
+            PR_STATE_AFTER="$(jq -r '.state' <<<"$PR_AFTER")"
+            if [[ "$MAIN_BEFORE" != "$MAIN_AFTER" || "$PR_HEAD_SHA" != "$FETCHED_HEAD" || "$PR_HEAD_SHA" != "$PR_HEAD_AFTER" || "$PR_STATE_AFTER" != "open" ]]; then
+              echo "Snapshot moved during admission attempt $attempt; retrying from live refs."
+              continue
+            fi
+            if ! git merge-base --is-ancestor "$MAIN_BEFORE" "$PR_HEAD_SHA"; then
+              echo "::error::PR head does not descend from current main; refresh this PR before script admission."
+              exit 1
+            fi
+            echo "active=true" >> "$GITHUB_OUTPUT"
+            echo "main_sha=$MAIN_BEFORE" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
+            echo "Verified stable current-main ancestry: main=$MAIN_BEFORE head=$PR_HEAD_SHA"
+            exit 0
+          done
+          echo "::error::Could not obtain a stable Main/PR snapshot after two bounded attempts."
+          exit 1
       - name: Fetch PR head as data without executing it
+        if: steps.snapshot.outputs.active == 'true'
         env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_SHA: ${{ steps.snapshot.outputs.main_sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD_SHA: ${{ steps.snapshot.outputs.head_sha }}
         run: |
           set -euo pipefail
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Invalid PR number"; exit 1; }
@@ -72,9 +103,10 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/nino-pr-head" "$PR_HEAD_SHA"
 
       - name: Run trusted-base Script Water Treatment against PR data
+        if: steps.snapshot.outputs.active == 'true'
         env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ steps.snapshot.outputs.main_sha }}
+          PR_HEAD_SHA: ${{ steps.snapshot.outputs.head_sha }}
         run: |
           set -euo pipefail
           test "$(git -C "$RUNNER_TEMP/nino-pr-head" rev-parse HEAD)" = "$PR_HEAD_SHA"
