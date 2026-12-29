@@ -105,6 +105,7 @@ before('mim/engine/68-primary-fallback.js', 'mim/engine/69-web-unit.js');
 before('mim/engine/69-web-unit.js', 'mim/engine/70-yes-no-brain.js');
 before('mim/engine/69-web-unit.js', 'mim/engine/74-experimental-body.js');
 before('mim/engine/74-experimental-body.js', 'mim/engine/74-specialist-chat-bridge.js');
+before('js/local-llm.js', 'mim/engine/74-specialist-chat-bridge.js');
 before('mim/engine/70-yes-no-brain.js', 'mim/engine/71-task-classifier.js');
 before('mim/engine/71-task-classifier.js', 'mim/engine/72-specialist-dispatcher.js');
 before('mim/engine/50-chat.js', 'mim/engine/74-specialist-chat-bridge.js');
