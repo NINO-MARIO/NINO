@@ -215,7 +215,7 @@ async function collect(o={}){
  if(d.issues.status==='Verified'||d.issues.status==='Partial')d.issues=status(d.issues.data.complete?'Verified':'Partial',{...d.issues.data,items:d.issues.data.items.filter(x=>!x.pull_request)},d.issues.data.complete?null:'Issue inventory capped.');
  if(d.events.status==='Verified'||d.events.status==='Partial'){
   const items=(d.events.data.items||[]).map(sanitizeRepositoryEvent).filter(Boolean);
-  d.events=status(d.events.data.complete?'Verified':'Partial',{...d.events.data,items},d.events.data.complete?null:'Repository event history reached its three-page API window.');
+  d.events=status('Partial',{...d.events.data,items},'GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive.');
  }
  if(d.pulls.status==='Verified'||d.pulls.status==='Partial'){
   const prs=d.pulls.data.items.slice(0,50);
@@ -270,6 +270,7 @@ async function collect(o={}){
  const ledger=o.ledger||null,bugs=ledger?{active_count:(ledger.active_bugs||[]).length+(ledger.active_worms||[]).length,resolved_count:(ledger.resolved_bugs||[]).length+(ledger.resolved_worms||[]).length,updated_on:ledger.updated_on||null,active:(ledger.active_bugs||[]).concat(ledger.active_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,severity:x.severity,summary:x.summary,next_step:x.next_step})),resolved:(ledger.resolved_bugs||[]).concat(ledger.resolved_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,resolved_at:x.resolved_at,summary:x.summary}))}:null;
  for(const k of ['rulesets','protection','code_scanning','dependabot','secret_scanning'])if(d[k].status!=='Verified')limitations.push(k+' is inaccessible or unavailable; count/state is Unknown, not zero.');
  for(const k of ['runs','artifacts','releases'])if(d[k].data&&!d[k].data.complete)limitations.push(k+' list capped at '+historyPageCap+' pages.');
+ if(d.events.data)limitations.push('Repository event history is a bounded GitHub Events API window (maximum 300 records), not a complete archive.');
  const domains={};
  const add=(k,x,count)=>domains[k]={status:x.status,count:count===undefined?null:count,detail:x.detail||null};
  add('repository',meta,meta.data?1:null);add('main',ref,sha?1:null);
@@ -278,7 +279,7 @@ async function collect(o={}){
  add('main_consistency',status(mainConsistency.status,mainConsistency),mainConsistency.stable?1:null);
  add('agent_runtime',status(agentRuntime.status,agentRuntime,agentRuntime.detail),agentRuntime.configured_agent_count);
  const vals=Object.values(domains),verified=vals.filter(x=>x.status==='Verified').length;
- const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.1.0',mode:'read-only'},pagination_policy:{page_size:PAGE,default_max_pages:MAX,history_max_pages:historyPageCap,history_domains:['runs','artifacts','releases']},
+ const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.1.0',mode:'read-only'},pagination_policy:{page_size:PAGE,default_max_pages:MAX,history_max_pages:historyPageCap,history_domains:['runs','artifacts','releases'],event_history_max_pages:3,event_history_max_records:300,event_history_domains:['events']},
  repository:meta.data?{full_name:meta.data.full_name,default_branch:meta.data.default_branch,visibility:meta.data.visibility,html_url:meta.data.html_url}:{full_name:repo},
  observed_at:observed,snapshot_main_sha:sha,main_consistency:mainConsistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
  domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,repository_events:d.events,
