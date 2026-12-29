@@ -415,7 +415,7 @@
   "mim/tests/primary-fallback-test.js": "ทดสอบการเชื่อม Multi-Brain กับตารางภาษาไทย: local-only, source evidence, abstain เมื่อไม่รู้ และไม่ให้สิทธิ์เครื่องมือ",
   "mim/tests/primary-test.js": "เทสต์ความรู้ภาษาไทยประถม ช่วงที่ 1",
   "mim/tests/rust-lexicon-parity-test.mjs": "Node/WebAssembly parity tests and comparative benchmark for the MiM Rust Thai lexicon against the JavaScript reference.",
-  "mim/tests/specialist-chat-bridge-test.js": "Offline contract tests for specialist dispatch and local LLM-first MiM chat, including consent, decline, stale-turn suppression, and cancellation.",
+  "mim/tests/specialist-chat-bridge-test.js": "Offline contract tests for the ChatNode specialist bridge, including math, evidence gating, legacy fallback, stale-turn suppression, and cancellation.",
   "mim/tests/specialist-dispatcher-test.js": "ทดสอบ specialist dispatch, evidence gate, cancellation และ stale-turn suppression",
   "mim/tests/spell-pairs-test.js": "เทสต์ node: ไฟล์คู่โหลดได้ คู่แก้ได้ความมั่นใจ 1 คำที่รู้จักไม่ถูกแก้ คู่กำกวม ก้อ->ก็ ถูกกรอง",
   "mim/tests/spell-test.js": "เทสต์ node ของตัวสะกดคำ: ระยะการแก้ไข คำที่รู้จักไม่ถูกแก้ ไม่เดาเมื่อเสมอ recall บนคำผิดสังเคราะห์ และแก้ผิดต้องเป็นศูนย์",
