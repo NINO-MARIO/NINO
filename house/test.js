@@ -49,7 +49,7 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(publisher, /ทางเข้า Agent/, 'report must expose the canonical agent entrypoint');
   assert.ok(publisher.includes('AGENTS.md'), 'agent entrypoint must link the repository instructions');
   assert.ok(publisher.includes('actions/workflows/house-notify.yml'), 'agent entrypoint must link the canonical House Summary workflow');
-  assert.match(publisher, /if: github.event_name == 'pull_request_target' \\|\\| github.event_name == 'workflow_run'/, 'PR entrypoints must refresh on PR events and Doraemon feed completion');
+  assert.ok(publisher.includes("if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'"), 'PR entrypoints must refresh on PR events and Doraemon feed completion');
   assert.ok(publisher.includes('pulls?state=open&per_page=100'), 'Doraemon completion must refresh existing open-PR entrypoints');
   assert.ok(publisher.includes('CREATE_MISSING=false'), 'feed refresh must not create duplicate PR comments');
   assert.ok(publisher.includes('elif [ "$CREATE_MISSING" = true ]; then'), 'only the trusted PR lifecycle event may create a missing first comment');
