@@ -1439,56 +1439,6 @@
       "tests": [
         "house/test.js"
       ]
-    },
-    {
-      "path": "house/status-dashboard-svg.js",
-      "change": "M",
-      "purpose": "Integrate optional reusable visualization panels into the existing evidence-aware dashboard and derive coverage/check charts from the canonical repository snapshot.",
-      "rationale": "The status view needs visual summaries while preserving its existing metrics, findings, evidence links and Unknown semantics.",
-      "reuse_check": "Extends the existing renderer in place and consumes only the pure local visualization module; no second collector, producer, or external host.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "house/status-dashboard-svg.test.js",
-      "change": "M",
-      "purpose": "Verify visualization integration, invalid-model rejection and backward compatibility of the existing dashboard renderer.",
-      "rationale": "The shared renderer must reject malformed visualization models while preserving existing status and evidence rendering behavior.",
-      "reuse_check": "Extends the existing deterministic SVG regression suite and loads the visualization tests through the same House entrypoint.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "house/status-dashboard-viewer.test.js",
-      "change": "M",
-      "purpose": "Verify the browser viewer loads the shared visualization library alongside the existing dashboard renderer.",
-      "rationale": "The viewer and self-contained report must use the same component implementation to prevent divergent previews.",
-      "reuse_check": "Uses existing static viewer assertions and the House test runner; no new browser framework or dependency.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "tools/repo-intelligence-dashboard.js",
-      "change": "M",
-      "purpose": "Embed the shared visualization library into the existing self-contained Repository Intelligence HTML bundle.",
-      "rationale": "Bundled dashboards must render the exact same components as the viewer without runtime script requests or a second source copy.",
-      "reuse_check": "Extends the existing single-snapshot bundle builder and embeds the checked-in pure renderer; no remote scripts, hosting, credentials or network fetches.",
-      "tests": [
-        "tools/test/repo-intelligence-dashboard.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/repo-intelligence-dashboard.test.js",
-      "change": "M",
-      "purpose": "Verify Repository Intelligence data produces evidence coverage and check-outcome visuals in the self-contained bundle.",
-      "rationale": "The canonical report artifact must prove that embedded preview, source and downloadable SVG all include the new visual components.",
-      "reuse_check": "Extends the existing Node bundle regression and runs in the existing Repository Intelligence Tests workflow.",
-      "tests": [
-        "tools/test/repo-intelligence-dashboard.test.js"
-      ]
     }
   ],
   "policy_base_ref": "main",
