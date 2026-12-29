@@ -14,8 +14,6 @@ function markdownText(value, limit) {
     .replace(/[\\*_{}\[\]()#+.!|~>-]/g, '\\$&')
     .replace(/\u0060/g, '\\`');
 }
-function safeUrl(value) {').replace(/\\u0060/g, '\\\\`');
-}
 function safeUrl(value) {
   try {
     const url = new URL(String(value || ''));
