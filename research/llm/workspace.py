@@ -526,7 +526,7 @@ def export_dialogue(args):
             from transformers import AutoModelForCausalLM, AutoTokenizer
         except ImportError as exc:
             raise RuntimeError("GGUF export requires optional torch, transformers, and peft packages") from exc
-        dtype = torch.float16
+        dtype = torch.float16 if torch.cuda.is_available() else torch.float32
         tokenizer = AutoTokenizer.from_pretrained(base_model_id, revision=base_revision)
         base_model = AutoModelForCausalLM.from_pretrained(
             base_model_id, revision=base_revision, torch_dtype=dtype, low_cpu_mem_usage=True
