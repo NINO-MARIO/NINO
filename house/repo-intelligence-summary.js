@@ -9,6 +9,9 @@ const MAX_FUTURE_SKEW_MS = 60 * 1000;
 function clean(value, limit) {
   return String(value == null ? '' : value).replace(/[\r\n]+/g, ' ').replace(/[|<>]/g, ' ').trim().slice(0, limit || 240);
 }
+function markdownText(value, limit) {
+  return clean(value, limit).replace(/[\\*_{}\\[\\]()#+.!|~>-]/g, '\\\\function safeUrl(value) {').replace(/\\u0060/g, '\\\\`');
+}
 function safeUrl(value) {
   try {
     const url = new URL(String(value || ''));
@@ -39,28 +42,28 @@ function formatSummary(data, verdict) {
   const lines = [
     '### โดราเอมอน · Repository Intelligence',
     '_แหล่งข้อมูล: NINO Realtime Status Bot → Live Feed; รายงานนี้ถูกรวมอยู่ใน House Summary เดิม ไม่ใช่ระบบแจ้งเตือนชุดใหม่_',
-    '- **สถานะ Feed:** ' + verdict.status + (verdict.reason ? ' — ' + clean(verdict.reason) : ''),
+    '- **สถานะ Feed:** ' + verdict.status + (verdict.reason ? ' — ' + markdownText(verdict.reason) : ''),
   ];
   if (!data || typeof data !== 'object') {
     lines.push('- **Snapshot:** ไม่มีข้อมูลที่อ่านได้; ห้ามใช้ค่าจาก snapshot เก่าแทนสถานะปัจจุบัน');
     return lines.join('\n');
   }
-  lines.push('- **Observed UTC:** ' + clean(data.observed_at || 'Unknown'));
+  lines.push('- **Observed UTC:** ' + markdownText(data.observed_at || 'Unknown'));
   lines.push('- **Snapshot Main SHA:** ' + clean(data.snapshot_main_sha || 'Unknown', 64));
   if (Number.isFinite(verdict.ageMs)) lines.push('- **อายุ Snapshot:** ' + Math.max(0, Math.floor(verdict.ageMs / 1000)) + ' วินาที');
   const coverage = data.coverage || {};
-  lines.push('- **Coverage:** ' + clean(coverage.completeness || 'Unknown') + ' · Verified ' +
+  lines.push('- **Coverage:** ' + markdownText(coverage.completeness || 'Unknown') + ' · Verified ' +
     (Number.isFinite(coverage.verified_domains) ? coverage.verified_domains : 'Unknown') + '/' +
     (Number.isFinite(coverage.total_domains) ? coverage.total_domains : 'Unknown') + ' domains');
   const prs = data.pull_requests || {};
   const prItems = prs.data || [];
-  lines.push('- **Open PR inventory:** ' + clean(prs.status || 'Unknown') + ' · ' +
+  lines.push('- **Open PR inventory:** ' + markdownText(prs.status || 'Unknown') + ' · ' +
     (prs.status === 'Verified' && Array.isArray(prItems) ? prItems.length : 'Unknown') + ' รายการ');
   if (Array.isArray(prItems)) prItems.slice(0, 10).forEach(pr => {
     const checks = pr.exact_head_checks || {};
     const link = safeUrl(pr.url);
-    const title = '#' + clean(pr.number, 12) + ' ' + clean(pr.title, 180);
-    const checkText = clean(checks.status || 'Unknown') +
+    const title = '#' + markdownText(pr.number, 12) + ' ' + markdownText(pr.title, 180);
+    const checkText = markdownText(checks.status || 'Unknown') +
       (Number.isFinite(checks.failed) ? ' · failed ' + checks.failed : '') +
       (Number.isFinite(checks.incomplete) ? ' · incomplete ' + checks.incomplete : '');
     lines.push('- ' + (link ? '[' + title + '](' + link + ')' : title) +
@@ -71,18 +74,18 @@ function formatSummary(data, verdict) {
     lines.push('- **Workflow activity (snapshot):**');
     runs.filter(run => run.head_branch === 'main').slice(0, 5).forEach(run => {
       const link = safeUrl(run.html_url);
-      const label = clean(run.name) + ' · ' + clean(run.status) + (run.conclusion ? '/' + clean(run.conclusion) : '');
-      lines.push('  - ' + (link ? '[' + label + '](' + link + ')' : label) + ' · ' + clean(run.created_at || 'time unknown'));
+      const label = markdownText(run.name) + ' · ' + markdownText(run.status) + (run.conclusion ? '/' + markdownText(run.conclusion) : '');
+      lines.push('  - ' + (link ? '[' + label + '](' + link + ')' : label) + ' · ' + markdownText(run.created_at || 'time unknown'));
     });
   }
   const runtime = data.agent_runtime || {};
-  lines.push('- **Agent Runtime:** ' + clean(runtime.status || 'Unknown') +
+  lines.push('- **Agent Runtime:** ' + markdownText(runtime.status || 'Unknown') +
     ' · active count: ' + (Number.isFinite(runtime.active_count) ? runtime.active_count : 'Unknown') +
     ' (Unknown ไม่ใช่ 0)');
   const limitations = Array.isArray(coverage.limitations) ? coverage.limitations : [];
   if (limitations.length) {
     lines.push('', '**Blind spots / ข้อจำกัดจาก snapshot:**');
-    limitations.slice(0, 8).forEach(item => lines.push('- ' + clean(item, 300)));
+    limitations.slice(0, 8).forEach(item => lines.push('- ' + markdownText(item, 300)));
   }
   lines.push('', '_หมายเหตุ: LIVE หมายถึง Feed ตรงกับ Main และอยู่ในกรอบเวลาเท่านั้น; coverage อาจยัง Partial และข้อมูลแต่ละโดเมนอาจ Unknown._');
   return lines.join('\n');
