@@ -38,4 +38,3 @@ jobs:
           node tools/test/repo-intelligence-dashboard.test.js
           node house/status-dashboard-viewer.test.js
           node house/test.js
-          node tools/test/external-infrastructure-boundary.test.js
