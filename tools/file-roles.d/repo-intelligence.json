@@ -1,6 +1,6 @@
 {
-  "tools/repo-intelligence-collector.js": "Read-only GitHub API collector that creates evidence-bound repository intelligence snapshots and Markdown reports.",
-  "tools/test/repo-intelligence-collector.test.js": "Deterministic regression tests for exact-SHA evidence binding, pagination, and fail-closed repository status semantics.",
+  "tools/repo-intelligence-collector.js": "Read-only GitHub API collector that creates exact-SHA repository snapshots, a privacy-redacted bounded Events API ledger, and retained latest trigger-event metadata.",
+  "tools/test/repo-intelligence-collector.test.js": "Regression tests for exact-SHA evidence binding, pagination, redacted GitHub event history, event persistence, Partial/Unknown coverage and read-only behavior.",
   "docs/REPOSITORY_INTELLIGENCE.md": "Architecture and operating contract for the read-only GitHub repository intelligence collector, its evidence semantics, coverage limits, and security boundaries.",
   "tools/script-admission.d/repo-intelligence.json": "Trusted-main admission records for repository intelligence scripts and their regression-test entrypoint.",
   "tools/file-roles.d/repo-intelligence.json": "Sharded file-role registry entries for repository intelligence implementation and documentation files.",
