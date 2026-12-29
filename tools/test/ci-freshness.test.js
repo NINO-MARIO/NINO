@@ -5,6 +5,12 @@ const os=require('node:os');
 const path=require('node:path');
 const {assessPullRequest,run}=require('../ci/pr-freshness.js');
 let passed=0;function check(name,fn){fn();passed++;console.log('ok   '+name);}
+const admissionWorkflow=fs.readFileSync(path.join(__dirname,'../../.github/workflows/pr-script-water-treatment.yml'),'utf8');
+check('trusted PR head revalidation explicitly receives the read-only GitHub token',()=>{
+  const step=admissionWorkflow.match(/- name: Fetch PR head as data without executing it([\\s\\S]*?)(?=\\n      - name:)/);
+  assert.ok(step,'trusted PR data-fetch step must exist');
+  assert.match(step[1],/GH_TOKEN:\\s*\\$\\{\\{\\s*github\\.token\\s*\\}\\}/);
+});
 const sha=n=>String(n).padStart(40,'0');
 const compare=(status,behind,mergeBase,base=sha(1))=>({status,behind_by:behind,base_commit:{sha:base},merge_base_commit:{sha:mergeBase},requested_head_sha:sha(3),commits:[]});
 check('PR on main with exact live ancestry passes',()=>assert.equal(assessPullRequest({eventBaseRef:'main',eventBaseSha:sha(1),liveBaseSha:sha(1),comparison:compare('ahead',0,sha(1))}).stale,false));
