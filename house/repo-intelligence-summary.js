@@ -4,6 +4,7 @@
 const FEED_URL = 'https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json';
 const MAIN_REF_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/git/ref/heads/main';
 const PULLS_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/pulls?state=open&per_page=100';
+const BOT_RUNS_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/actions/workflows/realtime-status-bot.yml/runs?branch=main&per_page=5';
 const MAX_AGE_MS = 5 * 60 * 1000;
 const MAX_FUTURE_SKEW_MS = 60 * 1000;
 
@@ -21,7 +22,7 @@ function safeUrl(value) {
     return url.protocol === 'https:' && url.hostname === 'github.com' ? url.href : null;
   } catch (_) { return null; }
 }
-function classifySnapshot(data, liveMainSha, nowMs) {
+function classifySnapshot(data, liveMainSha, nowMs, scanEvidence) {
   if (!data || typeof data !== 'object') return { status: 'UNKNOWN', reason: 'Live Feed unavailable or invalid.' };
   if (!data.repository || data.repository.full_name !== 'NINO-MARIO/NINO') return { status: 'UNKNOWN', reason: 'Feed repository identity does not match NINO-MARIO/NINO.' };
   const sha = data.snapshot_main_sha;
@@ -36,10 +37,18 @@ function classifySnapshot(data, liveMainSha, nowMs) {
   if (sha !== liveMainSha) return { status: 'OUT OF SYNC', reason: 'Feed Main SHA differs from live GitHub Main.' };
   const observed = Date.parse(data.observed_at || '');
   if (!Number.isFinite(observed)) return { status: 'UNKNOWN', reason: 'Feed observed_at is missing or invalid.' };
-  const ageMs = nowMs - observed;
-  if (ageMs < -MAX_FUTURE_SKEW_MS) return { status: 'UNKNOWN', reason: 'Feed timestamp is too far in the future.' };
-  if (ageMs > MAX_AGE_MS) return { status: 'STALE', reason: 'Feed is older than the five-minute freshness window.', ageMs };
-  return { status: 'LIVE', reason: 'Feed matches live Main and is within the freshness window.', ageMs };
+  let freshnessAt = observed;
+  if (scanEvidence !== undefined) {
+    if (!scanEvidence || scanEvidence.status !== 'completed' || scanEvidence.conclusion !== 'success') {
+      return { status: 'UNKNOWN', reason: 'Latest Doraemon inspection run is not verified successful.' };
+    }
+    freshnessAt = Date.parse(scanEvidence.updated_at || scanEvidence.completed_at || '');
+    if (!Number.isFinite(freshnessAt)) return { status: 'UNKNOWN', reason: 'Latest Doraemon inspection timestamp is missing or invalid.' };
+  }
+  const ageMs = nowMs - freshnessAt;
+  if (ageMs < -MAX_FUTURE_SKEW_MS) return { status: 'UNKNOWN', reason: 'Inspection timestamp is too far in the future.' };
+  if (ageMs > MAX_AGE_MS) return { status: 'STALE', reason: 'Latest successful inspection is older than the five-minute freshness window.', ageMs };
+  return { status: 'LIVE', reason: 'Feed Main matches live Main and the latest inspection is within the freshness window.', ageMs, scanAt: new Date(freshnessAt).toISOString() };
 }
 function validSha(value) {
   return /^[0-9a-f]{40}$/.test(String(value || ''));
@@ -98,7 +107,8 @@ function formatSummary(data, verdict, livePulls, livePullsError) {
     lines.push('- **Snapshot:** ไม่มีข้อมูลที่อ่านได้; ห้ามใช้ค่าจาก snapshot เก่าแทนสถานะปัจจุบัน');
     return lines.join('\n');
   }
-  lines.push('- **Observed UTC:** ' + markdownText(data.observed_at || 'Unknown'));
+  lines.push('- **Last feed change UTC:** ' + markdownText(data.observed_at || 'Unknown'));
+  if (verdict.scanAt) lines.push('- **Last successful Doraemon inspection UTC:** ' + markdownText(verdict.scanAt));
   lines.push('- **Snapshot Main SHA:** ' + clean(data.snapshot_main_sha || 'Unknown', 64));
   if (Number.isFinite(verdict.ageMs)) lines.push('- **อายุ Snapshot:** ' + Math.max(0, Math.floor(verdict.ageMs / 1000)) + ' วินาที');
   const coverage = data.coverage || {};
@@ -165,17 +175,21 @@ async function main() {
     fetchJson(FEED_URL, ''),
     fetchJson(MAIN_REF_URL, token),
     fetchJson(PULLS_URL, token),
+    fetchJson(BOT_RUNS_URL, token),
   ]);
   const feed = results[0].status === 'fulfilled' ? results[0].value : null;
   const mainRef = results[1].status === 'fulfilled' ? results[1].value : null;
   const livePulls = results[2].status === 'fulfilled' ? results[2].value : null;
+  const botRuns = results[3].status === 'fulfilled' ? results[3].value : null;
+  const latestScan = botRuns && Array.isArray(botRuns.workflow_runs) ? botRuns.workflow_runs[0] : null;
   const liveMainSha = mainRef && mainRef.object && mainRef.object.sha;
-  const verdict = classifySnapshot(feed, liveMainSha, Date.now());
+  const verdict = classifySnapshot(feed, liveMainSha, Date.now(), latestScan || { status: 'unavailable' });
   if (results[0].status === 'rejected') verdict.reason = 'Live Feed unavailable: ' + clean(results[0].reason && results[0].reason.message);
   else if (results[1].status === 'rejected') verdict.reason = 'Live Main verification unavailable: ' + clean(results[1].reason && results[1].reason.message);
   const livePullsError = results[2].status === 'rejected'
     ? 'Live PR head verification unavailable: ' + clean(results[2].reason && results[2].reason.message)
     : null;
+  if (results[3].status === 'rejected') verdict.reason = 'Latest Doraemon inspection verification unavailable: ' + clean(results[3].reason && results[3].reason.message);
   process.stdout.write(formatSummary(feed, verdict, livePulls, livePullsError) + '\n');
 }
 if (require.main === module) main().catch(error => {
