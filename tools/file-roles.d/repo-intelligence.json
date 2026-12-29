@@ -1,0 +1,4 @@
+{
+  "tools/repo-intelligence-collector.js": "Read-only GitHub API collector that creates evidence-bound repository intelligence snapshots and Markdown reports.",
+  "tools/test/repo-intelligence-collector.test.js": "Deterministic regression tests for exact-SHA evidence binding, pagination, and fail-closed repository status semantics."
+}
