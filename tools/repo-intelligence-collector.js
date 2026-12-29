@@ -86,7 +86,7 @@ async function collect(o={}){
  main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data&&d.main_checks.data.check_runs||[],statuses:d.main_status.data&&d.main_status.data.statuses||[]},
  local_ledgers:{bugs_worms:bugs,task_state:o.taskState?'Present':'Unknown',build_state:o.buildState?'Present':'Unknown',task_state_preview:o.taskState?String(o.taskState).split(/\r?\n/).slice(0,50).join('\n'):null,build_state_preview:o.buildState?String(o.buildState).split(/\r?\n/).slice(0,50).join('\n'):null},
  agent_runtime:{status:'Unknown',active_count:null,source:'no-authenticated-live-heartbeat',detail:'Configured agents are not proof of active processes.'}};
- const esc=x=>String(x==null?'—':x).replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
+ const esc=x=>String(x==null?'—':x).replace(/\\/g,'\\\\').replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
  const lines=['# NINO Repository Intelligence','', '- Repository: '+esc(snap.repository.full_name),'- Observed UTC: '+observed,'- Main SHA: '+(sha||'Unknown'),'- Coverage: **'+snap.coverage.completeness+'**','',
  '## Domain coverage','','| Domain | Status | Count |','|---|---|---:|'];
  for(const [k,v] of Object.entries(domains))lines.push('| '+k+' | **'+v.status+'**'+(v.detail?' — '+esc(v.detail):'')+' | '+(v.count==null?'—':v.count)+' |');
