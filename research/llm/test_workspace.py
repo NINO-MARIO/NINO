@@ -222,6 +222,53 @@ class WorkspaceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "private memory"):
                 WORKSPACE.prepare_dialogue(args)
 
+    def test_train_dialogue_verifies_provenance_sidecar_and_split_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "dialogues.jsonl"
+            rows = []
+            for index in range(10):
+                rows.append(json.dumps({
+                    "messages": [
+                        {"role": "user", "content": "Question %d" % index},
+                        {"role": "assistant", "content": "Answer %d" % index}
+                    ],
+                    "metadata": {"source_type": "creator_authored"}
+                }))
+            source.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            prepare_args = type("Args", (), {
+                "name": "dialogue-v1", "input": str(source), "root": str(root / "out"),
+                "license": "creator-owned", "provenance": "Test fixture",
+                "exclude_private_data": True
+            })()
+            self.assertEqual(WORKSPACE.prepare_dialogue(prepare_args), 0)
+            dataset = root / "out/datasets/dialogue-v1"
+            provenance_path = dataset / "provenance.jsonl"
+            original = provenance_path.read_bytes()
+            provenance_path.write_bytes(original + b"tampered\n")
+            train_args = type("Args", (), {
+                "dataset": "dialogue-v1", "run_id": "sft-v1", "root": str(root / "out"),
+                "revision": "a" * 40, "model": "google/gemma-3-270m-it",
+                "max_length": 1024, "epochs": 1, "batch": 1, "grad_accum": 1,
+                "lr": 0.0002, "seed": 42
+            })()
+            with self.assertRaisesRegex(ValueError, "provenance checksum mismatch"):
+                WORKSPACE.train_dialogue(train_args)
+            self.assertFalse((root / "out/runs/sft-v1").exists())
+
+            provenance_path.write_bytes(original)
+            manifest_path = dataset / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            provenance_rows = [json.loads(line) for line in original.decode("utf-8").splitlines()]
+            provenance_rows[0]["example_sha256"] = "f" * 64
+            rebound = "".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in provenance_rows).encode("utf-8")
+            provenance_path.write_bytes(rebound)
+            manifest["provenance"]["sha256"] = hashlib.sha256(rebound).hexdigest()
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not match the exact"):
+                WORKSPACE.train_dialogue(train_args)
+            self.assertFalse((root / "out/runs/sft-v1").exists())
+
     def test_train_dialogue_refuses_split_checksum_drift_before_loading_model(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
