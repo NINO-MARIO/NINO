@@ -34,10 +34,12 @@ check('first-read employee foundation establishes identity, human-centred behavi
   const entry = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   const operator = fs.readFileSync(path.join(root, 'docs/NINO_OPERATOR_START_HERE.md'), 'utf8');
+  const handoff = fs.readFileSync(path.join(root, 'HANDOFF.md'), 'utf8');
   assert.match(agents, /^# FIRST READ REQUIRED — HUMAN FOUNDATION & EMPLOYEE IDENTITY/m, 'AGENTS.md must begin with the mandatory foundation gate');
   assert.ok(entry.indexOf('HUMAN FOUNDATION & EMPLOYEE IDENTITY — FIRST READ REQUIRED') < entry.indexOf('NOW.md'), 'llms.txt must list the foundation before state files');
   assert.ok(operator.indexOf('MANDATORY FIRST READ') < operator.indexOf('## First actions in every session'), 'operator guide must gate operational steps');
   assert.ok(readme.includes('docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md'), 'README must route entry readers to the foundation first');
+  assert.ok(handoff.indexOf('MANDATORY FIRST READ') < handoff.indexOf('## สถานะและลำดับความสำคัญ'), 'handoff must gate operational instructions');
   for (const phrase of ['Room 0 — Employee Identity Room', 'The Iron Laws of Being Human', 'Employee Identity Card', 'The employee thinking cycle', 'Emotional literacy', 'Initiative', 'Independent judgement', 'Memory, continuity, and learning', 'Simulation and world-system isolation', 'Nino presentation profile', 'cannot technically force']) {
     assert.ok(foundation.includes(phrase), 'foundation missing required persona/employee invariant: ' + phrase);
   }
