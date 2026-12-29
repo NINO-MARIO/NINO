@@ -24,13 +24,13 @@ This direction is additive. Preserve existing code, local records, and user data
 
 ## 3. Candidate model and size/quality trade-off
 
-The repository already lists Gemma 3 270M IT QAT GGUF, UD-IQ2_XXS, at approximately 180 MB in `js/local-llm.js`. This is a viable **size-budget baseline**, not yet an approved quality winner.
+The repository already lists Gemma 3 270M IT QAT GGUF, UD-IQ3_XXS, at approximately 185 MB in `js/local-llm.js`. This is a viable **size-budget baseline**, not yet an approved quality winner.
 
 - Source: `unsloth/gemma-3-270m-it-qat-GGUF`
 - Pinned candidate revision: `2381883e0c83694f8c61ade1c15072854e40208b`
-- Candidate file: `gemma-3-270m-it-qat-UD-IQ2_XXS.gguf`
-- Published SHA-256: `593b31007a702bae75bb71d59de41ad3a4bbf7236df327870c24540d860a2fa4`
-- Approximate artifact size: 180 MB; exact byte count must be read from the artifact metadata before adding a release manifest.
+- Candidate file: `gemma-3-270m-it-qat-UD-IQ3_XXS.gguf`
+- Published SHA-256: `6e27702216951e83da3b93a795f2ba5bb15b7dda0adb40980b7218a788a360ee`
+- Approximate artifact size: 185 MB; exact byte count must be read from the artifact metadata before adding a release manifest.
 - License: Gemma Terms of Use; acceptance and redistribution conditions must be checked before packaging or redistributing.
 
 The same 270M family has higher-quality 4-bit files around 241–253 MB. That exceeds the 200 MB target but may be preferable if evaluation shows a meaningful improvement. Google describes 270M as efficient and fine-tunable, while warning it is not intended for complex conversational use. Therefore, test Thai dialogue, instruction following, coherence, refusal/abstention, and latency before promoting it to MiM's default.
@@ -88,7 +88,7 @@ Private user memory and chat history remain separate from model weights and trai
 
 ## 7. Existing repository evidence
 
-- `js/local-llm.js` already owns GGUF model loading and caching. It lists the approximately 180 MB Gemma 3 270M IT candidate, but its current comments and wiring exclude MiM. It currently requires an explicit confirmation in the NINO Console and is not the MiM primary chat path.
+- `js/local-llm.js` already owns GGUF model loading and caching. It lists the approximately 185 MB Gemma 3 270M IT candidate, but its current comments and wiring exclude MiM. It currently requires an explicit confirmation in the NINO Console and is not the MiM primary chat path.
 - The browser GGUF path uses the repository's bundled wllama runtime. Its actual Gemma-on-device behavior and artifact integrity path must be verified before MiM relies on it.
 - Android's native model path is owned by `NinoLlm.kt` and `LlmDownloadService.kt`, with pinned SHA-256 verification. Its currently catalogued models are substantially larger than 200 MB; do not add Gemma to this native catalog until the GGUF architecture, quantization type, exact byte count, and native runtime support are verified.
 - MiM's ordinary chat currently falls through to the legacy knowledge engine after specialist classification. The specialist bridge handles Math and evidence-bounded YES/NO; it does not yet call a conversational LLM for ordinary chat.
