@@ -37,7 +37,7 @@ jobs:
       # back to the workflow's read-only GITHUB_TOKEN.
       - name: Create repository intelligence GitHub App token
         id: repository-intelligence-token
-        if: vars.NINO_REPO_INTELLIGENCE_APP_ID != ''
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.NINO_REPO_INTELLIGENCE_APP_ID != ''
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ vars.NINO_REPO_INTELLIGENCE_APP_ID }}
@@ -64,8 +64,8 @@ jobs:
           GITHUB_TOKEN: ${{ steps.repository-intelligence-token.outputs.token || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_API_URL: ${{ github.api_url }}
-          NINO_AGENT_STATUS_URL: ${{ vars.NINO_AGENT_STATUS_URL }}
-          NINO_AGENT_STATUS_TOKEN: ${{ secrets.NINO_AGENT_STATUS_TOKEN }}
+          NINO_AGENT_STATUS_URL: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.NINO_AGENT_STATUS_URL || '' }}
+          NINO_AGENT_STATUS_TOKEN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.NINO_AGENT_STATUS_TOKEN || '' }}
         run: node tools/repo-intelligence-collector.js
       - name: Require a stable main snapshot before publishing the canonical artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
