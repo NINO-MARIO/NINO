@@ -9,7 +9,7 @@
       "rationale": "The House report must verify the Bot snapshot against live Main and its freshness while preserving Unknown, Partial and stale evidence semantics.",
       "reuse_check": "Reuses the existing Realtime Status Bot feed, House Job Summary, updatable House PR comment and built-in Node fetch; introduces no scheduler, producer, credentials or write path.",
       "tests": [
-        "house/repo-intelligence-summary.test.js"
+        "house/test.js"
       ]
     }
   ]
