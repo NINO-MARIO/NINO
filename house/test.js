@@ -52,6 +52,8 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.ok(publisher.includes("if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'"), 'PR entrypoints must refresh on PR events and Doraemon feed completion');
   assert.ok(publisher.includes('pulls?state=open&per_page=100'), 'Doraemon completion must refresh existing open-PR entrypoints');
   assert.ok(publisher.includes('CREATE_MISSING=false'), 'feed refresh must not create duplicate PR comments');
+  assert.ok(publisher.includes('REPORT_PR_LINE'), 'publisher must reject a PR head change after feed reconciliation');
+  assert.ok(publisher.includes('CONFIRM_MAIN_SHA') && publisher.includes('CONFIRM_PR_HEAD_SHA'), 'publisher must recheck Main and PR head immediately before comment mutation');
   assert.ok(publisher.includes('elif [ "$CREATE_MISSING" = true ]; then'), 'only the trusted PR lifecycle event may create a missing first comment');
   assert.ok(!publisher.includes('continue-on-error: true'), 'PR entrypoint write failures must remain visible');
   assert.ok(!publisher.includes('tail -1 || true'), 'comment lookup API failures must not be silently ignored');
