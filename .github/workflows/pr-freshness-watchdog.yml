@@ -12,7 +12,7 @@ permissions:
   pull-requests: read
 concurrency:
   group: pr-freshness-watchdog-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   freshness:
     name: PR base freshness and drift scan
