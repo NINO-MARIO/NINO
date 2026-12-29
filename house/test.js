@@ -63,7 +63,7 @@ check('external infrastructure defaults to repository-only and denies unapproved
   for (const [label, content] of [['AGENTS.md', agents], ['llms.txt', entry], ['operator guide', operator]]) {
     assert.ok(content.includes('EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), label + ' must route agents to the canonical external-infrastructure policy');
   }
-  const linksToBlockedDashboard = content => [...content.matchAll(/\\]\\((https?:\\/\\/[^)\\s]+)/g)].some(match => {
+  const linksToBlockedDashboard = content => [...content.matchAll(/\]\((https?:\/\/[^)\s]+)/g)].some(match => {
     try { return new URL(match[1]).hostname.toLowerCase() === 'nino-repository-intelligence-dashboard.onrender.com'; }
     catch (_) { return false; }
   });
