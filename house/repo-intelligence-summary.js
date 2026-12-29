@@ -50,6 +50,10 @@ function classifySnapshot(data, liveMainSha, nowMs, scanEvidence) {
   if (ageMs > MAX_AGE_MS) return { status: 'STALE', reason: 'Latest successful inspection is older than the five-minute freshness window.', ageMs };
   return { status: 'LIVE', reason: 'Feed Main matches live Main and the latest inspection is within the freshness window.', ageMs, scanAt: new Date(freshnessAt).toISOString() };
 }
+function latestCompletedScan(workflowRuns) {
+  if (!Array.isArray(workflowRuns)) return null;
+  return workflowRuns.find(run => run && run.status === 'completed') || null;
+}
 function validSha(value) {
   return /^[0-9a-f]{40}$/.test(String(value || ''));
 }
@@ -181,7 +185,7 @@ async function main() {
   const mainRef = results[1].status === 'fulfilled' ? results[1].value : null;
   const livePulls = results[2].status === 'fulfilled' ? results[2].value : null;
   const botRuns = results[3].status === 'fulfilled' ? results[3].value : null;
-  const latestScan = botRuns && Array.isArray(botRuns.workflow_runs) ? botRuns.workflow_runs[0] : null;
+  const latestScan = latestCompletedScan(botRuns && botRuns.workflow_runs);
   const liveMainSha = mainRef && mainRef.object && mainRef.object.sha;
   const verdict = classifySnapshot(feed, liveMainSha, Date.now(), latestScan || { status: 'unavailable' });
   if (results[0].status === 'rejected') verdict.reason = 'Live Feed unavailable: ' + clean(results[0].reason && results[0].reason.message);
@@ -195,4 +199,4 @@ async function main() {
 if (require.main === module) main().catch(error => {
   process.stdout.write(formatSummary(null, { status: 'UNKNOWN', reason: clean(error.message) }, null) + '\n');
 });
-module.exports = { classifySnapshot, formatSummary, reconcilePrInventory, MAX_AGE_MS, MAX_FUTURE_SKEW_MS };
+module.exports = { classifySnapshot, formatSummary, latestCompletedScan, reconcilePrInventory, MAX_AGE_MS, MAX_FUTURE_SKEW_MS };
