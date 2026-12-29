@@ -18,6 +18,9 @@ function fixture(overrides) {
   }, overrides || {});
 }
 function check(name, fn) { fn(); console.log('ok   Doraemon House Summary: ' + name); }
+function livePulls(number, headSha) {
+  return [{ number: number || 532, head: { sha: headSha || 'a'.repeat(40) } }];
+}
 
 check('LIVE requires stable internal snapshot, exact live Main SHA, and fresh timestamp', () => {
   const result = classifySnapshot(fixture(), sha, now);
@@ -50,12 +53,12 @@ check('wrong repository identity is UNKNOWN', () => {
 check('missing or malformed PR inventory remains Unknown rather than zero', () => {
   for (const inventory of [{ status: 'Verified' }, { status: 'Verified', data: 'not-an-array' }]) {
     const data = fixture({ pull_requests: inventory });
-    const md = formatSummary(data, classifySnapshot(data, sha, now));
+    const md = formatSummary(data, classifySnapshot(data, sha, now), livePulls(1, sha));
     assert.ok(md.includes('Open PR inventory: Verified · Unknown รายการ'));
   }
 });
 check('House Summary includes PR exact-head failures and preserves Unknown runtime semantics', () => {
-  const md = formatSummary(fixture(), classifySnapshot(fixture(), sha, now));
+  const md = formatSummary(fixture(), classifySnapshot(fixture(), sha, now), livePulls());
   assert.ok(md.includes('โดราเอมอน'));
   assert.ok(md.includes('LIVE'));
   assert.ok(md.includes('exact-head checks: **Failed · failed 4 · incomplete 2**'));
@@ -63,6 +66,28 @@ check('House Summary includes PR exact-head failures and preserves Unknown runti
   assert.ok(md.includes('active count: Unknown (Unknown ไม่ใช่ 0)'));
   assert.ok(md.includes('13/19 domains'));
   assert.ok(md.includes('protection Unknown, not zero'));
+});
+check('PR exact-head checks are current only when the live PR head SHA matches', () => {
+  const data = fixture();
+  const md = formatSummary(data, classifySnapshot(data, sha, now), livePulls());
+  assert.ok(md.includes('Live PR head reconciliation: VERIFIED'));
+  assert.ok(md.includes('head: **CURRENT**'));
+  assert.ok(md.includes('exact-head checks: **Failed · failed 4 · incomplete 2**'));
+});
+check('stale PR head suppresses old exact-head check results', () => {
+  const data = fixture();
+  const md = formatSummary(data, classifySnapshot(data, sha, now), livePulls(532, 'b'.repeat(40)));
+  assert.ok(md.includes('Live PR head reconciliation: OUT OF SYNC'));
+  assert.ok(md.includes('head: **STALE HEAD**'));
+  assert.ok(md.includes('NOT CURRENT — live head verification STALE HEAD'));
+  assert.ok(!md.includes('Failed · failed 4 · incomplete 2'));
+});
+check('unavailable live PR inventory never presents feed checks as current', () => {
+  const data = fixture();
+  const md = formatSummary(data, classifySnapshot(data, sha, now), null);
+  assert.ok(md.includes('Live PR head reconciliation: UNKNOWN'));
+  assert.ok(md.includes('NOT CURRENT — live head verification UNKNOWN'));
+  assert.ok(!md.includes('Failed · failed 4 · incomplete 2'));
 });
 check('missing feed renders an explicit UNKNOWN section', () => {
   const md = formatSummary(null, { status: 'UNKNOWN', reason: 'HTTP 404' });
