@@ -61,10 +61,10 @@ permissions:
   statuses: read
   security-events: read
 
-# A repository status snapshot is replaceable: newer events supersede queued/stale collectors.
+# Serialize feed writes without canceling an active evidence collection. GitHub keeps one running and replaces older pending runs with the newest event.
 concurrency:
   group: nino-live-status-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publish:
