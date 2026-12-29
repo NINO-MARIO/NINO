@@ -91,6 +91,19 @@ jobs:
           node tools/status-change-detector.test.js
           node house/repo-intelligence-summary.test.js
           node house/status-dashboard-viewer.test.js
+      - name: Load the prior event ledger state
+        env:
+          LIVE_STATUS_BRANCH: nino-live-status
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$LIVE_STATUS_BRANCH"
+          previous="$RUNNER_TEMP/previous-repo-intelligence.json"
+          if git cat-file -e "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" 2>/dev/null; then
+            git show "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" > "$previous"
+          else
+            printf '{}\\n' > "$previous"
+          fi
+          echo "Previous event-ledger state loaded."
       - name: Collect current GitHub evidence
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -98,6 +111,7 @@ jobs:
           GITHUB_API_URL: ${{ github.api_url }}
           NINO_AGENT_STATUS_URL: ${{ vars.NINO_AGENT_STATUS_URL }}
           NINO_AGENT_STATUS_TOKEN: ${{ secrets.NINO_AGENT_STATUS_TOKEN }}
+          NINO_PREVIOUS_SNAPSHOT_PATH: ${{ runner.temp }}/previous-repo-intelligence.json
         run: node tools/repo-intelligence-collector.js
       - name: Refuse to publish a stale or unstable Main snapshot
         run: |
