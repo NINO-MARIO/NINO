@@ -2,6 +2,7 @@
 > เว็บแอปผู้ช่วยเขียนโค้ด + โรลเพลย์ (PWA) ซอร์สโค้ดทั้งหมดเป็นไฟล์สแตติก อ่านได้ แก้ไม่ได้ผ่านที่อยู่นี้
 
 ## เริ่มอ่านที่นี่
+- [External Infrastructure Boundary Policy](docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md) — repository-only by default; external provider actions require explicit scoped authorization.
 - [NOW.md — สถานะจริงของโปรเจกต์ (แผนที่ไฟล์ ไฟล์ป้องกัน เครื่องมือ สกิล) สร้างจากโค้ดอัตโนมัติ อ่านก่อน](NOW.md)
 - [AGENTS.md — ข้อตกลงเริ่มงานและความปลอดภัยสำหรับ AI/Agent ทุกตัว](AGENTS.md)
 - [Main-Anchored Checkpoint Synchronization Policy — SHA anchoring, refresh triggers, and freshness gate](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md)
@@ -27,7 +28,6 @@
 - [BUGS-WORMS.md — คำจำกัดความและกฎปิดรายการ](house/BUGS-WORMS.md)
 - [bugs-worms.json — ทะเบียนเครื่องอ่านสำหรับ AI ทุกค่าย](house/bugs-worms.json)
 - [Status Dashboard Viewer — แยกภาพ Preview กับ SVG Source](house/status-dashboard-viewer.html)
-- [NINO Repository Intelligence Dashboard — เปิดหน้า Dashboard ที่เผยแพร่แล้ว](https://nino-repository-intelligence-dashboard.onrender.com/) — snapshot พร้อม SHA และเวลาที่เก็บข้อมูล
 - [SVG Reporting Contract](docs/FLEXIBLE_SVG_STATUS_REPORTING.md)
 
 
