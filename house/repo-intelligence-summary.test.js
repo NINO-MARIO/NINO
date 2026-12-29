@@ -62,4 +62,10 @@ check('missing feed renders an explicit UNKNOWN section', () => {
   assert.ok(md.includes('**สถานะ Feed:** UNKNOWN'));
   assert.ok(md.includes('ไม่มีข้อมูลที่อ่านได้'));
 });
+check('untrusted labels are escaped and non-GitHub URLs are not linked', () => {
+  const data = fixture({ pull_requests: { status: 'Verified', data: [{ number: 1, title: '](https://evil.example)', url: 'https://evil.example/path', head_sha: sha, exact_head_checks: {} }] } });
+  const md = formatSummary(data, classifySnapshot(data, sha, now));
+  assert.ok(md.includes('\\]'));
+  assert.ok(!md.includes('](https://evil.example)'));
+});
 console.log('PASS Doraemon House Summary integration tests');
