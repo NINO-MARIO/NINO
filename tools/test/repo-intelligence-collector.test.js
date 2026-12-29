@@ -1,9 +1,25 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {collect,attempt,collectAgentRuntime}=require('../repo-intelligence-collector');
+const {collect,attempt,collectAgentRuntime,buildEventActivity}=require('../repo-intelligence-collector');
 function response(body,status=200,link=''){return{ok:status>=200&&status<300,status,headers:{get:n=>n.toLowerCase()==='link'?link:null},json:async()=>body};}
 async function main(){
  const repo='NINO-MARIO/NINO',mainSha='a'.repeat(40),headSha='b'.repeat(40),calls=[];
+ const commentEvent=buildEventActivity('issue_comment',{action:'edited',sender:{login:'reviewer'},issue:{id:10,number:4},comment:{id:88,body:'must never be copied into the feed',updated_at:'2026-12-29T03:04:05Z'}});
+ assert.equal(commentEvent.type,'issue_comment');
+ assert.equal(commentEvent.number,4);
+ assert.equal(commentEvent.comment_id,88);
+ assert.equal(commentEvent.revision_at,'2026-12-29T03:04:05Z');
+ assert.equal(Object.prototype.hasOwnProperty.call(commentEvent,'body'),false,'raw comment text must never enter the event ledger');
+ assert.equal(buildEventActivity('schedule',{}),null,'scheduled scans are not repository activity');
+ const checkEvent=buildEventActivity('check_run',{action:'completed',check_run:{id:91,name:'External security scan',status:'completed',conclusion:'success',head_sha:'c'.repeat(40),app:{slug:'external-checker'},completed_at:'2026-12-29T03:05:00Z'}});
+ assert.equal(checkEvent.check_run_id,91);
+ assert.equal(checkEvent.app_slug,'external-checker');
+ assert.equal(checkEvent.conclusion,'success');
+ const pushEvent=buildEventActivity('push',{ref:'refs/heads/feature',before:'d'.repeat(40),after:'e'.repeat(40),sender:{login:'author'}});
+ assert.equal(pushEvent.after,'e'.repeat(40));
+ assert.equal(pushEvent.actor,'author');
+ const protectionEvent=buildEventActivity('branch_protection_rule',{action:'edited',rule:{id:3,name:'main',enforcement:'active',required_status_checks:{strict:true}}});
+ assert.match(protectionEvent.rule_digest,/^[0-9a-f]{64}$/);
  const data={
  '/git/ref/heads/main':{object:{sha:mainSha}},
  '':{full_name:repo,default_branch:'main',visibility:'public',html_url:'https://github.com/'+repo},
@@ -29,6 +45,7 @@ async function main(){
  const fake=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;calls.push(key);return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);};
  const result=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,ledger:{active_bugs:[{}],active_worms:[],resolved_bugs:[],resolved_worms:[]},taskState:'present',buildState:'present'});
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
+ assert.equal(result.snapshot.event_activity,null,'test collection without an event must not invent activity');
  assert.equal(result.snapshot.main_consistency.status,'Verified','main SHA must be re-read after all evidence collection');
  assert.equal(result.snapshot.main_consistency.confirmed_main_sha,mainSha);
  assert.equal(result.snapshot.agent_runtime.status,'Unknown');
