@@ -76,6 +76,9 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   const doraemonWorkflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'realtime-status-bot.yml'), 'utf8');
   assert.ok(!doraemonWorkflow.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to House completion and create a workflow loop');
   assert.ok(doraemonWorkflow.includes('group: nino-live-status-main') && doraemonWorkflow.includes('cancel-in-progress: true'), 'new repository snapshots must supersede stale queued Doraemon runs');
+  assert.ok(doraemonWorkflow.includes('"+refs/heads/$LIVE_STATUS_BRANCH:refs/remotes/origin/$LIVE_STATUS_BRANCH"'), 'feed fetch must update the exact remote-tracking ref used by later git show/checkout');
+  assert.ok(!doraemonWorkflow.includes('git fetch --no-tags origin "$LIVE_STATUS_BRANCH"'), 'feed fetch must not rely on FETCH_HEAD while reading origin/feed-branch');
+
   assert.ok(!doraemonWorkflow.includes('cancel-in-progress: false'), 'Doraemon must not accumulate stale collector runs');
   assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
   assert.ok(!publisher.includes('ref: ${{ github.event.pull_request.head.sha }}'), 'publisher must not check out the PR head');
