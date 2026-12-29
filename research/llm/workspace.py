@@ -213,6 +213,61 @@ def prepare_dialogue(args):
         messages = row.get("messages") if isinstance(row, dict) else None
         if not isinstance(messages, list) or len(messages) < 2 or len(messages) > 32:
             raise ValueError("line %d must contain 2 to 32 messages" % line_no)
+        metadata = row.get("metadata", {})
+        if not isinstance(metadata, dict):
+            raise ValueError("line %d metadata must be an object" % line_no)
+        forbidden_metadata = {"chain_of_thought", "private_cot", "internal_reasoning", "hidden_thoughts"}
+        if forbidden_metadata.intersection(metadata):
+            raise ValueError("line %d must not include private or hidden chain-of-thought fields" % line_no)
+        allowed_metadata = {
+            "source_type", "teacher_provider", "teacher_model", "prompt_template_version",
+            "generated_at", "rubric_version", "validation_status", "validation_method",
+            "trace_kind", "source_reference"
+        }
+        if set(metadata) - allowed_metadata:
+            raise ValueError("line %d contains unsupported provenance metadata fields" % line_no)
+        source_type = metadata.get("source_type", "creator_authored")
+        if source_type not in ("teacher_synthetic", "creator_authored", "licensed_public", "verified_task"):
+            raise ValueError("line %d has an unsupported source_type" % line_no)
+        safe_metadata = {"source_type": source_type}
+        for field in ("teacher_provider", "teacher_model", "prompt_template_version", "rubric_version", "source_reference"):
+            value = metadata.get(field)
+            if value is not None:
+                if not isinstance(value, str) or not value.strip() or len(value) > 200:
+                    raise ValueError("line %d has invalid %s provenance" % (line_no, field))
+                safe_metadata[field] = value.strip()
+        trace_kind = metadata.get("trace_kind", "none")
+        if trace_kind not in ("none", "public_work_trace"):
+            raise ValueError("line %d trace_kind must be none or public_work_trace" % line_no)
+        safe_metadata["trace_kind"] = trace_kind
+        if source_type == "teacher_synthetic":
+            required_teacher_fields = ("teacher_provider", "teacher_model", "prompt_template_version", "generated_at", "rubric_version")
+            if any(not safe_metadata.get(field) for field in required_teacher_fields if field != "generated_at") or not metadata.get("generated_at"):
+                raise ValueError("line %d teacher examples require provider, model, prompt version, generation time, and rubric version" % line_no)
+            generated_at = metadata.get("generated_at")
+            if not isinstance(generated_at, str) or len(generated_at) > 64:
+                raise ValueError("line %d has invalid teacher generation timestamp" % line_no)
+            try:
+                parsed_at = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError("line %d has invalid teacher generation timestamp" % line_no) from exc
+            if parsed_at.tzinfo is None:
+                raise ValueError("line %d teacher generation timestamp must include a timezone" % line_no)
+            if metadata.get("validation_status") != "approved":
+                raise ValueError("line %d teacher examples must be independently approved before training" % line_no)
+            validation_method = metadata.get("validation_method")
+            if validation_method not in ("human_review", "deterministic_check", "independent_model_review"):
+                raise ValueError("line %d teacher examples require an approved validation method" % line_no)
+            safe_metadata.update({
+                "generated_at": parsed_at.isoformat(),
+                "validation_status": "approved",
+                "validation_method": validation_method
+            })
+        elif metadata.get("validation_status") or metadata.get("validation_method"):
+            if metadata.get("validation_status") != "approved" or metadata.get("validation_method") not in ("human_review", "deterministic_check", "independent_model_review"):
+                raise ValueError("line %d supplied validation metadata is not approved" % line_no)
+            safe_metadata["validation_status"] = "approved"
+            safe_metadata["validation_method"] = metadata["validation_method"]
         normalized = []
         expected_role = "user"
         for index, message in enumerate(messages):
@@ -235,7 +290,7 @@ def prepare_dialogue(args):
         key = digest(canonical.encode("utf-8"))
         if key not in seen:
             seen.add(key)
-            rows.append((key, canonical))
+            rows.append((key, canonical, safe_metadata))
     if len(rows) < 10:
         raise ValueError("at least 10 unique dialogue examples are required for train/validation/test splits")
     rows.sort(key=lambda item: item[0])
@@ -254,7 +309,7 @@ def prepare_dialogue(args):
     target.mkdir(parents=True, exist_ok=False)
     files = {}
     for split_name, split_rows in splits.items():
-        payload = "".join(row + "\n" for _, row in split_rows).encode("utf-8")
+        payload = "".join(row + "\n" for _, row, _ in split_rows).encode("utf-8")
         (target / (split_name + ".jsonl")).write_bytes(payload)
         files[split_name] = {"file": split_name + ".jsonl", "sha256": digest(payload), "examples": len(split_rows)}
     manifest = {
@@ -267,6 +322,14 @@ def prepare_dialogue(args):
         "source_filename_recorded": False,
         "source_sha256": digest(source_text.encode("utf-8")),
         "unique_examples": len(rows),
+        "source_types": {
+            source_type: sum(1 for _, _, meta in rows if meta.get("source_type") == source_type)
+            for source_type in ("teacher_synthetic", "creator_authored", "licensed_public", "verified_task")
+        },
+        "example_provenance": [
+            {"example_sha256": key, **metadata}
+            for key, _, metadata in rows
+        ],
         "splits": files,
         "split_method": "deterministic SHA-256 order; 80/10/10",
         "private_data_policy": "local-only; private memory, chat transcripts, credentials, device identifiers, and personal files are excluded",
