@@ -35,7 +35,7 @@ class WorkspaceTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "short.txt"
             source.write_text("tiny", encoding="utf-8")
-            args = type("Args", (), {"name": "dataset-v1", "input": str(source), "root": str(root / "out")})()
+            args = type("Args", (), {"name": "dataset-v1", "input": str(source), "root": str(root / "out"), "license": "creator-owned", "provenance": "Test fixture"})()
             with self.assertRaises(ValueError):
                 WORKSPACE.prepare(args)
             source.write_bytes(b"\xff")
