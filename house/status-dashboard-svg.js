@@ -1,5 +1,5 @@
 'use strict';
-(function attach(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.NINOStatusDashboard=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
+(function attach(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.NINOStatusDashboard=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 const visual=root&&root.NINOSvgVisualization||(typeof require==='function'?require('./svg-visualization.js'):null);
 const ALLOWED_STATUS=new Set(['verified','passed','failed','blocked','running','unknown','proposed']),MAX_ITEMS=24,MAX_TEXT=240;
 function isObject(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
