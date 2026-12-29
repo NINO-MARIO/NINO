@@ -17,6 +17,7 @@ const miniAgent = require('./mini-agent-protocol.js');
 const agentResources = require('./agent-resource-model.js');
 require('./status-dashboard-svg.test.js');
 require('./status-dashboard-viewer.test.js');
+require('../tools/status-change-detector.test.js');
 
 let passed = 0;
 function check(name, fn) {
