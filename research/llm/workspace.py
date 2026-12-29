@@ -316,6 +316,11 @@ def prepare_dialogue(args):
         payload = "".join(row + "\n" for _, row, _ in split_rows).encode("utf-8")
         (target / (split_name + ".jsonl")).write_bytes(payload)
         files[split_name] = {"file": split_name + ".jsonl", "sha256": digest(payload), "examples": len(split_rows)}
+    provenance_payload = "".join(
+        json.dumps({"example_sha256": key, **metadata}, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+        for key, _, metadata in rows
+    ).encode("utf-8")
+    (target / "provenance.jsonl").write_bytes(provenance_payload)
     manifest = {
         "schema": "nino-mim-dialogue-dataset-v1",
         "dataset_id": name,
@@ -334,10 +339,11 @@ def prepare_dialogue(args):
             )
             for source_type in ("teacher_synthetic", "creator_authored", "licensed_public", "verified_task")
         },
-        "example_provenance": [
-            {"example_sha256": key, **metadata}
-            for key, _, metadata in rows
-        ],
+        "provenance": {
+            "file": "provenance.jsonl",
+            "sha256": digest(provenance_payload),
+            "records": len(rows)
+        },
         "splits": files,
         "split_method": "deterministic SHA-256 order; 80/10/10",
         "private_data_policy": "local-only; private memory, chat transcripts, credentials, device identifiers, and personal files are excluded",
