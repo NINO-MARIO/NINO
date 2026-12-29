@@ -29,6 +29,8 @@ Teacher data must be generated through a permitted product/API route and comply 
 
 Teacher outputs are **proposals**. Validate factual claims with authoritative sources or deterministic tools where possible. Use independent graders, rule-based validators, test execution, or a second model for high-impact labels. Keep uncertain examples out of gold data. Deduplicate, normalize, balance, and inspect distributions; measure contamination and benchmark leakage. Preserve teacher identity/version, prompt-template version, generation settings, timestamp, source/license, validation outcome, and hashes without storing secrets or unnecessary personal data.
 
+The training workspace enforces this provenance at row level. Every dialogue example must declare `metadata.source_type` as `teacher_synthetic`, `creator_authored`, `licensed_public`, or `verified_task`. Teacher examples additionally require provider/model identity, prompt-template version, timezone-aware generation time, rubric version, `validation_status: approved`, and a validation method (`human_review`, `deterministic_check`, or `independent_model_review`). Unreviewed teacher rows and fields claiming private/hidden chain-of-thought are rejected before splitting. Deduplication preserves the provenance of every duplicate source in the manifest.
+
 Use a mixture of teacher-generated, creator-authored, licensed public, and verified task data where available. Avoid overfitting to one teacher's voice, habits, errors, refusal style, or blind spots. Include counterexamples and diverse valid answers. Never train MiM to claim it is GPT, Claude, or another teacher.
 
 ## 3. Anthropic-inspired constitution and judgment training
