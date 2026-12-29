@@ -133,7 +133,7 @@ jobs:
             exit 1
           fi
           LIVE_PR_HEAD_SHA=""
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "${{ github.event_name }}" = "pull_request_target" ]; then
             LIVE_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')"
             if [ -z "$LIVE_PR_HEAD_SHA" ] || [ "$LIVE_PR_HEAD_SHA" != "$PR_HEAD_SHA" ]; then
               echo "PR head moved during House report collection; refusing to publish a stale entrypoint."
