@@ -21,6 +21,15 @@ python3 research/llm/workspace.py train --dataset char-research-v1 --run-id char
 
 Prepare UTF-8 JSONL with one object per conversation, shaped as `{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}`. An optional initial `system` message is supported. Keep examples licensed and non-private; never use MiM memory, personal chat history, credentials, device identifiers, or personal files.
 
+For GPT/other teacher-generated examples, include a `metadata` object on each row. The workspace requires teacher identity, prompt-template version, timezone-aware generation timestamp, rubric version, and an explicit `approved` validation status with a human, deterministic, or independent-model review method. Unreviewed teacher outputs are refused. Provenance is retained in the dataset manifest by example hash, including duplicate-source provenance, while training split files contain only the message payloads. Do not put private chain-of-thought or hidden-reasoning fields in datasets; only `trace_kind: "public_work_trace"` is allowed for an explainable, user-visible work trace.
+
+Example teacher row:
+```json
+{"messages":[{"role":"user","content":"Explain the difference between a list and a tuple."},{"role":"assistant","content":"A list is mutable; a tuple is immutable. Choose based on whether the collection needs to change."}],"metadata":{"source_type":"teacher_synthetic","teacher_provider":"OpenAI","teacher_model":"GPT-6","prompt_template_version":"mim-teacher-v1","generated_at":"2026-12-30T00:00:00Z","rubric_version":"mim-constitution-v1","validation_status":"approved","validation_method":"human_review","trace_kind":"public_work_trace"}}
+```
+
+The training policy and teacher/streaming boundaries are defined in `mim/MIM_TRAINING_POLICY.md`.
+
 ```sh
 python3 research/llm/workspace.py prepare-dialogue --input /path/to/approved-dialogues.jsonl --name mim-thai-dialogue-v1 --license creator-owned --provenance 'Creator-authored synthetic examples' --exclude-private-data
 python3 research/llm/workspace.py train-dialogue --dataset mim-thai-dialogue-v1 --run-id mim-sft-001 --model google/gemma-3-270m-it --revision <40-character-Hugging-Face-commit-SHA>
