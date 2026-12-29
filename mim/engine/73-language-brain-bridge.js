@@ -118,7 +118,11 @@
         maxPrompt: 4200,
         maxTokens: 256,
         temperature: 0.65,
-        signal: controller.signal
+        signal: controller.signal,
+        onStreamEvent: event => {
+          if (node._mimLanguageTurn !== turn || controller.signal.aborted || !event) return;
+          node.send('chat.llm.stream', event);
+        }
       });
     }).then(answer => {
       if (node._mimLanguageTurn !== turn || controller.signal.aborted || !answer) return undefined;
