@@ -68,7 +68,7 @@ Do not replace Rust with Blood, do not treat Blood as a conversational brain, an
 
 ## 6. Separate training, inference, and private memory
 
-The binding teacher, distillation, constitution-inspired judgment, real reasoning-trace, and streaming requirements are defined in [`mim/MIM_TRAINING_POLICY.md`](MIM_TRAINING_POLICY.md). That policy governs synthetic-data quality, authorized teacher use, process supervision, evaluation, and the distinction between visible work traces and private chain-of-thought.
+The binding teacher, distillation, constitution-inspired judgment, real reasoning-trace, and streaming requirements are defined in [`mim/MIM_TRAINING_POLICY.md`](MIM_TRAINING_POLICY.md). That policy governs synthetic-data quality, authorized teacher use, process supervision, evaluation, and the distinction between visible work traces and private chain-of-thought. The original MiM values and hard constraints are in [`mim/MIM_CONSTITUTION.md`](MIM_CONSTITUTION.md), and the reusable GPT teacher dataset prompt is in [`research/llm/TEACHER_PROMPT_V1.md`](../research/llm/TEACHER_PROMPT_V1.md).
 
 
 ### Training plane
