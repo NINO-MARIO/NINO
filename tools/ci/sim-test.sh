@@ -27,7 +27,9 @@ if [ -z "$APK" ]; then echo "ไม่พบ APK ของ sim"; exit 1; fi
 echo "APK: $APK"
 
 adb logcat -c
-adb install -r "$APK" > "$OUT/install.txt" 2>&1
+# The sim APK embeds the web bundle; allow a bounded 120s install window on slow TCG emulators.
+# Keep the longer timeout scoped to install; all other ADB commands retain the guard default.
+NINO_ADB_COMMAND_TIMEOUT=120 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 check "ติดตั้ง $PKG สำเร็จ" $?
 
 # Flux-Sim home: ตรวจว่าหน้า launcher ใหม่แสดงข้อมูลจำลองครบและเปิด NINO ได้จริง
