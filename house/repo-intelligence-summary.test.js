@@ -89,6 +89,12 @@ check('unavailable live PR inventory never presents feed checks as current', () 
   assert.ok(md.includes('NOT CURRENT — live head verification UNKNOWN'));
   assert.ok(!md.includes('Failed · failed 4 · incomplete 2'));
 });
+check('live PR verification failure is reported explicitly', () => {
+  const data = fixture();
+  const md = formatSummary(data, classifySnapshot(data, sha, now), null, 'HTTP 403');
+  assert.ok(md.includes('Live PR head reconciliation: UNKNOWN — Live PR head verification unavailable: HTTP 403'));
+});
+
 check('missing feed renders an explicit UNKNOWN section', () => {
   const md = formatSummary(null, { status: 'UNKNOWN', reason: 'HTTP 404' });
   assert.ok(md.includes('**สถานะ Feed:** UNKNOWN'));
