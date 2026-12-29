@@ -22,7 +22,7 @@ async function main(){
  ['/commits/'+mainSha+'/status']:{statuses:[{context:'ci',state:'success'}]},
  ['/commits/'+mainSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'success'}]},
  ['/compare/'+mainSha+'...'+headSha]:{status:'ahead',ahead_by:1,behind_by:0,merge_base_commit:{sha:mainSha}},
- ['/commits/'+headSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'success'},{name:'superseded attempt',status:'completed',conclusion:'cancelled'}]},
+ ['/commits/'+headSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'failure',created_at:'2026-12-29T00:00:00Z'},{name:'CI',status:'in_progress',conclusion:null,created_at:'2026-12-29T01:00:00Z'},{name:'superseded attempt',status:'completed',conclusion:'cancelled',created_at:'2026-12-29T00:30:00Z'}]},
  ['/commits/'+headSha+'/status']:{statuses:[]},
  '/pulls/3/reviews?per_page=100':[{user:{login:'reviewer'},state:'APPROVED',submitted_at:'2026-12-29T00:00:00Z'}]
  };
@@ -32,9 +32,10 @@ async function main(){
  assert.equal(result.snapshot.pull_requests.data[0].head_sha,headSha);
  assert.equal(result.snapshot.pull_requests.data[0].base_sha,mainSha,'default-branch PR ancestry must use the freshly observed main SHA, not stale PR metadata');
  assert.ok(result.markdown.includes('PR \\| sample \\\\ injection'),'Markdown fields must escape pipes and backslashes');
- assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.status,'Partial','cancelled attempts are incomplete, not actual failures');
+ assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.status,'In progress','a newer in-progress attempt supersedes an older failure');
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.failed,0);
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.incomplete,1);
+ assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.check_runs.length,2,'only the latest run per check name/app is reported');
  assert.equal(result.snapshot.pull_requests.data[0].ancestry.behind_by,0);
  assert.equal(result.snapshot.issues.data.items.length,1,'PRs must not be counted as Issues');
  assert.equal(result.snapshot.local_ledgers.bugs_worms.active_count,1);
