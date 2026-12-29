@@ -21,7 +21,7 @@
   // ขนาดเป็นค่าประมาณจากหน้าไฟล์ของ Hugging Face (ไม่ใช่จำนวนไบต์แน่นอน)
   var MODELS = [
     {
-      id: 'gemma3_270m_iq3xxs', name: 'Gemma 3 270M IT QAT (IQ3_XXS)',
+      id: 'gemma3_270m', name: 'Gemma 3 270M IT QAT (IQ3_XXS)',
       repo: 'unsloth/gemma-3-270m-it-qat-GGUF', file: 'gemma-3-270m-it-qat-UD-IQ3_XXS.gguf',
       revision: '2381883e0c83694f8c61ade1c15072854e40208b',
       sha256: '6e27702216951e83da3b93a795f2ba5bb15b7dda0adb40980b7218a788a360ee',
