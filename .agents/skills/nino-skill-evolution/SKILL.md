@@ -17,3 +17,7 @@ After meaningful work, review whether the task produced a reusable lesson.
 8. Record provenance, limitations, test results, and rollback notes.
 
 The NINO-native source of truth and full promotion protocol are in `skills/library/keep/skill-evolution/`.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](../../../docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](../../../docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](../../../skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.

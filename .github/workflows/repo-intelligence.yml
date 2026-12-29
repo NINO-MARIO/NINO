@@ -1,0 +1,76 @@
+name: NINO Repository Intelligence
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+  checks: read
+  statuses: read
+  security-events: read
+
+concurrency:
+  group: repo-intelligence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  collect:
+    name: Collect evidence and publish repository status
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # Optional, repository-scoped read-only GitHub App token.
+      # Until the App ID variable is configured, the collector safely falls
+      # back to the workflow's read-only GITHUB_TOKEN.
+      - name: Create repository intelligence GitHub App token
+        id: repository-intelligence-token
+        if: vars.NINO_REPO_INTELLIGENCE_APP_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.NINO_REPO_INTELLIGENCE_APP_ID }}
+          private-key: ${{ secrets.NINO_REPO_INTELLIGENCE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: NINO
+          permission-actions: read
+          permission-administration: read
+          permission-checks: read
+          permission-contents: read
+          permission-issues: read
+          permission-pull-requests: read
+          permission-secret-scanning-alerts: read
+          permission-security-events: read
+          permission-statuses: read
+          permission-vulnerability-alerts: read
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Validate collector regression tests
+        run: node tools/test/repo-intelligence-collector.test.js
+      - name: Collect live GitHub evidence
+        env:
+          GITHUB_TOKEN: ${{ steps.repository-intelligence-token.outputs.token || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node tools/repo-intelligence-collector.js
+      - name: Upload immutable status snapshot
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
+        with:
+          name: nino-repository-intelligence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            repo-intelligence.json
+            repo-intelligence.md
+          if-no-files-found: error
+          retention-days: 14

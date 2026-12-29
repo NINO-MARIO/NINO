@@ -184,3 +184,6 @@ fs.rmSync(trustedRoot,{recursive:true,force:true});
 fs.rmSync(root,{recursive:true,force:true});
 console.log('script-filter tests passed');
 require('./test/registry-shards.test.js');
+
+const repoIntelligenceTest=spawnSync(process.execPath,[path.join(__dirname,'test/repo-intelligence-collector.test.js')],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
+assert.strictEqual(repoIntelligenceTest.status,0,'repository intelligence collector regression tests must pass through the trusted Script Filter test entrypoint: '+(repoIntelligenceTest.stderr||repoIntelligenceTest.stdout||''));

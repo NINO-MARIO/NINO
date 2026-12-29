@@ -1,6 +1,6 @@
 # GIDEON Visual Situational Intelligence (GVSI)
 
-GVSI is the shared, provider-neutral protocol behind the natural-language trigger **"สเตตัส"**. It converts live observations into a compact, verifiable SVG dashboard. It is not a persona-specific feature and does not imply identical tools across AI providers.
+GVSI is the shared, provider-neutral protocol behind the two equivalent Thai natural-language triggers **"รายงานความคืบหน้า"** and **"สเตตัส"**. Either phrase invokes the same read-only status inspection; neither phrase is a request to implement work. It converts live observations into a compact, verifiable SVG dashboard. It is not a persona-specific feature and does not imply identical tools across AI providers.
 
 ## Shared workspace layout
 
@@ -96,3 +96,7 @@ The engine enforces source-to-observation references, evidence IDs on non-Unknow
 ## Checkpoint synchronization
 
 For NINO repository reports, apply [Main-Anchored Checkpoint Synchronization Policy](MAIN_ANCHORED_CHECKPOINT_POLICY.md). The current `main` SHA and complete open-PR inventory must be fetched live at capture time. State-file SHAs are dated observations, not live selectors. Record `snapshot_main_sha` and UTC `observed_at`; re-fetch volatile refs before final display. If main moves during collection, rebuild or mark the snapshot stale/partial. Never conflate application source SHA, docs-only checkpoint commits, or build/release source revisions.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](../skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.

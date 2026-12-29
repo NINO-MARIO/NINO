@@ -916,3 +916,7 @@
 - จาก job log: CODEMAP ตรงกับโค้ดจริง; Static Gate ผ่าน 1,160 checks; Web unit tests 158 passed / 0 failed; Shell safety 24 passed / 0 failed; GitHub read-only Browser integration 64 passed / 0 failed.
 - Android Flux-Sim run #169 (run id `50444536661`) สำเร็จ: สร้าง sim APK และ release-debug, Emulator API 34 x86_64 boot ได้, ติดตั้ง/เปิด NINO และ smoke-test จบโดยผล `pass: true`.
 - ขอบเขตผลทดสอบ: Browser integration ใช้ mock GitHub/Gemini; Emulator smoke test ยืนยันการ build/เปิดแอปและ WebView เท่านั้น ไม่ได้ยืนยันการใช้ GitHub Token จริง, Gemini API จริง, อุปกรณ์ Android จริง หรือ signed release APK. ข้อจำกัดเหล่านี้ยังคงอยู่.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.

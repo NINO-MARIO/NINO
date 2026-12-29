@@ -21,7 +21,7 @@
 
 ## Universal status trigger
 
-When the user says **"สเตตัส"** or requests a current status dashboard, every agent MUST read and follow [GIDEON Visual Situational Intelligence](skills/system/repo-self/visual-situational-intelligence/Skill.md) and [its protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md). This shared trigger is evidence-first, read-only, SVG/XML-code based, and uses the exact `status-session/` workspace defined in `AGENTS.md`. It does not grant tools or permissions.
+When the user says **"รายงานความคืบหน้า"** or **"สเตตัส"** (equivalent aliases for the same command), or requests a current status dashboard, every agent MUST read and follow [GIDEON Visual Situational Intelligence](skills/system/repo-self/visual-situational-intelligence/Skill.md) and [its protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md). This shared trigger is evidence-first, read-only, SVG/XML-code based, and uses the exact `status-session/` workspace defined in `AGENTS.md`. It does not grant tools or permissions.
 
 ## Main skill families
 
@@ -72,3 +72,7 @@ The full skill catalog and generated inventory remain in NOW.md and skills/manif
 
 ## Autonomous command authority and recovery
 For autonomous PR consolidation, base migration, conflict routing, idempotent recovery, or post-action reconciliation, compose `github-commander` and `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`. Keep policy resolution, mutation adapters, durable ledger and post-action verification separate. Never claim a durable or live execution capability when its required adapter is unavailable.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.

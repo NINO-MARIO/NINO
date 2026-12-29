@@ -158,3 +158,7 @@ A candidate worktree is an isolated working directory, not an OS sandbox. The ho
 ## GitHub Actions environment discipline
 
 Before adding CI dependencies or changing a runner, follow [NINO Extended CI Toolchain](CI_EXTENDED_TOOLCHAIN.md) and section 12 of the [ChatGPT Structural Operator Contract](CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md). Classify every dependency as runner-preinstalled, workflow-installed, or a separate service container; inspect the exact runner image manifest; prefer conditional installation; record cost/permissions; and keep all changes on the existing owned PR branch. Never write directly to `main`.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](../skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.

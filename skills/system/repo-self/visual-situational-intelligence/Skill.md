@@ -5,7 +5,7 @@ Provider-neutral, evidence-first status inspection and XML/SVG situational dashb
 
 ## Trigger and precedence
 
-Activate this protocol when the user says **"สเตตัส"**, **"status"**, **"status dashboard"**, or clearly requests a current situation report.
+Activate this protocol when the user says **"รายงานความคืบหน้า"**, **"สเตตัส"**, **"status"**, **"progress report"**, **"status dashboard"**, or clearly requests a current situation report.
 
 - Treat the trigger as a read-only inspection and visualization request.
 - Do not create Issues, PRs, branches, commits, or task cards merely to report status.
@@ -99,3 +99,37 @@ A subsequent status may compare with a previous snapshot only if that snapshot i
 ## Checkpoint synchronization for repository status
 
 For NINO, use [the Main-Anchored Checkpoint Synchronization Policy](../../../../docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md). Fetch live main and the complete open-PR inventory at report time; record the full `snapshot_main_sha` and UTC `observed_at`; re-fetch volatile sources before display. A checkpoint SHA is historical evidence, never a base selector. If main moves during capture, rebuild the snapshot or mark it stale/partial. Keep application source, docs-only checkpoint commits, and build artifact source revisions distinct.
+
+## NINO Repository Intelligence integration
+
+When the inspected workspace is NINO, use the repository-native Repository Intelligence collector as an additional evidence source:
+
+- Workflow: .github/workflows/repo-intelligence.yml (NINO Repository Intelligence).
+- Collector: tools/repo-intelligence-collector.js.
+- Output: repo-intelligence.json and repo-intelligence.md, published to the Actions Step Summary and a run artifact.
+- Trigger cadence: main push, pull-request updates, manual dispatch, and a six-hour schedule. Scheduled execution is best-effort; never promise an exact run time.
+
+Before using a saved Actions artifact as current:
+1. Fetch live refs/heads/main and record its full SHA and observation time.
+2. Fetch the latest successful Repository Intelligence workflow run and its artifact metadata.
+3. Verify the artifact snapshot's snapshot_main_sha equals the current live main SHA, its observed_at is within the freshness window, and the workflow run belongs to the intended repository and branch/event.
+4. Re-fetch every material open PR's current base/head SHA and exact-head checks. An artifact is a snapshot, not a replacement for volatile live checks.
+5. If any condition fails, mark the artifact Stale or Partial and collect fresh evidence when tools permit. Never silently mix revisions.
+
+The collector covers repository metadata, branches, open PRs, open Issues (excluding PRs), PR ancestry, exact-head check-runs and commit statuses, review submissions, workflow definitions/runs/jobs, artifacts, releases, rulesets, main branch protection, main checks, security-alert endpoints, and the Bugs & Worms ledger. It also records TASK_STATE.md / BUILD_STATE.md presence and bounded checkpoint previews.
+
+Respect its coverage semantics:
+- Verified means the source was read successfully.
+- Partial means the source was capped or only partly available.
+- Unknown means permission, feature, or runtime evidence is unavailable; it is never zero or success.
+- Failed means an actual collection operation failed.
+- Stale means a previously observed source is outside its freshness window.
+
+Do not infer that an APK is production-ready from an artifact listing. Require the matching source SHA, successful build/signing evidence, artifact digest/provenance, release identity, and the applicable emulator or physical-device validation separately.
+
+The workflow token is read-only. The status trigger remains read-only: do not create Issues, PRs, comments, branches, commits, releases, deployments, or settings changes merely to produce a report. Agent runtime remains Unknown until authenticated per-instance heartbeats prove identity, capabilities, authorization, and last-seen time.
+
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](../../../../docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](../../../../docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
