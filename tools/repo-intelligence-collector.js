@@ -31,8 +31,11 @@ async function collect(o={}){
  ];
  const results=await Promise.all(urls.map((u,i)=>attempt(()=>i===0||i===1||i===2||i===3||i===4||i===5||i===6||i===7||i===8||i===9||i===10?c.pages(u,i>=4&&i<=6?3:MAX):c.get(u))));
  const d={};keys.forEach((k,i)=>d[k]=results[i]);
- if(d.issues.status==='Verified')d.issues=status('Verified',{...d.issues.data,items:d.issues.data.items.filter(x=>!x.pull_request)},d.issues.data.complete?null:'Issue inventory capped.');
- if(d.pulls.status==='Verified'){
+ for(const k of ['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning']) {
+  if(d[k].status==='Verified'&&d[k].data&&!d[k].data.complete)d[k]=status('Partial',d[k].data,'Inventory exceeded the configured pagination cap.');
+ }
+ if(d.issues.status==='Verified'||d.issues.status==='Partial')d.issues=status(d.issues.data.complete?'Verified':'Partial',{...d.issues.data,items:d.issues.data.items.filter(x=>!x.pull_request)},d.issues.data.complete?null:'Issue inventory capped.');
+ if(d.pulls.status==='Verified'||d.pulls.status==='Partial'){
   const prs=d.pulls.data.items.slice(0,50);
   const enriched=await Promise.all(prs.map(async p=>{
    const h=p.head&&p.head.sha;if(!h)return{number:p.number,title:p.title,head_sha:null,exact_head_checks:{status:'Unknown',total:0},ancestry:{status:'Unknown'},reviews:{total:0}};
@@ -43,6 +46,7 @@ async function collect(o={}){
     attempt(()=>c.pages(root+'/pulls/'+p.number+'/reviews?per_page='+PAGE))
    ]);
    const cr=checks.data&&checks.data.check_runs||[],ss=commitStatus.data&&commitStatus.data.statuses||[];
+   const checkCoverage=checks.status==='Verified'&&commitStatus.status==='Verified'?'Verified':'Partial';
    const states=cr.map(x=>x.conclusion||x.status).concat(ss.map(x=>x.state));
    const fail=states.some(x=>['failure','error','timed_out','cancelled','action_required'].includes(String(x).toLowerCase()));
    const pending=states.some(x=>['queued','in_progress','pending','waiting'].includes(String(x).toLowerCase()));
@@ -50,11 +54,20 @@ async function collect(o={}){
    for(const x of rv)if(x.user&&x.user.login&&(!latest[x.user.login]||String(x.submitted_at)>String(latest[x.user.login].submitted_at)))latest[x.user.login]=x;
    return{number:p.number,title:p.title,url:p.html_url,state:p.state,draft:p.draft,base:p.base.ref,base_sha:p.base.sha,head:p.head.ref,head_sha:h,updated_at:p.updated_at,mergeable:p.mergeable,mergeable_state:p.mergeable_state,
     ancestry:cmp.data?{status:cmp.data.status,ahead_by:cmp.data.ahead_by,behind_by:cmp.data.behind_by,merge_base_sha:cmp.data.merge_base_commit&&cmp.data.merge_base_commit.sha}:{status:'Unknown',detail:cmp.detail},
-    exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':states.length?'Observed':'Unknown',total:states.length,failed:states.filter(x=>['failure','error','timed_out','cancelled','action_required'].includes(String(x).toLowerCase())).length,check_runs:cr,statuses:ss},
-    reviews:{total:rv.length,latest_by_reviewer:Object.values(latest).map(x=>({reviewer:x.user.login,state:x.state,submitted_at:x.submitted_at})),approved:Object.values(latest).some(x=>x.state==='APPROVED'),changes_requested:Object.values(latest).some(x=>x.state==='CHANGES_REQUESTED')}};
+    exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':checkCoverage==='Partial'?'Partial':states.length?'Observed':'Unknown',coverage:checkCoverage,total:states.length,failed:states.filter(x=>['failure','error','timed_out','cancelled','action_required'].includes(String(x).toLowerCase())).length,check_runs:cr,statuses:ss},
+    reviews:{status:reviews.status,total:reviews.status==='Verified'?rv.length:null,latest_by_reviewer:Object.values(latest).map(x=>({reviewer:x.user.login,state:x.state,submitted_at:x.submitted_at})),approved:Object.values(latest).some(x=>x.state==='APPROVED'),changes_requested:Object.values(latest).some(x=>x.state==='CHANGES_REQUESTED')}};
   }));
-  d.pulls=status('Verified',enriched,d.pulls.data.complete?null:'PR inventory capped.');
+  d.pulls=status(d.pulls.data.complete?'Verified':'Partial',enriched,d.pulls.data.complete?null:'PR inventory capped.');
   if(prs.length>50)limitations.push('Only first 50 open PRs have per-PR ancestry and exact-head check enrichment.');
+ }
+ if(d.runs.status==='Verified'||d.runs.status==='Partial') {
+  const raw=d.runs.data.items;
+  const latest=raw.slice(0,20);
+  const withJobs=await Promise.all(latest.map(async run=>{
+   const jobs=await attempt(()=>c.pages(root+'/actions/runs/'+run.id+'/jobs?per_page='+PAGE,3));
+   return {id:run.id,name:run.name,workflow_id:run.workflow_id,head_branch:run.head_branch,head_sha:run.head_sha,event:run.event,status:run.status,conclusion:run.conclusion,created_at:run.created_at,updated_at:run.updated_at,html_url:run.html_url,run_attempt:run.run_attempt,actor:run.actor&&run.actor.login||null,jobs:{status:jobs.status,total:jobs.data?jobs.data.items.length:null,items:jobs.data?jobs.data.items.map(j=>({id:j.id,name:j.name,status:j.status,conclusion:j.conclusion,started_at:j.started_at,completed_at:j.completed_at,html_url:j.html_url})):[]}};
+  }));
+  d.runs=status(d.runs.status,{...d.runs.data,items:withJobs,observed_total:d.runs.data.items.length,detail_limit:20},d.runs.detail);
  }
  const ledger=o.ledger||null,bugs=ledger?{active_count:(ledger.active_bugs||[]).length+(ledger.active_worms||[]).length,resolved_count:(ledger.resolved_bugs||[]).length+(ledger.resolved_worms||[]).length,updated_on:ledger.updated_on||null}:null;
  for(const k of ['rulesets','protection','code_scanning','dependabot','secret_scanning'])if(d[k].status!=='Verified')limitations.push(k+' is inaccessible or unavailable; count/state is Unknown, not zero.');
