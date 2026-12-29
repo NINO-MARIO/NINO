@@ -378,7 +378,7 @@
   "mim/engine/72-workspace.js": "Local-first MiM Workspace store: bounded project namespaces, revisioned snapshots, optimistic concurrency and atomic single-record persistence; isolated from legacy personal memory",
   "mim/engine/73-atomic.js": "Staged MiM Atomic transaction coordinator over one Workspace record: preview, commit, abort, idempotency and stale-revision rejection; no external side effects",
   "mim/engine/74-experimental-body.js": "Bounded, inert, memory-only Experimental Body lifecycle registry; sensitive by default, no localStorage, candidate execution, network, or MiM personal-memory access.",
-  "mim/engine/74-specialist-chat-bridge.js": "Routes Math and evidence-bounded YES/NO through specialists, then sends ordinary MiM conversation to the verified local Language Brain with consent, cancellation, and stale-turn guards.",
+  "mim/engine/74-specialist-chat-bridge.js": "Adapter that connects local specialist dispatch to the existing ChatNode live-chat path and renders only validated results through chat.out.",
   "mim/mixlm-infer.js": "ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python",
   "mim/neuropil-map.html": "หน้าแผนที่ neuropil สมองแมลงวัน (อ่านอย่างเดียว) ออกแบบสำหรับมือถือ 390 px ค้นหาและดูค่า pre/post",
   "mim/ngramlm-infer.js": "โมเดลนับจำนวนใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น",
@@ -751,5 +751,6 @@
   "mim/LLM_FIRST_ARCHITECTURE_TH.md": "MiM LLM-first architecture and additive model-training/inference delivery contract; preserves legacy knowledge and specialist systems while defining the user-created offline conversational LLM as the primary Language Brain.",
   "research/llm/workspace.py": "Local reproducible MiM NumPy language-model training workspace; freezes immutable corpus versions, verifies checksums, records runs, and resumes only matching checkpoints; artifacts remain outside the repository.",
   "research/llm/test_workspace.py": "Contract tests for MiM training workspace dataset immutability, UTF-8 validation, checksum enforcement, and truthful run-state recording.",
-  "tools/script-admission.d/mim-training-workspace.json": "Trusted-main script admission shard for MiM local research training workspace and its focused integrity tests."
+  "tools/script-admission.d/mim-training-workspace.json": "Trusted-main script admission shard for MiM local research training workspace and its focused integrity tests.",
+  "mim/engine/73-language-brain-bridge.js": "Primary ordinary-chat adapter that provisions and verifies the compact local GGUF model, then generates MiM responses with consent, bounded context, cancellation, and stale-turn protection."
 }
