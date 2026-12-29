@@ -26,13 +26,23 @@ python3 research/llm/workspace.py prepare-dialogue --input /path/to/approved-dia
 python3 research/llm/workspace.py train-dialogue --dataset mim-thai-dialogue-v1 --run-id mim-sft-001 --model google/gemma-3-270m-it --revision <40-character-Hugging-Face-commit-SHA>
 ```
 
-The dialogue path validates roles and sizes, deduplicates examples, deterministically creates train/validation/test splits, hashes each split, and refuses altered data. Training uses the base tokenizer's chat template, masks user/system tokens so loss is applied only to assistant responses, and uses LoRA adapters rather than updating all base weights. Validation selects the best checkpoint; a separate held-out test split is evaluated only after training. The model revision must be a full immutable commit SHA. Gemma access is subject to Google's model terms and Hugging Face access requirements.
+The dialogue path validates roles and sizes, deduplicates examples, deterministically creates train/validation/test splits, hashes each split, and refuses altered data or a missing private-data exclusion attestation. Training uses the base tokenizer's chat template, masks user/system tokens so loss is applied only to assistant responses, and uses LoRA adapters rather than updating all base weights. The untouched base model is evaluated on the held-out test split before training; validation selects the best checkpoint, and the fine-tuned model is evaluated on the same held-out split afterward. The model revision must be a full immutable commit SHA. Gemma access is subject to Google's model terms and Hugging Face access requirements.
 
 The optional training environment needs compatible `torch`, `transformers`, `accelerate`, and `peft` packages; these are not installed by the NINO app and no training happens during chat. GPU is preferred; CPU fallback is supported but may be very slow. The training workflow has not yet been executed on a real dataset or training machine in this session.
 
-Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Dataset versions and run IDs are immutable. Manifests record source license, non-sensitive provenance, dataset hashes, base-model revision, configuration, and held-out metrics without recording source filenames or absolute paths.
+Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Dataset versions and run IDs are immutable. Manifests record source license, non-sensitive provenance, dataset hashes, base-model revision, configuration, base-model held-out metrics, validation metrics, and fine-tuned held-out metrics without recording source filenames or absolute paths.
 
-**Production boundary:** LoRA training currently produces an adapter plus tokenizer and evaluation manifest. MiM's browser inference path consumes GGUF, so adapter merge, compatible quantization/conversion, model integrity pinning, and on-device Thai dialogue evaluation are still required before a fine-tuned model can replace the current Gemma candidate. Do not bundle or activate an unverified adapter.
+### Merge and export a completed adapter to GGUF
+
+After a completed training run, use a clean, pinned llama.cpp checkout and the quantizer built from that exact checkout:
+
+```sh
+python3 research/llm/workspace.py export-dialogue --run-id mim-sft-001 --export-id mim-thai-q4km-v1 --llama-cpp /path/to/llama.cpp --llama-cpp-revision <40-character-commit-SHA> --llama-quantize /path/to/llama.cpp/build/bin/llama-quantize --quant-type Q4_K_M
+```
+
+The command safely merges the saved PEFT adapter into the exact base-model revision, saves a temporary F16 GGUF, quantizes it, and writes an export manifest with the exact output byte count and SHA-256. It refuses unfinished runs, mismatched base-model metadata, a dirty or unpinned llama.cpp checkout, and quantizers outside that checkout. Temporary merged weights and F16 GGUF are removed after successful quantization. Standard llama.cpp quantization does not reproduce Unsloth's `UD-IQ3_XXS` dynamic quant; `IQ3_XXS` is a distinct standard quant type and its resulting size/quality must be measured. The default `Q4_K_M` may exceed the 200 MB target.
+
+**Production boundary:** adapter merge and GGUF export code now exist, but neither has been executed on a real trained adapter in this session. An exported artifact is marked `exported_unverified`, not eligible for activation. MiM's browser inference path must load the exact GGUF, pass Thai dialogue regression/evaluation, and prove offline behavior on a supported device before any model replacement. Do not bundle or activate an unverified artifact.
 
 ## ไฟล์
 - `charlm.py`: โมเดลระดับตัวอักษร (MLP แบบ Bengio) backprop เขียนเอง Adam ควอนไทซ์ int8 รายคอลัมน์ การสุ่มตัวอย่าง
