@@ -17,7 +17,7 @@ jobs:
   freshness:
     name: PR base freshness and drift scan
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
