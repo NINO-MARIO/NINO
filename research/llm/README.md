@@ -11,12 +11,12 @@
 A reproducible local workspace is available in `workspace.py`. It freezes an explicitly supplied UTF-8 corpus as an immutable, checksum-verified dataset version, runs the existing NumPy character Transformer, and records a run manifest and log outside the repository by default.
 
 ```sh
-python3 research/llm/workspace.py prepare --input /path/to/approved-corpus.txt --name thai-dialogue-v1
+python3 research/llm/workspace.py prepare --input /path/to/approved-corpus.txt --name thai-dialogue-v1 --license creator-owned --provenance 'Creator-provided dialogue corpus'
 python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai-exp-001
 python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai-exp-001 --resume --steps 8000
 ```
 
-Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Dataset versions cannot be overwritten. A training run verifies the dataset SHA-256 and refuses a resume if its dataset/model configuration changes or the requested step count moves backwards. Checkpoints are the existing NumPy trainer's resumable research checkpoints.
+Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Corpus license and non-sensitive provenance are required and recorded; source filenames and absolute paths are not recorded. Dataset versions cannot be overwritten. A training run verifies the dataset SHA-256 and refuses a resume if its dataset/model configuration changes or the requested step count moves backwards. Checkpoints are the existing NumPy trainer's resumable research checkpoints.
 
 **Important limit:** this workspace trains the current character-level research Transformer and evaluates bits/character. It does not yet train an instruction-following conversational LLM, does not create a production GGUF/ONNX export, and does not by itself connect trained weights to MiM chat inference. Those require a suitable dialogue corpus, tokenizer, conversational architecture/objective, held-out dialogue evaluation, and a verified inference/export adapter. Never use private MiM memory or chat history as a training corpus.
 
