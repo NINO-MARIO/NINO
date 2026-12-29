@@ -1,19 +1,50 @@
 name: NINO Realtime Status Bot
 
 on:
+  # Observe pushes on all development branches, but never react to the feed branch's own commits.
   push:
-    branches: [main]
+    branches-ignore: [nino-live-status]
   pull_request_target:
     types: [opened, synchronize, reopened, edited, closed]
+  # Every repository workflow except this producer and the House consumer.
   workflow_run:
-    workflows: [NINO Android APK, NINO Repository Intelligence, NINO Required CodeQL, PR Freshness Watchdog]
+    workflows:
+      - NINO create signing key (run once)
+      - NINO rotate signing password (manual)
+      - NINO Flux-Sim Android Emulator
+      - NINO Android APK
+      - Autonomous Command Authority
+      - NINO Required CodeQL
+      - model-release
+      - NINO Browser, Security and Service Lab
+      - NDS and MiM Rust cores (WebAssembly)
+      - NINO Repository Task Envelope Intake
+      - PR Freshness Watchdog
+      - Trusted PR Script Water Treatment
+      - NINO Repository Intelligence
+      - NINO Runtime Container
+      - Script Filter Regression
+      - Status Observability Ledger CI
+      - Terminal Agent Candidate Admission
+      - Trusted Candidate Admission and Metadata
+      - NINO unpack zip
+      - NINO GitHub Workflow Quality
     types: [completed]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
   status: {}
   issues:
     types: [opened, edited, closed, reopened, labeled, assigned]
   issue_comment:
     types: [created, edited]
+  deployment: {}
   deployment_status: {}
+  create: {}
+  delete: {}
+  release:
+    types: [published, edited, deleted, prereleased]
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch: {}
