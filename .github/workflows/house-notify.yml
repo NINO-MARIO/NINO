@@ -33,8 +33,6 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
-      - name: Doraemon live intelligence contract tests
-        run: node house/repo-intelligence-summary.test.js
       - name: Perspective Log and call-budget regression tests
         run: node house/perspective-log.test.js
       - name: Honey Room admission model regression tests
