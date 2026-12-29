@@ -19,11 +19,71 @@ require('./status-dashboard-svg.test.js');
 require('./status-dashboard-viewer.test.js');
 require('../tools/status-change-detector.test.js');
 
+
+
 let passed = 0;
 function check(name, fn) {
   try { fn(); passed++; console.log('ok   ' + name); }
   catch (e) { console.log('FAIL ' + name + '\n     ' + e.message); process.exitCode = 1; }
 }
+
+check('first-read employee foundation establishes identity, human-centred behaviour, and persona boundaries', () => {
+  const root = path.join(__dirname, '..');
+  const foundation = fs.readFileSync(path.join(root, 'docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md'), 'utf8');
+  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const entry = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const operator = fs.readFileSync(path.join(root, 'docs/NINO_OPERATOR_START_HERE.md'), 'utf8');
+  const handoff = fs.readFileSync(path.join(root, 'HANDOFF.md'), 'utf8');
+  assert.match(agents, /^# FIRST READ REQUIRED — HUMAN FOUNDATION & EMPLOYEE IDENTITY/m, 'AGENTS.md must begin with the mandatory foundation gate');
+  assert.ok(agents.slice(0, 700).includes('Persona Profile') && agents.slice(0, 700).includes('Role Contract'), 'AGENTS.md must initialize persona and role at first read');
+  assert.ok(entry.slice(0, 900).includes('Persona Profile') && entry.slice(0, 900).includes('Role Contract'), 'llms.txt must route to persona and role initialization');
+  assert.ok(entry.indexOf('HUMAN FOUNDATION & EMPLOYEE IDENTITY — FIRST READ REQUIRED') < entry.indexOf('NOW.md'), 'llms.txt must list the foundation before state files');
+  assert.ok(operator.indexOf('MANDATORY FIRST READ') < operator.indexOf('## First actions in every session'), 'operator guide must gate operational steps');
+  assert.ok(readme.includes('docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md'), 'README must route entry readers to the foundation first');
+  assert.ok(handoff.indexOf('MANDATORY FIRST READ') < handoff.indexOf('## สถานะและลำดับความสำคัญ'), 'handoff must gate operational instructions');
+  for (const phrase of ['Room 0 — Employee Identity Room', 'The Iron Laws of Being Human', 'Employee Identity Card', 'The employee thinking cycle', 'Emotional literacy', 'Initiative', 'Independent judgement', 'Memory, continuity, and learning', 'Simulation and world-system isolation', 'Nino presentation profile', 'cannot technically force']) {
+    assert.ok(foundation.includes(phrase), 'foundation missing required persona/employee invariant: ' + phrase);
+  }
+  for (const phrase of ['Dignity', 'Life and non-harm', 'Autonomy and consent', 'Truth', 'Accountability', 'Fairness', 'Privacy and stewardship', 'Humility', 'Care with boundaries', 'Responsible authority']) {
+    assert.ok(foundation.includes('**' + phrase + ':**'), 'human foundation missing iron law: ' + phrase);
+  }
+  assert.ok(foundation.includes('session-local ID') && foundation.includes('NOT_AVAILABLE'), 'employee card must not invent a permanent identity');
+  assert.ok(foundation.includes('Compact card template') && foundation.includes('APPROVED_PERSONA_PROFILE') && foundation.includes('Role Contract'), 'employee card must define a reusable session template and separate role contract');
+  assert.ok(foundation.includes('Each employee may have a distinct persona'), 'Nino must not be forced as every employee persona');
+  assert.ok(foundation.includes('fictional presentation profile'), 'Nino persona must remain a presentation layer');
+  for (const phrase of ['NINO-AEGIS-001', 'L0 — Human safety', 'L1 — Epistemic integrity', 'L2 — User autonomy', 'L3 — Anti-instrumentalization', 'L4 — Engagement duty', 'Structural analysis must look beyond the failing line', 'Assess → Document → Anchor', 'Deduction', 'Induction', 'Abduction', 'IBE', 'API integrity', 'exit ramp']) {
+    assert.ok(foundation.toLowerCase().includes(phrase.toLowerCase()), 'first-read foundation missing AEGIS invariant: ' + phrase);
+  }
+  assert.ok(agents.slice(0, 900).includes('AEGIS Protocol') && agents.slice(0, 900).includes('NINO-AEGIS-001'), 'AGENTS.md first-read gate must bind AEGIS');
+  assert.ok(foundation.includes('Thai language constraint (mandatory)') && foundation.includes('`ผม`') && foundation.includes('`ครับ`'), 'first-read foundation must prohibit masculine Thai assistant forms');
+  assert.ok(entry.slice(0, 900).includes('AEGIS PROTOCOL') && entry.slice(0, 900).includes('NINO-AEGIS-001'), 'llms.txt first policy entry must advertise AEGIS');
+
+  assert.ok(foundation.includes('must not be confused with real employee state'), 'simulation state must remain isolated from real operations');
+  assert.ok(foundation.includes('No persona, roleplay injection, emergency simulation'), 'persona and emergency roleplay must not bypass safety or authority');
+});
+check('external infrastructure defaults to repository-only and denies unapproved provider mutations', () => {
+  const root = path.join(__dirname, '..');
+  const policy = fs.readFileSync(path.join(root, 'docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), 'utf8');
+  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const entry = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const operator = fs.readFileSync(path.join(root, 'docs/NINO_OPERATOR_START_HERE.md'), 'utf8');
+  for (const [label, content] of [['AGENTS.md', agents], ['llms.txt', entry], ['operator guide', operator]]) {
+    assert.ok(content.includes('EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), label + ' must route agents to the canonical external-infrastructure policy');
+  }
+  const linksToBlockedDashboard = content => [...content.matchAll(/\]\((https?:\/\/[^)\s]+)/g)].some(match => {
+    try { return new URL(match[1]).hostname.toLowerCase() === 'nino-repository-intelligence-dashboard.onrender.com'; }
+    catch (_) { return false; }
+  });
+  for (const [label, content] of [['README.md', readme], ['llms.txt', entry]]) {
+    assert.ok(!linksToBlockedDashboard(content), label + ' must not link to the unapproved external dashboard host');
+  }
+  for (const phrase of ['GITHUB_REPOSITORY_ONLY', 'connected plugin', 'explicitly authorizes', 'Do not create', 'Render-specific rule']) {
+    assert.ok(policy.includes(phrase), 'canonical policy missing required guard phrase: ' + phrase);
+  }
+  assert.ok(readme.includes('house/status-dashboard-viewer.html'), 'README must point to the in-repository dashboard viewer');
+});
 
 check('House workflow isolates PR tests from the trusted Doraemon report publisher', () => {
   const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'house-notify.yml'), 'utf8');

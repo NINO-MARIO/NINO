@@ -64,3 +64,8 @@ A compliant agent must:
 - Re-fetch live evidence and bind checks to exact revisions.
 - State unavailable transport or tools honestly.
 - Produce equivalent status behavior for both aliases.
+
+
+## External infrastructure boundary
+
+Status reporting and dashboard delivery remain repository-first. Follow [External Infrastructure Boundary Policy](EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md): connected provider plugins are capabilities, not authorization; default execution surface is `GITHUB_REPOSITORY_ONLY`; status requests never provision or deploy; and no external resource may be created or changed without explicit, action-specific user authorization.
