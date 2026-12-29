@@ -47,6 +47,13 @@ check('wrong repository identity is UNKNOWN', () => {
   const data = fixture({ repository: { full_name: 'someone/else' } });
   assert.strictEqual(classifySnapshot(data, sha, now).status, 'UNKNOWN');
 });
+check('missing or malformed PR inventory remains Unknown rather than zero', () => {
+  for (const inventory of [{ status: 'Verified' }, { status: 'Verified', data: 'not-an-array' }]) {
+    const data = fixture({ pull_requests: inventory });
+    const md = formatSummary(data, classifySnapshot(data, sha, now));
+    assert.ok(md.includes('Open PR inventory: Verified · Unknown รายการ'));
+  }
+});
 check('House Summary includes PR exact-head failures and preserves Unknown runtime semantics', () => {
   const md = formatSummary(fixture(), classifySnapshot(fixture(), sha, now));
   assert.ok(md.includes('โดราเอมอน'));
