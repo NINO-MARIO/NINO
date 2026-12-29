@@ -62,6 +62,16 @@
       "tests": [
         "mim/tests/loader-order-test.js"
       ]
+    },
+    {
+      "path": "mim/tests/language-brain-bridge-test.js",
+      "change": "A",
+      "purpose": "Verify the new local Language Brain route, first-run model consent and decline behavior, stale-turn suppression, and preservation of the existing Math/YES-NO specialist paths.",
+      "rationale": "The new primary LLM path must be proven independently without modifying the existing specialist regression fixture or requiring an untrusted workflow change.",
+      "reuse_check": "Uses the existing isolated Node VM harness and is invoked by the already trusted MiM loader-order regression test; no new test framework or model download is introduced.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
     }
   ]
 }
