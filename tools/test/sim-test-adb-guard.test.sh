@@ -20,6 +20,11 @@ if ! grep -Fq '          emulator-options: -no-window -gpu software' <<< "$RUNNE
   echo "Flux-Sim must use the supported software renderer rather than deprecated swiftshader_indirect" >&2
   exit 1
 fi
+SIM_TEST_SOURCE="$ROOT/tools/ci/sim-test.sh"
+if ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=120 adb install -r "$APK"' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim APK installation must have a bounded 120s timeout without widening other ADB command limits" >&2
+  exit 1
+fi
 source "$ROOT/tools/ci/lib/adb-guard.sh"
 # These tests use only fake adb executables; no emulator or Android API matrix is launched.
 TMP="$(mktemp -d)"
