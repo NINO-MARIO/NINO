@@ -20,6 +20,13 @@ require('./status-dashboard-viewer.test.js');
 require('../tools/status-change-detector.test.js');
 
 
+
+let passed = 0;
+function check(name, fn) {
+  try { fn(); passed++; console.log('ok   ' + name); }
+  catch (e) { console.log('FAIL ' + name + '\n     ' + e.message); process.exitCode = 1; }
+}
+
 check('external infrastructure defaults to repository-only and denies unapproved provider mutations', () => {
   const root = path.join(__dirname, '..');
   const policy = fs.readFileSync(path.join(root, 'docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), 'utf8');
@@ -38,12 +45,6 @@ check('external infrastructure defaults to repository-only and denies unapproved
   }
   assert.ok(readme.includes('house/status-dashboard-viewer.html'), 'README must point to the in-repository dashboard viewer');
 });
-
-let passed = 0;
-function check(name, fn) {
-  try { fn(); passed++; console.log('ok   ' + name); }
-  catch (e) { console.log('FAIL ' + name + '\n     ' + e.message); process.exitCode = 1; }
-}
 
 check('House workflow isolates PR tests from the trusted Doraemon report publisher', () => {
   const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'house-notify.yml'), 'utf8');
