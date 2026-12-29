@@ -203,7 +203,7 @@ async function verifyRustLoaderRetry() {
   }
 }
 async function verifySpecialistChatBridge() {
-  const result = spawnSync(process.execPath, [path.join(__dirname, 'specialist-chat-bridge-test.js')], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'language-brain-bridge-test.js')], { encoding: 'utf8' });
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
   assert.strictEqual(result.status, 0, 'local Language Brain and specialist bridge regression test must pass');
