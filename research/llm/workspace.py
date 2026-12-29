@@ -43,6 +43,10 @@ def checked_name(value, label):
 
 def prepare(args):
     name = checked_name(args.name, "dataset name")
+    license_name = str(args.license).strip()
+    provenance = str(args.provenance).strip()
+    if not license_name or len(license_name) > 120 or not provenance or len(provenance) > 500:
+        raise ValueError("license and provenance are required and must stay within their length limits")
     source = Path(args.input).expanduser().resolve(strict=True)
     if not source.is_file():
         raise ValueError("input must be a regular file")
@@ -73,6 +77,8 @@ def prepare(args):
         "characters": len(text),
         "bytes": len(encoded),
         "source_filename_recorded": False,
+        "source_license": license_name,
+        "source_provenance": provenance,
         "private_data_policy": "local-only; never copy private memory, chat transcripts, credentials, device identifiers, or personal files into repository datasets",
         "split_policy": {"train": "configurable fraction from 0.5 to below 0.9", "validation": "remaining source-order segment up to 90 percent", "test": "final 10 percent held out"},
         "limitations": ["character-level research corpus", "not a conversational dialogue benchmark"]
@@ -172,6 +178,8 @@ def parser():
     d = sub.add_parser("prepare", help="freeze a UTF-8 corpus as an immutable dataset version")
     d.add_argument("--input", required=True)
     d.add_argument("--name", required=True)
+    d.add_argument("--license", required=True, help="license or creator-owned rights declaration")
+    d.add_argument("--provenance", required=True, help="non-sensitive source description; do not include private identifiers")
     d.set_defaults(func=prepare)
     t = sub.add_parser("train", help="run the real NumPy Transformer trainer")
     t.add_argument("--dataset", required=True)
