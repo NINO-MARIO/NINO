@@ -4,7 +4,7 @@
 const FEED_URL = 'https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json';
 const MAIN_REF_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/git/ref/heads/main';
 const PULLS_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/pulls?state=open&per_page=100';
-const BOT_RUNS_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/actions/workflows/realtime-status-bot.yml/runs?branch=main&per_page=5';
+const BOT_RUNS_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/actions/workflows/realtime-status-bot.yml/runs?per_page=10';
 const MAX_AGE_MS = 5 * 60 * 1000;
 const MAX_FUTURE_SKEW_MS = 60 * 1000;
 
