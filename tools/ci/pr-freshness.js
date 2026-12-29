@@ -101,12 +101,12 @@ async function run() {
       readLiveMainSha(repo,token),githubJson(apiUrl(repo,'pulls/'+pr.number),token)
     ]);
     if (!latestPr || latestPr.state !== 'open' || latestPr.merged_at) {
-      writeSummary('## PR base freshness: no action\\n\\nPR #' + pr.number + ' was closed or merged during collection; no stale verdict is raised.');
+      writeSummary('## PR base freshness: no action\n\nPR #' + pr.number + ' was closed or merged during collection; no stale verdict is raised.');
       return;
     }
     if (latestMainSha !== liveMainSha || !latestPr.base || !latestPr.head ||
         latestPr.base.ref !== pr.base.ref || latestPr.head.sha !== pr.head.sha) {
-      writeSummary('## PR base freshness: deferred\\n\\nMain or the exact PR head changed during collection. No stale verdict was published; the next event or scheduled scan will retry.');
+      writeSummary('## PR base freshness: deferred\n\nMain or the exact PR head changed during collection. No stale verdict was published; the next event or scheduled scan will retry.');
       console.log('::warning::Freshness evidence changed during collection; deferring without blocking the PR.');
       return;
     }
@@ -143,7 +143,7 @@ async function run() {
     readLiveMainSha(repo,token),listAllOpenPullRequests(repo,token)
   ]);
   if (latestMainSha !== liveMainSha || inventoryFingerprint(latestPrs) !== initialInventory) {
-    writeSummary('## NINO moving ancestral base scan\\n- Snapshot: deferred\\n- Main or the open-PR inventory changed during collection. No stale verdict was published; a later event or scheduled scan will retry.\\n- This advisory monitor does not block unrelated PRs.');
+    writeSummary('## NINO moving ancestral base scan\n- Snapshot: deferred\n- Main or the open-PR inventory changed during collection. No stale verdict was published; a later event or scheduled scan will retry.\n- This advisory monitor does not block unrelated PRs.');
     console.log('::warning::Freshness scan deferred because the repository changed during collection.');
     return;
   }
