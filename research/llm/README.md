@@ -8,17 +8,31 @@
 
 ## MiM local training workspace
 
-A reproducible local workspace is available in `workspace.py`. It freezes an explicitly supplied UTF-8 corpus as an immutable, checksum-verified dataset version, runs the existing NumPy character Transformer, and records a run manifest and log outside the repository by default.
+A reproducible local workspace is available in `workspace.py`. It keeps the original NumPy character Transformer as a separate research experiment and adds an optional **real instruction-LLM LoRA fine-tuning path**. All datasets, checkpoints, adapters, and logs stay outside the repository by default.
+
+### Character-model research (not MiM chat training)
 
 ```sh
-python3 research/llm/workspace.py prepare --input /path/to/approved-corpus.txt --name thai-dialogue-v1 --license creator-owned --provenance 'Creator-provided dialogue corpus'
-python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai-exp-001
-python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai-exp-001 --resume --steps 8000
+python3 research/llm/workspace.py prepare --input /path/to/research-corpus.txt --name char-research-v1 --license creator-owned --provenance 'Creator-provided research text'
+python3 research/llm/workspace.py train --dataset char-research-v1 --run-id char-exp-001
 ```
 
-Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Corpus license and non-sensitive provenance are required and recorded; source filenames and absolute paths are not recorded. Dataset versions cannot be overwritten. A training run verifies the dataset SHA-256 and refuses a resume if its dataset/model configuration changes or the requested step count moves backwards. Checkpoints are the existing NumPy trainer's resumable research checkpoints.
+### MiM dialogue fine-tuning
 
-**Important limit:** this workspace trains only the current character-level research Transformer and evaluates bits/character. It does not train an instruction-following conversational LLM and does not create a production GGUF/ONNX export. The separate MiM runtime path in `js/local-llm.js`, `mim/engine/73-language-brain-bridge.js`, and `mim/engine/74-specialist-chat-bridge.js` now uses a pinned Gemma candidate for ordinary chat, but that model is pretrained, not trained by this workspace, and still needs real-device and Thai-dialogue quality validation. A genuine MiM fine-tuning pipeline requires a suitable licensed base checkpoint, an accepted model license, a curated dialogue corpus, tokenizer compatibility, held-out dialogue evaluation, and a verified export adapter. Never use private MiM memory or chat history as a training corpus.
+Prepare UTF-8 JSONL with one object per conversation, shaped as `{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}`. An optional initial `system` message is supported. Keep examples licensed and non-private; never use MiM memory, personal chat history, credentials, device identifiers, or personal files.
+
+```sh
+python3 research/llm/workspace.py prepare-dialogue --input /path/to/approved-dialogues.jsonl --name mim-thai-dialogue-v1 --license creator-owned --provenance 'Creator-authored synthetic examples' --exclude-private-data
+python3 research/llm/workspace.py train-dialogue --dataset mim-thai-dialogue-v1 --run-id mim-sft-001 --model google/gemma-3-270m-it --revision <40-character-Hugging-Face-commit-SHA>
+```
+
+The dialogue path validates roles and sizes, deduplicates examples, deterministically creates train/validation/test splits, hashes each split, and refuses altered data. Training uses the base tokenizer's chat template, masks user/system tokens so loss is applied only to assistant responses, and uses LoRA adapters rather than updating all base weights. Validation selects the best checkpoint; a separate held-out test split is evaluated only after training. The model revision must be a full immutable commit SHA. Gemma access is subject to Google's model terms and Hugging Face access requirements.
+
+The optional training environment needs compatible `torch`, `transformers`, `accelerate`, and `peft` packages; these are not installed by the NINO app and no training happens during chat. GPU is preferred; CPU fallback is supported but may be very slow. The training workflow has not yet been executed on a real dataset or training machine in this session.
+
+Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Dataset versions and run IDs are immutable. Manifests record source license, non-sensitive provenance, dataset hashes, base-model revision, configuration, and held-out metrics without recording source filenames or absolute paths.
+
+**Production boundary:** LoRA training currently produces an adapter plus tokenizer and evaluation manifest. MiM's browser inference path consumes GGUF, so adapter merge, compatible quantization/conversion, model integrity pinning, and on-device Thai dialogue evaluation are still required before a fine-tuned model can replace the current Gemma candidate. Do not bundle or activate an unverified adapter.
 
 ## ไฟล์
 - `charlm.py`: โมเดลระดับตัวอักษร (MLP แบบ Bengio) backprop เขียนเอง Adam ควอนไทซ์ int8 รายคอลัมน์ การสุ่มตัวอย่าง
