@@ -54,7 +54,7 @@ check('missing or malformed PR inventory remains Unknown rather than zero', () =
   for (const inventory of [{ status: 'Verified' }, { status: 'Verified', data: 'not-an-array' }]) {
     const data = fixture({ pull_requests: inventory });
     const md = formatSummary(data, classifySnapshot(data, sha, now), livePulls(1, sha));
-    assert.ok(md.includes('Open PR inventory: Verified · Unknown รายการ'));
+    assert.ok(md.includes('Open PR inventory (feed): Verified · Unknown รายการ'));
   }
 });
 check('House Summary includes PR exact-head failures and preserves Unknown runtime semantics', () => {
