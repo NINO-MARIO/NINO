@@ -19,6 +19,26 @@ require('./status-dashboard-svg.test.js');
 require('./status-dashboard-viewer.test.js');
 require('../tools/status-change-detector.test.js');
 
+
+check('external infrastructure defaults to repository-only and denies unapproved provider mutations', () => {
+  const root = path.join(__dirname, '..');
+  const policy = fs.readFileSync(path.join(root, 'docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), 'utf8');
+  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const entry = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const operator = fs.readFileSync(path.join(root, 'docs/NINO_OPERATOR_START_HERE.md'), 'utf8');
+  for (const [label, content] of [['AGENTS.md', agents], ['llms.txt', entry], ['operator guide', operator]]) {
+    assert.ok(content.includes('EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), label + ' must route agents to the canonical external-infrastructure policy');
+  }
+  for (const [label, content] of [['README.md', readme], ['llms.txt', entry]]) {
+    assert.ok(!content.includes('nino-repository-intelligence-dashboard.onrender.com'), label + ' must not route users to the unapproved external dashboard host');
+  }
+  for (const phrase of ['GITHUB_REPOSITORY_ONLY', 'connected plugin', 'explicitly authorizes', 'Do not create', 'Render-specific rule']) {
+    assert.ok(policy.includes(phrase), 'canonical policy missing required guard phrase: ' + phrase);
+  }
+  assert.ok(readme.includes('house/status-dashboard-viewer.html'), 'README must point to the in-repository dashboard viewer');
+});
+
 let passed = 0;
 function check(name, fn) {
   try { fn(); passed++; console.log('ok   ' + name); }
