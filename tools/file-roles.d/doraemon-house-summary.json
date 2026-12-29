@@ -1,0 +1,4 @@
+{
+  "house/repo-intelligence-summary.js": "Read-only House Summary consumer that verifies Doraemon live-feed identity, Main SHA and freshness, then renders bounded repository intelligence as Markdown.",
+  "house/repo-intelligence-summary.test.js": "Offline regression tests for Doraemon feed identity, SHA consistency, freshness states, Unknown semantics, exact-head PR evidence and Markdown escaping."
+}
