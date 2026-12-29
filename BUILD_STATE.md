@@ -23,7 +23,8 @@
 - Emulator validation: **NOT RUN / not evidenced** for this exact source SHA in the inspected push-run inventory. Physical ARM64 device install/upgrade: **NOT PERFORMED**. CI build/signing/publication does not establish real-device installation or upgrade behavior.
 - Build output status: both releases are GitHub **prereleases**, not stable releases.
 - Host shell/local checkout: **NOT_AVAILABLE** in this session. Build/test evidence came from GitHub Actions; release names, assets, sizes and SHA-256 digests were checked against GitHub release metadata.
-- This is an application-source build checkpoint. The follow-up documentation-only checkpoint PR does not imply a new application build.
+- Checkpoint documentation delta: [PR #536](https://github.com/NINO-MARIO/NINO/pull/536), branch `docs/post-merge-svg-checkpoint-2026-12-29`, updates only `TASK_STATE.md` and `BUILD_STATE.md`; it does not imply a new application build.
+- This is an application-source build checkpoint.
 
 ## Latest verified application-source build — 2026-12-28 (PR #524 merge)
 
