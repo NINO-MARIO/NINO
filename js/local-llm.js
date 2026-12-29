@@ -25,7 +25,7 @@
       repo: 'unsloth/gemma-3-270m-it-qat-GGUF', file: 'gemma-3-270m-it-qat-UD-IQ3_XXS.gguf',
       revision: '2381883e0c83694f8c61ade1c15072854e40208b',
       sha256: '6e27702216951e83da3b93a795f2ba5bb15b7dda0adb40980b7218a788a360ee',
-      bytes: 185000000, license: 'Gemma Terms of Use', origin: 'google/gemma-3-270m-it-qat',
+      bytes: 185000000, license: 'Gemma Terms of Use', licenseUrl: 'https://ai.google.dev/gemma/terms', origin: 'google/gemma-3-270m-it-qat',
       note: 'โมเดล 270M แบบ QAT 3-bit ขนาดประมาณ 185 MB; เป็น baseline ที่อยู่ในงบพื้นที่ แต่ยังต้องประเมินคุณภาพบทสนทนาภาษาไทยก่อนรับรองเป็นรุ่นหลัก'
     },
     {
