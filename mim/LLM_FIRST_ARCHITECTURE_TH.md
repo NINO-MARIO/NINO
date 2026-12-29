@@ -68,6 +68,9 @@ Do not replace Rust with Blood, do not treat Blood as a conversational brain, an
 
 ## 6. Separate training, inference, and private memory
 
+The binding teacher, distillation, constitution-inspired judgment, real reasoning-trace, and streaming requirements are defined in [`mim/MIM_TRAINING_POLICY.md`](MIM_TRAINING_POLICY.md). That policy governs synthetic-data quality, authorized teacher use, process supervision, evaluation, and the distinction between visible work traces and private chain-of-thought.
+
+
 ### Training plane
 
 Owns licensed datasets, tokenizer/version, model configuration, fine-tuning runs, checkpoints, evaluation reports, and export artifacts. Training is an explicit development workflow and must never run unexpectedly during a user's chat.
