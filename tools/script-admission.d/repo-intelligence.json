@@ -9,6 +9,7 @@
       "rationale": "Repository status needs current branch, PR, workflow, artifact, release, security and recent event evidence with exact SHA binding, privacy-safe activity metadata and explicit Partial/Unknown states.",
       "reuse_check": "Extends the existing GitHub REST API collector and Node fetch with the public Events API; stores event IDs/state/revision/actor only, never comment bodies or raw issue text. Reuses the current GitHub Actions workflow and introduces no second runtime.",
       "tests": [
+        "tools/test/repo-intelligence-collector.test.js",
         "tools/script-filter.test.js"
       ]
     },
