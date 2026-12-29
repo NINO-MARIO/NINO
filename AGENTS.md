@@ -21,7 +21,7 @@ Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for g
 - Record missing capabilities as NOT_AVAILABLE; preserve historical snapshots as history, never as the active queue.
 
 ## Universal AI status trigger — GVSI
-- Every AI/Agent must recognize the Thai trigger **"สเตตัส"** and the equivalent status/dashboard request. Route it through [GVSI](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md) and [the shared skill](skills/system/repo-self/visual-situational-intelligence/Skill.md).
+- Every AI/Agent must recognize both Thai trigger phrases **"รายงานความคืบหน้า"** and **"สเตตัส"**, plus equivalent status/dashboard requests. Either phrase routes to [GVSI](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md) and [the shared skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). Treat them as aliases for the same read-only status command; do not create tasks or mutate the inspected system.
 - Status is read-only: inspect authoritative live sources before drawing; do not create Issues/PRs/tasks/branches/commits or mutate, merge, deploy, restart, or repair the inspected system.
 - Generate SVG as XML/code without ImageGen. Every non-Unknown visual item must link to validated evidence. Unknown is never success; stale, partial, failed, and verified remain distinct.
 - Every AI/Agent must understand this exact temporary workspace layout:
