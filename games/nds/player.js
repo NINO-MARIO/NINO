@@ -439,6 +439,10 @@ var NDS_PLAYER = (function () {
       var npCss = el('link'); npCss.rel = 'stylesheet'; npCss.href = 'player.css'; npCss.setAttribute('data-np-css', '');
       document.head.appendChild(npCss);
     }
+    if (!document.querySelector('link[data-np-atelier]')) {
+      var atelierCss = el('link'); atelierCss.rel = 'stylesheet'; atelierCss.href = 'atelier.css'; atelierCss.setAttribute('data-np-atelier', '');
+      document.head.appendChild(atelierCss);
+    }
     var tvFrame = document.querySelector('.frame');
     if (tvFrame && !tvFrame.classList.contains('np-tv')) {
       tvFrame.classList.add('np-tv');

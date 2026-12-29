@@ -1,0 +1,159 @@
+/* NINO NDS — Pixel Atelier
+   A fresh, touch-first visual system. Keep emulator pixels native; decorate the shell, not the frame loop. */
+:root{
+  --atelier-ink:#30263f;--atelier-muted:#796c89;--atelier-paper:#fff9f3;
+  --atelier-pink:#ff9fc8;--atelier-pink-deep:#df6e9f;--atelier-lilac:#b9a5f4;
+  --atelier-mint:#9be3ce;--atelier-butter:#ffd987;--atelier-line:#e8cfe0;
+  --atelier-shadow:#9e7797;--atelier-night:#171329;--atelier-night2:#28203e;
+}
+html,body{background-color:var(--atelier-paper);color:var(--atelier-ink)}
+body{
+  background-image:
+    linear-gradient(rgba(190,151,185,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(190,151,185,.10) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% -15%,#fff 0,#fff7fb 48%,#f5efff 100%);
+  background-size:16px 16px,16px 16px,100% 100%;
+  font-family:"NDS Pixel","Noto Sans Thai","Sarabun",system-ui,sans-serif;
+}
+.top{
+  position:relative;overflow:hidden;gap:14px;padding:14px 16px;
+  background:linear-gradient(135deg,#fff 0%,#fff1f7 58%,#f0ebff 100%);
+  border:2px solid var(--atelier-line);border-radius:22px;
+  box-shadow:0 5px 0 #e7c4d8,0 12px 28px rgba(116,79,121,.10);
+}
+.top:after{content:"";position:absolute;right:14px;top:12px;width:46px;height:46px;opacity:.55;
+  background:radial-gradient(var(--atelier-pink) 2px,transparent 2.5px) 0 0/8px 8px;pointer-events:none}
+.top h1{font-size:clamp(20px,5vw,26px);color:#453452;text-shadow:none;letter-spacing:.02em}
+.top p{font-size:12px;color:var(--atelier-muted)}
+.top svg{width:42px;height:42px;flex:none;image-rendering:pixelated}
+.top .core{position:relative;z-index:1;padding:7px 9px;border:1px solid #ead6e6;border-radius:12px;
+  background:#fff9;color:var(--atelier-muted);font-size:11px;line-height:1.4}
+.core.ok{color:#277e69;background:#effcf7;border-color:#bcebdc}
+.core.no{color:#9b6b30;background:#fff8e8;border-color:#f3dfb5}
+.panel{
+  padding:15px;background:rgba(255,255,255,.88);border:2px solid var(--atelier-line);
+  border-radius:20px;box-shadow:0 4px 0 #e8cbdc,0 10px 22px rgba(116,79,121,.07);
+}
+.row{gap:10px;margin-bottom:12px}
+h2{font-size:17px;color:#75558d;text-shadow:none}
+.hint{color:var(--atelier-muted);font-size:12px;line-height:1.65}
+.btn{
+  min-height:44px;padding:0 15px;border:2px solid #e7bdd5;border-radius:14px;
+  background:linear-gradient(180deg,#fff,#fff0f7);color:#70415f;
+  box-shadow:0 3px 0 #dca9c6;font-weight:700;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+  touch-action:manipulation
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #dca9c6;filter:saturate(1.12)}
+.btn.small{min-height:42px;padding:0 12px;font-size:12px}
+.btn:focus-visible,.cart-play:focus-visible,.cart-del:focus-visible{outline:3px solid #8a73d4;outline-offset:3px}
+.shelf{grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:14px}
+.empty{
+  padding:28px 16px 20px;border:2px dashed #e4bfd5;border-radius:16px;
+  background:linear-gradient(135deg,#fff8fc,#f7f3ff);color:var(--atelier-muted)
+}
+.cart{
+  min-height:144px;overflow:hidden;border:2px solid #e8c8dc;border-top:0;border-radius:16px;
+  background:linear-gradient(150deg,#fff,#fff2f8 68%,#f1efff);
+  box-shadow:0 4px 0 #dcb9d0,0 8px 16px rgba(95,64,105,.08);
+  transition:transform .16s ease,box-shadow .16s ease
+}
+.cart:before{content:"";height:10px;flex:none;background:var(--c);box-shadow:inset 0 -2px rgba(80,45,80,.12)}
+.cart-play{gap:10px;padding:12px;text-align:left}
+.cart-play:before{content:"";width:36px;height:36px;display:block;border:2px solid #fff;border-radius:11px;
+  background:linear-gradient(135deg,var(--c),#fff 150%);box-shadow:0 2px 0 rgba(90,55,90,.12),
+  inset 0 0 0 3px rgba(255,255,255,.4)}
+.cart-t{font-size:14px;line-height:1.45;color:#493651;font-weight:700}
+.cart-m{font-size:11px;color:var(--atelier-muted)}
+.cart-del{margin:0 9px 9px;padding:7px 10px;border:1px solid #ead4e4;border-radius:10px;background:#fff9;color:#92758c}
+.cart:active{transform:translateY(2px);box-shadow:0 2px 0 #dcb9d0}
+.compat-note{
+  margin-top:10px;padding:10px 12px;border-left:4px solid var(--atelier-butter);
+  border-radius:10px;background:#fff9e9;color:#80643d;font-size:11px;line-height:1.65
+}
+/* Gameplay shell: native DS pixels remain crisp; no blur filters or canvas resampling. */
+#play.on{
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 40%,#382c55 0,#201a36 48%,#110e20 100%)!important;
+  background-size:8px 8px,8px 8px,100% 100%!important;color:#fff8ff
+}
+#play.on #np-screen-pair .np-screen-canvas{
+  border:3px solid #fff0f7!important;border-radius:7px!important;
+  background:#080711!important;image-rendering:pixelated!important;image-rendering:crisp-edges!important;
+  box-shadow:0 0 0 3px #e88fba,0 8px 0 #a65c91,0 15px 28px rgba(0,0,0,.34)!important
+}
+#play.on #np-screen-pair .np-screen-canvas.np-preview-screen{
+  border:2px solid #fff!important;border-radius:5px!important;
+  box-shadow:0 0 0 2px #b9a5f4,0 4px 0 #7861b5,0 8px 16px #09061588!important
+}
+#play.on .np-console>.np-shoulder .np-btn{
+  border:2px solid #f7c7df!important;border-radius:12px!important;
+  color:#573b63!important;background:linear-gradient(180deg,#fff8fc,#f5cde2)!important;
+  box-shadow:0 4px 0 #c77ca7,0 7px 13px #08061555,inset 0 1px #fff!important;
+  text-shadow:none!important
+}
+#play.on .np-console>#np-controls>#np-dpad{
+  border:3px solid #fff0f7!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#f8d6e9,#c9b5f4)!important;
+  box-shadow:0 5px 0 #8b679f,inset 0 2px 5px #fff!important
+}
+#play.on #np-dpad:before,#play.on #np-dpad:after{
+  border:2px solid #8b679f!important;border-radius:5px!important;
+  background:linear-gradient(145deg,#9478c5,#69508f)!important;
+  box-shadow:0 3px 0 #59416f,inset 0 1px #ffffff70!important
+}
+#play.on #np-dpad .np-btn{color:#fff!important;text-shadow:0 1px 2px #45345f!important}
+#play.on #np-face .np-btn{
+  border:3px solid #fff!important;border-radius:9px!important;
+  box-shadow:0 4px 0 rgba(42,26,58,.65),inset 0 2px #ffffff88!important;
+  text-shadow:0 1px 2px #51354d!important
+}
+#play.on #np-face [data-key=A]{background:linear-gradient(145deg,#ffafd0,#e879a7)!important}
+#play.on #np-face [data-key=B]{background:linear-gradient(145deg,#ffe39c,#efb94f)!important}
+#play.on #np-face [data-key=X]{background:linear-gradient(145deg,#b9e5ff,#75bce8)!important}
+#play.on #np-face [data-key=Y]{background:linear-gradient(145deg,#b9f1d9,#71c9a9)!important}
+#play.on #np-face .np-btn:active{transform:translateY(3px) scale(.97)!important;filter:brightness(1.08)}
+#play.on #np-toolbar{
+  border:2px solid #fff1f8!important;border-radius:15px!important;
+  background:linear-gradient(180deg,#f5d8e9,#c7b5ee)!important;
+  box-shadow:0 4px 0 #85699e,0 9px 18px #08061566,inset 0 1px #fff!important
+}
+#play.on #np-menu-toggle{
+  border:2px solid #fff!important;border-radius:10px!important;
+  background:linear-gradient(180deg,#fff8fc,#e9c7ed)!important;color:#654b79!important;
+  box-shadow:0 3px 0 #a17bab!important
+}
+#play.on #np-bar-items .np-tool{
+  border:2px solid #a68bc5!important;border-radius:9px!important;
+  background:linear-gradient(180deg,#756092,#4b3b68)!important;color:#fff5fb!important;
+  box-shadow:0 3px 0 #302444,inset 0 1px #ffffff38!important
+}
+#play.on #np-bar-items .np-tool.np-on,#play.on #np-bar-items .np-tool.np-selected{
+  border-color:#fff!important;box-shadow:0 0 0 2px #ffacd0,0 3px 0 #302444!important
+}
+#play.on .np-set{
+  border:2px solid #f5c8df!important;border-radius:16px!important;
+  background:linear-gradient(180deg,#fff9fd,#f2eaff)!important;color:#45334f!important;
+  box-shadow:0 8px 28px #100b1d88!important
+}
+#play.on .np-set select{background:#fff!important;color:#493651!important;border:1px solid #d7bddb!important}
+#play.on .np-set .np-audio-hint{color:#795b32}
+#play.on .np-mid .np-btn,#play.on .np-console>.np-shoulder .np-btn{font-weight:800}
+#play.on .np-btn:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+#play.on .np-stylus-cursor{border-color:#ffe38e!important;box-shadow:0 0 0 2px #302344,0 0 10px #ffe38e!important}
+#play.on .np-screen-hint{color:#f6dced}
+@media(hover:hover){
+  .cart:hover{transform:translateY(-2px);box-shadow:0 6px 0 #dcb9d0,0 12px 20px rgba(95,64,105,.12)}
+  .btn:hover{filter:saturate(1.08)}
+}
+@media(max-width:420px){
+  body{padding-left:10px;padding-right:10px}
+  .top{padding:11px 12px;gap:10px}
+  .top .core{max-width:42%;font-size:10px}
+  .panel{padding:12px}
+  .shelf{gap:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

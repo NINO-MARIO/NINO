@@ -56,6 +56,7 @@ p{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,140%);max-width:92vw;background:var(--card2);border:2px solid var(--accent);box-shadow:4px 4px 0 var(--shadow);color:var(--bright);padding:10px 14px;font-size:13px;line-height:1.5;z-index:60;transition:transform .2s;pointer-events:none}
 .toast.on{transform:translate(-50%,0)}
 </style>
+<link rel="stylesheet" href="atelier.css" data-np-atelier>
 </head>
 <body>
 <header class="top">
@@ -74,6 +75,7 @@ p{margin:0}
 <section class="panel" id="core-info">
   <div class="row"><h2>ระบบจำลอง NDS</h2></div>
   <p class="hint">แกน Rust ใช้ HLE BIOS ที่เขียนขึ้นใหม่ จึงไม่ต้องนำเข้า BIOS หรือ Firmware ภายนอก เกมและข้อมูลเซฟเก็บไว้ในอุปกรณ์นี้</p>
+  <p class="compat-note">ความเข้ากันได้ขึ้นอยู่กับความสามารถของเกม: แกนปัจจุบันยังไม่รองรับ Wi-Fi, DSi, Slot-2 และ NAND save บางประเภท จึงยังรับประกันว่าเล่นได้ทุกเกมไม่ได้</p>
 </section>
 
 <section class="panel">
