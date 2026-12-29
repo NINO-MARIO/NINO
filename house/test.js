@@ -49,6 +49,13 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(publisher, /ทางเข้า Agent/, 'report must expose the canonical agent entrypoint');
   assert.ok(publisher.includes('AGENTS.md'), 'agent entrypoint must link the repository instructions');
   assert.ok(publisher.includes('actions/workflows/house-notify.yml'), 'agent entrypoint must link the canonical House Summary workflow');
+  assert.match(publisher, /if: github.event_name == 'pull_request_target' \\|\\| github.event_name == 'workflow_run'/, 'PR entrypoints must refresh on PR events and Doraemon feed completion');
+  assert.ok(publisher.includes('pulls?state=open&per_page=100'), 'Doraemon completion must refresh existing open-PR entrypoints');
+  assert.ok(publisher.includes('CREATE_MISSING=false'), 'feed refresh must not create duplicate PR comments');
+  assert.ok(publisher.includes('elif [ "$CREATE_MISSING" = true ]; then'), 'only the trusted PR lifecycle event may create a missing first comment');
+  assert.ok(!publisher.includes('continue-on-error: true'), 'PR entrypoint write failures must remain visible');
+  assert.ok(!publisher.includes('tail -1 || true'), 'comment lookup API failures must not be silently ignored');
+
   const doraemonWorkflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'realtime-status-bot.yml'), 'utf8');
   assert.ok(!doraemonWorkflow.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to House completion and create a workflow loop');
   assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
