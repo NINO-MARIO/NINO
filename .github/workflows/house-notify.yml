@@ -127,7 +127,7 @@ jobs:
           fi
           {
             printf 'รายงานจาก โดราเอมอน:\n\n'
-            printf 'Main SHA: `%s`\\n\\n' "$REPORT_MAIN_SHA"
+            printf 'Main SHA: `%s`\n\n' "$REPORT_MAIN_SHA"
             cat "$RUNNER_TEMP/house.md"
           } > "$RUNNER_TEMP/house-comment.md"
           cat "$RUNNER_TEMP/house-comment.md" >> "$GITHUB_STEP_SUMMARY"
