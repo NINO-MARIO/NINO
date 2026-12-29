@@ -9,4 +9,8 @@ check('fails closed for invalid status and oversized collections',()=>{assert.st
 check('keeps missing evidence explicit',()=>{const r=dashboard.renderDashboard({title:'Empty evidence'});assert.strictEqual(r.ok,true);assert.ok(r.svg.includes('No evidence references supplied'));assert.ok(r.svg.includes('REVISION NOT PROVIDED'));});
 check('rejects non-object models',()=>{assert.strictEqual(dashboard.validateModel(null).ok,false);assert.strictEqual(dashboard.renderDashboard([]).ok,false);});
 check('removes XML-invalid control characters from text',()=>{const r=dashboard.renderDashboard({...valid,title:'safe\u0001title',findings:[{label:'check\u0007label',status:'passed',detail:'detail\u001ftext'}]});assert.strictEqual(r.ok,true);assert.ok(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(r.svg));assert.ok(r.svg.includes('safetitle'));assert.ok(r.svg.includes('checklabel'));});
+check('renders validated reusable visualization panels',()=>{const r=dashboard.renderDashboard({...valid,visualizations:[{type:'progress-ring',title:'Coverage',value:65},{type:'bar-chart',title:'Checks',data:[{label:'Pass',value:4},{label:'Fail',value:1}]}]});assert.equal(r.ok,true);assert.ok(r.svg.includes('VISUAL INTELLIGENCE'));assert.ok(r.svg.includes('Coverage'));assert.ok(r.svg.includes('Checks'));});
+check('rejects invalid visualization models before rendering',()=>{assert.equal(dashboard.renderDashboard({...valid,visualizations:[{type:'progress-ring',title:'Bad',value:140}]}).ok,false);});
+require('./svg-visualization.test.js');
+require('../tools/test/status-engine.test.js');
 console.log('PASS '+count+' status dashboard SVG checks');

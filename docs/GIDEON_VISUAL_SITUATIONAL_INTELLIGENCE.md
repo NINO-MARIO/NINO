@@ -53,6 +53,10 @@ Every non-Unknown dashboard item must cite one or more observation IDs. Unknown 
 
 Generate SVG directly as XML/code, without ImageGen. Use a constrained model and escape all untrusted text. Reject scripts, event handlers, external references, external fonts/images, \`foreignObject\`, DTD/entities, \`javascript:\`, and CSS \`url()\`. The dashboard must be responsive, accessible, and consistent with the model. If no renderer exists, present source only and state that rendering did not occur.
 
+#### Shared visualization components
+
+The renderer is shared from `house/svg-visualization.js` by the repository dashboard and `tools/status-engine.js`. Optional model components are `progress-ring`, `bar-chart`, `line-chart`, `pie-chart`, `system-map`, and `pixel-grid`. Their values, collection sizes, graph references, and palette indices are bounded and validated; the renderer accepts data only, never user-supplied SVG, CSS, URLs, or event handlers. Evidence and interpretation remain caller responsibilities. The Repository Intelligence coverage ring represents verified evidence coverage, not project completion, and its check chart is calculated from the exact captured snapshot.
+
 ### 5. Lifecycle and cleanup
 
 The workspace has two phases:

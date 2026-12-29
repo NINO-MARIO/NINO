@@ -1358,22 +1358,22 @@
     },
     {
       "path": "tools/status-engine.js",
-      "change": "A",
-      "purpose": "Create evidence-bound status sessions, validate source and observation references, redact secrets, render safe XML/SVG dashboards, and retain a minimal lifecycle audit after display-gated cleanup.",
-      "rationale": "The shared Gideon status protocol needs one deterministic implementation for evidence, causal relationships, rendering, and privacy-safe lifecycle handling without relying on image generation or a second status store.",
-      "reuse_check": "Uses Node built-ins, the existing temporary filesystem boundary, the repository's JSON schemas, and the current status-session directory contract; adds no runtime package, network service, or parallel evidence database.",
+      "change": "M",
+      "purpose": "Extend the evidence-bound GVSI workspace to validate, sanitize, persist and render optional visualization models.",
+      "rationale": "The generic evidence session renderer must share the same safe visual components as the repository dashboard rather than maintaining a separate drawing implementation.",
+      "reuse_check": "Reuses the local SVG visualization library and existing evidence validation/cleanup lifecycle; no network, new provider, or external resource.",
       "tests": [
-        "tools/test/merge-guard.test.js"
+        "house/test.js"
       ]
     },
     {
       "path": "tools/test/status-engine.test.js",
-      "change": "A",
-      "purpose": "Verify status-session evidence binding, secret redaction, XML escaping, SVG safety, display-gated cleanup, and retained audit records.",
-      "rationale": "The new status renderer and ephemeral evidence lifecycle are security-sensitive; deterministic tests must prove invalid evidence is rejected and private evidence is not discarded before display confirmation.",
-      "reuse_check": "Uses node:assert/strict and temporary directories with no network or third-party test framework; is invoked by the existing Android Static checks workflow.",
+      "change": "M",
+      "purpose": "Verify GVSI visualization model validation, rendering and evidence-session lifecycle compatibility.",
+      "rationale": "The status engine's new visualization path must be tested against its real evidence workspace and SVG security validator.",
+      "reuse_check": "Uses the existing Node assert suite and is wired into the existing Repository Intelligence Tests workflow.",
       "tests": [
-        "tools/test/merge-guard.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -1427,6 +1427,26 @@
       "purpose": "Retired the standalone regression entrypoint after moving its assertions into the existing House test runner.",
       "rationale": "The trusted-base admission gate requires every new executable test to be present in a trusted workflow on main; the existing House runner provides that durable path without another script.",
       "reuse_check": "Reuses house/test.js and the existing House/Repository Intelligence workflows; no additional executable entrypoint or test framework remains.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/svg-visualization.js",
+      "change": "A",
+      "purpose": "Provide reusable bounded SVG rendering primitives for progress rings, charts, dependency maps and fixed-palette pixel grids.",
+      "rationale": "The existing status renderer supports only flat status rows; shared visual components enable richer dashboards without a second data collector or renderer host.",
+      "reuse_check": "Uses the existing Node/browser SVG path, built-in XML escaping and a fixed palette; accepts bounded data only and introduces no network, DOM mutation, credentials or dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/svg-visualization.test.js",
+      "change": "A",
+      "purpose": "Regression-test the shared SVG visualization primitives, geometry bounds, hostile text handling and reduced-motion behavior.",
+      "rationale": "Every new visualization type needs executable safety and boundary coverage before it can be used by status reports.",
+      "reuse_check": "Uses the existing Node assert convention and is loaded by the canonical House test suite; no test framework or dependency is added.",
       "tests": [
         "house/test.js"
       ]
