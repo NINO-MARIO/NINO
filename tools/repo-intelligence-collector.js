@@ -39,8 +39,9 @@ async function collect(o={}){
   const prs=d.pulls.data.items.slice(0,50);
   const enriched=await Promise.all(prs.map(async p=>{
    const h=p.head&&p.head.sha;if(!h)return{number:p.number,title:p.title,head_sha:null,exact_head_checks:{status:'Unknown',total:0},ancestry:{status:'Unknown'},reviews:{total:0}};
+   const baseSha=p.base&&p.base.ref===((meta.data&&meta.data.default_branch)||'main')&&sha?sha:p.base&&p.base.sha;
    const [cmp,checks,commitStatus,reviews]=await Promise.all([
-    attempt(()=>c.get(root+'/compare/'+encodeURIComponent(p.base.sha)+'...'+encodeURIComponent(h))),
+    attempt(()=>c.get(root+'/compare/'+encodeURIComponent(baseSha)+'...'+encodeURIComponent(h))),
     attempt(()=>c.get(root+'/commits/'+encodeURIComponent(h)+'/check-runs?per_page='+PAGE)),
     attempt(()=>c.get(root+'/commits/'+encodeURIComponent(h)+'/status')),
     attempt(()=>c.pages(root+'/pulls/'+p.number+'/reviews?per_page='+PAGE))
@@ -55,7 +56,7 @@ async function collect(o={}){
    const incomplete=states.some(x=>incompleteStates.includes(String(x).toLowerCase()));
    const rv=reviews.data&&reviews.data.items||[],latest={};
    for(const x of rv)if(x.user&&x.user.login&&(!latest[x.user.login]||String(x.submitted_at)>String(latest[x.user.login].submitted_at)))latest[x.user.login]=x;
-   return{number:p.number,title:p.title,url:p.html_url,state:p.state,draft:p.draft,base:p.base.ref,base_sha:p.base.sha,head:p.head.ref,head_sha:h,updated_at:p.updated_at,mergeable:p.mergeable,mergeable_state:p.mergeable_state,
+   return{number:p.number,title:p.title,url:p.html_url,state:p.state,draft:p.draft,base:p.base.ref,base_sha:baseSha,head:p.head.ref,head_sha:h,updated_at:p.updated_at,mergeable:p.mergeable,mergeable_state:p.mergeable_state,
     ancestry:cmp.data?{status:cmp.data.status,ahead_by:cmp.data.ahead_by,behind_by:cmp.data.behind_by,merge_base_sha:cmp.data.merge_base_commit&&cmp.data.merge_base_commit.sha}:{status:'Unknown',detail:cmp.detail},
     exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':incomplete||checkCoverage==='Partial'?'Partial':states.length?'Observed':'Unknown',coverage:checkCoverage,total:states.length,failed:states.filter(x=>failStates.includes(String(x).toLowerCase())).length,incomplete:states.filter(x=>incompleteStates.includes(String(x).toLowerCase())).length,check_runs:cr,statuses:ss},
     reviews:{status:reviews.status,total:reviews.status==='Verified'?rv.length:null,latest_by_reviewer:Object.values(latest).map(x=>({reviewer:x.user.login,state:x.state,submitted_at:x.submitted_at})),approved:Object.values(latest).some(x=>x.state==='APPROVED'),changes_requested:Object.values(latest).some(x=>x.state==='CHANGES_REQUESTED')}};
