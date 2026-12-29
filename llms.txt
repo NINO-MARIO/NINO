@@ -53,4 +53,7 @@
 
 
 ## Universal NINO status command (mandatory)
+- Live producer: [.github/workflows/realtime-status-bot.yml](.github/workflows/realtime-status-bot.yml) — event-driven updates plus a five-minute safety refresh.
+- Canonical live feed: https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json — verify observed_at, stable Main SHA, and freshness before reporting.
+- Dashboard polls the feed every 15 seconds; this is near-real-time polling, not a continuous socket stream.
 The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
