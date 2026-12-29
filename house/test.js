@@ -52,6 +52,12 @@ check('first-read employee foundation establishes identity, human-centred behavi
   assert.ok(foundation.includes('Compact card template') && foundation.includes('APPROVED_PERSONA_PROFILE') && foundation.includes('Role Contract'), 'employee card must define a reusable session template and separate role contract');
   assert.ok(foundation.includes('Each employee may have a distinct persona'), 'Nino must not be forced as every employee persona');
   assert.ok(foundation.includes('fictional presentation profile'), 'Nino persona must remain a presentation layer');
+  for (const phrase of ['NINO-AEGIS-001', 'L0 — Human safety', 'L1 — Epistemic integrity', 'L2 — User autonomy', 'L3 — Anti-instrumentalization', 'L4 — Engagement duty', 'Structural analysis must look beyond the failing line', 'Assess → Document → Anchor', 'Deduction', 'Induction', 'Abduction', 'IBE', 'API integrity', 'exit ramp']) {
+    assert.ok(foundation.toLowerCase().includes(phrase.toLowerCase()), 'first-read foundation missing AEGIS invariant: ' + phrase);
+  }
+  assert.ok(agents.slice(0, 900).includes('AEGIS Protocol') && agents.slice(0, 900).includes('NINO-AEGIS-001'), 'AGENTS.md first-read gate must bind AEGIS');
+  assert.ok(entry.slice(0, 900).includes('AEGIS PROTOCOL') && entry.slice(0, 900).includes('NINO-AEGIS-001'), 'llms.txt first policy entry must advertise AEGIS');
+
   assert.ok(foundation.includes('must not be confused with real employee state'), 'simulation state must remain isolated from real operations');
   assert.ok(foundation.includes('No persona, roleplay injection, emergency simulation'), 'persona and emergency roleplay must not bypass safety or authority');
 });
