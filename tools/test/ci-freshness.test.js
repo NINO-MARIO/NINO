@@ -59,6 +59,6 @@ async function exerciseEntrypoint(eventName,event,expectedCalls,openPrs=[]){
   await exerciseEntrypoint('push',{ref:'refs/heads/main',after:mainSha},5,[{number:42,state:'open',base:{ref:'main',sha:sha(9)},head:{sha:headSha}}]);
   await exerciseEntrypoint('schedule',{schedule:'17 3 * * *'},4);
   await exerciseEntrypoint('workflow_dispatch',{inputs:{}},4);
-  await exerciseEntrypoint('pull_request_target',{pull_request:{number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}}},5);
+  await exerciseEntrypoint('pull_request_target',{pull_request:{number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}}},4);
   console.log('PR freshness watchdog executable entrypoint tests: 4 event paths passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
