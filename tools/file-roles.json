@@ -747,5 +747,6 @@
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "house/svg-visualization.js": "Reusable, bounded SVG primitives for evidence dashboards: rings, charts, system maps and fixed-palette pixel grids",
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
-  "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine"
+  "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
+  "mim/LLM_FIRST_ARCHITECTURE_TH.md": "MiM LLM-first architecture and additive model-training/inference delivery contract; preserves legacy knowledge and specialist systems while defining the user-created offline conversational LLM as the primary Language Brain."
 }
