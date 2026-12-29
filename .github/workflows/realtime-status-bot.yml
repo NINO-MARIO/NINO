@@ -62,8 +62,6 @@ jobs:
           NINO_AGENT_STATUS_TOKEN: ${{ secrets.NINO_AGENT_STATUS_TOKEN }}
         run: node tools/repo-intelligence-collector.js
       - name: Refuse to publish a stale or unstable Main snapshot
-        env:
-          EXPECTED_MAIN_SHA: ${{ github.event.repository.default_branch == 'main' && github.event.repository.pushed_at || '' }}
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
