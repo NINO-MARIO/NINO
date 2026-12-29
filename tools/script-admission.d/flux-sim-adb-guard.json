@@ -4,8 +4,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "M",
-      "purpose": "Bound ADB calls, recover recognized transient transport errors including the emulator runner's literal `error: closed` response, and preserve diagnostics without replaying state-changing commands.",
-      "rationale": "Flux-Sim API 34/35 logs showed `error: closed`, which was missing from the guard's transport classifier. Recovery remains bounded, verifies the emulator is booted, retries only read-only Activity inspection, never replays a tap, and fails closed when recovery cannot be verified.",
+      "purpose": "Bound ADB calls, allow a validated command-scoped install timeout up to 300s, recover recognized transient transport errors, and preserve diagnostics without replaying state-changing commands.",
+      "rationale": "Flux-Sim API 34/35 evidence showed TCG boot succeeds but a 68MB APK install exceeds 120s. The guard permits the longer timeout only for adb install, keeps the session default and every other ADB command within the existing 120s cap, and never replays a failed install or tap.",
       "reuse_check": "Extends the existing ADB guard, shared state file, SIM_OUT artifact directory and fake-ADB regression suite; no new emulator framework or external dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -30,9 +30,21 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Unit-test the isolated ADB guard's bounded recovery, output preservation, and fail-closed transport state using fake adb executables only.",
-      "rationale": "The helper remains available for optional local Flux-Sim maintenance, but the production APK PR no longer launches an emulator or requires API 34/35 test jobs.",
+      "purpose": "Unit-test bounded ADB recovery, install-only command timeout limits, output preservation, and fail-closed transport state using fake adb executables only.",
+      "rationale": "The simulator requires a longer bounded install window on software-emulated TCG, but that exception must not widen unrelated ADB commands. Fake-ADB regressions prove the 300s install-only cap, fallback on invalid/non-install overrides, and the existing no-replay guarantees.",
       "reuse_check": "Reuses the existing tools/ci/lib/adb-guard.sh helper and the existing APK compatibility test entrypoint; no real device, emulator, network, or new test framework is used.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/ci/sim-test.sh",
+      "change": "M",
+      "purpose": "Install the isolated Flux-Sim APK with a bounded install-only timeout, verify Package Manager sees the package, and capture launcher/NINO UI evidence.",
+      "rationale": "API 34/35 artifacts show TCG boot succeeds but the 68MB APK install exceeded the previous 120s command bound; the new 300s exception is limited to adb install and UI checks fail fast if the package is not installed.",
+      "reuse_check": "Reuses the existing adb-guard, sim-out artifact contract, Android emulator workflow, and apk-compat regression entrypoint; no new emulator framework or dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"
       ],

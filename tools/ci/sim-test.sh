@@ -27,10 +27,24 @@ if [ -z "$APK" ]; then echo "ไม่พบ APK ของ sim"; exit 1; fi
 echo "APK: $APK"
 
 adb logcat -c
-# The sim APK embeds the web bundle; allow a bounded 120s install window on slow TCG emulators.
-# Keep the longer timeout scoped to install; all other ADB commands retain the guard default.
-NINO_ADB_COMMAND_TIMEOUT=120 adb install -r "$APK" > "$OUT/install.txt" 2>&1
-check "ติดตั้ง $PKG สำเร็จ" $?
+# The 68MB sim APK can take several minutes to install on the software-emulated TCG device.
+# The guard permits a 300s command-scoped bound only for adb install; other ADB calls retain the session default.
+NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$APK" > "$OUT/install.txt" 2>&1
+INSTALL_RC=$?
+check "ติดตั้ง $PKG สำเร็จ" "$INSTALL_RC"
+if [ "$INSTALL_RC" -ne 0 ]; then
+  echo "::error::Flux-Sim APK installation failed; skipping UI assertions"
+  exit "$INSTALL_RC"
+fi
+adb shell pm path "$PKG" > "$OUT/package-path.txt" 2>&1
+PACKAGE_PATH_RC=$?
+if [ "$PACKAGE_PATH_RC" -eq 0 ] && grep -q '^package:' "$OUT/package-path.txt"; then
+  check "Package Manager ยืนยันว่าติดตั้ง $PKG แล้ว" 0
+else
+  check "Package Manager ยืนยันว่าติดตั้ง $PKG แล้ว" 1
+  echo "::error::Package Manager did not report the Flux-Sim package; refusing to launch Activities"
+  exit 1
+fi
 
 # Flux-Sim home: ตรวจว่าหน้า launcher ใหม่แสดงข้อมูลจำลองครบและเปิด NINO ได้จริง
 adb shell am start -W -n "$PKG/app.nino.SimHomeActivity" > "$OUT/sim-home-launch.txt" 2>&1

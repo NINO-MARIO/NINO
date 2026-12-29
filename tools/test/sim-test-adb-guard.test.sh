@@ -12,8 +12,8 @@ if ! grep -Fxq '          ANDROID_I_WANT_MY_TCG: "yes"' <<< "$RUNNER_CONFIG" || 
   echo "Linux software CPU emulation must explicitly opt in to TCG when the runner disables hardware acceleration" >&2
   exit 1
 fi
-if ! grep -Fxq '          emulator-boot-timeout: 1200' <<< "$RUNNER_CONFIG"; then
-  echo "Flux-Sim must allow a bounded 20-minute boot window for software CPU emulation" >&2
+if ! grep -Fxq '          emulator-boot-timeout: 1500' <<< "$RUNNER_CONFIG"; then
+  echo "Flux-Sim must allow a bounded 25-minute boot window for software CPU emulation" >&2
   exit 1
 fi
 if ! grep -Fq '          emulator-options: -no-window -gpu software' <<< "$RUNNER_CONFIG"; then
@@ -21,8 +21,12 @@ if ! grep -Fq '          emulator-options: -no-window -gpu software' <<< "$RUNNE
   exit 1
 fi
 SIM_TEST_SOURCE="$ROOT/tools/ci/sim-test.sh"
-if ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=120 adb install -r "$APK"' "$SIM_TEST_SOURCE"; then
-  echo "Flux-Sim APK installation must have a bounded 120s timeout without widening other ADB command limits" >&2
+if ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$APK"' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim APK installation must have a bounded 300s install-only timeout; other ADB command limits remain unchanged" >&2
+  exit 1
+fi
+if ! grep -Fq 'adb shell pm path "$PKG" > "$OUT/package-path.txt" 2>&1' "$SIM_TEST_SOURCE" || ! grep -Fq "grep -q '^package:'" "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must verify Package Manager sees the installed package before launching Activities" >&2
   exit 1
 fi
 source "$ROOT/tools/ci/lib/adb-guard.sh"
@@ -57,6 +61,37 @@ nino_adb_guard_init
 ADB_COMMAND_TIMEOUT=2
 nino_adb_guard_init
 [ "$NINO_ADB_COMMAND_TIMEOUT" = "2" ] || { echo "valid timeout was not retained"; exit 1; }
+
+# Only adb install may use a command-scoped 300s timeout; all other commands retain the session default.
+cat > "$TMP/adb-command-timeout" <<'SH'
+#!/usr/bin/env bash
+case "$1" in
+  install|devices) sleep 2 ;;
+esac
+exit 0
+SH
+chmod +x "$TMP/adb-command-timeout"
+NINO_ADB_BIN="$TMP/adb-command-timeout"
+ADB_COMMAND_TIMEOUT=1
+export NINO_ADB_BIN ADB_COMMAND_TIMEOUT
+nino_adb_guard_init
+NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$TMP/test.apk" || { echo "bounded 300s install timeout was not accepted"; exit 1; }
+nino_adb_guard_cleanup
+nino_adb_guard_init
+if NINO_ADB_COMMAND_TIMEOUT=300 adb devices; then
+  echo "extended install timeout was accepted for a non-install ADB command"
+  exit 1
+fi
+nino_adb_guard_cleanup || true
+nino_adb_guard_init
+if NINO_ADB_COMMAND_TIMEOUT=301 adb install -r "$TMP/test.apk"; then
+  echo "install timeout above 300s was not rejected"
+  exit 1
+fi
+nino_adb_guard_cleanup || true
+ADB_COMMAND_TIMEOUT=2
+export ADB_COMMAND_TIMEOUT
+nino_adb_guard_init
 
 # A transient offline state during startup is tolerated only within a bounded boot window.
 cat > "$TMP/adb-boot" <<SH

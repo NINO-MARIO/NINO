@@ -57,6 +57,7 @@ nino_adb_guard_init() {
     NINO_ADB_COMMAND_TIMEOUT=20
     echo "::warning::ADB_COMMAND_TIMEOUT must be an integer from 1 to 120; using the safe 20s default" >&2
   fi
+  NINO_ADB_DEFAULT_COMMAND_TIMEOUT="$NINO_ADB_COMMAND_TIMEOUT"
   if [[ "$requested_activity_timeout" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$requested_activity_timeout" -le 60 ]; then
     NINO_ADB_ACTIVITY_TIMEOUT="$requested_activity_timeout"
   else
@@ -177,7 +178,7 @@ adb() {
     echo "::error::ADB executable is unavailable" >&2
     return 127
   fi
-  local stderr_file rc snapshot tap_key
+  local stderr_file rc snapshot tap_key command_timeout command_timeout_limit
   if [ "${NINO_ADB_NO_REPLAY_TAPS:-0}" = "1" ] && [ "$#" -ge 5 ] &&
      [ "$1" = "shell" ] && [ "$2" = "input" ] && [ "$3" = "tap" ]; then
     if [ -z "${NINO_ADB_TAP_LEDGER_FILE:-}" ] || [ ! -f "$NINO_ADB_TAP_LEDGER_FILE" ]; then
@@ -256,7 +257,16 @@ adb() {
       fi
     done
   fi
-  timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
+  command_timeout="${NINO_ADB_COMMAND_TIMEOUT:-${NINO_ADB_DEFAULT_COMMAND_TIMEOUT:-20}}"
+  command_timeout_limit=120
+  if [ "$#" -ge 1 ] && [ "$1" = "install" ]; then
+    command_timeout_limit=300
+  fi
+  if [[ ! "$command_timeout" =~ ^[1-9][0-9]{0,2}$ ]] || [ "$command_timeout" -gt "$command_timeout_limit" ]; then
+    command_timeout="${NINO_ADB_DEFAULT_COMMAND_TIMEOUT:-20}"
+    nino_adb_log "::warning::ADB command timeout override exceeds the ${command_timeout_limit}s bound for this operation; using the session default ${command_timeout}s"
+  fi
+  timeout --foreground --signal=TERM --kill-after=3s "$command_timeout"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
   rc=$?
   if [ -s "$stderr_file" ]; then cat "$stderr_file" >&2; fi
   # Recover recognized transport errors for subsequent diagnostics, but never replay

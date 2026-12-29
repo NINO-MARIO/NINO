@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "mim/tests/mim-e2e-browser-test.js",
+      "change": "M",
+      "purpose": "Wait for both magnetic recovery and autonomous cloud movement to settle before asserting the MiM browser test's equilibrium state.",
+      "rationale": "The former 1200ms wait observed only data-magnetic; autonomous movement can begin during that interval and hold the magnetic state until its 1120ms settle timer completes. The bounded 5000ms wait now requires both data-magnetic=false and data-magnet-motion=false without disabling autonomous movement or weakening later assertions.",
+      "reuse_check": "Reuses the existing NINO_MIM DOM state attributes and the Playwright test already executed by house-notify.yml; adds no runtime behavior, browser framework, or dependency.",
+      "tests": [
+        "mim/tests/mim-e2e-browser-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    }
+  ]
+}
