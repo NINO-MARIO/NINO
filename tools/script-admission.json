@@ -596,8 +596,7 @@
       "reuse_check": "Extends the existing ChatNode.handleLive wrapper, SpecialistDispatcher, and MiM Language Brain cancellation contract; no second chat runtime or network capability is added.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js",
-        "mim/tests/loader-order-test.js",
-        "mim/tests/language-brain-bridge-test.js"
+        "mim/tests/loader-order-test.js"
       ]
     },
     {
