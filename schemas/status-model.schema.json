@@ -14,6 +14,7 @@
     "summary": {
       "type": "string"
     },
+    "visualizations": {"type":"array","maxItems":12,"description":"Optional bounded SVG visualization data; detailed validation is enforced by the runtime renderer.","items":{"type":"object","required":["type","title"],"properties":{"type":{"enum":["progress-ring","bar-chart","line-chart","pie-chart","system-map","pixel-grid"]},"title":{"type":"string","minLength":1}}}},
     "items": {
       "type": "array",
       "maxItems": 12,
