@@ -33,7 +33,7 @@
           !event.payload || typeof event.payload !== 'object' || Array.isArray(event.payload)) return invalidate();
       if (state === 'idle') {
         if (event.type !== 'answer.start' || event.seq !== 1 ||
-            event.payload.source !== 'local-native' || event.payload.mode !== 'provisional') return invalidate();
+            !['local-native', 'local-wllama'].includes(event.payload.source) || event.payload.mode !== 'provisional') return invalidate();
         requestId = event.requestId; lastSeq = 1; state = 'provisional'; notify(); return true;
       }
       if (event.requestId !== requestId) return false;
