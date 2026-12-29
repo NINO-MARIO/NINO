@@ -863,6 +863,7 @@
       clearTimeout(stallTimer); stallTimer = null;
       return cancelDownload().then(function () {
         state = 'off'; wl = null; loading = null; progress = 0; lastError = '';
+        try { var store = ss(); if (store) store.setItem(KEY_INTERRUPTED, JSON.stringify({ id: MODEL.id, t: Date.now() })); } catch (e) { /* no session storage */ }
         clearMarker(); emit(); return true;
       });
     },
