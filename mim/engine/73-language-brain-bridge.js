@@ -47,7 +47,7 @@
     }
 
     const compactModel = Array.isArray(llm.MODELS)
-      ? llm.MODELS.find(item => item && item.id === 'gemma3_270m_iq3xxs')
+      ? llm.MODELS.find(item => item && item.id === 'gemma3_270m')
       : null;
     const model = compactModel || llm.MODEL || {};
     const currentReady = !!(llm.MODEL && model.id === llm.MODEL.id &&
@@ -168,5 +168,5 @@
   };
 
   Object.defineProperty(prototype, '_mimLanguageBrainInstalled', { value: true });
-  NINO.MiMLanguageBrain = Object.freeze({ installed: true, version: '1.0.0', modelId: 'gemma3_270m_iq3xxs' });
+  NINO.MiMLanguageBrain = Object.freeze({ installed: true, version: '1.0.0', modelId: 'gemma3_270m' });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
