@@ -43,6 +43,10 @@ async function runStatusDashboardBrowserTest(){
   assert.match(ledgerSource,/RESOLVED BUG/,'resolved entries must be visibly labeled');
   assert.match(ledgerSource,/2026-12-27/,'resolved date must be visible in the dashboard');
   assert.match(ledgerSource,/abc123/,'resolved revision must be visible in the dashboard');
+  await page.waitForTimeout(16000);
+  const afterLiveRefresh=await page.locator('#svg-source').innerText();
+  assert.match(afterLiveRefresh,/NINO Bugs &amp; Worms/,'automatic Live Feed refresh must not overwrite a user-selected ledger');
+  assert.match(afterLiveRefresh,/BUG-TEST-1/,'user-selected ledger remains active after the scheduled live refresh');
 
   const downloadPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'บันทึกไฟล์ SVG'}).click();

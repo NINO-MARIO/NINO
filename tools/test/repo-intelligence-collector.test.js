@@ -1,9 +1,36 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {collect,attempt,collectAgentRuntime}=require('../repo-intelligence-collector');
+const {collect,attempt,collectAgentRuntime,buildEventActivity,resolveEventActivity,sanitizeRepositoryEvent}=require('../repo-intelligence-collector');
 function response(body,status=200,link=''){return{ok:status>=200&&status<300,status,headers:{get:n=>n.toLowerCase()==='link'?link:null},json:async()=>body};}
 async function main(){
  const repo='NINO-MARIO/NINO',mainSha='a'.repeat(40),headSha='b'.repeat(40),calls=[];
+ const previousEvent={type:'push',after:'f'.repeat(40)};
+ assert.deepEqual(resolveEventActivity(null,{event_activity:previousEvent}),previousEvent,'scheduled no-change scans must retain the last meaningful event');
+ const newEvent={type:'issue_comment',comment_id:88};
+ assert.equal(resolveEventActivity(newEvent,{event_activity:previousEvent}),newEvent,'a new event must replace the prior event observation');
+ assert.equal(resolveEventActivity(null,null),null,'first scan without an event must remain Unknown');
+ const commentEvent=buildEventActivity('issue_comment',{action:'edited',sender:{login:'reviewer'},issue:{id:10,number:4},comment:{id:88,body:'must never be copied into the feed',updated_at:'2026-12-29T03:04:05Z'}});
+ assert.equal(commentEvent.type,'issue_comment');
+ assert.equal(commentEvent.number,4);
+ assert.equal(commentEvent.comment_id,88);
+ assert.equal(commentEvent.revision_at,'2026-12-29T03:04:05Z');
+ assert.equal(Object.prototype.hasOwnProperty.call(commentEvent,'body'),false,'raw comment text must never enter the event ledger');
+ assert.equal(buildEventActivity('schedule',{}),null,'scheduled scans are not repository activity');
+ const checkEvent=buildEventActivity('check_run',{action:'completed',check_run:{id:91,name:'External security scan',status:'completed',conclusion:'success',head_sha:'c'.repeat(40),app:{slug:'external-checker'},completed_at:'2026-12-29T03:05:00Z'}});
+ assert.equal(checkEvent.check_run_id,91);
+ assert.equal(checkEvent.app_slug,'external-checker');
+ assert.equal(checkEvent.conclusion,'success');
+ const pushEvent=buildEventActivity('push',{ref:'refs/heads/feature',before:'d'.repeat(40),after:'e'.repeat(40),sender:{login:'author'}});
+ assert.equal(pushEvent.after,'e'.repeat(40));
+ assert.equal(pushEvent.actor,'author');
+ const protectionEvent=buildEventActivity('branch_protection_rule',{action:'edited',rule:{id:3,name:'main',enforcement:'active',required_status_checks:{strict:true}}});
+ assert.match(protectionEvent.rule_digest,/^[0-9a-f]{64}$/);
+ const apiEvent=sanitizeRepositoryEvent({id:'evt-1',type:'IssueCommentEvent',actor:{login:'reviewer'},created_at:'2026-12-29T03:06:00Z',payload:{action:'created',issue:{id:10,number:4},comment:{id:89,body:'private raw comment must not persist'}}});
+ assert.equal(apiEvent.event_id,'evt-1');
+ assert.equal(apiEvent.type,'IssueCommentEvent');
+ assert.equal(apiEvent.number,4);
+ assert.equal(apiEvent.resource_id,89);
+ assert.equal(Object.prototype.hasOwnProperty.call(apiEvent,'body'),false,'repository event history must omit raw comment bodies');
  const data={
  '/git/ref/heads/main':{object:{sha:mainSha}},
  '':{full_name:repo,default_branch:'main',visibility:'public',html_url:'https://github.com/'+repo},
@@ -18,6 +45,7 @@ async function main(){
  '/code-scanning/alerts?state=open&per_page=100':[],
  '/dependabot/alerts?state=open&per_page=100':[],
  '/secret-scanning/alerts?state=open&per_page=100':[],
+ '/events?per_page=100':[{id:'evt-1',type:'IssueCommentEvent',actor:{login:'reviewer'},created_at:'2026-12-29T03:06:00Z',payload:{action:'created',issue:{id:10,number:4},comment:{id:89,body:'must not appear'}}}],
  '/branches/main/protection':{required_status_checks:{strict:true}},
  ['/commits/'+mainSha+'/status']:{statuses:[{context:'ci',state:'success'}]},
  ['/commits/'+mainSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'success'}]},
@@ -29,6 +57,13 @@ async function main(){
  const fake=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;calls.push(key);return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);};
  const result=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,ledger:{active_bugs:[{}],active_worms:[],resolved_bugs:[],resolved_worms:[]},taskState:'present',buildState:'present'});
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
+ assert.equal(result.snapshot.event_activity,null,'test collection without an event must not invent activity');
+ assert.equal(result.snapshot.repository_events.status,'Partial','the bounded GitHub Events API window must never be labelled a complete event archive');
+ assert.equal(result.snapshot.repository_events.data.items[0].event_id,'evt-1');
+ assert.equal(Object.prototype.hasOwnProperty.call(result.snapshot.repository_events.data.items[0],'body'),false);
+ const eventResult=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,eventActivity:commentEvent});
+ assert.deepEqual(eventResult.snapshot.event_activity,commentEvent,'sanitized event activity must be included in the machine-readable snapshot');
+
  assert.equal(result.snapshot.main_consistency.status,'Verified','main SHA must be re-read after all evidence collection');
  assert.equal(result.snapshot.main_consistency.confirmed_main_sha,mainSha);
  assert.equal(result.snapshot.agent_runtime.status,'Unknown');

@@ -1,25 +1,33 @@
 name: "บ้านของ Claude: แจ้งเตือนสถานะรีโป"
 
-# อ่านอย่างเดียว: รันตาม PR และ push ไป main เท่านั้น (ไม่มี schedule และไม่มี timer)
+# อ่านอย่างเดียว: PR tests, trusted PR publisher, Main push และ Doraemon workflow_run (ไม่มี schedule/timer ของ House)
 # ผลลัพธ์ลง GITHUB_STEP_SUMMARY และคอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # Trusted publisher event: workflow definition comes from the base branch.
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, closed]
   push:
     branches: [main]
+  workflow_run:
+    workflows: [NINO Realtime Status Bot]
+    types: [completed]
   workflow_dispatch: {}
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
-  group: house-notify-${{ github.ref }}
+  group: house-notify-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   house:
+    if: github.event_name != 'pull_request_target' && github.event_name != 'workflow_run'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +41,7 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      # house/test.js already loads status-change-detector.test.js; run it once in the canonical suite.
       - name: Perspective Log and call-budget regression tests
         run: node house/perspective-log.test.js
       - name: Honey Room admission model regression tests
@@ -85,35 +94,154 @@ jobs:
           node mim/tests/spiking-test.js
 
 
-      - name: รวมสถานะจาก GitHub
+
+  house-report:
+    name: บ้านของ Claude — รายงานจากโดราเอมอน
+    if: github.event_name == 'pull_request_target' || github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      # Trusted publisher: execute Main only; never checkout or execute PR head code.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: สร้างรายงานจาก Main ล่าสุดและยืนยันว่า Main ไม่เคลื่อนระหว่างเก็บข้อมูล
         id: report
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          git fetch --no-tags origin main
+          git checkout --force --detach origin/main
+          REPORT_MAIN_SHA="$(git rev-parse HEAD)"
           node house/build.js --ci > "$RUNNER_TEMP/house.md"
-          cat "$RUNNER_TEMP/house.md" >> "$GITHUB_STEP_SUMMARY"
-          echo "path=$RUNNER_TEMP/house.md" >> "$GITHUB_OUTPUT"
+          if [ -f house/repo-intelligence-summary.js ]; then
+            node house/repo-intelligence-summary.js >> "$RUNNER_TEMP/house.md"
+          fi
+          LIVE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ -z "$LIVE_MAIN_SHA" ] || [ "$REPORT_MAIN_SHA" != "$LIVE_MAIN_SHA" ]; then
+            echo "Main moved during House report collection; refusing to publish a mixed snapshot."
+            echo "report_main=$REPORT_MAIN_SHA live_main=${LIVE_MAIN_SHA:-unknown}"
+            exit 1
+          fi
+          LIVE_PR_HEAD_SHA=""
+          if [ "${{ github.event_name }}" = "pull_request_target" ]; then
+            LIVE_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')"
+            if [ -z "$LIVE_PR_HEAD_SHA" ] || [ "$LIVE_PR_HEAD_SHA" != "$PR_HEAD_SHA" ]; then
+              echo "PR head moved during House report collection; refusing to publish a stale entrypoint."
+              echo "event_head=$PR_HEAD_SHA live_head=${LIVE_PR_HEAD_SHA:-unknown}"
+              exit 1
+            fi
+          fi
+          {
+            printf 'รายงานจาก โดราเอมอน:\n\n'
+            if [ -n "$PR_HEAD_SHA" ]; then
+              printf 'PR: [#%s](https://github.com/%s/pull/%s) · Head SHA: `%s`\n' "$PR" "$REPO" "$PR" "$LIVE_PR_HEAD_SHA"
+            fi
+            printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
+            printf '\n### ทางเข้า Agent\n'
+            printf '%s\n' '- [Repository Main](https://github.com/NINO-MARIO/NINO/tree/main)'
+            printf '%s\n' '- [Agent Instructions](https://github.com/NINO-MARIO/NINO/blob/main/AGENTS.md)'
+            printf '%s\n' '- [NINO Operator Start Here](https://github.com/NINO-MARIO/NINO/blob/main/docs/NINO_OPERATOR_START_HERE.md)'
+            printf '%s\n' '- [Universal Status Command Policy](https://github.com/NINO-MARIO/NINO/blob/main/docs/UNIVERSAL_STATUS_COMMAND_POLICY.md)'
+            printf '%s\n' '- [House Summary workflow](https://github.com/NINO-MARIO/NINO/actions/workflows/house-notify.yml)'
+            printf '%s\n' '- [House Architecture](https://github.com/NINO-MARIO/NINO/blob/main/house/ARCHITECTURE.md)'
+            printf '%s\n' '- [Doraemon Live Feed](https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json)'
+            printf '\n'
+            cat "$RUNNER_TEMP/house.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "raw_path=$RUNNER_TEMP/house.md" >> "$GITHUB_OUTPUT"
+          echo "main_sha=$REPORT_MAIN_SHA" >> "$GITHUB_OUTPUT"
+          echo "pr_head_sha=$LIVE_PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: คอมเมนต์ PR (อัปเดตอันเดิม ไม่สร้างซ้ำ)
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
+      - name: อัปเดต House PR entrypoint จาก Feed ล่าสุด (แก้คอมเมนต์เดิม ไม่สร้างซ้ำ)
+        if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ steps.report.outputs.pr_head_sha }}
+          REPORT_MAIN_SHA: ${{ steps.report.outputs.main_sha }}
           REPO: ${{ github.repository }}
-          REPORT: ${{ steps.report.outputs.path }}
+          REPORT_RAW: ${{ steps.report.outputs.raw_path }}
         run: |
           set -euo pipefail
           MARK='<!-- house-notify -->'
-          BODY="$RUNNER_TEMP/house-comment.md"
-          { echo "$MARK"; cat "$REPORT"; } > "$BODY"
-          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | head -1 || true)
-          if [ -n "$ID" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
+          if [ "${{ github.event_name }}" = "pull_request_target" ]; then
+            PR_NUMBERS="$PR"
+            CREATE_MISSING=true
           else
-            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$BODY" > /dev/null
+            PR_NUMBERS="$(gh api "repos/$REPO/pulls?state=open&per_page=100" --paginate --jq '.[].number')"
+            CREATE_MISSING=false
           fi
+          if [ -z "$PR_NUMBERS" ]; then
+            echo "No open PRs with House entrypoints to refresh."
+            exit 0
+          fi
+          for PR_NUMBER in $PR_NUMBERS; do
+            LIVE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+            if [ -z "$LIVE_MAIN_SHA" ] || [ "$LIVE_MAIN_SHA" != "$REPORT_MAIN_SHA" ]; then
+              echo "Main moved before PR #$PR_NUMBER publication; leaving remaining comments untouched."
+              exit 1
+            fi
+            LIVE_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.head.sha')"
+            if [ -z "$LIVE_PR_HEAD_SHA" ]; then
+              echo "PR #$PR_NUMBER has no verifiable live head; skipping."
+              continue
+            fi
+            if [ "$CREATE_MISSING" = true ] && [ "$LIVE_PR_HEAD_SHA" != "$PR_HEAD_SHA" ]; then
+              echo "PR #$PR_NUMBER head changed after report generation; refusing stale publication."
+              exit 1
+            fi
+            BODY="$RUNNER_TEMP/house-comment-$PR_NUMBER.md"
+            {
+              echo "$MARK"
+              printf 'รายงานจาก โดราเอมอน:\n\n'
+              printf 'PR: [#%s](https://github.com/%s/pull/%s) · Head SHA: `%s`\n' "$PR_NUMBER" "$REPO" "$PR_NUMBER" "$LIVE_PR_HEAD_SHA"
+              printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
+              printf '\n### ทางเข้า Agent\n'
+              printf '%s\n' '- [Repository Main](https://github.com/NINO-MARIO/NINO/tree/main)'
+              printf '%s\n' '- [Agent Instructions](https://github.com/NINO-MARIO/NINO/blob/main/AGENTS.md)'
+              printf '%s\n' '- [NINO Operator Start Here](https://github.com/NINO-MARIO/NINO/blob/main/docs/NINO_OPERATOR_START_HERE.md)'
+              printf '%s\n' '- [Universal Status Command Policy](https://github.com/NINO-MARIO/NINO/blob/main/docs/UNIVERSAL_STATUS_COMMAND_POLICY.md)'
+              printf '%s\n' '- [House Summary workflow](https://github.com/NINO-MARIO/NINO/actions/workflows/house-notify.yml)'
+              printf '%s\n' '- [House Architecture](https://github.com/NINO-MARIO/NINO/blob/main/house/ARCHITECTURE.md)'
+              printf '%s\n' '- [Doraemon Live Feed](https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json)'
+              printf '\n'
+              cat "$REPORT_RAW"
+            } > "$BODY"
+            REPORT_PR_LINE="$(grep -F "/pull/$PR_NUMBER)" "$REPORT_RAW" | head -1 || true)"
+            if [ -n "$REPORT_PR_LINE" ] && [[ "$REPORT_PR_LINE" == *"live head "* ]] && [[ "$REPORT_PR_LINE" != *"live head Unknown"* ]] && [[ "$REPORT_PR_LINE" != *"live head $LIVE_PR_HEAD_SHA"* ]]; then
+              echo "PR #$PR_NUMBER head changed after live reconciliation; refusing to publish mismatched feed evidence."
+              exit 1
+            fi
+            ID="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | tail -1)"
+            CONFIRM_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+            CONFIRM_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.head.sha')"
+            if [ "$CONFIRM_MAIN_SHA" != "$REPORT_MAIN_SHA" ] || [ "$CONFIRM_PR_HEAD_SHA" != "$LIVE_PR_HEAD_SHA" ]; then
+              echo "Main or PR #$PR_NUMBER head moved immediately before comment update; refusing stale publication."
+              exit 1
+            fi
+            if [ -n "$ID" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
+            elif [ "$CREATE_MISSING" = true ]; then
+              gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@"$BODY" > /dev/null
+            else
+              echo "PR #$PR_NUMBER has no existing House marker; not creating a new comment from a feed refresh."
+            fi
+          done
 
   terminal-agent-browser:
     name: Terminal Agent browser integration

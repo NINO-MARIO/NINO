@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "house/repo-intelligence-summary.js",
+      "change": "A",
+      "purpose": "Append the existing Doraemon live repository-intelligence feed to the canonical House Summary and independently reconcile feed PR heads against current GitHub PR heads, without creating another notifier.",
+      "rationale": "The House report must verify the Bot snapshot against live Main, its freshness, and each exact current PR head; stale PR check results must never be presented as current, and Unknown must not become zero.",
+      "reuse_check": "Reuses the existing Realtime Status Bot feed, House Job Summary, updatable House PR comment and built-in Node fetch; introduces no scheduler, producer, credentials or write path.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-intelligence-summary.test.js",
+      "change": "A",
+      "purpose": "Exercise the Doraemon House Summary consumer's repository identity, Main SHA consistency, freshness, live PR head matching, stale-check suppression and Unknown-state rules.",
+      "rationale": "The status integration must never present stale or mismatched Main or PR-head evidence as current and must preserve Unknown rather than treating missing data as zero.",
+      "reuse_check": "Uses Node built-in assert and the existing House test runner; no new framework, network fixture or runtime dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/status-change-detector.js",
+      "change": "A",
+      "purpose": "Compare successive Doraemon repository snapshots and suppress writes when only observation timestamps or the bot's own workflow runs changed.",
+      "rationale": "The CCTV collector must record meaningful repository movement without producing repetitive feed commits and audit artifacts for no-change scans.",
+      "reuse_check": "Uses Node built-in JSON and filesystem APIs; compares the existing feed and introduces no network access, credentials, scheduler, or write capability.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/status-change-detector.test.js",
+      "change": "A",
+      "purpose": "Regression-test no-change deduplication and detection of Main SHA, PR head/check, external workflow, and inventory changes.",
+      "rationale": "The activity filter must ignore only volatile observation metadata and the producer's own runs while preserving real repository changes.",
+      "reuse_check": "Uses Node built-in assert and structuredClone; runs in the existing House test suite without dependencies.",
+      "tests": [
+        "house/test.js"
+      ]
+    }
+  ]
+}

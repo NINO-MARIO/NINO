@@ -25,7 +25,7 @@
     },
     {
       "path": "house/status-dashboard-viewer.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Regression-test that the browser viewer keeps rendered SVG preview and source text in separate accessible panels.",
       "rationale": "The user-visible defect is a source block being shown instead of a rendered dashboard; the test pins the separate image, text, tab, load, and error paths.",
       "reuse_check": "Uses Node's built-in assert and filesystem modules and is invoked by the existing trusted House test runner; no new browser or test dependency.",

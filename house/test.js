@@ -17,6 +17,7 @@ const miniAgent = require('./mini-agent-protocol.js');
 const agentResources = require('./agent-resource-model.js');
 require('./status-dashboard-svg.test.js');
 require('./status-dashboard-viewer.test.js');
+require('../tools/status-change-detector.test.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -24,6 +25,77 @@ function check(name, fn) {
   catch (e) { console.log('FAIL ' + name + '\n     ' + e.message); process.exitCode = 1; }
 }
 
+check('House workflow isolates PR tests from the trusted Doraemon report publisher', () => {
+  const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'house-notify.yml'), 'utf8');
+  const publisherStart = workflow.indexOf('  house-report:\n');
+  const publisherEnd = workflow.indexOf('\n  terminal-agent-browser:', publisherStart);
+  assert.ok(publisherStart >= 0 && publisherEnd > publisherStart, 'trusted report publisher job must exist');
+  const publisher = workflow.slice(publisherStart, publisherEnd);
+  const testJob = workflow.slice(workflow.indexOf('  house:\n'), publisherStart);
+  assert.match(workflow, /^permissions:\n  contents: read$/m, 'workflow default must be read-only');
+  assert.match(testJob, /permissions:\n      contents: read/, 'PR test job must be read-only');
+  assert.match(workflow, /pull_request_target:/, 'privileged publisher must use the base-branch workflow event');
+  assert.match(workflow, /pull_request_target:\n    types: \[opened, synchronize, reopened, edited, closed\]/, 'publisher must refresh the PR entrypoint after close/merge');
+  assert.match(workflow, /workflow_run:\n    workflows: \[NINO Realtime Status Bot\]\n    types: \[completed\]/, 'House must consume only the canonical Doraemon producer completion');
+  const doraemonWorkflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'realtime-status-bot.yml'), 'utf8');
+  assert.match(doraemonWorkflow, /workflow_run:\n    workflows:\n(?:      - .+\n)+    types: \[completed\]/, 'Doraemon must subscribe to the complete workflow inventory');
+  const workflowRunBlock = doraemonWorkflow.split('  workflow_run:\n')[1].split('\n  pull_request_review:')[0];
+  assert.ok(!workflowRunBlock.includes('- NINO Realtime Status Bot'), 'Doraemon must not subscribe to its own completion event');
+  assert.ok(!workflowRunBlock.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to the House consumer');
+  assert.strictEqual((workflowRunBlock.match(/^\s+- /gm) || []).length, 20, 'Doraemon must subscribe to all 20 non-House, non-Doraemon workflows');
+  assert.match(doraemonWorkflow, /pull_request_target:\n    types: \[opened, synchronize, reopened, edited, closed, ready_for_review, converted_to_draft, review_requested, review_request_removed\]/, 'PR draft/reviewer lifecycle changes must be observed');
+  assert.match(doraemonWorkflow, /issues:\n    types: \[opened, edited, deleted, transferred, pinned, unpinned, closed, reopened, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned, locked, unlocked\]/, 'issue lifecycle and metadata changes must be observed');
+  assert.match(doraemonWorkflow, /issue_comment:\n    types: \[created, edited, deleted\]/, 'issue comment lifecycle changes must be observed');
+  assert.match(doraemonWorkflow, /check_run:\n    types: \[created, completed, rerequested, requested_action\]/, 'external check-run activity must be observed from creation through completion');
+  assert.ok(doraemonWorkflow.includes("github.event.workflow_run.name != 'NINO Realtime Status Bot'"), 'Doraemon must ignore its own workflow completion');
+  assert.ok(doraemonWorkflow.includes("github.event.check_run.app.slug != 'github-actions'"), 'Doraemon must ignore Actions-owned check runs; workflow_run is the canonical workflow lifecycle source');
+  assert.match(doraemonWorkflow, /branch_protection_rule: \{\}/, 'branch protection changes must be observed');
+  assert.match(doraemonWorkflow, /pull_request_review:\n    types: \[submitted, edited, dismissed\]/, 'review decisions must be recorded');
+  assert.match(doraemonWorkflow, /pull_request_review_comment:\n    types: \[created, edited, deleted\]/, 'review discussion activity must be recorded');
+  assert.match(doraemonWorkflow, /push:\n    branches-ignore: \[nino-live-status\]/, 'development branch pushes must be observed without a feed self-trigger loop');
+  for (const name of ['NINO Android APK', 'NINO Required CodeQL', 'NINO Repository Intelligence Tests', 'NINO Browser, Security and Service Lab', 'NDS and MiM Rust cores (WebAssembly)', 'Script Filter Regression', 'Status Observability Ledger CI', 'NINO GitHub Workflow Quality']) {
+    assert.ok(doraemonWorkflow.includes('- ' + name), 'Doraemon workflow inventory is missing ' + name);
+  }
+  assert.match(testJob, /github.event_name != 'workflow_run'/, 'feed-completion refresh must not rerun PR-controlled tests');
+  assert.match(publisher, /github.event_name == 'workflow_run'/, 'trusted House publisher must consume Doraemon completion events');
+  assert.match(workflow, /group: house-notify-\$\{\{ github.event_name \}\}/, 'PR tests and trusted publisher must not cancel each other');
+  assert.match(testJob, /if: github.event_name != 'pull_request_target'/, 'PR-controlled test job must not run in the privileged event');
+  assert.match(publisher, /if: github.event_name == 'pull_request_target'/, 'PR comment publication must run only from the trusted event');
+  assert.match(publisher, /pull-requests: write/, 'only publisher may write PR comments');
+  assert.match(publisher, /ref: main/, 'publisher must check out trusted Main');
+  assert.match(publisher, /git ls-remote origin refs\/heads\/main/, 'publisher must verify Main stayed stable');
+  assert.match(publisher, /LIVE_PR_HEAD_SHA/, 'publisher must verify the exact current PR head');
+  assert.ok(publisher.includes('if [ "${{ github.event_name }}" = "pull_request_target" ]; then'), 'report collection must verify PR head on the trusted event');
+  assert.match(publisher, /ทางเข้า Agent/, 'report must expose the canonical agent entrypoint');
+  assert.ok(publisher.includes('AGENTS.md'), 'agent entrypoint must link the repository instructions');
+  assert.ok(publisher.includes('actions/workflows/house-notify.yml'), 'agent entrypoint must link the canonical House Summary workflow');
+  assert.ok(publisher.includes("if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'"), 'PR entrypoints must refresh on PR events and Doraemon feed completion');
+  assert.ok(publisher.includes('pulls?state=open&per_page=100'), 'Doraemon completion must refresh existing open-PR entrypoints');
+  assert.ok(publisher.includes('CREATE_MISSING=false'), 'feed refresh must not create duplicate PR comments');
+  assert.ok(publisher.includes('REPORT_PR_LINE'), 'publisher must reject a PR head change after feed reconciliation');
+  assert.ok(publisher.includes('CONFIRM_MAIN_SHA') && publisher.includes('CONFIRM_PR_HEAD_SHA'), 'publisher must recheck Main and PR head immediately before comment mutation');
+  assert.ok(publisher.includes('elif [ "$CREATE_MISSING" = true ]; then'), 'only the trusted PR lifecycle event may create a missing first comment');
+  assert.ok(!publisher.includes('continue-on-error: true'), 'PR entrypoint write failures must remain visible');
+  assert.ok(!publisher.includes('tail -1 || true'), 'comment lookup API failures must not be silently ignored');
+
+  assert.ok(doraemonWorkflow.includes('group: nino-live-status-main') && doraemonWorkflow.includes('cancel-in-progress: false'), 'Doraemon must serialize feed writes without canceling an active evidence collection');
+  assert.ok(doraemonWorkflow.includes('one running and replaces older pending runs with the newest event'), 'concurrency policy must document one active plus latest-pending semantics');
+  assert.ok(doraemonWorkflow.includes('"+refs/heads/$LIVE_STATUS_BRANCH:refs/remotes/origin/$LIVE_STATUS_BRANCH"'), 'feed fetch must update the exact remote-tracking ref used by later git show/checkout');
+  assert.ok(!doraemonWorkflow.includes('git fetch --no-tags origin "$LIVE_STATUS_BRANCH"'), 'feed fetch must not rely on FETCH_HEAD while reading origin/feed-branch');
+
+  assert.ok(doraemonWorkflow.includes('cancel-in-progress: false'), 'Doraemon must not cancel an active evidence collection');
+  assert.ok(doraemonWorkflow.includes('actions/create-github-app-token') && doraemonWorkflow.includes('permission-administration: read'), 'the optional read-only GitHub App adapter must belong to the single Doraemon producer');
+  const repositoryIntelligenceTests = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'repo-intelligence.yml'), 'utf8');
+  assert.match(repositoryIntelligenceTests, /^name: NINO Repository Intelligence Tests$/m, 'the legacy workflow must be tests-only');
+  assert.ok(!repositoryIntelligenceTests.includes('schedule:'), 'the legacy workflow must not schedule a second evidence producer');
+  assert.ok(!repositoryIntelligenceTests.includes('actions/upload-artifact'), 'the legacy workflow must not publish a competing report artifact');
+  assert.ok(!repositoryIntelligenceTests.includes('Collect live GitHub evidence'), 'only Doraemon may collect and publish the canonical status feed');
+  assert.ok(repositoryIntelligenceTests.includes('node tools/test/repo-intelligence-collector.test.js'), 'the test-only workflow must retain collector regression coverage');
+  assert.ok(workflowRunBlock.includes('- NINO Repository Intelligence Tests'), 'Doraemon must observe the renamed test workflow completion');
+  assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
+  assert.ok(!publisher.includes('ref: ${{ github.event.pull_request.head.sha }}'), 'publisher must not check out the PR head');
+  assert.ok(!publisher.includes('refs/pull/'), 'publisher must not check out PR refs');
+});
 const NOW = '2026-12-09T12:00:00.000Z';
 const daysAgo = n => new Date(Date.parse(NOW) - n * 86400000).toISOString();
 const ids = list => list.map(a => a.id);
@@ -1128,6 +1200,7 @@ for (const testFile of [
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
+require('./repo-intelligence-summary.test.js');
 require('./perspective-log.test.js');
 require('./guest-admission-model.test.js');
 require('./clone-thinking-personas.test.js');

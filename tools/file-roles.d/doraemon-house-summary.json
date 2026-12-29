@@ -1,0 +1,8 @@
+{
+  "house/repo-intelligence-summary.js": "Read-only House Summary consumer that verifies Doraemon feed identity, live Main SHA and freshness, reconciles every listed PR head against the live PR API, and suppresses exact-head checks when the feed head is stale.",
+  "house/repo-intelligence-summary.test.js": "Offline regression tests for feed identity, Main SHA and freshness, live PR head reconciliation, stale-check suppression, Unknown semantics and Markdown escaping.",
+  "tools/file-roles.d/doraemon-house-summary.json": "Sharded file-role registry entries for the Doraemon House Summary integration.",
+  "tools/script-admission.d/doraemon-house-summary.json": "Trusted-base script-admission records for the read-only Doraemon House Summary consumer and its regression tests.",
+  "tools/status-change-detector.js": "Pure comparison helper that filters volatile observation metadata and the bot's own workflow runs before publishing meaningful repository changes.",
+  "tools/status-change-detector.test.js": "Offline regression tests for Doraemon meaningful-change detection and no-change write suppression."
+}
