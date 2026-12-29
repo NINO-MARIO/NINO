@@ -704,7 +704,7 @@
           }
           if (a.signal && a.signal.aborted) throw abortErr();
           filter.finish();
-          var cleanRaw = String(rawStreamText).replace(/<think>[\\s\\S]*?(?:<\\/think>|$)/gi, '');
+          var cleanRaw = String(rawStreamText).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
           var why = isMim ? (cleanRaw.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanRaw);
           if (why) { validationFailed = true; throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why); }
           var finalText = typeof cleanResponse === 'function' ? cleanResponse(rawStreamText) : String(rawStreamText).trim();
@@ -743,7 +743,7 @@
     if (a.signal && a.signal.aborted) throw abortErr();
     lastUsage = (res && res.usage) || null; // ถ้าตัวรันให้จำนวนโทเคนมา ใช้ค่านั้น
     var raw = (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
-    var cleanRaw = String(raw).replace(/<think>[\\s\\S]*?(?:<\\/think>|$)/gi, '');
+    var cleanRaw = String(raw).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
     var why = isMim ? (cleanRaw.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanRaw);
     if (why) throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why);
     var text = typeof cleanResponse === 'function' ? cleanResponse(raw) : String(raw).trim();
