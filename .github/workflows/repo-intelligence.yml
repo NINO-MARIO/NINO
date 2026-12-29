@@ -66,6 +66,7 @@ jobs:
         run: |
           node tools/test/repo-intelligence-collector.test.js
           node tools/test/repo-intelligence-dashboard.test.js
+          node house/status-dashboard-viewer.test.js
       - name: Collect live GitHub evidence
         env:
           GITHUB_TOKEN: ${{ steps.repository-intelligence-token.outputs.token || github.token }}
