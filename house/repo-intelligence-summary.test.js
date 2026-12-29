@@ -45,6 +45,21 @@ check('failed or unavailable latest scan is UNKNOWN even if an older scan succee
   assert.strictEqual(classifySnapshot(fixture(), sha, now, { status: 'completed', conclusion: 'failure', updated_at: '2026-12-29T08:11:30Z' }).status, 'UNKNOWN');
   assert.strictEqual(classifySnapshot(fixture(), sha, now, { status: 'unavailable' }).status, 'UNKNOWN');
 });
+check('an in-progress newer scan does not erase the most recent completed successful inspection', () => {
+  const latest = latestCompletedScan([
+    { status: 'in_progress', conclusion: null, updated_at: '2026-12-29T08:12:00Z' },
+    { status: 'completed', conclusion: 'success', updated_at: '2026-12-29T08:11:30Z' },
+  ]);
+  assert.strictEqual(latest.conclusion, 'success');
+  assert.strictEqual(classifySnapshot(fixture(), sha, now, latest).status, 'LIVE');
+});
+check('the newest completed failure remains UNKNOWN even if an older success exists', () => {
+  const latest = latestCompletedScan([
+    { status: 'completed', conclusion: 'failure', updated_at: '2026-12-29T08:12:00Z' },
+    { status: 'completed', conclusion: 'success', updated_at: '2026-12-29T08:11:30Z' },
+  ]);
+  assert.strictEqual(classifySnapshot(fixture(), sha, now, latest).status, 'UNKNOWN');
+});
 check('last successful inspection beyond five minutes is STALE', () => {
   const scan = { status: 'completed', conclusion: 'success', updated_at: '2026-12-29T08:00:00.000Z' };
   assert.strictEqual(classifySnapshot(fixture(), sha, now, scan).status, 'STALE');
