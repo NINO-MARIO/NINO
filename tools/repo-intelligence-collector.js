@@ -48,13 +48,16 @@ async function collect(o={}){
    const cr=checks.data&&checks.data.check_runs||[],ss=commitStatus.data&&commitStatus.data.statuses||[];
    const checkCoverage=checks.status==='Verified'&&commitStatus.status==='Verified'?'Verified':'Partial';
    const states=cr.map(x=>x.conclusion||x.status).concat(ss.map(x=>x.state));
-   const fail=states.some(x=>['failure','error','timed_out','cancelled','action_required'].includes(String(x).toLowerCase()));
+   const failStates=['failure','error','timed_out','action_required'];
+   const incompleteStates=['cancelled','skipped','neutral'];
+   const fail=states.some(x=>failStates.includes(String(x).toLowerCase()));
    const pending=states.some(x=>['queued','in_progress','pending','waiting'].includes(String(x).toLowerCase()));
+   const incomplete=states.some(x=>incompleteStates.includes(String(x).toLowerCase()));
    const rv=reviews.data&&reviews.data.items||[],latest={};
    for(const x of rv)if(x.user&&x.user.login&&(!latest[x.user.login]||String(x.submitted_at)>String(latest[x.user.login].submitted_at)))latest[x.user.login]=x;
    return{number:p.number,title:p.title,url:p.html_url,state:p.state,draft:p.draft,base:p.base.ref,base_sha:p.base.sha,head:p.head.ref,head_sha:h,updated_at:p.updated_at,mergeable:p.mergeable,mergeable_state:p.mergeable_state,
     ancestry:cmp.data?{status:cmp.data.status,ahead_by:cmp.data.ahead_by,behind_by:cmp.data.behind_by,merge_base_sha:cmp.data.merge_base_commit&&cmp.data.merge_base_commit.sha}:{status:'Unknown',detail:cmp.detail},
-    exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':checkCoverage==='Partial'?'Partial':states.length?'Observed':'Unknown',coverage:checkCoverage,total:states.length,failed:states.filter(x=>['failure','error','timed_out','cancelled','action_required'].includes(String(x).toLowerCase())).length,check_runs:cr,statuses:ss},
+    exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':incomplete||checkCoverage==='Partial'?'Partial':states.length?'Observed':'Unknown',coverage:checkCoverage,total:states.length,failed:states.filter(x=>failStates.includes(String(x).toLowerCase())).length,incomplete:states.filter(x=>incompleteStates.includes(String(x).toLowerCase())).length,check_runs:cr,statuses:ss},
     reviews:{status:reviews.status,total:reviews.status==='Verified'?rv.length:null,latest_by_reviewer:Object.values(latest).map(x=>({reviewer:x.user.login,state:x.state,submitted_at:x.submitted_at})),approved:Object.values(latest).some(x=>x.state==='APPROVED'),changes_requested:Object.values(latest).some(x=>x.state==='CHANGES_REQUESTED')}};
   }));
   d.pulls=status(d.pulls.data.complete?'Verified':'Partial',enriched,d.pulls.data.complete?null:'PR inventory capped.');
