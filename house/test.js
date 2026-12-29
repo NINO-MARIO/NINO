@@ -48,7 +48,7 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(workflow, /pull_request_review:\n    types: \[submitted, edited, dismissed\]/, 'review decisions must be recorded');
   assert.match(workflow, /pull_request_review_comment:\n    types: \[created, edited, deleted\]/, 'review discussion activity must be recorded');
   assert.match(workflow, /push:\n    branches-ignore: \[nino-live-status\]/, 'development branch pushes must be observed without a feed self-trigger loop');
-  for (const name of ['NINO Android APK', 'NINO Required CodeQL', 'NINO Repository Intelligence', 'NINO Browser, Security and Service Lab', 'NDS and MiM Rust cores (WebAssembly)', 'Script Filter Regression', 'Status Observability Ledger CI', 'NINO GitHub Workflow Quality']) {
+  for (const name of ['NINO Android APK', 'NINO Required CodeQL', 'NINO Repository Intelligence Tests', 'NINO Browser, Security and Service Lab', 'NDS and MiM Rust cores (WebAssembly)', 'Script Filter Regression', 'Status Observability Ledger CI', 'NINO GitHub Workflow Quality']) {
     assert.ok(workflow.includes('- ' + name), 'Doraemon workflow inventory is missing ' + name);
   }
   assert.match(testJob, /github.event_name != 'workflow_run'/, 'feed-completion refresh must not rerun PR-controlled tests');
@@ -80,7 +80,15 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.ok(doraemonWorkflow.includes('"+refs/heads/$LIVE_STATUS_BRANCH:refs/remotes/origin/$LIVE_STATUS_BRANCH"'), 'feed fetch must update the exact remote-tracking ref used by later git show/checkout');
   assert.ok(!doraemonWorkflow.includes('git fetch --no-tags origin "$LIVE_STATUS_BRANCH"'), 'feed fetch must not rely on FETCH_HEAD while reading origin/feed-branch');
 
-  assert.ok(!doraemonWorkflow.includes('cancel-in-progress: false'), 'Doraemon must not accumulate stale collector runs');
+  assert.ok(doraemonWorkflow.includes('cancel-in-progress: false'), 'Doraemon must not cancel an active evidence collection');
+  assert.ok(doraemonWorkflow.includes('actions/create-github-app-token') && doraemonWorkflow.includes('permission-administration: read'), 'the optional read-only GitHub App adapter must belong to the single Doraemon producer');
+  const repositoryIntelligenceTests = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'repo-intelligence.yml'), 'utf8');
+  assert.match(repositoryIntelligenceTests, /^name: NINO Repository Intelligence Tests$/m, 'the legacy workflow must be tests-only');
+  assert.ok(!repositoryIntelligenceTests.includes('schedule:'), 'the legacy workflow must not schedule a second evidence producer');
+  assert.ok(!repositoryIntelligenceTests.includes('actions/upload-artifact'), 'the legacy workflow must not publish a competing report artifact');
+  assert.ok(!repositoryIntelligenceTests.includes('Collect live GitHub evidence'), 'only Doraemon may collect and publish the canonical status feed');
+  assert.ok(repositoryIntelligenceTests.includes('node tools/test/repo-intelligence-collector.test.js'), 'the test-only workflow must retain collector regression coverage');
+  assert.ok(workflowRunBlock.includes('- NINO Repository Intelligence Tests'), 'Doraemon must observe the renamed test workflow completion');
   assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
   assert.ok(!publisher.includes('ref: ${{ github.event.pull_request.head.sha }}'), 'publisher must not check out the PR head');
   assert.ok(!publisher.includes('refs/pull/'), 'publisher must not check out PR refs');
