@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-29T09:26:54.779Z
+- Observed UTC: 2026-12-29T09:27:24.190Z
 - Main SHA: 9a1b5b47002d769cd3b00c1157bceab53c49b34a
 - Main consistency: **Verified** (initial 9a1b5b47002d769cd3b00c1157bceab53c49b34a; rechecked 9a1b5b47002d769cd3b00c1157bceab53c49b34a)
 - Coverage: **Partial**
@@ -25,14 +25,14 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 84 |
+| main_checks | **Verified** | 85 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
 | agent_runtime | **Unknown** — Agent Sentinel status endpoint and operator credential are not configured. | — |
 
 ## Open pull requests
 
-- **#532 fix(status): unify Doraemon feed with House Summary** — main → nino/status-feed-freshness-guard; head 6aebee3842d04edb2ee15401e6c51b023c84a601; ancestry ahead (85 ahead / 0 behind); exact-head checks **In progress** (7); reviews 0. https://github.com/NINO-MARIO/NINO/pull/532
+- **#532 fix(status): unify Doraemon feed with House Summary** — main → nino/status-feed-freshness-guard; head ddfd72a71e19e82cee4be8edbf113bd1b505c433; ancestry ahead (88 ahead / 0 behind); exact-head checks **In progress** (13); reviews 0. https://github.com/NINO-MARIO/NINO/pull/532
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
@@ -47,26 +47,27 @@
 
 ## Recent workflow job details
 
-- Run #52491037338 NINO Android APK [6aebee3]: pending/pending
-- Run #52491037264 บ้านของ Claude: แจ้งเตือนสถานะรีโป [6aebee3]: pending/pending
-- Run #52491037262 Script Filter Regression [6aebee3]: pending/pending
-- Run #52491037251 NINO GitHub Workflow Quality [6aebee3]: queued/pending
-- Run #52491037238 Status Observability Ledger CI [6aebee3]: pending/pending
-- Run #52491037235 NINO Required CodeQL [6aebee3]: pending/pending
-- Run #52491037232 NINO Repository Intelligence [6aebee3]: pending/pending
-- Run #52491032881 PR Freshness Watchdog [6aebee3]: pending/pending
-- Run #52491032861 NINO Realtime Status Bot [6aebee3]: pending/pending
-- Run #52491032849 Trusted PR Script Water Treatment [6aebee3]: queued/pending
-- Run #52491012302 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
-- Run #52491004067 Trusted PR Script Water Treatment [e04fafe]: completed/cancelled; non-success jobs: Trusted-base PR script admission=cancelled
-- Run #52491004032 NINO Realtime Status Bot [e04fafe]: completed/cancelled
-- Run #52491004014 PR Freshness Watchdog [e04fafe]: completed/cancelled; non-success jobs: PR base freshness and drift scan=cancelled
-- Run #52491003936 NINO Required CodeQL [e04fafe]: in_progress/pending; non-success jobs: CodeQL (javascript-typescript)=cancelled
-- Run #52491003919 Status Observability Ledger CI [e04fafe]: in_progress/pending; non-success jobs: validate=cancelled
-- Run #52491003898 NINO Repository Intelligence [e04fafe]: in_progress/pending; non-success jobs: Collect evidence and publish repository status=cancelled
-- Run #52491003883 NINO Android APK [e04fafe]: in_progress/pending; non-success jobs: Static checks and tests=cancelled, Decide what to build=cancelled, OTA web bundle=cancelled, Android APK=cancelled
-- Run #52491003869 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e04fafe]: in_progress/pending; non-success jobs: house=cancelled, บ้านของ Claude — รายงานจากโดราเอมอน=skipped
-- Run #52491003844 NINO GitHub Workflow Quality [e04fafe]: in_progress/pending
+- Run #52491120469 NINO Realtime Status Bot [9a1b5b4]: pending/pending
+- Run #52491118054 NINO Realtime Status Bot [9a1b5b4]: pending/pending
+- Run #52491115912 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52491109561 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52491106903 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52491105526 NINO Repository Intelligence [ddfd72a]: queued/pending
+- Run #52491105505 Status Observability Ledger CI [ddfd72a]: queued/pending
+- Run #52491105487 Script Filter Regression [ddfd72a]: queued/pending
+- Run #52491105484 NINO GitHub Workflow Quality [ddfd72a]: queued/pending
+- Run #52491105449 NINO Android APK [ddfd72a]: queued/pending
+- Run #52491105428 NINO Required CodeQL [ddfd72a]: in_progress/pending
+- Run #52491105398 บ้านของ Claude: แจ้งเตือนสถานะรีโป [ddfd72a]: queued/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
+- Run #52491104000 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52491099982 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52491099765 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52491099363 NINO Realtime Status Bot [ddfd72a]: completed/cancelled
+- Run #52491099356 Trusted PR Script Water Treatment [ddfd72a]: pending/pending
+- Run #52491099323 PR Freshness Watchdog [ddfd72a]: pending/pending
+- Run #52491092089 NINO Realtime Status Bot [9a1b5b4]: in_progress/pending
+- Run #52491092084 บ้านของ Claude: แจ้งเตือนสถานะรีโป [02bddcb]: completed/cancelled
+- Artifact nino-live-status-52490999862-1; 147523 bytes; expired=false; digest sha256:66b8407ff4457b60a5206ee1735ca65b764c1846734a9ba47acf77b819659f69
 - Artifact nino-rust-http-cargo-lock; 10249 bytes; expired=false; digest sha256:ebc5d5161eb8f1475d50c0f7bb63d48e92d39a61be5cd6d5afe13b4ccc65ffd2
 - Artifact nino-repository-intelligence-52487085775-1; 385072 bytes; expired=false; digest sha256:efdaf63cd156f2fbaefa9ffe18dd47dba45241e4be34fcbb0b5cf856061c8cc6
 - Artifact nino-live-status-52486824277-1; 146559 bytes; expired=false; digest sha256:54b09ecd82266c21819ce34e69a035b20ec17d0c202c265616206554cfa4623a
@@ -86,7 +87,6 @@
 - Artifact nino-live-status-52484498947-1; 143225 bytes; expired=false; digest sha256:5a68cdaffec350cfb69c1b6f7f1168889bf061c47cdd1203292c24cdf82cdf08
 - Artifact nino-live-status-52486531300-1; 146475 bytes; expired=false; digest sha256:9189f450e78d73807a22ca4d063e42261276baeb9fd4e98d16aafea44047fb2e
 - Artifact nino-live-status-52485114612-1; 142991 bytes; expired=false; digest sha256:3eeb1d05346f8b74fb3260050e83b63f08ca4117749c537152775a427aa29f0f
-- Artifact nino-live-status-52485810328-1; 143611 bytes; expired=false; digest sha256:56c4b8fba6e86891c5ebe6391c198ebc725d7e5af626c5e98cedec99d55a80df
 - Release web-fe98300 NINO web v1.0.1 · run 2875; published 2026-12-29T05:47:03Z; assets 3
 - Release web-d6e97d9 NINO web v1.0.1 · run 2851; published 2026-12-29T03:26:35Z; assets 3
 - Release web-d3e2e1c NINO web v1.0.1 · run 2872; published 2026-12-29T05:09:57Z; assets 3
@@ -97,6 +97,7 @@
 - Release web-6aacf30 NINO web v1.0.1 · run 2884; published 2026-12-29T07:26:54Z; assets 3
 - Release web-399a182 NINO web v1.0.1 · run 2816; published 2026-12-29T01:56:58Z; assets 3
 - Release web-2b01688 NINO web v1.0.1 · run 2879; published 2026-12-29T06:38:29Z; assets 3
+- Main check NINO Realtime Status Bot: in_progress / pending
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / failure
 - Main check NINO Realtime Status Bot: completed / failure
