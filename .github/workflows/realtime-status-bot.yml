@@ -96,7 +96,7 @@ jobs:
           LIVE_STATUS_BRANCH: nino-live-status
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "$LIVE_STATUS_BRANCH"
+          git fetch --no-tags origin "+refs/heads/$LIVE_STATUS_BRANCH:refs/remotes/origin/$LIVE_STATUS_BRANCH"
           previous="$RUNNER_TEMP/previous-repo-intelligence.json"
           if git cat-file -e "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" 2>/dev/null; then
             git show "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" > "$previous"
@@ -135,7 +135,7 @@ jobs:
           LIVE_STATUS_BRANCH: nino-live-status
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "$LIVE_STATUS_BRANCH"
+          git fetch --no-tags origin "+refs/heads/$LIVE_STATUS_BRANCH:refs/remotes/origin/$LIVE_STATUS_BRANCH"
           previous="$RUNNER_TEMP/previous-repo-intelligence.json"
           if git cat-file -e "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" 2>/dev/null; then
             git show "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" > "$previous"
@@ -169,7 +169,7 @@ jobs:
           mkdir -p "$snapshot_dir"
           cp repo-intelligence.json "$snapshot_dir/repo-intelligence.json"
           cp repo-intelligence.md "$snapshot_dir/repo-intelligence.md"
-          git fetch --no-tags origin "$LIVE_STATUS_BRANCH"
+          git fetch --no-tags origin "+refs/heads/$LIVE_STATUS_BRANCH:refs/remotes/origin/$LIVE_STATUS_BRANCH"
           git checkout --force -B "$LIVE_STATUS_BRANCH" "origin/$LIVE_STATUS_BRANCH"
           cp "$snapshot_dir/repo-intelligence.json" ./repo-intelligence.json
           cp "$snapshot_dir/repo-intelligence.md" ./repo-intelligence.md
