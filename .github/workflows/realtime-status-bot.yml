@@ -6,11 +6,9 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited, closed]
   workflow_run:
-    workflows: [NINO Android APK, NINO Repository Intelligence, NINO Required CodeQL, PR Freshness Watchdog, NINO GitHub Workflow Quality]
-    types: [requested, in_progress, completed]
+    workflows: [NINO Android APK, NINO Repository Intelligence, NINO Required CodeQL, PR Freshness Watchdog]
+    types: [in_progress, completed]
   status: {}
-  check_run:
-    types: [created, rerequested, completed]
   issues:
     types: [opened, edited, closed, reopened, labeled, assigned]
   issue_comment:
@@ -31,12 +29,12 @@ permissions:
 
 concurrency:
   group: nino-live-status-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
     name: NINO Realtime Status Bot
-    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot') && (github.event_name != 'check_run' || github.event.check_run.name != 'NINO Realtime Status Bot') }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
