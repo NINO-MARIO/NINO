@@ -63,8 +63,9 @@ jobs:
             MAIN_AFTER="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
             PR_AFTER="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
             PR_HEAD_AFTER="$(jq -r '.head.sha // empty' <<<"$PR_AFTER")"
+            PR_BASE_AFTER="$(jq -r '.base.ref // empty' <<<"$PR_AFTER")"
             PR_STATE_AFTER="$(jq -r '.state' <<<"$PR_AFTER")"
-            if [[ "$MAIN_BEFORE" != "$MAIN_AFTER" || "$PR_HEAD_SHA" != "$FETCHED_HEAD" || "$PR_HEAD_SHA" != "$PR_HEAD_AFTER" || "$PR_STATE_AFTER" != "open" ]]; then
+            if [[ "$MAIN_BEFORE" != "$MAIN_AFTER" || "$PR_HEAD_SHA" != "$FETCHED_HEAD" || "$PR_HEAD_SHA" != "$PR_HEAD_AFTER" || "$PR_BASE_AFTER" != "main" || "$PR_STATE_AFTER" != "open" ]]; then
               echo "Snapshot moved during admission attempt $attempt; retrying from live refs."
               continue
             fi
@@ -92,6 +93,12 @@ jobs:
           [[ "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid PR head SHA"; exit 1; }
           git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/${PR_NUMBER}/head"
           FETCHED_HEAD="$(git rev-parse "refs/remotes/pull/${PR_NUMBER}/head")"
+          LIVE_MAIN="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          LIVE_PR_HEAD="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          if [[ "$LIVE_MAIN" != "$PR_BASE_SHA" || "$LIVE_PR_HEAD" != "$PR_HEAD_SHA" ]]; then
+            echo "::error::Main or PR head moved after snapshot; rerun the trusted admission check."
+            exit 1
+          fi
           if [[ "$FETCHED_HEAD" != "$PR_HEAD_SHA" ]]; then
             echo "::error::PR head moved during fetch; refusing stale or mismatched evidence."
             exit 1
