@@ -16,7 +16,7 @@ jobs:
   trusted-script-admission:
     name: Trusted-base PR script admission
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
