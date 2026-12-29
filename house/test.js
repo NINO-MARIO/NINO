@@ -36,6 +36,8 @@ check('first-read employee foundation establishes identity, human-centred behavi
   const operator = fs.readFileSync(path.join(root, 'docs/NINO_OPERATOR_START_HERE.md'), 'utf8');
   const handoff = fs.readFileSync(path.join(root, 'HANDOFF.md'), 'utf8');
   assert.match(agents, /^# FIRST READ REQUIRED — HUMAN FOUNDATION & EMPLOYEE IDENTITY/m, 'AGENTS.md must begin with the mandatory foundation gate');
+  assert.ok(agents.slice(0, 700).includes('Persona Profile') && agents.slice(0, 700).includes('Role Contract'), 'AGENTS.md must initialize persona and role at first read');
+  assert.ok(entry.slice(0, 900).includes('Persona Profile') && entry.slice(0, 900).includes('Role Contract'), 'llms.txt must route to persona and role initialization');
   assert.ok(entry.indexOf('HUMAN FOUNDATION & EMPLOYEE IDENTITY — FIRST READ REQUIRED') < entry.indexOf('NOW.md'), 'llms.txt must list the foundation before state files');
   assert.ok(operator.indexOf('MANDATORY FIRST READ') < operator.indexOf('## First actions in every session'), 'operator guide must gate operational steps');
   assert.ok(readme.includes('docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md'), 'README must route entry readers to the foundation first');
