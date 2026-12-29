@@ -1,0 +1,103 @@
+// NINO | MiM Language Brain Bridge contract tests (offline, isolated VM)
+'use strict';
+const vm = require('vm');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.resolve(__dirname, '..', '..');
+const languageSource = fs.readFileSync(path.join(ROOT, 'mim/engine/73-language-brain-bridge.js'), 'utf8');
+const source = fs.readFileSync(path.join(ROOT, 'mim/engine/74-specialist-chat-bridge.js'), 'utf8');
+function harness(dispatch, localLLM, confirm) {
+  const handlers = new Map();
+  const bus = {
+    on(topic, fn) { if (!handlers.has(topic)) handlers.set(topic, []); handlers.get(topic).push(fn); return () => handlers.set(topic, (handlers.get(topic) || []).filter(x => x !== fn)); },
+    emit(topic, value) { (handlers.get(topic) || []).slice().forEach(fn => fn(value)); }
+  };
+  class ChatNode {
+    constructor() { this.bus = bus; this._cancel = false; this.replies = []; this.turns = []; this.legacyCalls = 0; this.bus.on('chat.cancel', () => { this._cancel = true; }); }
+    handleLive(raw) { this.legacyCalls++; return Promise.resolve('legacy:' + raw); }
+    reply(kind, text, meta) { this.replies.push({ kind, text, meta }); this.turns.push({ asked: this._asked || '', kind, text }); }
+    recentTurns() { return this.turns.slice(); }
+  }
+  const ctx = { NINO: { ChatNode, SpecialistDispatcher: { dispatch: dispatch || (() => Promise.resolve({ status: 'chat' })), cancel: () => true } }, NINOLocalLLM: localLLM, confirm: confirm || (() => true), AbortController, Promise, Map, Set, Object, Array, Number, String };
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(languageSource, ctx, { filename: '73-language-brain-bridge.js' });
+  vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
+  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO };
+}
+function mathOutcome(text, result) {
+  return { status: 'completed', result: { status: 'single_result', task: 'math.calculate', provenance: { invokedBrainIds: ['math.calculate'] }, modelRoom: { results: [{ status: 'ok', value: { result, text }, evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] }] } } };
+}
+async function main() {
+  const math = harness(() => Promise.resolve(mathOutcome('12 × 3 เท่ากับ 36 ค่ะ', 36)));
+  await math.node.handleLive('ช่วยคำนวณ 12 × 3 เท่าไหร่');
+  assert.strictEqual(math.node.legacyCalls, 0, 'exact math is intercepted before legacy chat');
+  assert.ok(math.node.replies[0].text.includes('36')); assert.ok(math.node.replies[0].meta.includes('Math Brain'));
+  const evidence = harness(() => Promise.resolve({ status: 'evidence_required', errorCode: null }));
+  await evidence.node.handleLive('ข่าวนี้จริงไหม');
+  assert.ok(evidence.node.replies[0].text.includes('ต้องมีหลักฐานประกอบ'));
+  assert.strictEqual(evidence.node.legacyCalls, 0, 'factual yes/no must not fall through and invent a verdict');
+  const ordinaryCalls = [];
+  const ordinaryLLM = {
+    MODEL: { name: 'Gemma 3 270M IT QAT', bytes: 185000000, license: 'Gemma Terms of Use' },
+    enabled: () => true, isReady: () => true, canAutoLoad: () => true,
+    ensureReady: async () => true, subscribe: () => () => {}, status: () => ({ state: 'ready' }),
+    generate: async options => { ordinaryCalls.push(options); return 'คำตอบจาก MiM'; }
+  };
+  const ordinary = harness(() => Promise.resolve({ status: 'chat' }), ordinaryLLM);
+  await ordinary.node.handleLive('สวัสดี');
+  assert.strictEqual(ordinary.node.legacyCalls, 0, 'ordinary chat no longer falls through to legacy knowledge chat');
+  assert.strictEqual(ordinary.node.replies[0].kind, 'answer', 'ordinary chat is answered by the local Language Brain');
+  assert.strictEqual(ordinary.node.replies[0].text, 'คำตอบจาก MiM');
+  assert.strictEqual(ordinaryCalls[0].purpose, 'mim', 'MiM uses the conversation-purpose prompt path');
+  assert.strictEqual(ordinaryCalls[0].contents[ordinaryCalls[0].contents.length - 1].parts[0].text, 'สวัสดี');
+
+  let confirmed = 0, ensureArg = null;
+  const firstRunLLM = Object.assign({}, ordinaryLLM, {
+    isReady: () => false, canAutoLoad: () => false,
+    ensureReady: async value => { ensureArg = value; return true; },
+    generate: async () => 'เริ่มคุยได้แล้ว'
+  });
+  const firstRun = harness(() => Promise.resolve({ status: 'chat' }), firstRunLLM, () => { confirmed++; return true; });
+  await firstRun.node.handleLive('เริ่มต้น');
+  assert.strictEqual(confirmed, 1, 'first run asks for model provisioning consent once');
+  assert.strictEqual(ensureArg, true, 'model provisioning starts only after explicit consent');
+
+  let deniedGenerate = 0;
+  const deniedLLM = Object.assign({}, firstRunLLM, { generate: async () => { deniedGenerate++; return 'ไม่ควรเกิด'; } });
+  const denied = harness(() => Promise.resolve({ status: 'chat' }), deniedLLM, () => false);
+  await denied.node.handleLive('ยังไม่อนุญาต');
+  assert.strictEqual(deniedGenerate, 0, 'declining first-run consent never invokes the model');
+  assert.strictEqual(denied.node.replies[0].kind, 'model', 'declined consent is explained in the chat');
+
+  const pendingAnswers = [];
+  const staleLLM = Object.assign({}, ordinaryLLM, {
+    generate: options => new Promise(resolve => pendingAnswers.push({ options, resolve }))
+  });
+  const staleLanguage = harness(() => Promise.resolve({ status: 'chat' }), staleLLM);
+  const firstLanguage = staleLanguage.node.handleLive('คำถามเก่า');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const secondLanguage = staleLanguage.node.handleLive('คำถามใหม่');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  pendingAnswers[1].resolve('คำตอบใหม่'); await secondLanguage;
+  pendingAnswers[0].resolve('คำตอบเก่า'); await firstLanguage;
+  assert.strictEqual(staleLanguage.node.replies.length, 1, 'stale language generation cannot overwrite the latest turn');
+  assert.strictEqual(staleLanguage.node.replies[0].text, 'คำตอบใหม่');
+
+  console.log('MiM Language Brain Bridge: Math/YES-NO evidence gates, local LLM-first ordinary chat, first-run consent, stale-turn, and cancel contracts passed.');
+  const pending = [];
+  const stale = harness((text, opts) => new Promise(resolve => pending.push({ text, opts, resolve })));
+  const first = stale.node.handleLive('ช่วยคำนวณ 1 + 1'), second = stale.node.handleLive('ช่วยคำนวณ 2 + 2');
+  pending[1].resolve(mathOutcome('2 + 2 เท่ากับ 4 ค่ะ', 4)); await second;
+  pending[0].resolve(mathOutcome('1 + 1 เท่ากับ 2 ค่ะ', 2)); await first;
+  assert.strictEqual(stale.node.replies.length, 1, 'a stale earlier turn cannot overwrite a newer result');
+  assert.ok(stale.node.replies[0].text.includes('4'));
+  let finish, cancelledId = '';
+  const cancel = harness(() => new Promise(resolve => { finish = resolve; }));
+  cancel.NINO.SpecialistDispatcher.cancel = id => { cancelledId = id; return true; };
+  const active = cancel.node.handleLive('ช่วยคำนวณ 5 × 5'); cancel.bus.emit('chat.cancel'); finish({ status: 'cancelled' }); await active;
+  assert.ok(cancelledId, 'stop event cancels the active specialist request');
+  assert.strictEqual(cancel.node.replies[0].kind, 'cancelled');
+  console.log('MiM Language Brain Bridge: Math Brain and evidence gate reach existing chat.out; ordinary chat, stale-turn, and cancel behavior preserved.');
+}
+main().catch(error => { console.error(error); process.exit(1); });
