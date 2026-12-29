@@ -425,3 +425,7 @@ The perspectives are complementary. Neither replaces the other: creator intent d
 Do not try to eliminate every incomplete artifact. Give unfinished work a bounded place, an owner, a status, evidence requirements, and a safe lifecycle. Preserve useful failures as lessons; do not preserve them as trusted behavior.
 
 **Implementation rule:** this architecture must be realized by auditing and extending the existing NINO systems first—not by creating dozens of always-on agents or duplicate registries. Build the smallest working path through capture, isolation, experiment, challenge, evaluation, selection, integration, and retention. Each stage becomes “implemented” only when its code path and tests demonstrate that it works.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.

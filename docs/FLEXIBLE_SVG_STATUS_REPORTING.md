@@ -18,3 +18,9 @@ The generator formats supplied data; it does not query GitHub or verify claims. 
 ## Regression
 
 Run node house/status-dashboard-svg.test.js and node house/status-dashboard-viewer.test.js. The trusted Playwright browser regression additionally loads bugs-worms.json and proves that BUG/WORM records appear in the actual rendered SVG image, while source and download remain separate. CI also parses a generated SVG as XML.
+
+## Repository Intelligence handoff
+
+The GitHub Actions collector emits `repo-intelligence.json` and `repo-intelligence.md`. The same immutable artifact includes `repo-intelligence-dashboard.html` and `repo-intelligence-dashboard.svg`. The HTML is self-contained: it embeds the exact JSON snapshot and the trusted SVG generator, opens directly on the browser-rendered preview, and keeps source in a separate tab. It also accepts a saved Repository Intelligence JSON through the file picker. Chat consumers should link the HTML dashboard or artifact download instead of pasting raw SVG into a code block. The Markdown report remains readable without a browser.
+
+The dashboard maps `Partial`, `Stale`, and `Unknown` to non-success states. It never turns inaccessible checks, missing runtime inventory, or absent data into a green/zero result. SVG/HTML are presentation formats, not evidence sources; every displayed value remains bound to the exact report snapshot and its evidence URLs.

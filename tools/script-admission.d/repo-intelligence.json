@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "tools/repo-intelligence-collector.js",
+      "change": "A",
+      "purpose": "Collect authenticated GitHub repository evidence and render a bounded, read-only status snapshot.",
+      "rationale": "Repository status needs current branch, PR, workflow, artifact, release, and security evidence with exact SHA binding and explicit Unknown states.",
+      "reuse_check": "Uses the existing GitHub REST API, Node fetch, GVSI evidence semantics, and current GitHub Actions workflow rather than adding a second agent runtime.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/repo-intelligence-collector.test.js",
+      "change": "A",
+      "purpose": "Verify exact-SHA binding, issue filtering, access-denied semantics, and read-only collector behavior.",
+      "rationale": "The collector must prove that incomplete permissions are not misreported as zero and that PR checks stay attached to the current head SHA.",
+      "reuse_check": "Uses the repository's existing Node assert convention and is executed through the already trusted Script Filter regression entrypoint.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    }
+  ]
+}
