@@ -105,7 +105,7 @@ Private user memory and chat history remain separate from model weights and trai
 5. Route ordinary chat through the local Language Brain. Preserve the existing specialist path for Math and YES/NO, with explicit request ownership, cancellation, and stale-turn suppression.
 6. Keep the model's system prompt and output validation appropriate for MiM; do not leak NINO code-mode rules into ordinary conversation.
 7. Add tests for consent, automatic resume, offline reload, missing/corrupt model, cancellation, context bounds, Thai dialogue, and ordinary-chat routing. Do not claim streaming if the backend only returns a completed response.
-8. The optional reproducible LoRA dialogue fine-tuning pipeline is implemented in `research/llm/workspace.py`; next, use a separately approved licensed dialogue corpus and a suitable training machine, then merge/quantize/export and compare the result against the under-200-MB GGUF baseline. The real training run and production GGUF export remain unverified.
+8. The optional reproducible LoRA dialogue fine-tuning and pinned GGUF export commands are implemented in `research/llm/workspace.py`. Next, execute them only with a separately approved licensed dialogue corpus and suitable training machine, then compare the exported model against the under-200-MB GGUF baseline. The real training run, export, and runtime load remain unverified.
 9. Promote a candidate only after real model-load and dialogue-evaluation evidence on supported Android/browser targets. Keep the previous working path reversible and preserve user data.
 
 ## 9. Acceptance criteria
