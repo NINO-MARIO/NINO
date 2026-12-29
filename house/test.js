@@ -24,6 +24,24 @@ function check(name, fn) {
   catch (e) { console.log('FAIL ' + name + '\n     ' + e.message); process.exitCode = 1; }
 }
 
+check('House workflow isolates PR tests from the trusted Doraemon report publisher', () => {
+  const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'house-notify.yml'), 'utf8');
+  const publisherStart = workflow.indexOf('  house-report:\\n');
+  const publisherEnd = workflow.indexOf('\\n  terminal-agent-browser:', publisherStart);
+  assert.ok(publisherStart >= 0 && publisherEnd > publisherStart, 'trusted report publisher job must exist');
+  const publisher = workflow.slice(publisherStart, publisherEnd);
+  const testJob = workflow.slice(workflow.indexOf('  house:\\n'), publisherStart);
+  assert.match(workflow, /^permissions:\\n  contents: read$/m, 'workflow default must be read-only');
+  assert.match(testJob, /permissions:\\n      contents: read/, 'PR test job must be read-only');
+  assert.match(publisher, /needs: house/, 'publisher must wait for PR tests');
+  assert.match(publisher, /pull-requests: write/, 'only publisher may write PR comments');
+  assert.match(publisher, /ref: main/, 'publisher must check out trusted Main');
+  assert.match(publisher, /git ls-remote origin refs\\/heads\\/main/, 'publisher must verify Main stayed stable');
+  assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
+  assert.ok(!publisher.includes('pull_request.head.sha'), 'publisher must not execute PR head code');
+  assert.ok(!publisher.includes('refs/pull/'), 'publisher must not check out PR refs');
+});
+
 const NOW = '2026-12-09T12:00:00.000Z';
 const daysAgo = n => new Date(Date.parse(NOW) - n * 86400000).toISOString();
 const ids = list => list.map(a => a.id);
