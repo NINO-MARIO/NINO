@@ -74,7 +74,7 @@ def prepare(args):
         "bytes": len(encoded),
         "source_filename_recorded": False,
         "private_data_policy": "local-only; never copy private memory, chat transcripts, credentials, device identifiers, or personal files into repository datasets",
-        "split_policy": {"train": 0.8, "validation": 0.1, "test": 0.1, "order": "source-order; final 10 percent held out"},
+        "split_policy": {"train": "configurable fraction from 0.5 to below 0.9", "validation": "remaining source-order segment up to 90 percent", "test": "final 10 percent held out"},
         "limitations": ["character-level research corpus", "not a conversational dialogue benchmark"]
     }
     write_json(target / "manifest.json", manifest)
