@@ -7,9 +7,11 @@ const {assessPullRequest,run}=require('../ci/pr-freshness.js');
 let passed=0;function check(name,fn){fn();passed++;console.log('ok   '+name);}
 const admissionWorkflow=fs.readFileSync(path.join(__dirname,'../../.github/workflows/pr-script-water-treatment.yml'),'utf8');
 check('trusted PR head revalidation explicitly receives the read-only GitHub token',()=>{
-  const step=admissionWorkflow.match(/- name: Fetch PR head as data without executing it([\\s\\S]*?)(?=\\n      - name:)/);
-  assert.ok(step,'trusted PR data-fetch step must exist');
-  assert.match(step[1],/GH_TOKEN:\\s*\\$\\{\\{\\s*github\\.token\\s*\\}\\}/);
+  const start=admissionWorkflow.indexOf('- name: Fetch PR head as data without executing it');
+  const end=admissionWorkflow.indexOf('\n      - name:',start+1);
+  assert.ok(start>=0 && end>start,'trusted PR data-fetch step must exist');
+  const step=admissionWorkflow.slice(start,end);
+  assert.ok(step.includes('          GH_TOKEN: ${{ github.token }}'),'trusted PR data-fetch step must receive GH_TOKEN');
 });
 const sha=n=>String(n).padStart(40,'0');
 const compare=(status,behind,mergeBase,base=sha(1))=>({status,behind_by:behind,base_commit:{sha:base},merge_base_commit:{sha:mergeBase},requested_head_sha:sha(3),commits:[]});
