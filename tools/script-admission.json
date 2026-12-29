@@ -1423,7 +1423,13 @@
     {
       "path": "tools/test/external-infrastructure-boundary.test.js",
       "change": "D",
-      "retirement_reason": "Folded the assertions into the existing House regression runner so the trusted-base workflow can verify the test without adding a new executable entrypoint."
+      "retirement_reason": "Folded the assertions into the existing House regression runner so the trusted-base workflow can verify the test without adding a new executable entrypoint.",
+      "purpose": "Retired the standalone regression entrypoint after moving its assertions into the existing House test runner.",
+      "rationale": "The trusted-base admission gate requires every new executable test to be present in a trusted workflow on main; the existing House runner provides that durable path without another script.",
+      "reuse_check": "Reuses house/test.js and the existing House/Repository Intelligence workflows; no additional executable entrypoint or test framework remains.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ],
   "policy_base_ref": "main",
