@@ -1,3 +1,35 @@
+## Current operational checkpoint — 2026-12-29 (verified after PR #535 merge)
+
+- Repository: `NINO-MARIO/NINO`, branch `main`.
+- `snapshot_main_sha`: `17c1f36259b64596c3828531e6c3dbd13200f879`.
+- `observed_at`: `2026-12-29T12:58:00Z` (UTC).
+- PR [#535](https://github.com/NINO-MARIO/NINO/pull/535), **reusable SVG Visualization Engine**, merged at `2026-12-29T12:43:32Z` as `17c1f36259b64596c3828531e6c3dbd13200f879`. The live `refs/heads/main` was fetched and confirmed to point to this exact merge commit; GitHub reports the merge commit signature as verified.
+- Open-PR inventory at the source snapshot: **0**. No new Issues or application work items were created for this delivery.
+- Checkpoint carrier: [PR #536](https://github.com/NINO-MARIO/NINO/pull/536), branch `docs/post-merge-svg-checkpoint-2026-12-29`; documentation-only update to `TASK_STATE.md` and `BUILD_STATE.md`, based on the snapshot SHA above. This is a separate documentation delta and does not change application source.
+- Consolidated application delivery (PR #535; 16 files, 223 additions / 48 deletions):
+  - Added `house/svg-visualization.js`, a bounded, deterministic SVG renderer for progress rings, bar/line/pie charts, system maps, and 16-colour pixel grids.
+  - Added input bounds and escaping for chart values, labels, graph references and pixel indices; external markup, URLs and user styles are not accepted.
+  - Added reduced-motion-aware animation and integrated the shared renderer into GVSI status sessions and the self-contained Repository Intelligence dashboard/viewer.
+  - Added renderer safety/regression tests and `docs/SVG_VISUALIZATION_ENGINE.md`.
+  - No new runtime dependency or external service was introduced.
+- Exact post-merge workflow evidence on `17c1f36259b64596c3828531e6c3dbd13200f879`:
+  - [NINO Android APK · run #3064](https://github.com/NINO-MARIO/NINO/actions/runs/52523156176): **success**; all five jobs succeeded, including static checks, native/WASM cores, OTA web bundle and Android APK.
+  - [NINO Browser, Security and Service Lab · run #1106](https://github.com/NINO-MARIO/NINO/actions/runs/52523155257): **success**; Chromium, Firefox, WebKit, real Rust-core Chromium integration, Java/Kotlin CodeQL, Docker service connectivity and Trivy all succeeded.
+  - [NINO Required CodeQL · run #1234](https://github.com/NINO-MARIO/NINO/actions/runs/52523155806): **success**.
+  - [NINO Repository Intelligence Tests · run #255](https://github.com/NINO-MARIO/NINO/actions/runs/52523155600): **success**.
+  - [House / Doraemon report · run #4900](https://github.com/NINO-MARIO/NINO/actions/runs/52523155362): **success**; House, Terminal Agent browser integration and Doraemon report jobs succeeded.
+  - [PR Freshness Watchdog · run #2090](https://github.com/NINO-MARIO/NINO/actions/runs/52523156106): **success**; open-PR inventory remained zero.
+  - A separate `NINO Realtime Status Bot` push run (`52523155348`) concluded **cancelled**; it is not counted as a pass. The House workflow's Doraemon report job above did pass.
+  - Combined status endpoint returned no legacy commit statuses; the named GitHub Actions workflow runs above are the verification evidence.
+- Known scope boundaries and remaining validation:
+  - Physical ARM64 phone installation/upgrade: **NOT PERFORMED**. The successful APK build and CI checks do not prove physical-device behavior.
+  - A separate Android emulator/Flux-Sim run was not present in the inspected push-run inventory for this SHA; do not claim emulator validation from this delivery.
+  - `BUG-STATUS-001` remains active: the end-to-end ChatGPT/GIDEON four-view status response path has not yet been verified as a rendered interactive report. The renderer integration is not proof that the complete chat response contract is finished.
+  - The generated `house/CODEMAP.md` still needs a documented-generator refresh to include the new House renderer. It must not be hand-edited; this session has no host shell to run `node tools/gen-codemap.js`.
+  - Existing active bug/worm ledger entries remain active unless their own exact evidence and closure criteria are met; this merge does not resolve them by implication.
+- Session capability: host shell/local checkout **NOT_AVAILABLE**; GitHub repository edits and CI evidence were obtained through connected GitHub operations.
+- Next action: finish the outstanding status-response integration and generated CODEMAP refresh only through their documented ownership/generator paths. Do not create placeholder tasks or split the already-merged visualization change into additional application PRs.
+
 ## Current operational checkpoint — 2026-12-28 (verified after PR #524 merge)
 
 - Repository: `NINO-MARIO/NINO`, branch `main`.
