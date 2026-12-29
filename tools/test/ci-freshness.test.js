@@ -36,7 +36,7 @@ async function exerciseEntrypoint(eventName,event,expectedCalls,openPrs=[]){
     if(value.endsWith('/branches/main')) return mockResponse({commit:{sha:mainSha}});
     if(value.includes('/compare/main...')) return mockResponse(eventName==='pull_request_target'?{status:'ahead',behind_by:0,base_commit:{sha:mainSha},merge_base_commit:{sha:mainSha},commits:[]}:{status:'diverged',behind_by:1,base_commit:{sha:mainSha},merge_base_commit:{sha:sha(9)},commits:[]});
     if(value.includes('/pulls?state=open&per_page=100&page=')) return mockResponse(openPrs);
-    if(value.endsWith('/pulls/42')) return mockResponse({number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}});
+    if(value.endsWith('/pulls/42')) return mockResponse({number:42,state:'open',base:{ref:'main',sha:mainSha},head:{sha:headSha}});
     throw new Error('Unexpected GitHub API request: '+value);
   };
   process.env.GH_REPO='NINO-MARIO/NINO';process.env.GH_TOKEN='test-token';
@@ -59,6 +59,6 @@ async function exerciseEntrypoint(eventName,event,expectedCalls,openPrs=[]){
   await exerciseEntrypoint('push',{ref:'refs/heads/main',after:mainSha},5,[{number:42,state:'open',base:{ref:'main',sha:sha(9)},head:{sha:headSha}}]);
   await exerciseEntrypoint('schedule',{schedule:'17 3 * * *'},4);
   await exerciseEntrypoint('workflow_dispatch',{inputs:{}},4);
-  await exerciseEntrypoint('pull_request_target',{pull_request:{number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}}},4);
+  await exerciseEntrypoint('pull_request_target',{pull_request:{number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}}},5);
   console.log('PR freshness watchdog executable entrypoint tests: 4 event paths passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
