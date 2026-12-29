@@ -3,11 +3,20 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # The emulator runner starts its default AVD on port 5554. Export its serial to
 # the ADB guard so a transient offline/closed transport can be recovered.
-if ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fxq '          ANDROID_SERIAL: emulator-5554' || ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fxq '          emulator-port: 5554'; then
+RUNNER_CONFIG="$(grep -A 16 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml")"
+if ! grep -Fxq '          ANDROID_SERIAL: emulator-5554' <<< "$RUNNER_CONFIG" || ! grep -Fxq '          emulator-port: 5554' <<< "$RUNNER_CONFIG"; then
   echo "Flux-Sim workflow must bind ANDROID_SERIAL to the explicit emulator port for bounded ADB recovery" >&2
   exit 1
 fi
-if ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fq '          emulator-options: -no-window -gpu software'; then
+if ! grep -Fxq '          ANDROID_I_WANT_MY_TCG: "yes"' <<< "$RUNNER_CONFIG" || ! grep -Fxq '          disable-linux-hw-accel: true' <<< "$RUNNER_CONFIG"; then
+  echo "Linux software CPU emulation must explicitly opt in to TCG when the runner disables hardware acceleration" >&2
+  exit 1
+fi
+if ! grep -Fxq '          emulator-boot-timeout: 1200' <<< "$RUNNER_CONFIG"; then
+  echo "Flux-Sim must allow a bounded 20-minute boot window for software CPU emulation" >&2
+  exit 1
+fi
+if ! grep -Fq '          emulator-options: -no-window -gpu software' <<< "$RUNNER_CONFIG"; then
   echo "Flux-Sim must use the supported software renderer rather than deprecated swiftshader_indirect" >&2
   exit 1
 fi
