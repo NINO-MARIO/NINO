@@ -95,3 +95,10 @@ status-session/
 
 ## Universal NINO status command (mandatory)
 The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
+
+## External infrastructure boundary — mandatory
+- Follow [docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md](docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md) before using Render or any external provider/plugin.
+- Default execution surface for NINO work is `GITHUB_REPOSITORY_ONLY`. Keep implementation, dashboards, status presentation, docs, tests, and automation in this repository unless the current user explicitly authorizes a specific external provider action and resource.
+- A connected plugin, credential, existing service, provider manifest (including `render.yaml`), tool capability, AI-generated plan, or prior deployment is not authorization. Never provision, configure, deploy, modify, or delete external infrastructure based only on those signals.
+- General instructions such as “continue”, “fix NINO”, or permission to edit/merge repository code do not authorize Render or other provider mutations. Verify the exact user authorization before calling a mutating provider tool; otherwise continue repository-only or ask.
+- Existing external resources are read-only inventory by default. Do not delete or change them without action-specific authorization.
