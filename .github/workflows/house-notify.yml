@@ -167,7 +167,6 @@ jobs:
 
       - name: อัปเดต House PR entrypoint จาก Feed ล่าสุด (แก้คอมเมนต์เดิม ไม่สร้างซ้ำ)
         if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -201,8 +200,8 @@ jobs:
               continue
             fi
             if [ "$CREATE_MISSING" = true ] && [ "$LIVE_PR_HEAD_SHA" != "$PR_HEAD_SHA" ]; then
-              echo "PR #$PR_NUMBER head changed after report generation; skipping stale publication."
-              continue
+              echo "PR #$PR_NUMBER head changed after report generation; refusing stale publication."
+              exit 1
             fi
             BODY="$RUNNER_TEMP/house-comment-$PR_NUMBER.md"
             {
@@ -221,7 +220,7 @@ jobs:
               printf '\n'
               cat "$REPORT_RAW"
             } > "$BODY"
-            ID="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | tail -1 || true)"
+            ID="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | tail -1)"
             if [ -n "$ID" ]; then
               gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
             elif [ "$CREATE_MISSING" = true ]; then
