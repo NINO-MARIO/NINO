@@ -65,6 +65,8 @@ async function runStatusDashboardBrowserTest(){
    assert.ok(await generatedPage.locator('#preview-view').isVisible(),'bundled report opens directly on the rendered dashboard');
    assert.ok(!(await generatedPage.locator('#source-view').isVisible()),'SVG source remains in its separate tab');
    const bundledSource=await generatedPage.locator('#svg-source').innerText();
+   assert.match(bundledSource,/Verified evidence coverage/,'rendered SVG source includes evidence coverage visualization');
+   assert.match(bundledSource,/Main check outcomes/,'rendered SVG source includes check outcome chart');
    assert.match(bundledSource,/NINO-MARIO\/NINO Repository Intelligence/);
    assert.match(bundledSource,/BUG-STATUS-001/);
    assert.match(bundledSource,/Agent Runtime/);
