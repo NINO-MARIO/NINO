@@ -43,17 +43,6 @@
       ]
     },
     {
-      "path": "mim/engine/74-specialist-chat-bridge.js",
-      "change": "M",
-      "purpose": "Keep specialist routing and local Language Brain fallback on one request lifecycle, cancelling superseded language generation before a newer specialist turn.",
-      "rationale": "The specialist bridge is the owner of dispatch-to-chat fallback and must invalidate stale local model work when a new Math or YES/NO request supersedes it.",
-      "reuse_check": "Extends the existing ChatNode handleLive wrapper and MiM Language Brain cancellation contract; does not add a new dispatcher, runtime, or permission.",
-      "tests": [
-        "mim/tests/loader-order-test.js",
-        "mim/tests/language-brain-bridge-test.js"
-      ]
-    },
-    {
       "path": "mim/tests/feedback-ui-test.js",
       "change": "M",
       "purpose": "Update the real-browser MiM chat regression to mock the local conversational LLM and verify ordinary and unknown questions stay on the LLM-first route.",
