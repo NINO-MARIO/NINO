@@ -167,10 +167,14 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(WORKSPACE.prepare_dialogue(args), 0)
             manifest = json.loads((root / "out/datasets/teacher-v1/manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["source_types"]["teacher_synthetic"], 10)
-            self.assertEqual(len(manifest["example_provenance"]), 10)
-            self.assertEqual(manifest["example_provenance"][0]["teacher_model"], "GPT-6")
-            self.assertEqual(manifest["example_provenance"][0]["validation_status"], "approved")
-            self.assertNotIn("Teacher prompt", json.dumps(manifest))
+            provenance_path = root / "out/datasets/teacher-v1/provenance.jsonl"
+            provenance_raw = provenance_path.read_bytes()
+            self.assertEqual(hashlib.sha256(provenance_raw).hexdigest(), manifest["provenance"]["sha256"])
+            provenance = [json.loads(line) for line in provenance_raw.decode("utf-8").splitlines()]
+            self.assertEqual(len(provenance), 10)
+            self.assertEqual(provenance[0]["teacher_model"], "GPT-6")
+            self.assertEqual(provenance[0]["validation_status"], "approved")
+            self.assertNotIn("Teacher prompt", json.dumps(manifest) + json.dumps(provenance))
 
     def test_prepare_dialogue_rejects_unapproved_teacher_and_private_reasoning_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
