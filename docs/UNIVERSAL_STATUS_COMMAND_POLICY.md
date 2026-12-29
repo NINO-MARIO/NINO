@@ -14,6 +14,18 @@ These exact phrases are global NINO repository commands. They are equivalent ali
 6. The command does not grant permissions, credentials, tools, runtime availability, or transport connectivity. Use only authenticated tools actually available in the current session. If no adapter/transport exists, state `NOT_AVAILABLE`; do not pretend the message reached another runtime.
 7. Do not expose secrets, private keys, tokens, raw private data, or private chain-of-thought. Follow the GVSI evidence, SVG security, workspace, and cleanup contracts.
 
+## Cross-AI report retrieval (required)
+
+The shared report is produced by the existing **NINO Repository Intelligence** GitHub Actions workflow; do not start a second Runtime or ask the user to relay a bot message.
+
+1. Read the live default-branch SHA first. List recent Actions runs for branch `main` and select the newest successful run of `.github/workflows/repo-intelligence.yml` whose `head_branch` is `main` and whose `head_sha` equals that live SHA. Ignore PR-branch runs for canonical current status.
+2. List artifacts for that run and select the unexpired artifact named `nino-repository-intelligence-{run_id}-{run_attempt}`. It contains `repo-intelligence.md` (human report) and `repo-intelligence.json` (machine-readable evidence).
+3. Download and read the artifact using the AI's authenticated GitHub connector/API with Actions read access. Show the report's `observed_at` and `main_sha` in the chat; corroborate volatile PR/check data against live GitHub before making a current claim.
+4. The workflow retains artifacts for 14 days. If the run, artifact, permission, or download is unavailable—or its SHA does not match live `main`—label the report `Unknown` or `Stale` and say why. Never substitute a PR artifact or an older snapshot as current.
+5. This retrieval is read-only. Scheduled/manual workflow execution produces the report independently; typing either Thai command only reads it and must not trigger writes, builds, deployments, or Runtime commands.
+
+This contract is provider-neutral: ChatGPT, Claude, Gemini, or another AI can perform the same read when it has authenticated read access to this repository and its Actions artifacts. Repository instructions alone do not grant that access.
+
 ## Universal entrypoint requirement
 
 - Repository root: `AGENTS.md`, `SKILLS.md`, `Skill.md`, `llms.txt`, and `README.md`.
