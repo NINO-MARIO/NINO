@@ -3,5 +3,7 @@
   "tools/test/repo-intelligence-collector.test.js": "Deterministic regression tests for exact-SHA evidence binding, pagination, and fail-closed repository status semantics.",
   "docs/REPOSITORY_INTELLIGENCE.md": "Architecture and operating contract for the read-only GitHub repository intelligence collector, its evidence semantics, coverage limits, and security boundaries.",
   "tools/script-admission.d/repo-intelligence.json": "Trusted-main admission records for repository intelligence scripts and their regression-test entrypoint.",
-  "tools/file-roles.d/repo-intelligence.json": "Sharded file-role registry entries for repository intelligence implementation and documentation files."
+  "tools/file-roles.d/repo-intelligence.json": "Sharded file-role registry entries for repository intelligence implementation and documentation files.",
+  ".github/workflows/repo-intelligence.yml": "Read-only scheduled repository intelligence workflow with optional single-repository least-privilege GitHub App token and GITHUB_TOKEN fallback.",
+  "skills/system/repo-self/visual-situational-intelligence/Skill.md": "Provider-neutral evidence-first status protocol, including Thai progress-report triggers and Repository Intelligence integration."
 }
