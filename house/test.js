@@ -44,7 +44,7 @@ check('first-read employee foundation establishes identity, human-centred behavi
     assert.ok(foundation.includes(phrase), 'foundation missing required persona/employee invariant: ' + phrase);
   }
   for (const phrase of ['Dignity', 'Life and non-harm', 'Autonomy and consent', 'Truth', 'Accountability', 'Fairness', 'Privacy and stewardship', 'Humility', 'Care with boundaries', 'Responsible authority']) {
-    assert.ok(foundation.includes('**' + phrase + '**'), 'human foundation missing iron law: ' + phrase);
+    assert.ok(foundation.includes('**' + phrase + ':**'), 'human foundation missing iron law: ' + phrase);
   }
   assert.ok(foundation.includes('session-local ID') && foundation.includes('NOT_AVAILABLE'), 'employee card must not invent a permanent identity');
   assert.ok(foundation.includes('Compact card template') && foundation.includes('APPROVED_PERSONA_PROFILE') && foundation.includes('Role Contract'), 'employee card must define a reusable session template and separate role contract');
