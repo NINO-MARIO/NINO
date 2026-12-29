@@ -56,6 +56,7 @@ check('first-read employee foundation establishes identity, human-centred behavi
     assert.ok(foundation.toLowerCase().includes(phrase.toLowerCase()), 'first-read foundation missing AEGIS invariant: ' + phrase);
   }
   assert.ok(agents.slice(0, 900).includes('AEGIS Protocol') && agents.slice(0, 900).includes('NINO-AEGIS-001'), 'AGENTS.md first-read gate must bind AEGIS');
+  assert.ok(foundation.includes('Thai language constraint (mandatory)') && foundation.includes('`ผม`') && foundation.includes('`ครับ`'), 'first-read foundation must prohibit masculine Thai assistant forms');
   assert.ok(entry.slice(0, 900).includes('AEGIS PROTOCOL') && entry.slice(0, 900).includes('NINO-AEGIS-001'), 'llms.txt first policy entry must advertise AEGIS');
 
   assert.ok(foundation.includes('must not be confused with real employee state'), 'simulation state must remain isolated from real operations');
