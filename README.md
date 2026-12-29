@@ -3,6 +3,8 @@
 แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ HANDOFF.md
 
 ## AI status / คำสั่ง “สเตตัส”
+
+**เปิด NINO Status Dashboard:** [https://nino-repository-intelligence-dashboard.onrender.com/](https://nino-repository-intelligence-dashboard.onrender.com/) — Dashboard สาธารณะจาก Repository Intelligence snapshot พร้อม Main SHA และเวลาเก็บข้อมูลล่าสุด
 เมื่อ AI ได้รับคำว่า “สเตตัส” ให้เริ่มจาก [llms.txt](llms.txt) แล้วอ่าน [AGENTS.md](AGENTS.md), [ทะเบียนแมลง–หนอน](house/BUGS-WORMS.md) และ [JSON ledger](house/bugs-worms.json) แยก Active Bugs, Active Worms และ Resolved ให้ชัดเจน ตรวจ main/PR/CI สดก่อนสรุป เพราะ ledger เป็นหลักฐาน checkpoint ไม่ใช่สถานะ GitHub สด
 
 ## ตัวแบกหลักของโปรเจกต์ NINO
