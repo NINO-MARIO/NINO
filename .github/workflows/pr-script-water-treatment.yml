@@ -84,6 +84,7 @@ jobs:
       - name: Fetch PR head as data without executing it
         if: steps.snapshot.outputs.active == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           PR_BASE_SHA: ${{ steps.snapshot.outputs.main_sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ steps.snapshot.outputs.head_sha }}
