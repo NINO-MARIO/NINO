@@ -20,7 +20,7 @@ try{
  assert.ok(result.model.findings.some(x=>x.label==='PR #531'&&x.status==='running'));
  assert.ok(result.model.visualizations.some(x=>x.type==='progress-ring'&&x.title==='Verified evidence coverage'));
  assert.ok(result.model.visualizations.some(x=>x.type==='bar-chart'&&x.title==='Main check outcomes'));
- assert.match(html,/window\.NINOSvgVisualization/,'self-contained HTML must embed the shared visualization library');
+ assert.match(html,/root\.NINOSvgVisualization=api/,'self-contained HTML must embed the shared visualization library');
  assert.match(result.svg,/VISUAL INTELLIGENCE/,'rendered SVG must include the visualization section');
  assert.throws(()=>buildRepositoryIntelligenceDashboard({repository:{},domains:{}},{outputDir:root}),/not a repository-intelligence snapshot/);
  console.log('repo-intelligence-dashboard: self-contained HTML, base64-safe snapshot, evidence mapping, SVG preview and fail-closed Unknown states passed');
