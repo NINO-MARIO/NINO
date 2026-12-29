@@ -21,14 +21,14 @@
     "visibility": "public",
     "html_url": "https://github.com/NINO-MARIO/NINO"
   },
-  "observed_at": "2026-12-29T08:20:14.349Z",
+  "observed_at": "2026-12-29T08:20:46.509Z",
   "snapshot_main_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
   "main_consistency": {
     "status": "Verified",
     "stable": true,
     "initial_main_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
     "confirmed_main_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
-    "confirmed_at": "2026-12-29T08:20:22.904Z"
+    "confirmed_at": "2026-12-29T08:20:54.715Z"
   },
   "coverage": {
     "completeness": "Partial",
@@ -120,7 +120,7 @@
     },
     "main_checks": {
       "status": "Verified",
-      "count": 25,
+      "count": 26,
       "detail": null
     },
     "bugs_worms": {
@@ -152,7 +152,7 @@
         "base_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
         "head": "nino/status-feed-freshness-guard",
         "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
-        "updated_at": "2026-12-29T08:20:01Z",
+        "updated_at": "2026-12-29T08:20:45Z",
         "ancestry": {
           "status": "ahead",
           "ahead_by": 18,
@@ -161,13 +161,13 @@
         },
         "exact_head_checks": {
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
-          "status": "In progress",
+          "status": "Failed",
           "coverage": "Verified",
           "pagination_complete": true,
           "check_runs_total": 11,
           "statuses_total": 0,
           "total": 11,
-          "failed": 0,
+          "failed": 1,
           "incomplete": 0,
           "check_runs": [
             {
@@ -318,15 +318,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353791319",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547539/job/162353791319",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547539/job/162353791319",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-29T08:20:16Z",
-              "completed_at": null,
+              "completed_at": "2026-12-29T08:20:50Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 1,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353791319/annotations"
               },
               "check_suite": {
@@ -735,9 +735,9 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353789872",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547373/job/162353789872",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547373/job/162353789872",
-              "status": "queued",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": "2026-12-29T08:20:09Z",
+              "started_at": "2026-12-29T08:20:27Z",
               "completed_at": null,
               "output": {
                 "title": null,
@@ -874,15 +874,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353789658",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547373/job/162353789658",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547373/job/162353789658",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-29T08:20:14Z",
-              "completed_at": null,
+              "completed_at": "2026-12-29T08:20:21Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 1,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353789658/annotations"
               },
               "check_suite": {
@@ -1013,15 +1013,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353782708",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547364/job/162353782708",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547364/job/162353782708",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-29T08:20:10Z",
-              "completed_at": null,
+              "completed_at": "2026-12-29T08:20:31Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 1,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353782708/annotations"
               },
               "check_suite": {
@@ -1152,15 +1152,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353781161",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542599/job/162353781161",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542599/job/162353781161",
-              "status": "queued",
-              "conclusion": null,
-              "started_at": "2026-12-29T08:20:08Z",
-              "completed_at": null,
+              "status": "completed",
+              "conclusion": "failure",
+              "started_at": "2026-12-29T08:20:21Z",
+              "completed_at": "2026-12-29T08:20:33Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 2,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353781161/annotations"
               },
               "check_suite": {
@@ -1291,15 +1291,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353772932",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547447/job/162353772932",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547447/job/162353772932",
-              "status": "queued",
-              "conclusion": null,
-              "started_at": "2026-12-29T08:20:07Z",
-              "completed_at": null,
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-29T08:20:24Z",
+              "completed_at": "2026-12-29T08:20:36Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 1,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353772932/annotations"
               },
               "check_suite": {
@@ -1430,15 +1430,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353768833",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542633/job/162353768833",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542633/job/162353768833",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-29T08:20:14Z",
-              "completed_at": null,
+              "completed_at": "2026-12-29T08:20:26Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 1,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353768833/annotations"
               },
               "check_suite": {
@@ -1569,15 +1569,15 @@
               "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353765777",
               "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547368/job/162353765777",
               "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547368/job/162353765777",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-29T08:20:13Z",
-              "completed_at": null,
+              "completed_at": "2026-12-29T08:20:25Z",
               "output": {
                 "title": null,
                 "summary": null,
                 "text": null,
-                "annotations_count": 0,
+                "annotations_count": 21,
                 "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353765777/annotations"
               },
               "check_suite": {
@@ -5905,8 +5905,8 @@
         {
           "name": "nino-live-status",
           "commit": {
-            "sha": "8c34ab16f084bc85efdeda0485c682384ee6e391",
-            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/8c34ab16f084bc85efdeda0485c682384ee6e391"
+            "sha": "15af512875628f8520ef58fb55f5f48093a521bb",
+            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/15af512875628f8520ef58fb55f5f48093a521bb"
           },
           "protected": false
         },
@@ -6491,7 +6491,7 @@
     "data": {
       "items": [
         {
-          "id": 52480563361,
+          "id": 52480623533,
           "name": "NINO Realtime Status Bot",
           "workflow_id": 472627180,
           "head_branch": "main",
@@ -6499,8 +6499,58 @@
           "event": "workflow_run",
           "status": "pending",
           "conclusion": null,
+          "created_at": "2026-12-29T08:20:33Z",
+          "updated_at": "2026-12-29T08:20:34Z",
+          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480623533",
+          "run_attempt": 1,
+          "actor": "NINO-MARIO",
+          "jobs": {
+            "status": "Verified",
+            "total": 0,
+            "items": []
+          }
+        },
+        {
+          "id": 52480610732,
+          "name": "NINO Realtime Status Bot",
+          "workflow_id": 472627180,
+          "head_branch": "main",
+          "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+          "event": "workflow_run",
+          "status": "in_progress",
+          "conclusion": null,
+          "created_at": "2026-12-29T08:20:28Z",
+          "updated_at": "2026-12-29T08:20:36Z",
+          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480610732",
+          "run_attempt": 1,
+          "actor": "NINO-MARIO",
+          "jobs": {
+            "status": "Verified",
+            "total": 1,
+            "items": [
+              {
+                "id": 162354001251,
+                "name": "NINO Realtime Status Bot",
+                "status": "in_progress",
+                "conclusion": null,
+                "started_at": "2026-12-29T08:20:36Z",
+                "completed_at": null,
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480610732/job/162354001251"
+              }
+            ]
+          }
+        },
+        {
+          "id": 52480563361,
+          "name": "NINO Realtime Status Bot",
+          "workflow_id": 472627180,
+          "head_branch": "main",
+          "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+          "event": "workflow_run",
+          "status": "completed",
+          "conclusion": "cancelled",
           "created_at": "2026-12-29T08:20:11Z",
-          "updated_at": "2026-12-29T08:20:12Z",
+          "updated_at": "2026-12-29T08:20:30Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480563361",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6607,10 +6657,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
           "created_at": "2026-12-29T08:20:06Z",
-          "updated_at": "2026-12-29T08:20:09Z",
+          "updated_at": "2026-12-29T08:20:16Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547539",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6630,10 +6680,10 @@
               {
                 "id": 162353791319,
                 "name": "house",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T08:20:16Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T08:20:50Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547539/job/162353791319"
               }
             ]
@@ -6646,10 +6696,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T08:20:05Z",
-          "updated_at": "2026-12-29T08:20:07Z",
+          "updated_at": "2026-12-29T08:20:37Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547447",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6660,10 +6710,10 @@
               {
                 "id": 162353772932,
                 "name": "validate",
-                "status": "queued",
-                "conclusion": null,
-                "started_at": "2026-12-29T08:20:07Z",
-                "completed_at": null,
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-29T08:20:24Z",
+                "completed_at": "2026-12-29T08:20:36Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547447/job/162353772932"
               }
             ]
@@ -6696,10 +6746,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
           "created_at": "2026-12-29T08:20:05Z",
-          "updated_at": "2026-12-29T08:20:09Z",
+          "updated_at": "2026-12-29T08:20:27Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547373",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6719,9 +6769,9 @@
               {
                 "id": 162353789872,
                 "name": "Static checks and tests",
-                "status": "queued",
+                "status": "in_progress",
                 "conclusion": null,
-                "started_at": "2026-12-29T08:20:09Z",
+                "started_at": "2026-12-29T08:20:27Z",
                 "completed_at": null,
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547373/job/162353789872"
               },
@@ -6744,10 +6794,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T08:20:05Z",
-          "updated_at": "2026-12-29T08:20:13Z",
+          "updated_at": "2026-12-29T08:20:26Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547368",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6758,10 +6808,10 @@
               {
                 "id": 162353765777,
                 "name": "Actionlint and zizmor",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T08:20:13Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T08:20:25Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547368/job/162353765777"
               }
             ]
@@ -6774,10 +6824,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T08:20:05Z",
-          "updated_at": "2026-12-29T08:20:10Z",
+          "updated_at": "2026-12-29T08:20:32Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547364",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6788,10 +6838,10 @@
               {
                 "id": 162353782708,
                 "name": "Collect evidence and publish repository status",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T08:20:10Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T08:20:31Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480547364/job/162353782708"
               }
             ]
@@ -6804,10 +6854,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request_target",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T08:20:04Z",
-          "updated_at": "2026-12-29T08:20:06Z",
+          "updated_at": "2026-12-29T08:20:27Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542633",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6818,10 +6868,10 @@
               {
                 "id": 162353768833,
                 "name": "PR base freshness and drift scan",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T08:20:14Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T08:20:26Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542633/job/162353768833"
               }
             ]
@@ -6854,10 +6904,10 @@
           "head_branch": "nino/status-feed-freshness-guard",
           "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b",
           "event": "pull_request_target",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "created_at": "2026-12-29T08:20:04Z",
-          "updated_at": "2026-12-29T08:20:08Z",
+          "updated_at": "2026-12-29T08:20:33Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542599",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6868,10 +6918,10 @@
               {
                 "id": 162353781161,
                 "name": "Trusted-base PR script admission",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "failure",
                 "started_at": "2026-12-29T08:20:21Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T08:20:33Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480542599/job/162353781161"
               }
             ]
@@ -6924,10 +6974,10 @@
           "head_branch": "main",
           "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
           "event": "workflow_run",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T08:20:00Z",
-          "updated_at": "2026-12-29T08:20:05Z",
+          "updated_at": "2026-12-29T08:20:33Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480531437",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -6938,10 +6988,10 @@
               {
                 "id": 162353729017,
                 "name": "NINO Realtime Status Bot",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T08:20:04Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T08:20:32Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480531437/job/162353729017"
               }
             ]
@@ -6966,56 +7016,6 @@
             "total": 0,
             "items": []
           }
-        },
-        {
-          "id": 52480525127,
-          "name": "NINO Realtime Status Bot",
-          "workflow_id": 472627180,
-          "head_branch": "main",
-          "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
-          "event": "workflow_run",
-          "status": "completed",
-          "conclusion": "cancelled",
-          "created_at": "2026-12-29T08:19:58Z",
-          "updated_at": "2026-12-29T08:20:00Z",
-          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480525127",
-          "run_attempt": 1,
-          "actor": "NINO-MARIO",
-          "jobs": {
-            "status": "Verified",
-            "total": 0,
-            "items": []
-          }
-        },
-        {
-          "id": 52480524504,
-          "name": "NINO GitHub Workflow Quality",
-          "workflow_id": 466064366,
-          "head_branch": "nino/status-feed-freshness-guard",
-          "head_sha": "0b0862cef9ec0ec8e2063b04cb5d6fd4db1537f7",
-          "event": "pull_request",
-          "status": "queued",
-          "conclusion": null,
-          "created_at": "2026-12-29T08:19:57Z",
-          "updated_at": "2026-12-29T08:19:57Z",
-          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480524504",
-          "run_attempt": 1,
-          "actor": "NINO-MARIO",
-          "jobs": {
-            "status": "Verified",
-            "total": 1,
-            "items": [
-              {
-                "id": 162353695263,
-                "name": "Actionlint and zizmor",
-                "status": "in_progress",
-                "conclusion": null,
-                "started_at": "2026-12-29T08:20:15Z",
-                "completed_at": null,
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480524504/job/162353695263"
-              }
-            ]
-          }
         }
       ],
       "complete": false,
@@ -7029,6 +7029,26 @@
     "status": "Partial",
     "data": {
       "items": [
+        {
+          "id": 18128001205,
+          "node_id": "MDg6QXJ0aWZhY3QxODEyODAwMTIwNQ==",
+          "name": "nino-repository-intelligence-52480547364-1",
+          "size_in_bytes": 372580,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18128001205",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18128001205/zip",
+          "expired": false,
+          "digest": "sha256:7b9d4b2af8c5ecafcccbf0a3f1a706b3aadf6641cbab80af17029cee583b049c",
+          "created_at": "2026-12-29T08:20:29Z",
+          "updated_at": "2026-12-29T08:20:29Z",
+          "expires_at": "2027-01-12T08:20:29Z",
+          "workflow_run": {
+            "id": 52480547364,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "nino/status-feed-freshness-guard",
+            "head_sha": "5fefc533ec97bfe2254935a4f2e18f3aca9a779b"
+          }
+        },
         {
           "id": 18127955821,
           "node_id": "MDg6QXJ0aWZhY3QxODEyNzk1NTgyMQ==",
@@ -7103,6 +7123,26 @@
           "expires_at": "2027-01-12T08:11:20Z",
           "workflow_run": {
             "id": 52479172034,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "main",
+            "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a"
+          }
+        },
+        {
+          "id": 18127342050,
+          "node_id": "MDg6QXJ0aWZhY3QxODEyNzM0MjA1MA==",
+          "name": "nino-live-status-52480531437-1",
+          "size_in_bytes": 140774,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18127342050",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18127342050/zip",
+          "expired": false,
+          "digest": "sha256:1b3d09de4a6e8366b6f67c815f749b111cf3bee6ec80b0bf522b13e07385acf0",
+          "created_at": "2026-12-29T08:20:24Z",
+          "updated_at": "2026-12-29T08:20:24Z",
+          "expires_at": "2027-01-12T08:20:23Z",
+          "workflow_run": {
+            "id": 52480531437,
             "repository_id": 1485586388,
             "head_repository_id": 1485586388,
             "head_branch": "main",
@@ -16987,46 +17027,6 @@
             "head_repository_id": 1485586388,
             "head_branch": "feat/nds-landscape-mobile-player",
             "head_sha": "46aead718bfc1d5abdbd8af69f2802ec66cc84c0"
-          }
-        },
-        {
-          "id": 17968569372,
-          "node_id": "MDg6QXJ0aWZhY3QxNzk2ODU2OTM3Mg==",
-          "name": "flux-sim-api-34",
-          "size_in_bytes": 917111,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17968569372",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17968569372/zip",
-          "expired": false,
-          "digest": "sha256:0aa88c7c47fc7a1410a3a41f77a6201f2409a90020872e3632aa85a5a636f739",
-          "created_at": "2026-12-27T09:59:40Z",
-          "updated_at": "2026-12-27T09:59:40Z",
-          "expires_at": "2027-03-27T09:52:14Z",
-          "workflow_run": {
-            "id": 52090823831,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "feat/nds-landscape-mobile-player",
-            "head_sha": "46aead718bfc1d5abdbd8af69f2802ec66cc84c0"
-          }
-        },
-        {
-          "id": 17968408309,
-          "node_id": "MDg6QXJ0aWZhY3QxNzk2ODQwODMwOQ==",
-          "name": "NINO-ci-apks-test-only-api-34",
-          "size_in_bytes": 187628057,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17968408309",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17968408309/zip",
-          "expired": false,
-          "digest": "sha256:8d1a1490f29f6c3c62c5daddc35970d5ae17daca6542d56398048c66324b9016",
-          "created_at": "2026-12-27T10:02:45Z",
-          "updated_at": "2026-12-27T10:02:45Z",
-          "expires_at": "2027-01-03T10:02:39Z",
-          "workflow_run": {
-            "id": 52091569049,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "main",
-            "head_sha": "434b5a9420ce5b380adfa60046616455ee1b0821"
           }
         }
       ],
@@ -27975,6 +27975,121 @@
     "status": "Verified",
     "check_runs": [
       {
+        "id": 162354001251,
+        "name": "NINO Realtime Status Bot",
+        "node_id": "CR_kwDOWIw_1M8AAAAlzQ11Yw",
+        "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+        "external_id": "8d95ff72-b0d6-5652-8bcb-29be1cb03796",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162354001251",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480610732/job/162354001251",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480610732/job/162354001251",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-29T08:20:36Z",
+        "completed_at": null,
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162354001251/annotations"
+        },
+        "check_suite": {
+          "id": 141917627235
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
         "id": 162353729017,
         "name": "NINO Realtime Status Bot",
         "node_id": "CR_kwDOWIw_1M8AAAAlzQlN-Q",
@@ -27983,15 +28098,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353729017",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480531437/job/162353729017",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52480531437/job/162353729017",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T08:20:04Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T08:20:32Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 1,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162353729017/annotations"
         },
         "check_suite": {
