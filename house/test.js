@@ -33,7 +33,9 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   const testJob = workflow.slice(workflow.indexOf('  house:\n'), publisherStart);
   assert.match(workflow, /^permissions:\n  contents: read$/m, 'workflow default must be read-only');
   assert.match(testJob, /permissions:\n      contents: read/, 'PR test job must be read-only');
-  assert.match(publisher, /needs: house/, 'publisher must wait for PR tests');
+  assert.match(workflow, /pull_request_target:/, 'privileged publisher must use the base-branch workflow event');
+  assert.match(testJob, /if: github.event_name != 'pull_request_target'/, 'PR-controlled test job must not run in the privileged event');
+  assert.match(publisher, /if: github.event_name == 'pull_request_target'/, 'PR comment publication must run only from the trusted event');
   assert.match(publisher, /pull-requests: write/, 'only publisher may write PR comments');
   assert.match(publisher, /ref: main/, 'publisher must check out trusted Main');
   assert.match(publisher, /git ls-remote origin refs\/heads\/main/, 'publisher must verify Main stayed stable');
