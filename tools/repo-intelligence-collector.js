@@ -180,7 +180,7 @@ async function collect(o={}){
  const vals=Object.values(domains),verified=vals.filter(x=>x.status==='Verified').length;
  const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.0.0',mode:'read-only'},
  repository:meta.data?{full_name:meta.data.full_name,default_branch:meta.data.default_branch,visibility:meta.data.visibility,html_url:meta.data.html_url}:{full_name:repo},
- observed_at:observed,snapshot_main_sha:sha,main_consistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
+ observed_at:observed,snapshot_main_sha:sha,main_consistency:mainConsistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
  domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,
  branch_protection:d.protection,security:{code_scanning:d.code_scanning,dependabot_alerts:d.dependabot,secret_scanning_alerts:d.secret_scanning},
  main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data&&d.main_checks.data.items||[],statuses:d.main_status.data&&d.main_status.data.items||[],pagination_complete:!!(d.main_checks.data&&d.main_checks.data.complete&&d.main_status.data&&d.main_status.data.complete)},
