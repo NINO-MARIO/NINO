@@ -88,7 +88,7 @@ function reconcilePrInventory(feedPrs, livePulls, feedStatus) {
   }
   return { status: mismatch ? 'OUT OF SYNC' : unknown ? 'UNKNOWN' : 'VERIFIED', byNumber };
 }
-function formatSummary(data, verdict, livePulls) {
+function formatSummary(data, verdict, livePulls, livePullsError) {
   const lines = [
     '### โดราเอมอน · Repository Intelligence',
     '_แหล่งข้อมูล: NINO Realtime Status Bot → Live Feed; รายงานนี้ถูกรวมอยู่ใน House Summary เดิม ไม่ใช่ระบบแจ้งเตือนชุดใหม่_',
@@ -110,7 +110,9 @@ function formatSummary(data, verdict, livePulls) {
   const prReconciliation = reconcilePrInventory(prItems, livePulls, prs.status);
   lines.push('- **Open PR inventory (feed):** ' + markdownText(prs.status || 'Unknown') + ' · ' +
     (prs.status === 'Verified' && Array.isArray(prItems) ? prItems.length : 'Unknown') + ' รายการ');
-  lines.push('- **Live PR head reconciliation:** ' + prReconciliation.status + ' (เทียบด้วย PR head SHA ไม่ใช่เลข PR อย่างเดียว)');
+  lines.push('- **Live PR head reconciliation:** ' + prReconciliation.status +
+    (livePullsError ? ' — ' + markdownText(livePullsError) : '') +
+    ' (เทียบด้วย PR head SHA ไม่ใช่เลข PR อย่างเดียว)');
   if (Array.isArray(prItems)) prItems.slice(0, 10).forEach(pr => {
     if (!pr || typeof pr !== 'object') {
       lines.push('- **PR entry:** UNKNOWN — invalid feed record');
@@ -147,7 +149,7 @@ function formatSummary(data, verdict, livePulls) {
     lines.push('', '**Blind spots / ข้อจำกัดจาก snapshot:**');
     limitations.slice(0, 8).forEach(item => lines.push('- ' + markdownText(item, 300)));
   }
-  lines.push('', '_หมายเหตุ: LIVE หมายถึง Feed ตรงกับ Main และอยู่ในกรอบเวลาเท่านั้น; coverage อาจยัง Partial และข้อมูลแต่ละโดเมนอาจ Unknown._');
+  lines.push('', '_หมายเหตุ: LIVE หมายถึง Feed ตรงกับ Main และอยู่ในกรอบเวลาเท่านั้น; exact-head checks จะแสดงเป็นปัจจุบันต่อเมื่อ live PR head SHA ตรงกัน; coverage อาจยัง Partial และข้อมูลแต่ละโดเมนอาจ Unknown._');
   return lines.join('\n');
 }
 async function fetchJson(url, token) {
@@ -171,7 +173,10 @@ async function main() {
   const verdict = classifySnapshot(feed, liveMainSha, Date.now());
   if (results[0].status === 'rejected') verdict.reason = 'Live Feed unavailable: ' + clean(results[0].reason && results[0].reason.message);
   else if (results[1].status === 'rejected') verdict.reason = 'Live Main verification unavailable: ' + clean(results[1].reason && results[1].reason.message);
-  process.stdout.write(formatSummary(feed, verdict, livePulls) + '\n');
+  const livePullsError = results[2].status === 'rejected'
+    ? 'Live PR head verification unavailable: ' + clean(results[2].reason && results[2].reason.message)
+    : null;
+  process.stdout.write(formatSummary(feed, verdict, livePulls, livePullsError) + '\n');
 }
 if (require.main === module) main().catch(error => {
   process.stdout.write(formatSummary(null, { status: 'UNKNOWN', reason: clean(error.message) }, null) + '\n');
