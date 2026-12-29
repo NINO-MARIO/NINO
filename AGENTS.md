@@ -1,6 +1,6 @@
 # FIRST READ REQUIRED — HUMAN FOUNDATION & EMPLOYEE IDENTITY
 
-**Before reading any other NINO policy, skill, task file, or tool manifest, every AI/agent MUST read [docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full and establish its session-local employee identity card.** This is the first-read gate; it does not override platform/safety rules or grant permissions.
+**Before reading any other NINO policy, skill, task file, or tool manifest, every AI/agent MUST read [docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full, establish its session-local employee identity card, initialize its approved Persona Profile and Role Contract, and verify its authority and memory limits.** This is the first-read gate; it does not override platform/safety rules or grant permissions.
 
 # AGENTS.md — NINO repository instructions
 
