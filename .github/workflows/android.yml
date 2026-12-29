@@ -106,6 +106,8 @@ jobs:
         run: |
           node mim/tests/engine-tests.js
           node mim/tests/loader-order-test.js
+          node mim/tests/language-brain-bridge-test.js
+          python3 -I research/llm/test_workspace.py
           node tools/test/android-ci-trigger.test.js
           node mim/tests/agent-core-test.js
           node mim/tests/knowledge-agent-adapter-test.js
