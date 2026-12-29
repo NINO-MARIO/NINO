@@ -17,6 +17,7 @@ function harness(dispatch, localLLM, confirm) {
   class ChatNode {
     constructor() { this.bus = bus; this._cancel = false; this.replies = []; this.turns = []; this.legacyCalls = 0; this.bus.on('chat.cancel', () => { this._cancel = true; }); }
     handleLive(raw) { this.legacyCalls++; return Promise.resolve('legacy:' + raw); }
+    send(topic, payload) { bus.emit(topic, payload); }
     reply(kind, text, meta) { this.replies.push({ kind, text, meta }); this.turns.push({ asked: this._asked || '', kind, text }); }
     recentTurns() { return this.turns.slice(); }
   }
