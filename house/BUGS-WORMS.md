@@ -24,7 +24,7 @@
 
 ## สถานะตั้งต้น
 
-รายการ Active ปัจจุบัน: BUG-STATUS-001 (การเชื่อม Preview เข้ากับช่องทางรายงานจริง), BUG-ANDROID-001 (Flux-Sim/ADB ไม่มีภาพ snapshot หลังแตะ), และ WORM-STATUS-001 (ยังต้องยืนยันการอ่านทะเบียนจาก AI ภายนอก) รายการเหล่านี้ยังไม่ผ่านเกณฑ์ปิด จึงคงอยู่ใน Active
+รายการ Active ปัจจุบัน ณ 2026-12-29 มี 5 รายการตาม `house/bugs-worms.json`: BUG-STATUS-001, BUG-ANDROID-001, WORM-STATUS-001, WORM-AGENT-CAPABILITY-001 และ WORM-HOUSE-RUNTIME-OBSERVABILITY-001 รายการเหล่านี้ยังไม่ผ่านเกณฑ์ปิด จึงคงอยู่ใน Active
 
 
 ## Agent identity, capability, and “หนู” classification
@@ -58,3 +58,13 @@
 - `doraemon/` is the shared evidence-led scanner policy and registry layer. It extends the existing threat, spam and regression registers rather than replacing them.
 - Current implementation status: policy/configuration files added; autonomous live scanning and automatic quarantine enforcement are **not implemented** by this addition.
 - Live agent identity and count remain **UNKNOWN** until authenticated per-instance telemetry is connected. Empty Doraemon evidence files are not proof that no suspicious activity exists.
+
+
+## 2026-12-29 public discovery verification checkpoint
+
+- Main revision: `8b4c8dbe6ac29d76cf26b1332c6789ead11945bd`.
+- Anonymous exact-SHA retrieval succeeded for `llms.txt`, `house/bugs-worms.json`, and `docs/UNIVERSAL_STATUS_COMMAND_POLICY.md`; all canonical links were present and the JSON ledger parsed.
+- `tools/test/public-ledger-discovery.test.js` is now part of canonical Repository Intelligence runs and passed on this revision.
+- This proves public machine-readable retrieval, **not** that an independently operated AI provider interpreted the ledger correctly. `WORM-STATUS-001` therefore remains Active.
+- No authenticated Agent Sentinel endpoint/token or per-instance registry keys are configured. Runtime identity/count remain **UNKNOWN**; do not infer zero agents.
+- Flux-Sim ADB recovery code is bounded and fail-closed, but a fresh successful emulator run with the post-tap UI snapshot is still required before resolving `BUG-ANDROID-001`.
