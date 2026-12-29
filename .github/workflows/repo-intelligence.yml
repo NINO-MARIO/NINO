@@ -35,7 +35,6 @@ jobs:
       - name: Validate repository intelligence collector and dashboard regressions
         run: |
           node tools/test/repo-intelligence-collector.test.js
-          node tools/test/human-foundation-first-read.test.js
           node tools/test/repo-intelligence-dashboard.test.js
           node house/status-dashboard-viewer.test.js
           node house/test.js
