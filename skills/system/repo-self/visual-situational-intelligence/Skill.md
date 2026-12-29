@@ -68,6 +68,19 @@ Do not collapse source freshness, evidence coverage, and conclusion confidence i
 
 Use the chain \`Source → Observation → Validation → Interpretation → Visualization\`. Preserve exact revision IDs and timestamps where available. A changed source revision invalidates derived conclusions that depend on it. Missing pages, truncated API responses, absent checks, inaccessible logs, or incomplete source inventories must be visible as blind spots. A causal edge must be tagged \`observed\`, \`inferred\`, or \`hypothesis\`; only observed edges backed by evidence may be described as confirmed causes.
 
+## Shared SVG component library
+
+The shared implementation is `house/svg-visualization.js`, consumed by both `house/status-dashboard-svg.js` and `tools/status-engine.js`. A status model may include an optional bounded `visualizations` array with these data-only types:
+
+- `progress-ring` (0–100)
+- `bar-chart` (1–8 non-negative values)
+- `line-chart` (2–32 observations)
+- `pie-chart` (1–8 segments with a finite non-zero total)
+- `system-map` (2–8 nodes and up to 16 validated links)
+- `pixel-grid` (rectangular grid using the fixed 16-colour palette)
+
+The renderer owns layout and presentation; callers own evidence and meaning. Never derive a chart from unverified or incomplete inputs without marking the limitation. The Repository Intelligence ring is evidence coverage, not task completion; its check chart is derived from the exact snapshot's check conclusions. The self-contained HTML bundle embeds the same checked-in library as the viewer, so the preview and downloaded SVG share one renderer.
+
 ## SVG and renderer security
 
 - Escape all text as XML; never concatenate untrusted strings into markup or attributes.
