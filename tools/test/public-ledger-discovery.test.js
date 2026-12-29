@@ -37,9 +37,9 @@ async function main() {
     assert.ok(!ids.has(item.id), 'duplicate ledger ID: ' + item.id);
     ids.add(item.id);
   }
-  assert.ok(!/gh[pousr]_[A-Za-z0-9]{20,}|Bearer\\s+[A-Za-z0-9._-]{20,}/i.test(ledgerText), 'public ledger must not contain credentials');
+  assert.ok(!/gh[pousr]_[A-Za-z0-9]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}/i.test(ledgerText), 'public ledger must not contain credentials');
   console.log('PASS public cross-client discovery: exact-SHA llms.txt, status policy and machine-readable ledger are anonymously retrievable and structurally valid.');
   console.log('LIMIT: this verifies public retrieval, not interpretation by an independent AI provider.');
 }
 
-main().catch(error => { process.stderr.write(error.stack + '\\n'); process.exitCode = 1; });
+main().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; });
