@@ -30,8 +30,8 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Unit-test bounded ADB recovery, install-only command timeout limits, output preservation, and fail-closed transport state using fake adb executables only.",
-      "rationale": "The simulator requires a longer bounded install window on software-emulated TCG, but that exception must not widen unrelated ADB commands. Fake-ADB regressions prove the 300s install-only cap, fallback on invalid/non-install overrides, and the existing no-replay guarantees.",
+      "purpose": "Regression-test bounded ADB timeouts, no-replay behavior, Package Manager readiness/state verification, and fail-fast Activity/UI evidence capture.",
+      "rationale": "API 34/35 TCG artifacts show install can return a Package Manager Broken pipe while the package service is temporarily unavailable, and am start -W can report Status: timeout despite the Activity being resolvable. Source regressions protect read-only state-verification retries, the install-only timeout bound, and no-replay launch/tap behavior.",
       "reuse_check": "Reuses the existing tools/ci/lib/adb-guard.sh helper and the existing APK compatibility test entrypoint; no real device, emulator, network, or new test framework is used.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -42,8 +42,8 @@
     {
       "path": "tools/ci/sim-test.sh",
       "change": "M",
-      "purpose": "Install the isolated Flux-Sim APK with bounded install-only timeout, record installation duration, verify Package Manager sees the package, use bounded Activity/UI inspection waits without replaying uncertain launches or taps, and capture UI evidence.",
-      "rationale": "API 34/35 artifacts show the 68MB APK installs within the 300s install-only bound, while SimHome's am start -W exceeds the 20s default on TCG. The script gives Activity starts a bounded 120s window, records install duration, verifies package state, disables the runner's unguarded animation setup, and never retries uncertain state-changing launches or taps.",
+      "purpose": "Wait for Package Manager readiness, install Flux-Sim with a bounded install-only timeout, retry only after read-only proof that the package is absent, verify its installed path, start Activities without -W, poll resumed state, and capture fail-fast UI evidence.",
+      "rationale": "API 34 installed the 68MB APK in 167s and returned a valid package path, while API 35 returned a Package Manager Broken pipe and API 34's am start -W reported Status: timeout after 27s. The script now verifies package state before a single safe retry, starts Activities once without idle-wait, polls resumed state, and fails before parsing missing UI artifacts.",
       "reuse_check": "Reuses the existing adb-guard, sim-out artifact contract, Android emulator workflow, and apk-compat regression entrypoint; no new emulator framework or dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"

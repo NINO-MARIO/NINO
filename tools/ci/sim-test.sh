@@ -23,6 +23,54 @@ check() { # check <ชื่อ> <0 ถ้าผ่าน>
   if [ "$2" -eq 0 ]; then echo "ผ่าน: $1"; else echo "ไม่ผ่าน: $1"; FAIL=1; fi
   echo "$1=$([ "$2" -eq 0 ] && echo true || echo false)" >> "$OUT/checks.txt"
 }
+
+# Query package state only through read-only Package Manager calls. Unknown is not
+# treated as absent, so an install is never replayed while its outcome is uncertain.
+package_state() {
+  PACKAGE_STATE=unknown
+  local _try
+  for _try in 1 2 3 4 5 6; do
+    NINO_ADB_COMMAND_TIMEOUT=30 adb shell cmd package list packages "$PKG" > "$OUT/package-state.txt" 2>&1
+    PACKAGE_STATE_RC=$?
+    if [ "$PACKAGE_STATE_RC" -eq 0 ] && ! grep -Eqi "Failure calling service package|Broken pipe" "$OUT/package-state.txt"; then
+      if grep -Fxq "package:$PKG" "$OUT/package-state.txt"; then
+        PACKAGE_STATE=installed
+      else
+        PACKAGE_STATE=absent
+      fi
+      return 0
+    fi
+    sleep 5
+  done
+  return 1
+}
+
+# Capture UI XML with explicit command bounds and fail before parsers can read a
+# missing file. UI dumps are read-only/idempotent; failed dumps are never replayed.
+capture_ui_dump() {
+  local remote_path="$1" local_path="$2" log_path="$3" label="$4"
+  NINO_ADB_COMMAND_TIMEOUT=60 adb shell uiautomator dump "$remote_path" > "$log_path" 2>&1
+  local dump_rc=$?
+  if [ "$dump_rc" -ne 0 ]; then
+    check "$label" 1
+    echo "::error::UIAutomator dump failed; refusing to parse missing UI evidence"
+    return 1
+  fi
+  adb pull "$remote_path" "$local_path" >> "$log_path" 2>&1
+  local pull_rc=$?
+  if [ "$pull_rc" -ne 0 ] || [ ! -s "$local_path" ]; then
+    check "$label" 1
+    echo "::error::UIAutomator evidence could not be retrieved as a non-empty file"
+    return 1
+  fi
+  return 0
+}
+
+collect_start_diagnostics() {
+  adb logcat -d -v time > "$OUT/start-failure-logcat.txt" 2>&1 || true
+  adb shell dumpsys activity activities > "$OUT/start-failure-activities.txt" 2>&1 || true
+  adb shell ps -A > "$OUT/start-failure-processes.txt" 2>&1 || true
+}
 : > "$OUT/checks.txt"
 
 APK=$(find android/app/build/outputs/apk/sim -name '*.apk' 2>/dev/null | head -n 1)
@@ -32,40 +80,100 @@ echo "APK: $APK"
 adb logcat -c
 # The 68MB sim APK can take several minutes to install on the software-emulated TCG device.
 # The guard permits a 300s command-scoped bound only for adb install; other ADB calls retain the session default.
-INSTALL_STARTED=$SECONDS
-NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$APK" > "$OUT/install.txt" 2>&1
-INSTALL_RC=$?
-INSTALL_ELAPSED=$((SECONDS - INSTALL_STARTED))
-printf 'elapsed_seconds=%s\n' "$INSTALL_ELAPSED" > "$OUT/install-metadata.txt"
-check "ติดตั้ง $PKG สำเร็จ" "$INSTALL_RC"
-if [ "$INSTALL_RC" -ne 0 ]; then
-  echo "::error::Flux-Sim APK installation failed; skipping UI assertions"
-  exit "$INSTALL_RC"
+# Wait for Package Manager to respond before changing package state.
+if ! package_state; then
+  check "Package Manager service พร้อมตอบสนอง" 1
+  echo "::error::Package Manager did not become responsive; refusing to install into an unknown state"
+  collect_start_diagnostics
+  exit 1
 fi
-adb shell pm path "$PKG" > "$OUT/package-path.txt" 2>&1
-PACKAGE_PATH_RC=$?
-if [ "$PACKAGE_PATH_RC" -eq 0 ] && grep -q '^package:' "$OUT/package-path.txt"; then
+check "Package Manager service พร้อมตอบสนอง" 0
+
+: > "$OUT/install-metadata.txt"
+INSTALL_ATTEMPTS=0
+run_install() {
+  INSTALL_ATTEMPTS=$((INSTALL_ATTEMPTS + 1))
+  local install_output="$OUT/install.txt"
+  [ "$INSTALL_ATTEMPTS" -eq 1 ] || install_output="$OUT/install-retry.txt"
+  local install_started=$SECONDS
+  NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$APK" > "$install_output" 2>&1
+  INSTALL_RC=$?
+  INSTALL_ELAPSED=$((SECONDS - install_started))
+  printf 'attempt=%s\nrc=%s\nelapsed_seconds=%s\n' "$INSTALL_ATTEMPTS" "$INSTALL_RC" "$INSTALL_ELAPSED" >> "$OUT/install-metadata.txt"
+}
+
+# The guard never replays install. A single script-level retry is allowed only
+# after Package Manager positively confirms the package is absent.
+run_install
+if ! package_state; then
+  check "Package Manager ยืนยันสถานะแพ็กเกจได้" 1
+  echo "::error::Install result is uncertain because Package Manager state is unavailable; refusing to replay install"
+  collect_start_diagnostics
+  exit 1
+fi
+if [ "$PACKAGE_STATE" = "absent" ] && [ "$INSTALL_ATTEMPTS" -eq 1 ]; then
+  echo "::warning::Package Manager confirms $PKG is absent after the first install attempt; one verified retry is allowed"
+  run_install
+  if ! package_state; then
+    check "Package Manager ยืนยันสถานะแพ็กเกจหลัง retry ได้" 1
+    echo "::error::Package Manager state is unknown after the verified retry; refusing further install attempts"
+    collect_start_diagnostics
+    exit 1
+  fi
+fi
+if [ "$PACKAGE_STATE" = "installed" ]; then
   check "Package Manager ยืนยันว่าติดตั้ง $PKG แล้ว" 0
+  if [ "$INSTALL_RC" -ne 0 ]; then
+    echo "::warning::adb install returned $INSTALL_RC, but Package Manager confirms the package is installed; continuing from verified state"
+  fi
 else
   check "Package Manager ยืนยันว่าติดตั้ง $PKG แล้ว" 1
-  echo "::error::Package Manager did not report the Flux-Sim package; refusing to launch Activities"
+  echo "::error::Package Manager confirms $PKG is absent after the bounded install attempt"
+  collect_start_diagnostics
   exit 1
 fi
 
-# Flux-Sim home: ตรวจว่าหน้า launcher ใหม่แสดงข้อมูลจำลองครบและเปิด NINO ได้จริง
-NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.SimHomeActivity" > "$OUT/sim-home-launch.txt" 2>&1
-SIM_HOME_RC=$?
-if [ "$SIM_HOME_RC" -eq 0 ] && grep -q "Status: ok" "$OUT/sim-home-launch.txt"; then
-  check "เปิด Flux-Sim home ได้" 0
+NINO_ADB_COMMAND_TIMEOUT=30 adb shell pm path "$PKG" > "$OUT/package-path.txt" 2>&1
+PACKAGE_PATH_RC=$?
+if [ "$PACKAGE_PATH_RC" -eq 0 ] && grep -q '^package:' "$OUT/package-path.txt"; then
+  check "Package Manager คืน path ของ $PKG ได้" 0
 else
-  check "เปิด Flux-Sim home ได้" 1
-  echo "::error::Flux-Sim home launch failed or timed out; skipping UI assertions"
-  head -20 "$OUT/sim-home-launch.txt" 2>/dev/null || true
+  check "Package Manager คืน path ของ $PKG ได้" 1
+  echo "::error::Package Manager did not return an installed APK path"
+  collect_start_diagnostics
+  exit 1
+fi
+
+# Flux-Sim home: start once, then verify the real resumed Activity with read-only snapshots.
+NINO_ADB_COMMAND_TIMEOUT=60 adb shell am start -n "$PKG/app.nino.SimHomeActivity" > "$OUT/sim-home-launch.txt" 2>&1
+SIM_HOME_RC=$?
+if [ "$SIM_HOME_RC" -ne 0 ]; then
+  check "ส่งคำสั่งเปิด Flux-Sim home ได้" 1
+  echo "::error::SimHomeActivity start command failed"
+  collect_start_diagnostics
+  exit 1
+fi
+check "ส่งคำสั่งเปิด Flux-Sim home ได้" 0
+SIM_HOME_TOP=1
+for _try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+  TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+  if grep -Fq "$PKG/" <<< "$TOP_NOW" && grep -q "SimHomeActivity" <<< "$TOP_NOW"; then
+    SIM_HOME_TOP=0
+    break
+  fi
+  sleep 2
+done
+check "Flux-Sim home เป็น Activity ที่กำลังแสดง" "$SIM_HOME_TOP"
+if [ "$SIM_HOME_TOP" -ne 0 ]; then
+  echo "::error::SimHomeActivity did not become the resumed Activity within 30s"
+  collect_start_diagnostics
   exit 1
 fi
 sleep 3
-NINO_ADB_COMMAND_TIMEOUT=60 NINO_ADB_COMMAND_TIMEOUT=60 adb shell uiautomator dump /sdcard/ui-sim-home.xml > /dev/null 2>&1
-adb pull /sdcard/ui-sim-home.xml "$OUT/ui-sim-home.xml" > /dev/null 2>&1
+if ! capture_ui_dump /sdcard/ui-sim-home.xml "$OUT/ui-sim-home.xml" "$OUT/ui-sim-home-dump.txt" "อ่าน UI Flux-Sim home ได้"; then
+  exit 1
+fi
 python3 - "$OUT/ui-sim-home.xml" <<'PY'
 import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
@@ -107,31 +215,50 @@ for _try in 1 2 3 4 5 6; do
 done
 check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$SIM_OPEN"
 
-# Launch MainActivity once with a bounded wait. A timeout is uncertain, so never replay this state-changing start.
-NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.MainActivity" > "$OUT/launch.txt" 2>&1
+# Start MainActivity once without -W; verify the actual resumed Activity instead of waiting for idle.
+NINO_ADB_COMMAND_TIMEOUT=60 adb shell am start -n "$PKG/app.nino.MainActivity" > "$OUT/launch.txt" 2>&1
 LAUNCH_RC=$?
-if [ "$LAUNCH_RC" -eq 0 ] && grep -q "Status: ok" "$OUT/launch.txt"; then
-  check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" 0
-else
-  check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" 1
-  echo "::error::MainActivity launch failed or timed out; refusing to replay an uncertain Activity start"
-  head -20 "$OUT/launch.txt" 2>/dev/null || true
+if [ "$LAUNCH_RC" -ne 0 ]; then
+  check "ส่งคำสั่งเปิด MainActivity ได้" 1
+  echo "::error::MainActivity start command failed; refusing to replay an uncertain Activity start"
+  collect_start_diagnostics
+  exit 1
+fi
+check "ส่งคำสั่งเปิด MainActivity ได้" 0
+
+NINO_VISIBLE=1
+for _try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+  TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+  if grep -Fq "$PKG/" <<< "$TOP_NOW" && { grep -q "MainActivity" <<< "$TOP_NOW" || grep -q "HomeActivity" <<< "$TOP_NOW"; }; then
+    NINO_VISIBLE=0
+    break
+  fi
+  sleep 2
+done
+check "Activity ของ NINO ขึ้นเป็นหน้าบนสุดหลังเปิด MainActivity" "$NINO_VISIBLE"
+if [ "$NINO_VISIBLE" -ne 0 ]; then
+  echo "::error::Neither MainActivity nor HomeActivity became resumed within 30s"
+  collect_start_diagnostics
   exit 1
 fi
 
-# Emulator animations remain enabled; poll the real resumed Activity for up to 20s.
 HANDOFF=1
-for _try in 1 2 3 4 5 6 7 8 9 10; do
+for _try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
   ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
   TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
-  echo "รอหน้าโฮมหลังเปิด NINO (ครั้งที่ $_try): $TOP_NOW"
-  if [ -n "$TOP_NOW" ] && ! grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then
+  if grep -Fq "$PKG/" <<< "$TOP_NOW" && grep -q "HomeActivity" <<< "$TOP_NOW"; then
     HANDOFF=0
     break
   fi
   sleep 2
 done
-check "อินโทรส่งต่อไปหน้าโฮมหลังแอนิเมชันเสร็จ (MainActivity ไม่อยู่บนสุด)" "$HANDOFF"
+check "MainActivity ส่งต่อไป HomeActivity" "$HANDOFF"
+if [ "$HANDOFF" -ne 0 ]; then
+  echo "::error::HomeActivity did not become resumed after MainActivity start"
+  collect_start_diagnostics
+  exit 1
+fi
 
 sleep 20
 
@@ -146,8 +273,7 @@ sleep 6
 # Android 15 may show a system immersive-mode confirmation over the launcher.
 # Dismiss only that exact system overlay before inspecting the NINO launcher icon.
 for _overlay in 1 2 3; do
-  adb shell uiautomator dump /sdcard/ui-overlay.xml > /dev/null 2>&1
-  adb pull /sdcard/ui-overlay.xml "$OUT/ui-overlay.xml" > /dev/null 2>&1
+  if ! capture_ui_dump /sdcard/ui-overlay.xml "$OUT/ui-overlay.xml" "$OUT/ui-overlay-dump.txt" "อ่าน UI overlay ได้"; then exit 1; fi
   read -r OX OY < <(python3 - "$OUT/ui-overlay.xml" <<'PY'
 import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
@@ -179,8 +305,7 @@ done
 # หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
 TX=0; TY=0
 for _dump in 1 2 3; do
-adb shell uiautomator dump /sdcard/ui-home.xml > /dev/null 2>&1
-adb pull /sdcard/ui-home.xml "$OUT/ui-home.xml" > /dev/null 2>&1
+if ! capture_ui_dump /sdcard/ui-home.xml "$OUT/ui-home.xml" "$OUT/ui-home-dump.txt" "อ่าน UI หน้าโฮมได้"; then exit 1; fi
 read -r TX TY < <(python3 - "$OUT/ui-home.xml" <<'PY'
 import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
@@ -221,8 +346,7 @@ echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แ�
 sleep 3
 adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1
 echo "tap_attempts=$TAPS" >> "$OUT/checks.txt"
-adb shell uiautomator dump /sdcard/ui-after.xml > /dev/null 2>&1
-adb pull /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" > /dev/null 2>&1
+if ! capture_ui_dump /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" "$OUT/ui-after-tap-dump.txt" "อ่าน UI หลังแตะ NINO ได้"; then exit 1; fi
 echo "--- หลังแตะ: กิจกรรมที่กำลังทำงาน"
 grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt" | cut -c1-220 || true
 echo "--- หลังแตะ: ข้อความบนหน้าจอ"

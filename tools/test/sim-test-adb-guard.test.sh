@@ -38,10 +38,24 @@ if ! grep -Fq 'elapsed_seconds=%s' "$SIM_TEST_SOURCE" || ! grep -Fq 'install-met
   exit 1
 fi
 if ! grep -Fq 'ADB_ACTIVITY_TIMEOUT=30' "$SIM_TEST_SOURCE" ||
-   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.SimHomeActivity"' "$SIM_TEST_SOURCE" ||
-   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.MainActivity"' "$SIM_TEST_SOURCE" ||
-   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=60 adb shell uiautomator dump' "$SIM_TEST_SOURCE"; then
-  echo "Flux-Sim must use bounded TCG-aware Activity and UI-inspection timeouts" >&2
+   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=60 adb shell am start -n "$PKG/app.nino.SimHomeActivity"' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=60 adb shell am start -n "$PKG/app.nino.MainActivity"' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=60 adb shell uiautomator dump' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'capture_ui_dump()' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must use bounded TCG-aware Activity starts and fail-fast UI evidence capture" >&2
+  exit 1
+fi
+if grep -Fq 'am start -W' "$SIM_TEST_SOURCE" ||
+   grep -Fq 'launch-$_try.txt' "$SIM_TEST_SOURCE" ||
+   grep -Fq 'for t in 1 2 3; do' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must avoid idle-wait launch timeouts and must not replay uncertain Activity starts or taps" >&2
+  exit 1
+fi
+if ! grep -Fq 'package_state()' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'PACKAGE_STATE=absent' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'INSTALL_ATTEMPTS' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'refusing to replay install' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim install retry must require a verified absent package and refuse unknown state" >&2
   exit 1
 fi
 if grep -Fq 'launch-$_try.txt' "$SIM_TEST_SOURCE" || grep -Fq 'for t in 1 2 3; do' "$SIM_TEST_SOURCE"; then
@@ -111,6 +125,15 @@ nino_adb_guard_cleanup || true
 ADB_COMMAND_TIMEOUT=2
 export ADB_COMMAND_TIMEOUT
 nino_adb_guard_init
+
+# The install state machine must wait for Package Manager and retry only after
+# a read-only query positively confirms the package is absent.
+if ! grep -Fq 'cmd package list packages "$PKG"' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'Package Manager service พร้อมตอบสนอง' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'PACKAGE_STATE=installed' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must verify Package Manager readiness and package state before any install retry" >&2
+  exit 1
+fi
 
 # A transient offline state during startup is tolerated only within a bounded boot window.
 cat > "$TMP/adb-boot" <<SH
