@@ -29,7 +29,7 @@ permissions:
 
 concurrency:
   group: nino-live-status-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -52,6 +52,7 @@ jobs:
         run: |
           node tools/test/repo-intelligence-collector.test.js
           node tools/test/repo-intelligence-dashboard.test.js
+          node house/status-dashboard-viewer.test.js
       - name: Collect current GitHub evidence
         env:
           GITHUB_TOKEN: ${{ github.token }}
