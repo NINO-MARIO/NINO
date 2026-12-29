@@ -25,7 +25,7 @@ const REQUIRED_CHECKS = Object.freeze([
   SCRIPT_FILTER_REGRESSION,
   TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
-  'Android local unit tests (PR only)',
+  // Android local unit tests run as a mandatory step inside the Android APK job.
   'nds-core / Rust cores (native tests + WebAssembly)',
   'Android APK',
 ]);
