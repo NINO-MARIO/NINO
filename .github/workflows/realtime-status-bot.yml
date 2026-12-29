@@ -78,7 +78,28 @@ jobs:
           }
           console.log('Verified current Main snapshot ' + sha + ' observed at ' + snapshot.observed_at);
           NODE
-      - name: Upload immutable evidence for audit
+      - name: Detect meaningful repository activity
+        id: activity
+        env:
+          LIVE_STATUS_BRANCH: nino-live-status
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$LIVE_STATUS_BRANCH" || true
+          previous="$RUNNER_TEMP/previous-repo-intelligence.json"
+          if git cat-file -e "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" 2>/dev/null; then
+            git show "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" > "$previous"
+          else
+            printf '{}\n' > "$previous"
+          fi
+          changed="$(node tools/status-change-detector.js repo-intelligence.json "$previous")"
+          echo "meaningful_change=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = "true" ]; then
+            echo "Meaningful repository activity detected; publish a new evidence snapshot."
+          else
+            echo "No meaningful repository activity; preserve the existing feed without a commit or audit artifact."
+          fi
+      - name: Upload immutable evidence for meaningful activity
+        if: steps.activity.outputs.meaningful_change == 'true'
         uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
         with:
           name: nino-live-status-${{ github.run_id }}-${{ github.run_attempt }}
@@ -87,7 +108,8 @@ jobs:
             repo-intelligence.md
           if-no-files-found: error
           retention-days: 14
-      - name: Publish the latest machine and human reports to the live status branch
+      - name: Publish changed machine and human reports
+        if: steps.activity.outputs.meaningful_change == 'true'
         env:
           LIVE_STATUS_BRANCH: nino-live-status
         run: |
@@ -102,10 +124,10 @@ jobs:
           cp "$snapshot_dir/repo-intelligence.md" ./repo-intelligence.md
           git add repo-intelligence.json repo-intelligence.md
           if git diff --cached --quiet; then
-            echo "Live status is unchanged; no branch commit needed."
+            echo "Rendered files are byte-identical; no branch commit needed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "status: refresh live repository intelligence"
+          git commit -m "status: record meaningful repository activity"
           git push origin "HEAD:$LIVE_STATUS_BRANCH"
