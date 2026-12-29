@@ -63,3 +63,7 @@ Separate read, edit, commit, push, PR creation, merge, release and deployment pe
 ## Ownership and PR rule
 
 Use a dedicated `nino/chatgpt-tools-*` branch and a focused PR. Inspect current `github-agent.js` ownership, active PRs, protected paths and trusted admission before editing. Do not change `house/**` in this lane; coordinate shared schemas through a separate contract PR.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
