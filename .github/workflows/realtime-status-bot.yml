@@ -5,7 +5,7 @@ on:
   push:
     branches-ignore: [nino-live-status]
   pull_request_target:
-    types: [opened, synchronize, reopened, edited, closed]
+    types: [opened, synchronize, reopened, edited, closed, ready_for_review, converted_to_draft, review_requested, review_request_removed]
   # Every repository workflow except this producer and the House consumer.
   workflow_run:
     workflows:
@@ -39,15 +39,15 @@ on:
     types: [created, edited, deleted]
   status: {}
   issues:
-    types: [opened, edited, closed, reopened, labeled, assigned]
+    types: [opened, edited, deleted, transferred, pinned, unpinned, closed, reopened, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned, locked, unlocked]
   issue_comment:
-    types: [created, edited]
+    types: [created, edited, deleted]
   deployment: {}
   deployment_status: {}
   create: {}
   delete: {}
   release:
-    types: [published, edited, deleted, prereleased]
+    types: [published, edited, deleted, prereleased, created, unpublished]
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch: {}
@@ -83,7 +83,7 @@ jobs:
           persist-credentials: true
       - name: Create repository intelligence GitHub App token
         id: repository-intelligence-token
-        if: github.event_name != 'pull_request_target' && vars.NINO_REPO_INTELLIGENCE_APP_ID != ''
+        if: github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main' && vars.NINO_REPO_INTELLIGENCE_APP_ID != ''
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ vars.NINO_REPO_INTELLIGENCE_APP_ID }}
