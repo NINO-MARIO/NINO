@@ -2,6 +2,7 @@
 const API=(process.env.GITHUB_API_URL||'https://api.github.com').replace(/\/$/,'');
 const REPO=process.env.GITHUB_REPOSITORY||'';
 const TOKEN=process.env.GITHUB_TOKEN||'';
+const crypto=require('node:crypto');
 const PAGE=100,MAX=10,DEFAULT_HISTORY_PAGE_CAP=5;
 const stamp=()=>new Date().toISOString();
 const status=(s,d,detail)=>({status:s,data:d===undefined?null:d,detail:detail||null});
@@ -22,6 +23,76 @@ function runtimeText(value,max=120){
 function runtimeList(value,max){
  if(!Array.isArray(value))return[];
  return value.filter(x=>typeof x==='string').slice(0,max).map(x=>runtimeText(x,120)).filter(Boolean);
+}
+function buildEventActivity(eventName,payload){
+ if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
+ const activity={type:runtimeText(eventName,48),action:runtimeText(payload.action,48)};
+ const actor=payload.sender&&payload.sender.login;
+ if(actor)activity.actor=runtimeText(actor,64);
+ const pr=payload.pull_request||(payload.issue&&payload.issue.pull_request?payload.issue:null);
+ const issue=payload.issue||null;
+ const review=payload.review||null;
+ const comment=payload.comment||null;
+ const check=payload.check_run||null;
+ const run=payload.workflow_run||null;
+ const deployment=payload.deployment||null;
+ const deploymentStatus=payload.deployment_status||null;
+ const release=payload.release||null;
+ const rule=payload.rule||null;
+ switch(eventName){
+  case 'push':
+   activity.ref=runtimeText(payload.ref,160);activity.before=runtimeText(payload.before,64);activity.after=runtimeText(payload.after,64);
+   activity.created=!!payload.created;activity.deleted=!!payload.deleted;activity.forced=!!payload.forced;break;
+  case 'pull_request_target':
+   if(!pr)return null;activity.number=pr.number;activity.state=runtimeText(pr.state,24);activity.draft=!!pr.draft;
+   activity.head_sha=pr.head&&runtimeText(pr.head.sha,64);activity.base_sha=pr.base&&runtimeText(pr.base.sha,64);activity.merged=!!pr.merged;
+   activity.revision_at=runtimeText(pr.updated_at,40);break;
+  case 'pull_request_review':
+   if(!pr||!review)return null;activity.number=pr.number;activity.review_id=review.id;activity.review_state=runtimeText(review.state,32);
+   activity.commit_id=runtimeText(review.commit_id,64);activity.revision_at=runtimeText(review.submitted_at||review.updated_at,40);break;
+  case 'pull_request_review_comment':
+   if(!pr||!comment)return null;activity.number=pr.number;activity.comment_id=comment.id;activity.path=runtimeText(comment.path,200);
+   activity.commit_id=runtimeText(comment.commit_id,64);activity.revision_at=runtimeText(comment.updated_at||comment.created_at,40);break;
+  case 'issues':
+   if(!issue)return null;activity.number=issue.number;activity.issue_id=issue.id;activity.state=runtimeText(issue.state,24);
+   activity.labels=Array.isArray(issue.labels)?issue.labels.slice(0,20).map(x=>runtimeText(x&&x.name,80)).filter(Boolean):[];
+   activity.revision_at=runtimeText(issue.updated_at,40);break;
+  case 'issue_comment':
+   if(!issue||!comment)return null;activity.number=issue.number;activity.issue_id=issue.id;activity.comment_id=comment.id;
+   activity.is_pull_request=!!issue.pull_request;activity.revision_at=runtimeText(comment.updated_at||comment.created_at,40);break;
+  case 'check_run':
+   if(!check)return null;activity.check_run_id=check.id;activity.name=runtimeText(check.name,120);activity.status=runtimeText(check.status,32);
+   activity.conclusion=runtimeText(check.conclusion,32);activity.head_sha=runtimeText(check.head_sha,64);
+   activity.app_slug=runtimeText(check.app&&check.app.slug,80);activity.revision_at=runtimeText(check.completed_at||check.started_at||check.created_at,40);break;
+  case 'workflow_run':
+   if(!run)return null;activity.run_id=run.id;activity.workflow_id=run.workflow_id;activity.name=runtimeText(run.name,120);
+   activity.event=runtimeText(run.event,48);activity.status=runtimeText(run.status,32);activity.conclusion=runtimeText(run.conclusion,32);
+   activity.head_sha=runtimeText(run.head_sha,64);activity.revision_at=runtimeText(run.updated_at||run.completed_at||run.created_at,40);break;
+  case 'status':
+   activity.sha=runtimeText(payload.sha,64);activity.state=runtimeText(payload.state,32);activity.context=runtimeText(payload.context,120);
+   activity.revision_at=runtimeText(payload.updated_at||payload.created_at,40);break;
+  case 'deployment':
+   if(!deployment)return null;activity.deployment_id=deployment.id;activity.environment=runtimeText(deployment.environment,80);
+   activity.ref=runtimeText(deployment.ref,160);activity.sha=runtimeText(deployment.sha,64);break;
+  case 'deployment_status':
+   if(!deployment||!deploymentStatus)return null;activity.deployment_id=deployment.id;activity.status_id=deploymentStatus.id;
+   activity.state=runtimeText(deploymentStatus.state,32);activity.environment=runtimeText(deployment.environment,80);
+   activity.revision_at=runtimeText(deploymentStatus.updated_at||deploymentStatus.created_at,40);break;
+  case 'branch_protection_rule':
+   if(!rule)return null;activity.rule_id=rule.id;activity.rule_name=runtimeText(rule.name,80);
+   activity.rule_digest=crypto.createHash('sha256').update(JSON.stringify(rule)).digest('hex');break;
+  case 'create':
+  case 'delete':
+   activity.ref_type=runtimeText(payload.ref_type,32);activity.ref=runtimeText(payload.ref,160);
+   activity.master_branch=runtimeText(payload.master_branch,120);break;
+  case 'release':
+   if(!release)return null;activity.release_id=release.id;activity.tag=runtimeText(release.tag_name,80);
+   activity.draft=!!release.draft;activity.prerelease=!!release.prerelease;
+   activity.revision_at=runtimeText(release.updated_at||release.published_at||release.created_at,40);break;
+  default:
+   return null;
+ }
+ return activity;
 }
 async function collectAgentRuntime(options={}){
  const urlText=typeof options.url==='string'?options.url.trim():'';
@@ -205,6 +276,9 @@ async function collect(o={}){
  if(d.artifacts.data&&d.artifacts.data.items)for(const artifact of d.artifacts.data.items.slice(0,20))lines.push('- Artifact '+esc(artifact.name)+'; '+artifact.size_in_bytes+' bytes; expired='+artifact.expired+'; digest '+esc(artifact.digest||'not supplied'));
  if(d.releases.data&&d.releases.data.items)for(const release of d.releases.data.items.slice(0,10))lines.push('- Release '+esc(release.tag_name)+' '+esc(release.name)+'; published '+esc(release.published_at||'not published')+'; assets '+((release.assets||[]).length));
  if(Array.isArray(snap.main_checks.check_runs))for(const check of snap.main_checks.check_runs)lines.push('- Main check '+esc(check.name)+': '+esc(check.status)+' / '+esc(check.conclusion||'pending'));
+ lines.push('','## Latest event observation');
+ if(snap.event_activity)lines.push('- '+esc(snap.event_activity.type)+' / '+esc(snap.event_activity.action||'no action')+'; actor '+esc(snap.event_activity.actor||'Unknown')+'; resource '+esc(snap.event_activity.number||snap.event_activity.run_id||snap.event_activity.check_run_id||snap.event_activity.release_id||snap.event_activity.ref||'Unknown')+'; revision '+esc(snap.event_activity.revision_at||snap.event_activity.after||'Unknown'));
+ else lines.push('- No event payload was available; retained event evidence is Unknown.');
  lines.push('','## Bugs, checkpoints, runtime','- Bugs & Worms: '+(bugs?bugs.active_count+' active / '+bugs.resolved_count+' resolved':'Unknown'),'- TASK_STATE.md: '+(o.taskState?'Present':'Unknown')+'; BUILD_STATE.md: '+(o.buildState?'Present':'Unknown'),
  ...(bugs?bugs.active.map(b=>'- ['+b.type+'/'+b.severity+'] '+b.id+' ('+b.status+'): '+esc(b.summary)+' Next: '+esc(b.next_step)):[]),
  '- Agent runtime inventory: **'+agentRuntime.status+'**; configured keys '+(agentRuntime.configured_agent_count==null?'Unknown':agentRuntime.configured_agent_count)+'; fresh key-authenticated instances '+(agentRuntime.live_configured_agent_count==null?'Unknown':agentRuntime.live_configured_agent_count)+'; complete inventory: **No**; active total: **Unknown**.',
@@ -215,6 +289,22 @@ async function collect(o={}){
  lines.push('','## Guarantees','- All collection uses GET requests only.','- Exact-head checks are queried by the current PR head SHA.','- Inaccessible data is Unknown, not zero.','- No Issues, PRs, comments, commits, releases, settings, or deployments are changed.');
  return{snapshot:snap,markdown:lines.join('\n')+'\n'};
 }
-async function main(){const fs=require('node:fs');let ledger=null,task=null,build=null;try{ledger=JSON.parse(fs.readFileSync('house/bugs-worms.json','utf8'));}catch(_){}try{task=fs.readFileSync('TASK_STATE.md','utf8');}catch(_){}try{build=fs.readFileSync('BUILD_STATE.md','utf8');}catch(_){}const r=await collect({ledger,taskState:task,buildState:build});fs.writeFileSync('repo-intelligence.json',JSON.stringify(r.snapshot,null,2)+'\n');fs.writeFileSync('repo-intelligence.md',r.markdown);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,r.markdown);process.stdout.write(r.markdown);}
+async function main(){
+ const fs=require('node:fs');let ledger=null,task=null,build=null,previous=null;
+ const readJson=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(_){return null;}};
+ try{ledger=readJson('house/bugs-worms.json');}catch(_){}
+ try{task=fs.readFileSync('TASK_STATE.md','utf8');}catch(_){}
+ try{build=fs.readFileSync('BUILD_STATE.md','utf8');}catch(_){}
+ if(process.env.NINO_PREVIOUS_SNAPSHOT_PATH)previous=readJson(process.env.NINO_PREVIOUS_SNAPSHOT_PATH);
+ let eventPayload=null;
+ if(process.env.GITHUB_EVENT_PATH)eventPayload=readJson(process.env.GITHUB_EVENT_PATH);
+ const currentEvent=buildEventActivity(process.env.GITHUB_EVENT_NAME,eventPayload);
+ const eventActivity=currentEvent||(previous&&previous.event_activity)||null;
+ const r=await collect({ledger,taskState:task,buildState:build,eventActivity});
+ fs.writeFileSync('repo-intelligence.json',JSON.stringify(r.snapshot,null,2)+'\n');
+ fs.writeFileSync('repo-intelligence.md',r.markdown);
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,r.markdown);
+ process.stdout.write(r.markdown);
+}
 if(require.main===module)main().catch(e=>{process.stderr.write(clean(e)+'\n');process.exitCode=1;});
-module.exports={collect,client,attempt,collectAgentRuntime};
+module.exports={collect,client,attempt,collectAgentRuntime,buildEventActivity};
