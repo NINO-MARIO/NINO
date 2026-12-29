@@ -1,6 +1,6 @@
 # GIDEON Visual Situational Intelligence (GVSI)
 
-GVSI is the shared, provider-neutral protocol behind the natural-language trigger **"สเตตัส"**. It converts live observations into a compact, verifiable SVG dashboard. It is not a persona-specific feature and does not imply identical tools across AI providers.
+GVSI is the shared, provider-neutral protocol behind the two equivalent Thai natural-language triggers **"รายงานความคืบหน้า"** and **"สเตตัส"**. Either phrase invokes the same read-only status inspection; neither phrase is a request to implement work. It converts live observations into a compact, verifiable SVG dashboard. It is not a persona-specific feature and does not imply identical tools across AI providers.
 
 ## Shared workspace layout
 
