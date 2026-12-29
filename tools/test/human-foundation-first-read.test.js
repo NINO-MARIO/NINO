@@ -7,6 +7,7 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const foundation = read('docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md');
 const agents = read('AGENTS.md');
 const llms = read('llms.txt');
+const operator = read('docs/NINO_OPERATOR_START_HERE.md');
 
 assert.ok(agents.startsWith('# FIRST READ REQUIRED — HUMAN FOUNDATION & EMPLOYEE IDENTITY\n'), 'AGENTS.md must put the foundation gate before every other instruction');
 assert.ok(agents.indexOf('docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md') < agents.indexOf('## Universal AI / agent session start'), 'foundation must precede repository session instructions');
