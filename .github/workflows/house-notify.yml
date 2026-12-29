@@ -220,7 +220,18 @@ jobs:
               printf '\n'
               cat "$REPORT_RAW"
             } > "$BODY"
+            REPORT_PR_LINE="$(grep -F "/pull/$PR_NUMBER)" "$REPORT_RAW" | head -1 || true)"
+            if [ -n "$REPORT_PR_LINE" ] && [[ "$REPORT_PR_LINE" == *"live head "* ]] && [[ "$REPORT_PR_LINE" != *"live head Unknown"* ]] && [[ "$REPORT_PR_LINE" != *"live head $LIVE_PR_HEAD_SHA"* ]]; then
+              echo "PR #$PR_NUMBER head changed after live reconciliation; refusing to publish mismatched feed evidence."
+              exit 1
+            fi
             ID="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | tail -1)"
+            CONFIRM_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+            CONFIRM_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.head.sha')"
+            if [ "$CONFIRM_MAIN_SHA" != "$REPORT_MAIN_SHA" ] || [ "$CONFIRM_PR_HEAD_SHA" != "$LIVE_PR_HEAD_SHA" ]; then
+              echo "Main or PR #$PR_NUMBER head moved immediately before comment update; refusing stale publication."
+              exit 1
+            fi
             if [ -n "$ID" ]; then
               gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
             elif [ "$CREATE_MISSING" = true ]; then
