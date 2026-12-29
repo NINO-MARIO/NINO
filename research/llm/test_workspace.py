@@ -82,5 +82,65 @@ class WorkspaceTests(unittest.TestCase):
             self.assertIn("training.log", state["outputs"])
 
 
+    def test_prepare_dialogue_creates_deterministic_private_safe_splits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "dialogues.jsonl"
+            rows = []
+            for index in range(10):
+                rows.append(json.dumps({"messages": [
+                    {"role": "user", "content": "คำถามทดสอบ %d" % index},
+                    {"role": "assistant", "content": "คำตอบทดสอบ %d" % index}
+                ]}, ensure_ascii=False))
+            source.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            args = type("Args", (), {
+                "name": "dialogue-v1", "input": str(source), "root": str(root / "out"),
+                "license": "creator-owned", "provenance": "Synthetic test fixtures",
+                "exclude_private_data": True
+            })()
+            self.assertEqual(WORKSPACE.prepare_dialogue(args), 0)
+            dataset = root / "out/datasets/dialogue-v1"
+            manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["unique_examples"], 10)
+            self.assertEqual(sum(x["examples"] for x in manifest["splits"].values()), 10)
+            self.assertNotIn("dialogues.jsonl", json.dumps(manifest))
+            first_hashes = {name: spec["sha256"] for name, spec in manifest["splits"].items()}
+            with self.assertRaises(FileExistsError):
+                WORKSPACE.prepare_dialogue(args)
+            self.assertEqual(first_hashes, {name: spec["sha256"] for name, spec in manifest["splits"].items()})
+
+    def test_prepare_dialogue_requires_private_data_exclusion_attestation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "dialogues.jsonl"
+            source.write_text("", encoding="utf-8")
+            args = type("Args", (), {
+                "name": "dialogue-v1", "input": str(source), "root": str(root / "out"),
+                "license": "creator-owned", "provenance": "Test fixture",
+                "exclude_private_data": False
+            })()
+            with self.assertRaisesRegex(ValueError, "private memory"):
+                WORKSPACE.prepare_dialogue(args)
+
+    def test_train_dialogue_refuses_split_checksum_drift_before_loading_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dataset = root / "datasets/dialogue-v1"
+            dataset.mkdir(parents=True)
+            (dataset / "train.jsonl").write_text("{}\n", encoding="utf-8")
+            (dataset / "manifest.json").write_text(json.dumps({
+                "schema": "nino-mim-dialogue-dataset-v1",
+                "splits": {"train": {"file": "train.jsonl", "sha256": "wrong", "examples": 1}}
+            }), encoding="utf-8")
+            args = type("Args", (), {
+                "dataset": "dialogue-v1", "run_id": "sft-v1", "root": str(root),
+                "revision": "a" * 40, "model": "google/gemma-3-270m-it",
+                "max_length": 1024, "epochs": 1, "batch": 1, "grad_accum": 1,
+                "lr": 0.0002, "seed": 42
+            })()
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                WORKSPACE.train_dialogue(args)
+
+
 if __name__ == "__main__":
     unittest.main()
