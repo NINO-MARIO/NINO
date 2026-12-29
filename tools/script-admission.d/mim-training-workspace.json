@@ -21,6 +21,17 @@
       "tests": [
         "research/llm/test_workspace.py"
       ]
+    },
+    {
+      "path": "research/llm/test_bigtf.py",
+      "change": "M",
+      "purpose": "Run the MiM training workspace integrity tests as part of the existing configurable Transformer research verification suite.",
+      "rationale": "The workspace is built around the same trainer and must be checked by the existing verify-all research test entry point rather than leaving its tests orphaned.",
+      "reuse_check": "Extends the existing research/llm/test_bigtf.py test runner with Python's standard-library unittest discovery; does not modify protected verify-all scripts or add a workflow.",
+      "tests": [
+        "research/llm/test_bigtf.py",
+        "research/llm/test_workspace.py"
+      ]
     }
   ]
 }
