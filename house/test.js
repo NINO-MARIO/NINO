@@ -35,6 +35,9 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(testJob, /permissions:\n      contents: read/, 'PR test job must be read-only');
   assert.match(workflow, /pull_request_target:/, 'privileged publisher must use the base-branch workflow event');
   assert.match(workflow, /pull_request_target:\n    types: \[opened, synchronize, reopened, edited, closed\]/, 'publisher must refresh the PR entrypoint after close/merge');
+  assert.match(workflow, /workflow_run:\n    workflows: \[NINO Realtime Status Bot\]\n    types: \[completed\]/, 'House Summary must refresh after the existing Doraemon producer publishes');
+  assert.match(testJob, /github.event_name != 'workflow_run'/, 'feed-completion refresh must not rerun PR-controlled tests');
+  assert.match(publisher, /github.event_name == 'workflow_run'/, 'trusted House publisher must consume Doraemon completion events');
   assert.match(workflow, /group: house-notify-\$\{\{ github.event_name \}\}/, 'PR tests and trusted publisher must not cancel each other');
   assert.match(testJob, /if: github.event_name != 'pull_request_target'/, 'PR-controlled test job must not run in the privileged event');
   assert.match(publisher, /if: github.event_name == 'pull_request_target'/, 'PR comment publication must run only from the trusted event');
