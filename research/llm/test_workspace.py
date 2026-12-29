@@ -187,10 +187,10 @@ class WorkspaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "llama.cpp"
             root.mkdir()
-            (root / "convert_hf_to_gguf.py").write_text("# pinned converter fixture\\n", encoding="utf-8")
+            (root / "convert_hf_to_gguf.py").write_text("# pinned converter fixture\n", encoding="utf-8")
             quantizer = root / "build" / "bin" / "llama-quantize"
             quantizer.parent.mkdir(parents=True)
-            quantizer.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            quantizer.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             quantizer.chmod(0o755)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
