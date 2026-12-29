@@ -1,6 +1,6 @@
 name: "บ้านของ Claude: แจ้งเตือนสถานะรีโป"
 
-# อ่านอย่างเดียว: รันตาม PR และ push ไป main เท่านั้น (ไม่มี schedule และไม่มี timer)
+# อ่านอย่างเดียว: PR tests, trusted PR publisher, Main push และ Doraemon workflow_run (ไม่มี schedule/timer ของ House)
 # ผลลัพธ์ลง GITHUB_STEP_SUMMARY และคอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง
 
 on:
