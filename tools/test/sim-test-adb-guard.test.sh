@@ -3,8 +3,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # The emulator runner starts its default AVD on port 5554. Export its serial to
 # the ADB guard so a transient offline/closed transport can be recovered.
-if ! grep -A 5 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fxq '          ANDROID_SERIAL: emulator-5554'; then
-  echo "Flux-Sim workflow must export ANDROID_SERIAL for bounded ADB recovery" >&2
+if ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fxq '          ANDROID_SERIAL: emulator-5554' || ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fxq '          emulator-port: 5554'; then
+  echo "Flux-Sim workflow must bind ANDROID_SERIAL to the explicit emulator port for bounded ADB recovery" >&2
   exit 1
 fi
 source "$ROOT/tools/ci/lib/adb-guard.sh"
