@@ -290,7 +290,9 @@ def train_dialogue(args):
     splits = {}
     for split_name in ("train", "validation", "test"):
         spec = manifest.get("splits", {}).get(split_name) or {}
-        split_path = dataset_dir / spec.get("file", "")
+        if spec.get("file") != split_name + ".jsonl":
+            raise ValueError("invalid dialogue split path")
+        split_path = dataset_dir / (split_name + ".jsonl")
         splits[split_name] = read_dialogue_split(split_path, spec.get("sha256", ""))
         if len(splits[split_name]) != spec.get("examples") or not splits[split_name]:
             raise ValueError("dialogue split count mismatch or empty split")
