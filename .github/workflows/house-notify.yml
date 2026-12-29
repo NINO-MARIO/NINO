@@ -127,6 +127,7 @@ jobs:
           fi
           {
             printf 'รายงานจาก โดราเอมอน:\n\n'
+            printf 'Main SHA: `%s`\\n\\n' "$REPORT_MAIN_SHA"
             cat "$RUNNER_TEMP/house.md"
           } > "$RUNNER_TEMP/house-comment.md"
           cat "$RUNNER_TEMP/house-comment.md" >> "$GITHUB_STEP_SUMMARY"
@@ -145,7 +146,7 @@ jobs:
           MARK='<!-- house-notify -->'
           BODY="$RUNNER_TEMP/house-comment-with-marker.md"
           { echo "$MARK"; cat "$REPORT"; } > "$BODY"
-          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '[.[] | select(.body | startswith("<!-- house-notify -->"))] | sort_by(.created_at) | last | .id' | head -1 || true)
+          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | tail -1 || true)
           if [ -n "$ID" ]; then
             gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
           else
