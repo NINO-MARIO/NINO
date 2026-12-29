@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const ROOT = path.resolve(__dirname, '..', '..');
+const languageSource = fs.readFileSync(path.join(ROOT, 'mim/engine/73-language-brain-bridge.js'), 'utf8');
 const source = fs.readFileSync(path.join(ROOT, 'mim/engine/74-specialist-chat-bridge.js'), 'utf8');
 function harness(dispatch, localLLM, confirm) {
   const handlers = new Map();
@@ -19,7 +20,9 @@ function harness(dispatch, localLLM, confirm) {
     recentTurns() { return this.turns.slice(); }
   }
   const ctx = { NINO: { ChatNode, SpecialistDispatcher: { dispatch: dispatch || (() => Promise.resolve({ status: 'chat' })), cancel: () => true } }, NINOLocalLLM: localLLM, confirm: confirm || (() => true), AbortController, Promise, Map, Set, Object, Array, Number, String };
-  ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(languageSource, ctx, { filename: '73-language-brain-bridge.js' });
+  vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
   return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO };
 }
 function mathOutcome(text, result) {
