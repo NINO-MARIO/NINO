@@ -1422,13 +1422,8 @@
     },
     {
       "path": "tools/test/external-infrastructure-boundary.test.js",
-      "change": "A",
-      "purpose": "Regression-test the repository-only default and prevent the canonical README/AI entrypoint from routing to an unapproved external dashboard host.",
-      "rationale": "Connected provider plugins and checked-in manifests must not be treated as authorization to provision external infrastructure; the repository must preserve its canonical in-repo dashboard entrypoint.",
-      "reuse_check": "Uses the existing Node.js regression-test workflow and reads only repository policy/entrypoint files; adds no provider integration, service, credential, or deployment.",
-      "tests": [
-        "tools/test/external-infrastructure-boundary.test.js"
-      ]
+      "change": "D",
+      "retirement_reason": "Folded the assertions into the existing House regression runner so the trusted-base workflow can verify the test without adding a new executable entrypoint."
     }
   ],
   "policy_base_ref": "main",
