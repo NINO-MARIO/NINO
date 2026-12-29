@@ -53,7 +53,9 @@
       const message = 'MiM ต้องเตรียมโมเดลสนทนาในเครื่องครั้งแรก' +
         (model.name ? '\nโมเดล: ' + model.name : '') +
         (mb ? '\nขนาดดาวน์โหลดประมาณ ' + mb + ' MB' : '') +
+        (model.repo ? '\nแหล่งโมเดล: huggingface.co/' + model.repo : '') +
         (model.license ? '\nเงื่อนไข: ' + model.license : '') +
+        (model.licenseUrl ? '\nอ่านเงื่อนไขก่อนใช้: ' + model.licenseUrl : '') +
         '\nต้องใช้อินเทอร์เน็ตเฉพาะครั้งแรก หลังตรวจไฟล์และเก็บแคชแล้วจะคุยแบบออฟไลน์ได้' +
         '\nอนุญาตให้ MiM เตรียมโมเดลอัตโนมัติหรือไม่?';
       if (typeof root.confirm !== 'function' || root.confirm(message) !== true) {
