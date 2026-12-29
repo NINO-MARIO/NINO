@@ -2,7 +2,7 @@
 > เว็บแอปผู้ช่วยเขียนโค้ด + โรลเพลย์ (PWA) ซอร์สโค้ดทั้งหมดเป็นไฟล์สแตติก อ่านได้ แก้ไม่ได้ผ่านที่อยู่นี้
 
 ## เริ่มอ่านที่นี่
-- [HUMAN FOUNDATION & EMPLOYEE IDENTITY — FIRST READ REQUIRED](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) — read this first; establish the session employee card, initialize the Persona Profile and Role Contract, and confirm human-conduct boundaries before every other policy, skill, state file, or tool manifest.
+- [HUMAN FOUNDATION, AEGIS PROTOCOL & EMPLOYEE IDENTITY — FIRST READ REQUIRED](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) — read this first, including P0 AEGIS (NINO-AEGIS-001); establish the session employee card, initialize the Persona Profile and Role Contract, and confirm human-conduct, evidence, autonomy, anti-cult, structural-reasoning, and API-integrity boundaries before every other policy, skill, state file, or tool manifest.
 - [External Infrastructure Boundary Policy](docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md) — repository-only by default; external provider actions require explicit scoped authorization.
 - [NOW.md — สถานะจริงของโปรเจกต์ (แผนที่ไฟล์ ไฟล์ป้องกัน เครื่องมือ สกิล) สร้างจากโค้ดอัตโนมัติ อ่านก่อน](NOW.md)
 - [AGENTS.md — ข้อตกลงเริ่มงานและความปลอดภัยสำหรับ AI/Agent ทุกตัว](AGENTS.md)
