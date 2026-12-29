@@ -8,7 +8,7 @@ on:
     types: [opened, synchronize, reopened, edited]
   # Trusted publisher event: workflow definition comes from the base branch.
   pull_request_target:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, closed]
   push:
     branches: [main]
   workflow_dispatch: {}
