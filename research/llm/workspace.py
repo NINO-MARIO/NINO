@@ -202,7 +202,7 @@ def prepare_dialogue(args):
     except UnicodeDecodeError as exc:
         raise ValueError("dialogue dataset must be UTF-8 JSONL") from exc
     rows = []
-    seen = set()
+    seen = {}
     for line_no, line in enumerate(source_text.splitlines(), 1):
         if not line.strip():
             continue
@@ -288,8 +288,12 @@ def prepare_dialogue(args):
             raise ValueError("line %d must end with an assistant response" % line_no)
         canonical = json.dumps({"messages": normalized}, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         key = digest(canonical.encode("utf-8"))
-        if key not in seen:
-            seen.add(key)
+        if key in seen:
+            existing = rows[seen[key]][2]
+            existing.setdefault("duplicate_sources", []).append(safe_metadata)
+        else:
+            safe_metadata["duplicate_sources"] = []
+            seen[key] = len(rows)
             rows.append((key, canonical, safe_metadata))
     if len(rows) < 10:
         raise ValueError("at least 10 unique dialogue examples are required for train/validation/test splits")
@@ -323,7 +327,11 @@ def prepare_dialogue(args):
         "source_sha256": digest(source_text.encode("utf-8")),
         "unique_examples": len(rows),
         "source_types": {
-            source_type: sum(1 for _, _, meta in rows if meta.get("source_type") == source_type)
+            source_type: sum(
+                (1 if meta.get("source_type") == source_type else 0) +
+                sum(1 for duplicate in meta.get("duplicate_sources", []) if duplicate.get("source_type") == source_type)
+                for _, _, meta in rows
+            )
             for source_type in ("teacher_synthetic", "creator_authored", "licensed_public", "verified_task")
         },
         "example_provenance": [
