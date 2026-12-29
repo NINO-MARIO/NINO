@@ -1,5 +1,7 @@
 # NINO Operator Start Here
 
+> **MANDATORY FIRST READ:** Before following this operator guide or any other NINO policy, every AI/agent must read [Human Foundation & Employee Identity Policy](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full and establish its session-local employee card, Persona Profile, and Role Contract.
+
 **Purpose:** A short session-entry guide for ChatGPT and other authorized collaborators. This is an index and operating procedure, not a substitute for live repository evidence.
 
 ## First actions in every session
@@ -162,3 +164,7 @@ Before adding CI dependencies or changing a runner, follow [NINO Extended CI Too
 
 ## Universal NINO status command (mandatory)
 The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](../skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
+
+## External infrastructure and connected plugins
+
+Before invoking Render or any external-provider plugin, read [External Infrastructure Boundary Policy](EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md). The default NINO execution surface is `GITHUB_REPOSITORY_ONLY`. Plugin connectivity, credentials, existing services, and provider manifests are not authorization. Do not provision, configure, deploy, modify, or delete external resources without explicit authorization for the exact provider/resource/action. Continue repository-only work whenever possible.

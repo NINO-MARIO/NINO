@@ -1,6 +1,6 @@
 # NINO
 
-แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ HANDOFF.md
+แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ [Human Foundation & Employee Identity](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) ก่อน แล้วจึงอ่าน [HANDOFF.md](HANDOFF.md)
 
 ## AI entrypoint, Doraemon และคำสั่ง “สเตตัส”
 
@@ -8,7 +8,7 @@
 
 **Doraemon Live Feed:** [repo-intelligence.json](https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json) · [repo-intelligence.md](https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.md) · [NINO Realtime Status Bot](.github/workflows/realtime-status-bot.yml) · [Doraemon policy](house/doraemon/DORAEMON.md)
 
-**Dashboard:** [NINO Repository Intelligence](https://nino-repository-intelligence-dashboard.onrender.com/) — ภาพรวมจาก snapshot ที่เผยแพร่ล่าสุด ไม่ใช่แหล่งความจริงแทน GitHub
+**Dashboard Viewer:** [NINO Status Dashboard](house/status-dashboard-viewer.html) — viewer ที่อยู่ในรีโป อ่าน Doraemon Live Feed โดยตรง; GitHub House Summary ยังคงเป็นรายงานกลาง
 
 ### โดราเอมอนทำหน้าที่อะไร
 
