@@ -52,20 +52,22 @@ function reconcilePrInventory(feedPrs, livePulls, feedStatus) {
   const liveByNumber = new Map();
   let unknown = feedStatus !== 'Verified';
   for (const live of livePulls) {
-    if (!live || !Number.isInteger(Number(live.number)) || !live.head || !validSha(live.head.sha)) {
+    const liveNumber = Number(live && live.number);
+    if (!live || !Number.isInteger(liveNumber) || liveNumber <= 0 || !live.head || !validSha(live.head.sha)) {
       unknown = true;
       continue;
     }
-    liveByNumber.set(String(live.number), live);
+    liveByNumber.set(String(liveNumber), live);
   }
   const feedSeen = new Set();
   let mismatch = false;
   for (const pr of feedPrs) {
-    if (!pr || !Number.isInteger(Number(pr.number)) || !validSha(pr.head_sha)) {
+    const prNumber = Number(pr && pr.number);
+    if (!pr || !Number.isInteger(prNumber) || prNumber <= 0 || !validSha(pr.head_sha)) {
       unknown = true;
       continue;
     }
-    const key = String(pr.number);
+    const key = String(prNumber);
     feedSeen.add(key);
     const live = liveByNumber.get(key);
     if (!live) {
