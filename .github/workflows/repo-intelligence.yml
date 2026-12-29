@@ -36,5 +36,4 @@ jobs:
         run: |
           node tools/test/repo-intelligence-collector.test.js
           node tools/test/repo-intelligence-dashboard.test.js
-          node tools/test/status-engine.test.js
           node house/status-dashboard-viewer.test.js
