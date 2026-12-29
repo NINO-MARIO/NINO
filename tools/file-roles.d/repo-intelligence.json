@@ -1,9 +1,9 @@
 {
   "tools/repo-intelligence-collector.js": "Read-only GitHub API collector that creates exact-SHA repository snapshots, a privacy-redacted bounded Events API ledger, and retained latest trigger-event metadata.",
   "tools/test/repo-intelligence-collector.test.js": "Regression tests for exact-SHA evidence binding, pagination, redacted GitHub event history, event persistence, Partial/Unknown coverage and read-only behavior.",
-  "docs/REPOSITORY_INTELLIGENCE.md": "Architecture and operating contract for the read-only GitHub repository intelligence collector, its evidence semantics, coverage limits, and security boundaries.",
+  "docs/REPOSITORY_INTELLIGENCE.md": "Architecture and operating contract for the single Doraemon evidence producer, privacy-redacted repository event ledger, canonical House Summary consumer, coverage limits, and security boundaries.",
   "tools/script-admission.d/repo-intelligence.json": "Trusted-main admission records for repository intelligence scripts and their regression-test entrypoint.",
   "tools/file-roles.d/repo-intelligence.json": "Sharded file-role registry entries for repository intelligence implementation and documentation files.",
-  ".github/workflows/repo-intelligence.yml": "Read-only scheduled repository intelligence workflow with optional single-repository least-privilege GitHub App token and GITHUB_TOKEN fallback.",
+  ".github/workflows/repo-intelligence.yml": "Read-only Repository Intelligence regression-test workflow; does not collect live evidence, schedule scans, upload status artifacts, or publish a competing report.",
   "docs/UNIVERSAL_STATUS_COMMAND_POLICY.md": "Canonical provider-neutral policy for the two Thai status aliases, authenticated GitHub Actions artifact retrieval, read-only behavior, and evidence semantics."
 }
