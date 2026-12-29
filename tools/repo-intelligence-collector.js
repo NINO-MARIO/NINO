@@ -75,7 +75,7 @@ async function collect(o={}){
  const domains={};
  const add=(k,x,count)=>domains[k]={status:x.status,count:count===undefined?null:count,detail:x.detail||null};
  add('repository',meta,meta.data?1:null);add('main',ref,sha?1:null);
- for(const k of keys)add(k,d[k],d[k].data?(k==='runs'&&d[k].data.observed_total!==undefined?d[k].data.observed_total:(Array.isArray(d[k].data.items)?d[k].data.items.length:1)):null);
+ for(const k of keys)add(k==='pulls'?'pull_requests':k,d[k],d[k].data?(k==='runs'&&d[k].data.observed_total!==undefined?d[k].data.observed_total:(Array.isArray(d[k].data)?d[k].data.length:(Array.isArray(d[k].data.items)?d[k].data.items.length:1))):null);
  add('bugs_worms',status(bugs?'Verified':'Unknown',bugs),bugs?bugs.active_count:null);
  const vals=Object.values(domains),verified=vals.filter(x=>x.status==='Verified').length;
  const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.0.0',mode:'read-only'},
@@ -95,9 +95,13 @@ async function collect(o={}){
  else if(!d.pulls.data.length)lines.push('- No open PRs observed.');
  else for(const p of d.pulls.data)lines.push('- **#'+p.number+' '+esc(p.title)+'** — '+p.base+' → '+p.head+'; head '+(p.head_sha||'Unknown')+'; ancestry '+p.ancestry.status+' ('+(p.ancestry.ahead_by??'—')+' ahead / '+(p.ancestry.behind_by??'—')+' behind); exact-head checks **'+p.exact_head_checks.status+'** ('+p.exact_head_checks.total+'); reviews '+p.reviews.total+'. '+(p.url||''));
  lines.push('','## Issues and delivery','- Open issues excluding PRs: '+((d.issues.status==='Verified'||d.issues.status==='Partial')?d.issues.data.items.length+' ('+d.issues.status+')':'Unknown'));
+ if(d.issues.data&&d.issues.data.items)for(const issue of d.issues.data.items.slice(0,30))lines.push('- Issue #'+issue.number+' '+esc(issue.title)+'; labels '+(issue.labels||[]).join(', ')+'; assignees '+(issue.assignees||[]).join(', ')+'. '+(issue.url||''));
  for(const k of ['runs','artifacts','releases','rulesets','protection','code_scanning','dependabot','secret_scanning'])lines.push('- '+k+': **'+d[k].status+'**'+(domains[k].count==null?'':' ('+domains[k].count+')'));
  lines.push('','## Recent workflow job details','');
- if(d.runs.data&&d.runs.data.items)for(const run of d.runs.data.items.slice(0,20)){const jobs=run.jobs&&run.jobs.items||[];const bad=jobs.filter(j=>j.conclusion&&j.conclusion!=='success');if(bad.length)lines.push('- Run #'+run.id+' '+esc(run.name)+': '+bad.map(j=>esc(j.name)+'='+esc(j.conclusion)).join(', '));}
+ if(d.runs.data&&d.runs.data.items)for(const run of d.runs.data.items.slice(0,20)){const jobs=run.jobs&&run.jobs.items||[];const bad=jobs.filter(j=>j.conclusion&&j.conclusion!=='success');lines.push('- Run #'+run.id+' '+esc(run.name)+' ['+String(run.head_sha||'').slice(0,7)+']: '+run.status+'/'+(run.conclusion||'pending')+(bad.length?'; non-success jobs: '+bad.map(j=>esc(j.name)+'='+esc(j.conclusion)).join(', '):''));}
+ if(d.artifacts.data&&d.artifacts.data.items)for(const artifact of d.artifacts.data.items.slice(0,20))lines.push('- Artifact '+esc(artifact.name)+'; '+artifact.size_in_bytes+' bytes; expired='+artifact.expired+'; digest '+esc(artifact.digest||'not supplied'));
+ if(d.releases.data&&d.releases.data.items)for(const release of d.releases.data.items.slice(0,10))lines.push('- Release '+esc(release.tag_name)+' '+esc(release.name)+'; published '+esc(release.published_at||'not published')+'; assets '+((release.assets||[]).length));
+ if(snap.main_checks.check_runs.length)for(const check of snap.main_checks.check_runs)lines.push('- Main check '+esc(check.name)+': '+esc(check.status)+' / '+esc(check.conclusion||'pending'));
  lines.push('','## Bugs, checkpoints, runtime','- Bugs & Worms: '+(bugs?bugs.active_count+' active / '+bugs.resolved_count+' resolved':'Unknown'),'- TASK_STATE.md: '+(o.taskState?'Present':'Unknown')+'; BUILD_STATE.md: '+(o.buildState?'Present':'Unknown'),
  ...(bugs?bugs.active.map(b=>'- ['+b.type+'/'+b.severity+'] '+b.id+' ('+b.status+'): '+esc(b.summary)+' Next: '+esc(b.next_step)):[]),
  '- Agent runtime: **Unknown** — no authenticated heartbeat registry.','',
