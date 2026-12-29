@@ -37,8 +37,11 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(workflow, /pull_request_target:/, 'privileged publisher must use the base-branch workflow event');
   assert.match(workflow, /pull_request_target:\n    types: \[opened, synchronize, reopened, edited, closed\]/, 'publisher must refresh the PR entrypoint after close/merge');
   assert.match(workflow, /workflow_run:\n    workflows:\n(?:      - .+\n)+    types: \[completed\]/, 'Doraemon must subscribe to the complete workflow inventory');
-  assert.ok(workflow.includes('NINO Realtime Status Bot') === false, 'Doraemon must not subscribe to its own completion event');
-  assert.ok(workflow.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป') === false, 'Doraemon must not subscribe to the House consumer');
+  const workflowRunBlock = workflow.split('  workflow_run:\\n')[1].split('\\n  pull_request_review:')[0];
+  assert.ok(!workflowRunBlock.includes('- NINO Realtime Status Bot'), 'Doraemon must not subscribe to its own completion event');
+  assert.ok(!workflowRunBlock.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to the House consumer');
+  assert.match(workflow, /check_run:\\n    types: \\[completed, rerequested, requested_action\\]/, 'external check-run activity must be observed');
+  assert.match(workflow, /branch_protection_rule: \\{\\}/, 'branch protection changes must be observed');
   assert.match(workflow, /pull_request_review:\n    types: \[submitted, edited, dismissed\]/, 'review decisions must be recorded');
   assert.match(workflow, /pull_request_review_comment:\n    types: \[created, edited, deleted\]/, 'review discussion activity must be recorded');
   assert.match(workflow, /push:\n    branches-ignore: \[nino-live-status\]/, 'development branch pushes must be observed without a feed self-trigger loop');
