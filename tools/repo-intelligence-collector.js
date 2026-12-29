@@ -24,6 +24,9 @@ function runtimeList(value,max){
  if(!Array.isArray(value))return[];
  return value.filter(x=>typeof x==='string').slice(0,max).map(x=>runtimeText(x,120)).filter(Boolean);
 }
+function resolveEventActivity(current,previousSnapshot){
+ return current||(previousSnapshot&&previousSnapshot.event_activity)||null;
+}
 function buildEventActivity(eventName,payload){
  if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
  const activity={type:runtimeText(eventName,48),action:runtimeText(payload.action,48)};
@@ -299,7 +302,7 @@ async function main(){
  let eventPayload=null;
  if(process.env.GITHUB_EVENT_PATH)eventPayload=readJson(process.env.GITHUB_EVENT_PATH);
  const currentEvent=buildEventActivity(process.env.GITHUB_EVENT_NAME,eventPayload);
- const eventActivity=currentEvent||(previous&&previous.event_activity)||null;
+ const eventActivity=resolveEventActivity(currentEvent,previous);
  const r=await collect({ledger,taskState:task,buildState:build,eventActivity});
  fs.writeFileSync('repo-intelligence.json',JSON.stringify(r.snapshot,null,2)+'\n');
  fs.writeFileSync('repo-intelligence.md',r.markdown);
@@ -307,4 +310,4 @@ async function main(){
  process.stdout.write(r.markdown);
 }
 if(require.main===module)main().catch(e=>{process.stderr.write(clean(e)+'\n');process.exitCode=1;});
-module.exports={collect,client,attempt,collectAgentRuntime,buildEventActivity};
+module.exports={collect,client,attempt,collectAgentRuntime,buildEventActivity,resolveEventActivity};
