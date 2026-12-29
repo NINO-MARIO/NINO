@@ -33,6 +33,8 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: Doraemon live intelligence contract tests
+        run: node house/repo-intelligence-summary.test.js
       - name: Perspective Log and call-budget regression tests
         run: node house/perspective-log.test.js
       - name: Honey Room admission model regression tests
@@ -92,6 +94,9 @@ jobs:
         run: |
           set -euo pipefail
           node house/build.js --ci > "$RUNNER_TEMP/house.md"
+          # Append the existing Doraemon producer's verified live snapshot to this House report.
+          # Feed/API failures are rendered as UNKNOWN by the read-only consumer; they do not erase House evidence.
+          node house/repo-intelligence-summary.js >> "$RUNNER_TEMP/house.md"
           cat "$RUNNER_TEMP/house.md" >> "$GITHUB_STEP_SUMMARY"
           echo "path=$RUNNER_TEMP/house.md" >> "$GITHUB_OUTPUT"
 
