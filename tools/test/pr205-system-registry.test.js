@@ -117,7 +117,7 @@ assert.ok(historicalSkillManifest.every(p => skillManifest.includes(p)), 'curren
 assert.strictEqual(new Set(skillManifest).size, skillManifest.length, 'current skill manifest paths must be unique');
 assert.strictEqual(registry.skill_inventory.skill_definition_count, 39);
 assert.strictEqual(registry.skill_inventory.skills.length, 39);
-assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_blob_sha);
+assert.strictEqual(gitBlobSha('tools/baselines/pr205-root-policy.md'), registry.skill_inventory.root_policy_blob_sha, 'immutable PR205 root-policy provenance must be checked against its preserved fixture, not the evolving live Skill.md');
 const manifestSet = new Set(skillManifest);
 const liveSystemMap = require('../gen-codemap').buildGraph(ROOT);
 const liveSkills = liveSystemMap.nodes.filter(n => n.type === 'skill');
