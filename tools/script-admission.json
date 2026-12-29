@@ -1363,7 +1363,7 @@
       "rationale": "The generic evidence session renderer must share the same safe visual components as the repository dashboard rather than maintaining a separate drawing implementation.",
       "reuse_check": "Reuses the local SVG visualization library and existing evidence validation/cleanup lifecycle; no network, new provider, or external resource.",
       "tests": [
-        "tools/test/status-engine.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -1373,7 +1373,7 @@
       "rationale": "The status engine's new visualization path must be tested against its real evidence workspace and SVG security validator.",
       "reuse_check": "Uses the existing Node assert suite and is wired into the existing Repository Intelligence Tests workflow.",
       "tests": [
-        "tools/test/status-engine.test.js"
+        "house/test.js"
       ]
     },
     {
