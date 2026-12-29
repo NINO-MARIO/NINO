@@ -14,12 +14,14 @@ function buildRepositoryIntelligenceDashboard(snapshot,options={}){
  const libraryPath=options.libraryPath||path.join(__dirname,'..','house','status-dashboard-svg.js');
  let html=fs.readFileSync(viewerPath,'utf8');
  const library=fs.readFileSync(libraryPath,'utf8');
- const scriptTag='<script src="./status-dashboard-svg.js"></script>';
- if(html.split(scriptTag).length!==2)throw new Error('Viewer generator script marker missing or ambiguous.');
- if(library.includes('</script>'))throw new Error('Generator source contains an unsafe script terminator.');
+ const visualizationPath=options.visualizationPath||path.join(__dirname,'..','house','svg-visualization.js');
+ const visualization=fs.readFileSync(visualizationPath,'utf8');
+ const scriptTag='<script src="./svg-visualization.js"></script><script src="./status-dashboard-svg.js"></script>';
+ if(html.split(scriptTag).length!==2)throw new Error('Viewer generator script markers missing or ambiguous.');
+ if(library.includes('</script>')||visualization.includes('</script>'))throw new Error('Generator source contains an unsafe script terminator.');
  const encoded=Buffer.from(JSON.stringify(snapshot),'utf8').toString('base64');
  const bootstrap='<script>window.NINO_REPO_INTELLIGENCE=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("'+encoded+'"),c=>c.charCodeAt(0))));</script>';
- html=html.replace(scriptTag,'<script>'+library+'</script>'+bootstrap);
+ html=html.replace(scriptTag,'<script>'+visualization+'</script><script>'+library+'</script>'+bootstrap);
  const boot='else {render(window.NINO_REPO_INTELLIGENCE||empty);';
  if(!html.includes(boot))throw new Error('Viewer does not support automatic repository snapshot loading.');
  const htmlPath=path.join(outputDir,'repo-intelligence-dashboard.html');
