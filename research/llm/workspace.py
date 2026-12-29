@@ -354,6 +354,67 @@ def prepare_dialogue(args):
     return 0
 
 
+def validate_dialogue_provenance(dataset_dir, manifest, splits):
+    spec = manifest.get("provenance") or {}
+    if spec.get("file") != "provenance.jsonl":
+        raise ValueError("dialogue provenance sidecar is missing or has an invalid path")
+    path = dataset_dir / "provenance.jsonl"
+    raw = path.read_bytes()
+    if digest(raw) != spec.get("sha256"):
+        raise ValueError("dialogue provenance checksum mismatch; refusing to train")
+    rows = []
+    by_hash = {}
+    allowed_sources = ("teacher_synthetic", "creator_authored", "licensed_public", "verified_task")
+    allowed_methods = ("human_review", "deterministic_check", "independent_model_review")
+    forbidden = {"chain_of_thought", "private_cot", "internal_reasoning", "hidden_thoughts"}
+    for line_no, line in enumerate(raw.decode("utf-8").splitlines(), 1):
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError("invalid provenance JSONL at line %d" % line_no) from exc
+        if not isinstance(item, dict) or forbidden.intersection(item):
+            raise ValueError("provenance line %d is invalid or contains private reasoning fields" % line_no)
+        key = item.get("example_sha256")
+        source_type = item.get("source_type")
+        if not isinstance(key, str) or not re.fullmatch(r"[0-9a-f]{64}", key) or key in by_hash:
+            raise ValueError("provenance line %d has a missing, invalid, or duplicate example hash" % line_no)
+        if source_type not in allowed_sources:
+            raise ValueError("provenance line %d has no explicit supported source type" % line_no)
+        if source_type == "teacher_synthetic":
+            required = ("teacher_provider", "teacher_model", "prompt_template_version", "generated_at", "rubric_version")
+            if any(not isinstance(item.get(field), str) or not item[field].strip() for field in required):
+                raise ValueError("teacher provenance line %d is incomplete" % line_no)
+            try:
+                generated_at = datetime.fromisoformat(item["generated_at"].replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError("teacher provenance line %d has an invalid timestamp" % line_no) from exc
+            if generated_at.tzinfo is None or item.get("validation_status") != "approved" or item.get("validation_method") not in allowed_methods:
+                raise ValueError("teacher provenance line %d is not approved" % line_no)
+        duplicate_sources = item.get("duplicate_sources", [])
+        if not isinstance(duplicate_sources, list):
+            raise ValueError("provenance line %d has invalid duplicate source metadata" % line_no)
+        for duplicate in duplicate_sources:
+            if not isinstance(duplicate, dict) or forbidden.intersection(duplicate) or duplicate.get("source_type") not in allowed_sources:
+                raise ValueError("provenance line %d contains invalid duplicate source metadata" % line_no)
+            if duplicate.get("source_type") == "teacher_synthetic" and (
+                duplicate.get("validation_status") != "approved" or duplicate.get("validation_method") not in allowed_methods
+            ):
+                raise ValueError("duplicate teacher provenance line %d is not approved" % line_no)
+        by_hash[key] = item
+        rows.append(item)
+    if len(rows) != spec.get("records"):
+        raise ValueError("dialogue provenance record count mismatch")
+    split_hashes = set()
+    for split_name, examples in splits.items():
+        for example in examples:
+            if not isinstance(example, dict) or not isinstance(example.get("messages"), list):
+                raise ValueError("dialogue %s split contains an invalid example" % split_name)
+            canonical = json.dumps({"messages": example["messages"]}, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            split_hashes.add(digest(canonical.encode("utf-8")))
+    if split_hashes != set(by_hash):
+        raise ValueError("dialogue provenance does not match the exact train/validation/test examples")
+    return digest(raw)
+
 def train_dialogue(args):
     dataset_id = checked_name(args.dataset, "dialogue dataset id")
     run_id = checked_name(args.run_id, "fine-tuning run id")
@@ -377,6 +438,7 @@ def train_dialogue(args):
         splits[split_name] = read_dialogue_split(split_path, spec.get("sha256", ""))
         if len(splits[split_name]) != spec.get("examples") or not splits[split_name]:
             raise ValueError("dialogue split count mismatch or empty split")
+    provenance_sha256 = validate_dialogue_provenance(dataset_dir, manifest, splits)
     run_dir = root / "runs" / run_id
     if run_dir.exists():
         raise FileExistsError("fine-tuning runs are immutable; choose a new run id")
@@ -388,6 +450,7 @@ def train_dialogue(args):
         "status": "running",
         "dataset_id": dataset_id,
         "dataset_manifest_sha256": digest((dataset_dir / "manifest.json").read_bytes()),
+        "provenance_sha256": provenance_sha256,
         "base_model": args.model,
         "base_revision": args.revision,
         "method": "LoRA supervised fine-tuning",
