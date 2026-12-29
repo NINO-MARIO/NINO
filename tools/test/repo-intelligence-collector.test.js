@@ -22,7 +22,7 @@ async function main(){
  ['/commits/'+mainSha+'/status']:{statuses:[{context:'ci',state:'success'}]},
  ['/commits/'+mainSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'success'}]},
  ['/compare/'+mainSha+'...'+headSha]:{status:'ahead',ahead_by:1,behind_by:0,merge_base_commit:{sha:mainSha}},
- ['/commits/'+headSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'success'}]},
+ ['/commits/'+headSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'success'},{name:'superseded attempt',status:'completed',conclusion:'cancelled'}]},
  ['/commits/'+headSha+'/status']:{statuses:[]},
  '/pulls/3/reviews?per_page=100':[{user:{login:'reviewer'},state:'APPROVED',submitted_at:'2026-12-29T00:00:00Z'}]
  };
@@ -31,13 +31,20 @@ async function main(){
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
  assert.equal(result.snapshot.pull_requests.data[0].head_sha,headSha);
  assert.ok(result.markdown.includes('PR \\| sample \\\\ injection'),'Markdown fields must escape pipes and backslashes');
- assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.status,'Observed');
+ assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.status,'Partial','cancelled attempts are incomplete, not actual failures');
+ assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.failed,0);
+ assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.incomplete,1);
  assert.equal(result.snapshot.pull_requests.data[0].ancestry.behind_by,0);
  assert.equal(result.snapshot.issues.data.items.length,1,'PRs must not be counted as Issues');
  assert.equal(result.snapshot.local_ledgers.bugs_worms.active_count,1);
  assert.equal(result.snapshot.agent_runtime.status,'Unknown');
  assert.match(result.markdown,/read-only|GET requests/i);
  assert.ok(calls.every(x=>!/POST|PATCH|DELETE/.test(x)));
+ const failedData={...data,['/commits/'+headSha+'/check-runs?per_page=100']:{check_runs:[{name:'CI',status:'completed',conclusion:'failure'}]}};
+ const failedFetch=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;return Object.prototype.hasOwnProperty.call(failedData,key)?response(failedData[key]):response({message:'denied'},403);};
+ const failedResult=await collect({repository:repo,api:'https://api.test',token:'test',fetch:failedFetch});
+ assert.equal(failedResult.snapshot.pull_requests.data[0].exact_head_checks.status,'Failed','actual failed checks remain failures');
+ assert.equal(failedResult.snapshot.pull_requests.data[0].exact_head_checks.failed,1);
  const denied=await attempt(async()=>{const e=new Error('forbidden');e.status=403;throw e;});
  assert.equal(denied.status,'Unknown','permission denial must not be represented as zero');
  console.log('repo-intelligence collector: exact SHA, PR enrichment, issue filtering, read-only behavior and Unknown semantics passed');
