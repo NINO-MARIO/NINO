@@ -4,7 +4,8 @@
 - `snapshot_main_sha`: `17c1f36259b64596c3828531e6c3dbd13200f879`.
 - `observed_at`: `2026-12-29T12:58:00Z` (UTC).
 - PR [#535](https://github.com/NINO-MARIO/NINO/pull/535), **reusable SVG Visualization Engine**, merged at `2026-12-29T12:43:32Z` as `17c1f36259b64596c3828531e6c3dbd13200f879`. The live `refs/heads/main` was fetched and confirmed to point to this exact merge commit; GitHub reports the merge commit signature as verified.
-- Open-PR inventory: **0**. No new Issues or application work items were created for this delivery.
+- Open-PR inventory at the source snapshot: **0**. No new Issues or application work items were created for this delivery.
+- Checkpoint carrier: [PR #536](https://github.com/NINO-MARIO/NINO/pull/536), branch `docs/post-merge-svg-checkpoint-2026-12-29`; documentation-only update to `TASK_STATE.md` and `BUILD_STATE.md`, based on the snapshot SHA above. This is a separate documentation delta and does not change application source.
 - Consolidated application delivery (PR #535; 16 files, 223 additions / 48 deletions):
   - Added `house/svg-visualization.js`, a bounded, deterministic SVG renderer for progress rings, bar/line/pie charts, system maps, and 16-colour pixel grids.
   - Added input bounds and escaping for chart values, labels, graph references and pixel indices; external markup, URLs and user styles are not accepted.
