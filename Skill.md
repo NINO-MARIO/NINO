@@ -63,4 +63,4 @@ rev: 3.1.0 — กติกาที่ไม่เปลี่ยนเท่�
 
 
 ## สถานะ
-`รายงานความคืบหน้า` / `สเตตัส` → [นโยบายรายงานกลาง](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md) (read-only)
+`รายงานความคืบหน้า` / `สเตตัส` → [นโยบายรายงานกลาง](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md) 
