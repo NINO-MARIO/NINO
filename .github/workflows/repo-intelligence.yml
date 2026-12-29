@@ -57,6 +57,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
+      - name: Verify public cross-client ledger discovery at the exact revision
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: node tools/test/public-ledger-discovery.test.js
       - name: Validate repository intelligence collector and dashboard regressions
         run: |
           node tools/test/repo-intelligence-collector.test.js
