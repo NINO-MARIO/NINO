@@ -79,3 +79,21 @@ test("uses parameterized owner and expected revision on writes", async () => {
   assert.equal(write.values[7], 0);
   assert.match(write.sql, /WHERE \$8::bigint=0/);
 });
+
+test("retries pool creation after a transient initialization failure", async () => {
+  let attempts = 0;
+  const client = { query: async () => ({ rows: [] }), release() {} };
+  const handler = createHandler({
+    env: {},
+    verifyToken: async () => ({ userId }),
+    poolFactory: async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("temporary connection setup failure");
+      return { connect: async () => client };
+    }
+  });
+  const request = () => new Request("https://fn.test/v1/items?namespace=personal", { headers: { authorization: "Bearer " + token() } });
+  assert.equal((await handler.fetch(request())).status, 503);
+  assert.equal((await handler.fetch(request())).status, 200);
+  assert.equal(attempts, 2);
+});
