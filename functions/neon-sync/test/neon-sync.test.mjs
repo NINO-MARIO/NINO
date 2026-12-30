@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { createTokenVerifier, createHandler, validateEnvelope } from "../index.mjs";
 
@@ -8,6 +9,13 @@ const userId = "860dc360-609f-4b7d-9e70-ec93fe6414d3";
 const pair = generateKeyPairSync("ed25519");
 const jwk = { ...pair.publicKey.export({ format: "jwk" }), kid: "test", use: "sig", alg: "EdDSA" };
 const now = 1800000000000;
+
+test("restricted sync role cannot physically delete records", () => {
+  const grants = readFileSync(new URL("../../../docs/schemas/neon-sync-v2-role-grants.sql", import.meta.url), "utf8");
+  assert.match(grants, /GRANT SELECT, INSERT, UPDATE ON public\\.nino_sync_items TO nino_sync_api;/);
+  assert.match(grants, /REVOKE DELETE ON public\\.nino_sync_items FROM nino_sync_api;/);
+  assert.doesNotMatch(grants, /GRANT[^;]*DELETE/);
+});
 function token(claims = {}, key = pair.privateKey) {
   const head = Buffer.from(JSON.stringify({ alg: "EdDSA", kid: "test" })).toString("base64url");
   const body = Buffer.from(JSON.stringify({ iss: issuer, aud: issuer, sub: userId, exp: now / 1000 + 300, ...claims })).toString("base64url");
