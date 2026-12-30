@@ -56,6 +56,12 @@ class DecisionThresholdTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "within"):
                 dt.load_predictions(path)
 
+    def test_eval_threshold_must_exist_in_calibration_curve(self):
+        report = dt.calibration_curve(rows())
+        dt.validate_threshold_in_calibration(report, 0.8)
+        with self.assertRaisesRegex(ValueError, "measured calibration candidates"):
+            dt.validate_threshold_in_calibration(report, 0.805)
+
     def test_threshold_must_be_explicitly_bounded(self):
         with self.assertRaisesRegex(ValueError, "within"):
             dt.threshold_metrics(rows(), 0.4)

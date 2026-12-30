@@ -6,6 +6,7 @@ The score command requires an explicit threshold and accepts eval predictions on
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -96,6 +97,15 @@ def calibration_curve(rows: list[dict]) -> dict:
     }
 
 
+def validate_threshold_in_calibration(report: dict, threshold: float) -> None:
+    if report.get("schema") != "nino-systemone-abstention-calibration-v1" or report.get("split") != "calibration":
+        raise ValueError("calibration report schema or split is invalid")
+    if report.get("selected_threshold") is not None or not isinstance(report.get("curve"), list):
+        raise ValueError("calibration report must contain an unselected threshold curve")
+    if not any(item.get("threshold") == float(threshold) for item in report["curve"] if isinstance(item, dict)):
+        raise ValueError("selected threshold must be one of the measured calibration candidates")
+
+
 def score_eval(rows: list[dict], threshold: float) -> dict:
     if any(row["split"] != "eval" for row in rows):
         raise ValueError("held-out scoring accepts eval predictions only")
@@ -110,6 +120,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, type=Path, help="prediction JSONL from systemone_adapter.py predict")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--threshold", type=float, help="explicit threshold selected from calibration curve; omit to emit curve")
+    parser.add_argument("--calibration-report", type=Path, help="the calibration curve from which the explicit threshold was selected")
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[2]
     input_path, output_path = args.input.expanduser().resolve(), args.out.expanduser().resolve()
@@ -118,7 +129,20 @@ def main() -> int:
     if output_path == repo_root or repo_root in output_path.parents:
         parser.error("reports must stay outside the NINO Git repository")
     rows = load_predictions(input_path)
-    report = calibration_curve(rows) if args.threshold is None else score_eval(rows, args.threshold)
+    if args.threshold is None:
+        if args.calibration_report is not None:
+            parser.error("--calibration-report is only valid when --threshold is supplied")
+        report = calibration_curve(rows)
+    else:
+        if args.calibration_report is None:
+            parser.error("--threshold requires --calibration-report from the calibration split")
+        calibration_path = args.calibration_report.expanduser().resolve()
+        if calibration_path == repo_root or repo_root in calibration_path.parents:
+            parser.error("calibration report must stay outside the NINO Git repository")
+        calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
+        validate_threshold_in_calibration(calibration, args.threshold)
+        report = score_eval(rows, args.threshold)
+        report["calibration_report_sha256"] = hashlib.sha256(calibration_path.read_bytes()).hexdigest()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "written", "mode": report["schema"], "out": str(output_path)}, ensure_ascii=False))

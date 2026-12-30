@@ -154,3 +154,21 @@ The base-model provenance file is JSON with this shape (replace placeholders wit
 Every completed training run writes `nino-run-evidence.json` with the upstream revision, dataset/base provenance hashes, actual optimizer steps, checkpoint tree hash, trainer-state hash and weight-file hashes. Evaluation writes a separate evidence file binding the untouched eval split, checkpoint and metrics.
 
 The adapter deliberately does not choose a YES/NO abstention threshold. SystemOne's `noul` is a YES-probability interface; UNKNOWN policy must be calibrated and evaluated on the dedicated calibration split, then reported on the untouched eval split. No arbitrary confidence threshold is accepted as a default.
+
+### YES / NO / UNKNOWN threshold calibration
+
+The pinned adapter can export per-example \`noul\` YES probabilities from the calibration or eval split. The separate \`decision_thresholds.py\` tool measures a symmetric confidence band: high probabilities become YES, low probabilities become NO, and the middle band becomes UNKNOWN. It reports false-YES rate, false-NO rate, decision coverage, unknown rate and selective accuracy. It deliberately does not select a threshold.
+
+\`\`\`bash
+python research/llm/systemone_adapter.py predict --split calibration --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --checkpoint ~/.cache/nino-research/systemone-calibration-smoke/latest --output ~/.cache/nino-research/systemone-calibration-predictions.jsonl
+python research/llm/decision_thresholds.py --input ~/.cache/nino-research/systemone-calibration-predictions.jsonl --out ~/.cache/nino-research/abstention-curve.json
+\`\`\`
+
+After reviewing the calibration curve and explicitly choosing one of its measured candidates, score the untouched eval split with the same checkpoint:
+
+\`\`\`bash
+python research/llm/systemone_adapter.py predict --split eval --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --checkpoint ~/.cache/nino-research/systemone-calibration-smoke/latest --output ~/.cache/nino-research/systemone-eval-predictions.jsonl
+python research/llm/decision_thresholds.py --input ~/.cache/nino-research/systemone-eval-predictions.jsonl --calibration-report ~/.cache/nino-research/abstention-curve.json --threshold [chosen-calibration-candidate] --out ~/.cache/nino-research/abstention-eval.json
+\`\`\`
+
+The evaluator rejects calibration predictions in eval mode, eval predictions in calibration mode, and thresholds absent from the supplied calibration curve. It never tunes on the final eval set.
