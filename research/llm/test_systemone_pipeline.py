@@ -51,6 +51,10 @@ class DecisionDatasetTests(unittest.TestCase):
             self.assertEqual(manifest["record_count"], 4)
             self.assertTrue((out / "decision.train.jsonl").is_file())
             self.assertTrue((out / "decision.eval.jsonl").is_file())
+            train_rows = [json.loads(x) for x in (out / "decision.train.jsonl").read_text(encoding="utf-8").splitlines()]
+            eval_rows = [json.loads(x) for x in (out / "decision.eval.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertTrue(all(x["split"] == "train" for x in train_rows))
+            self.assertTrue(all(x["split"] == "eval" for x in eval_rows))
 
     def test_exact_duplicate_states_are_kept_in_one_split(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -76,6 +80,21 @@ class DecisionDatasetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicting explicit"):
             from research.llm.decision_dataset import split_records
             split_records([a, b], "seed", 0.2)
+
+    def test_all_explicit_eval_records_are_not_reassigned_to_train(self):
+        from research.llm.decision_dataset import split_records
+        rows = [record("eval-a", "eval-a", "one", split="eval"), record("eval-b", "eval-b", "two", split="eval")]
+        with self.assertRaisesRegex(ValueError, "explicitly held out"):
+            split_records(rows, "seed", 0.2)
+
+    def test_all_train_records_still_get_a_group_safe_eval_holdout(self):
+        from research.llm.decision_dataset import split_records
+        rows = [record("train-a", "train-a", "one"), record("train-b", "train-b", "two")]
+        train, evaluation, _ = split_records(rows, "fixed-seed", 0.2)
+        self.assertTrue(train)
+        self.assertTrue(evaluation)
+        self.assertTrue(all(x["split"] == "train" for x in train))
+        self.assertTrue(all(x["split"] == "eval" for x in evaluation))
 
     def test_sensitive_field_is_rejected(self):
         row = record("a", "g1", "state")
