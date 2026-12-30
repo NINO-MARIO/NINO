@@ -58,6 +58,19 @@ class SystemOneAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "full 40-character"):
                 adapter.verify_base_model(model, provenance)
 
+    def test_outputs_must_not_overlap_data_or_model_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "dataset"
+            model = root / "model"
+            output = data / "runs"
+            data.mkdir()
+            model.mkdir()
+            with self.assertRaisesRegex(ValueError, "overlaps dataset"):
+                adapter.ensure_disjoint_paths(output, data, "dataset")
+            with self.assertRaisesRegex(ValueError, "overlaps model"):
+                adapter.ensure_disjoint_paths(output, model, "model")
+
     def test_outputs_cannot_be_written_inside_either_repository(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
