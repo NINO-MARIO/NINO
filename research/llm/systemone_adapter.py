@@ -344,6 +344,45 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _evaluate(args: argparse.Namespace) -> int:
+    repo_root = Path(__file__).resolve().parents[2]
+    checkout = args.checkout.expanduser().resolve()
+    upstream = verify_upstream_checkout(checkout)
+    dataset_dir = require_outside_repository(args.dataset_dir, repo_root, checkout)
+    manifest, splits = load_dataset(dataset_dir)
+    checkpoint = args.checkpoint.expanduser().absolute()
+    if not checkpoint.exists():
+        raise ValueError(f"checkpoint does not exist: {checkpoint}")
+    output_path = require_outside_repository(args.output, repo_root, checkout)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        args.python, str(checkout / "scripts" / "06_eval.py"),
+        "--model", str(checkpoint), "--data", str(dataset_dir), "--out", str(output_path),
+    ]
+    completed = subprocess.run(command, cwd=checkout, check=False)
+    if completed.returncode:
+        raise subprocess.CalledProcessError(completed.returncode, command)
+    if not output_path.is_file():
+        raise RuntimeError("upstream evaluator did not write the requested result file")
+    metrics = json.loads(output_path.read_text(encoding="utf-8"))
+    evidence = {
+        "schema": "nino-systemone-evaluation-v1",
+        "status": "completed",
+        "upstream": upstream,
+        "dataset_manifest_sha256": sha256_file(dataset_dir / "manifest.json"),
+        "eval_input_sha256": sha256_file(splits["eval"]),
+        "checkpoint_tree_sha256": sha256_tree(checkpoint.resolve()),
+        "result_sha256": sha256_file(output_path),
+        "result_path": str(output_path),
+        "metrics": metrics,
+        "command": command,
+    }
+    evidence_path = output_path.with_suffix(output_path.suffix + ".evidence.json")
+    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(json.dumps({"status": "completed", "results": str(output_path), "evidence": str(evidence_path)}, indent=2))
+    return 0
+
+
 def _verify(args: argparse.Namespace) -> int:
     repo_root = Path(__file__).resolve().parents[2]
     checkout = args.checkout.expanduser().resolve()
@@ -370,11 +409,15 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     verify = sub.add_parser("verify", help="verify pinned upstream, dataset splits and base checkpoint provenance")
     run = sub.add_parser("run", help="explicitly run the official upstream SFT or calibration stage")
-    for command in (verify, run):
+    evaluate = sub.add_parser("evaluate", help="run the official evaluator on the untouched eval split")
+    for command in (verify, run, evaluate):
         command.add_argument("--checkout", required=True, type=Path)
         command.add_argument("--dataset-dir", required=True, type=Path)
     verify.add_argument("--base-model", required=True, type=Path)
     verify.add_argument("--base-manifest", required=True, type=Path)
+    evaluate.add_argument("--checkpoint", required=True, type=Path)
+    evaluate.add_argument("--output", required=True, type=Path)
+    evaluate.add_argument("--python", default=sys.executable)
     run.add_argument("--stage", choices=("sft", "calibration"), required=True)
     run.add_argument("--output-dir", required=True, type=Path)
     run.add_argument("--steps", type=int, default=2)
@@ -389,6 +432,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "verify":
         return _verify(args)
+    if args.command == "evaluate":
+        return _evaluate(args)
     if args.stage == "sft" and (not args.base_model or not args.base_manifest):
         parser.error("SFT requires --base-model and --base-manifest")
     if args.stage == "calibration" and not args.init:
