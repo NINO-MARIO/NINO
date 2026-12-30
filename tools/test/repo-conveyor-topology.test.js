@@ -46,10 +46,21 @@ const waitingForParent = scheduleIndependentLanes([
 ], dependencyPlan);
 assert.deepStrictEqual(waitingForParent.runnable, ['parent']);
 assert.strictEqual(waitingForParent.waiting[0].id, 'child');
-const parentLanded = scheduleIndependentLanes([
+const parentUnverified = scheduleIndependentLanes([
   { id: 'parent', state: 'merged' }, { id: 'child', state: 'ready' },
-], dependencyPlan);
-assert.deepStrictEqual(parentLanded.runnable, ['child']);
+], dependencyPlan, { currentMainSha: 'f'.repeat(40) });
+assert.deepStrictEqual(parentUnverified.runnable, []);
+assert.strictEqual(parentUnverified.waiting[0].id, 'child');
+const parentStaleMain = scheduleIndependentLanes([
+  { id: 'parent', state: 'merged_and_verified', mergeSha: '1'.repeat(40), mainSha: 'e'.repeat(40), evidenceRef: 'https://github.com/example/merge' },
+  { id: 'child', state: 'ready' },
+], dependencyPlan, { currentMainSha: 'f'.repeat(40) });
+assert.deepStrictEqual(parentStaleMain.runnable, []);
+const parentVerified = scheduleIndependentLanes([
+  { id: 'parent', state: 'merged_and_verified', mergeSha: '1'.repeat(40), mainSha: 'f'.repeat(40), evidenceRef: 'https://github.com/example/merge' },
+  { id: 'child', state: 'ready' },
+], dependencyPlan, { currentMainSha: 'f'.repeat(40) });
+assert.deepStrictEqual(parentVerified.runnable, ['child']);
 
 
 const missing = planRepositoryTopology([
@@ -57,6 +68,7 @@ const missing = planRepositoryTopology([
 ]);
 assert.strictEqual(missing.ok, false);
 assert.deepStrictEqual(missing.blockedItems, ['child']);
+assert.strictEqual(missing.placements.find(x => x.id === 'child').strategy, 'blocked');
 
 const cycle = planRepositoryTopology([
   { id: 'a', paths: ['src/a.js'], dependsOn: ['b'] },
@@ -85,6 +97,7 @@ const move = evaluateBaseMigration({
   currentBaseSha: shaA,
   targetBaseSha: shaB,
   mergeBaseSha: shaB,
+  currentBaseTargetMergeBaseSha: shaA,
   dependencySatisfied: true,
   pathConflicts: [],
 });
@@ -98,11 +111,24 @@ const unsafeMove = evaluateBaseMigration({
   currentBaseSha: shaA,
   targetBaseSha: shaB,
   mergeBaseSha: shaA,
+  currentBaseTargetMergeBaseSha: shaA,
   dependencySatisfied: false,
   pathConflicts: ['src/shared.js'],
 });
 assert.strictEqual(unsafeMove.decision, 'blocked');
 assert.strictEqual(unsafeMove.safeToRetarget, false);
+
+const backwardMove = evaluateBaseMigration({
+  sourceHeadSha: shaC,
+  currentBaseSha: shaB,
+  targetBaseSha: shaA,
+  currentBaseTargetMergeBaseSha: shaA,
+  mergeBaseSha: shaA,
+  dependencySatisfied: true,
+  pathConflicts: [],
+});
+assert.strictEqual(backwardMove.decision, 'blocked');
+assert(backwardMove.blockers.includes('current base is not proven as an ancestor of the target base'));
 
 const unchanged = evaluateBaseMigration({
   sourceHeadSha: shaC,
