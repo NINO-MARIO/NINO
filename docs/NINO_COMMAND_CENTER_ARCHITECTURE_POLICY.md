@@ -163,3 +163,90 @@ For any task involving Home, Launcher, app routing/lifecycle, shared resource ma
 - Claiming smoothness, isolation, offline capability, or device compatibility without reproducible tests.
 
 **Owner direction:** Home is NINO's Command Center/base station. Improve the architecture around that purpose; do not reduce or replace the purpose itself.
+
+
+
+## 8. Command Center operating contract
+
+The Command Center has three cooperating responsibilities. Keep them distinct so the Home screen remains responsive and does not become a monolithic application manager.
+
+### 8.1 Command Center — platform control plane
+
+- Preserve Home's Android Launcher role while making it the coordination surface for the NINO installation.
+- Coordinate app discovery, launch/switch requests, lifecycle observations, system health, user-visible status, and notification entry points.
+- Expose a narrow internal API for approved app experiences and shared services. The API must be versioned, typed, documented, and validated at every boundary.
+- Route requests to the owning app/service; do not make Home UI the mandatory synchronous hop for ordinary app work.
+- Keep the Home UI lightweight. Nonessential indexing, telemetry, network work, and module discovery must not block first render, input, or app launch.
+- Android remains authoritative for Activity/task lifecycle, process scheduling, background execution limits, permissions, and notification delivery. The Command Center observes and coordinates; it does not replace Android's system services.
+
+### 8.2 App lifecycle, routing, and internal API
+
+- Every launch target has a stable app ID, declared entry point, supported API version, and explicit owner.
+- Validate app IDs, route parameters, caller identity/capabilities, payload sizes, and requested operations before dispatch.
+- Define bounded timeouts, cancellation, queue limits, backpressure, duplicate-request handling, and deterministic fallback/error responses.
+- Lifecycle events should describe states such as requested, starting, foreground, background, stopping, stopped, unavailable, and failed. Do not infer that an app is alive merely because it appears in the catalogue.
+- Preserve direct Android launch paths. Routing must not create loops between Home and an app's entry Activity.
+- Shared services should be called through narrow contracts with least-privilege capabilities. Do not expose unrestricted native bridges or broad filesystem/network access to every app.
+- App-private state remains owned by that app. In particular, generic routing, status, and resource services must not ingest MiM private-memory contents.
+- App-to-app communication is opt-in and contract-based; one app must not inspect or mutate another app's private state by default.
+
+### 8.3 Resource Manager, WebView, notifications, and health
+
+- Separate resource policy/telemetry from Home UI rendering. The Resource Manager may observe CPU time, memory use, WebView counts/footprints, queue depth, and lifecycle pressure where the platform exposes reliable measurements.
+- Android's scheduler and memory manager remain the enforcement authorities. NINO cannot promise to reserve arbitrary CPU/RAM, prevent Android from reclaiming a process, or make a device exceed its hardware limits.
+- Use measured per-app budgets, bounded caches, admission/defer decisions, and graceful degradation. Never block the UI thread for resource scans or nonessential reporting.
+- Treat WebView instances as resource-bearing app components with explicit ownership and lifecycle. Avoid one mutable global WebView shared across unrelated app experiences unless isolation, navigation state, and lifecycle behavior are proven safe. Pooling, reuse, eviction, and destruction policies must be benchmarked rather than assumed.
+- Coordinate notifications through Android notification APIs and channels, respecting runtime permission, user settings, and app ownership. The Command Center may aggregate status but must not silently bypass Android notification controls.
+- Health/status events must be lightweight, timestamped, attributable to an app/service, and distinguish healthy, degraded, unavailable, failed, stale, and unknown. Do not report a missing heartbeat as proof that an app is stopped or safe.
+
+## 9. Technology selection and migration rules
+
+| Technology | Intended responsibility | Boundary |
+|---|---|---|
+| Kotlin / Android | Launcher and Activity integration, Android framework APIs, permissions, notifications, package/intent integration, and lifecycle adapters | Remains the trusted native platform adapter; do not move OS authority into a portable runtime |
+| Rust | Candidate shared core for deterministic routing logic, resource accounting/policy, bounded queues, and performance-sensitive reusable services | Adopt only where profiling and parity tests show a meaningful benefit; keep JNI/FFI contracts narrow and versioned |
+| Blood / WASM | Candidate modular UI or app modules that benefit from portable execution and sandboxed capability access | No ambient Android privileges; host grants explicit capabilities and enforces resource, memory, and execution limits |
+
+Decision rules:
+
+1. Inspect the current Kotlin Activities/manifest, WebView bridge, Rust crates and JNI bindings, Blood/WASM host, existing routers, resource code, and tests before proposing replacement.
+2. Reuse existing components and contracts where they already meet the need. Do not create parallel routers, lifecycle managers, resource managers, or event buses.
+3. Keep Android-specific operations in Kotlin/native adapters. Rust and WASM must request such operations through validated host interfaces.
+4. Move only bounded logic whose performance, portability, or isolation benefit is measurable. Language preference alone is not an engineering justification.
+5. Keep a working fallback during migration. Require behavioral parity, security-boundary tests, and reproducible measurements before removing it.
+6. A WASM sandbox is only as strong as its host imports, memory/fuel limits, filesystem/network grants, and runtime configuration. Verify the actual Blood/WASM host implementation; do not infer isolation from the .wasm file format alone.
+
+## 10. One installation, multiple app experiences — including games
+
+- NINO remains one installation/package by default. Multiple app experiences may have separate Android Launcher entries implemented through suitable Activities or Activity aliases within the same package, subject to manifest and device validation.
+- A launcher entry is an entry point, not a separate APK, package, install lifecycle, or guaranteed process boundary. Do not create separate packages merely to obtain separate icons.
+- NINO Chat, MiM, NDS, Store, Settings, and Games are first-class destinations in the app registry, each with a stable identity, entry point, lifecycle contract, and private-state owner.
+- Games surfaced from Home should be directly addressable app experiences rather than buttons that only work inside the Home screen. A game may have its own launcher entry while sharing the NINO installation and approved runtime services.
+- Names such as **NINO Arcade**, **NINO Outlaw**, and **NINO Zombie** are proposal examples only. They are not approved renames, package IDs, or evidence of implemented entries. Preserve shipped game identity and require explicit product naming approval before changing visible names.
+- Keep each game's save data, settings, and runtime state under its own ownership boundary. A game failure must not corrupt unrelated app data.
+- Verify each entry on supported Android versions: launcher discovery, labels/icons, direct cold start, warm start, task/back-stack behavior, orientation, process recreation, and upgrade compatibility.
+- Do not claim that multiple launcher entries are independent apps or processes unless the manifest, package metadata, runtime behavior, and tests establish that fact.
+
+## 11. Home failure isolation and acceptance measurements
+
+The intended resilience property is that an app experience does not depend on the Home UI remaining visible or continuously alive. The implementation must respect Android's actual process model:
+
+- App launch and active work should not require a synchronous callback to the Home Activity after dispatch.
+- Home Activity recreation or UI failure should not invalidate another app's owned persistent state or corrupt its session.
+- If Home and an app share one Android process, a fatal process crash can still terminate both. Do not promise process-level isolation without a deliberately separate process/service boundary and tests proving it.
+- Add process separation only when it solves a demonstrated failure or resource problem and its IPC, memory, startup, and lifecycle costs are measured.
+- Recovery must re-read authoritative app/service state and tolerate duplicate or interrupted lifecycle events.
+
+Before selecting a migration or claiming improvement, establish a repeatable baseline and compare the same scenarios on the same build/device conditions:
+
+- Home first-render and input responsiveness;
+- cold and warm app launch latency, plus app-to-app switching latency (report p50/p95 where sample size supports it);
+- frame pacing/jank during Home interaction and app transitions;
+- Home and per-app CPU use, idle and peak memory, and WebView instance/memory counts;
+- behavior under concurrent app activity and memory pressure;
+- crash/ANR rates, queue wait, timeout/cancellation behavior, and recovery after Home Activity recreation or process restart;
+- battery/thermal impact and offline operation over a representative session.
+
+Record device model, Android version, build/source SHA, app state, test procedure, sample count, raw measurements, and whether results came from emulator or physical device. Emulator and physical-device evidence must remain separate. No numeric performance target is implied until the baseline and supported-device target are documented.
+
+A migration is accepted only when the relevant direct-launch, API-boundary, capability, lifecycle, resource-pressure, failure-isolation, offline, and regression tests pass on the exact candidate revision, and measurements show no material regression. Report unavailable measurements as NOT RUN/UNKNOWN rather than filling gaps with estimates.
