@@ -17,7 +17,7 @@ The planner is deterministic and advisory. It does not create branches, move ref
 2. **Topology planner** — compute parent-first order, missing edges, cycles, shared-path collisions, and branch placement.
 3. **Path reservation** — serialize writes to identical or ancestor/descendant paths; do not serialize unrelated paths.
 4. **Dependency resolver** — use live PR base/head relationships and verified merge ancestry; missing or cyclic prerequisites stay unknown/blocked.
-5. **Base migration gate** — propose retargeting only when the target base is proven as an ancestor of the source head, prerequisites are verified, and path conflicts are absent.
+5. **Base migration gate** — propose retargeting only when both ancestry edges are proven: the current base is an ancestor of the target base, and the target base is an ancestor of the source head. Prerequisites must be verified and path conflicts absent.
 6. **Confidence evaluator** — assess exact-SHA evidence after topology is known. It is not a substitute for ancestry, tests, review, or Merge Guard.
 7. **Revalidation and recovery** — any base/head change invalidates affected evidence. Recompute the diff, checks, review state, and Merge Guard before integration.
 
@@ -40,18 +40,19 @@ A fold recommendation is not permission to squash unrelated history. A stack rec
 
 A base migration is a structural operation, not a cosmetic PR edit. Before proposing it:
 - fetch source head, current base, target base, and compare merge-base from GitHub;
-- prove the requested target base is the actual merge base/ancestor of the source head;
+- prove the current base is an ancestor of the requested target base by comparing the current-base/target-base merge base and requiring it to equal the current base;
+- prove the requested target base is an ancestor of the source head by comparing the target-base/source-head merge base and requiring it to equal the target base;
 - prove every dependency on the target base is merged and verified;
 - inspect changed paths and path reservations;
 - preserve the source branch and never force-push or rewrite another contributor's history.
 
 After an approved retarget/rebase, invalidate previous check evidence and repeat exact-head checks, review inspection, changed-path review, and Merge Guard. A stale green run on the old base is not valid evidence for the new topology.
 
-The current implementation returns a proposal only. It intentionally does not call GitHub mutation APIs.
+The current implementation returns a proposal only. It intentionally does not call GitHub mutation APIs. Missing either ancestry proof returns `blocked`; it never assumes that a target is forward merely because it is an ancestor of the source head.
 
 ## 5. Non-blocking scheduling
 
-Read-only inspections can run in parallel. Writes to the same path or branch ref are serialized. A waiting parent blocks only its descendants; unrelated lanes remain eligible for work. If a topology graph is incomplete or cyclic, block only the affected dependency closure.
+Read-only inspections can run in parallel. Writes to the same path or branch ref are serialized. A waiting parent blocks only its descendants; unrelated lanes remain eligible for work. A child lane is runnable only when each prerequisite is explicitly `merged_and_verified`, includes a merge SHA and evidence reference, and records the exact current `main` SHA. A generic `merged` or `completed` label is insufficient. If a topology graph is incomplete or cyclic, mark the affected placements as blocked and block only that dependency closure.
 
 ## 6. Safety invariants
 
