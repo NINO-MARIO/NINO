@@ -155,9 +155,9 @@ export function createHandler({ env = process.env, verifyToken, poolFactory = ()
         }
         if (request.method !== "POST") return reply(405, { error: "method_not_allowed" }, headers);
         const contentType = request.headers.get("content-type") || "";
-        if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) return reply(415, { error: "content_type_required" }, headers);
+        if (!/^application\/json(?:\s*;|$)/i.test(contentType)) return reply(415, { error: "content_type_required" }, headers);
         const declared = request.headers.get("content-length");
-        if (declared !== null && (!/^\\d+$/.test(declared) || Number(declared) > MAX_BODY)) return reply(413, { error: "body_too_large" }, headers);
+        if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > MAX_BODY)) return reply(413, { error: "body_too_large" }, headers);
         let raw;
         try { raw = await readBoundedBody(request, MAX_BODY); }
         catch (error) { if (error instanceof RangeError) return reply(413, { error: "body_too_large" }, headers); throw error; }
