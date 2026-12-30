@@ -29,6 +29,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:label="NINO Chat"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -59,7 +60,24 @@
             android:exported="true"
             android:label="NDS"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode" />
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="${ndsLauncherCategory}" />
+            </intent-filter>
+        </activity>
+
+        <!-- MiM opens directly into its existing private chat surface, without the lobby. -->
+        <activity
+            android:name=".MimLauncherActivity"
+            android:exported="true"
+            android:label="MiM"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="${mimLauncherCategory}" />
+            </intent-filter>
+        </activity>
             
     <activity
             android:name=".SettingsActivity"
