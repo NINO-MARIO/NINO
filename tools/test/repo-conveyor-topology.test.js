@@ -76,6 +76,8 @@ const cycle = planRepositoryTopology([
 ]);
 assert.strictEqual(cycle.ok, false);
 assert.deepStrictEqual(cycle.cycleNodes, ['a', 'b']);
+assert.strictEqual(cycle.placements.length, 2);
+assert(cycle.placements.every(x => x.strategy === 'blocked'));
 
 assert.strictEqual(cleanPath('./src//a.js'), 'src/a.js');
 assert.strictEqual(overlaps('src/core', 'src/core/index.js'), true);
@@ -89,6 +91,8 @@ const cycleWithDescendant = planRepositoryTopology([
 ]);
 assert.deepStrictEqual(cycleWithDescendant.cycleNodes, ['cycle-a', 'cycle-b']);
 assert.deepStrictEqual(cycleWithDescendant.blockedItems, ['cycle-a', 'cycle-b', 'downstream']);
+assert.strictEqual(cycleWithDescendant.placements.length, 3);
+assert(cycleWithDescendant.placements.every(x => x.strategy === 'blocked'));
 
 
 const shaA = 'a'.repeat(40), shaB = 'b'.repeat(40), shaC = 'c'.repeat(40);
