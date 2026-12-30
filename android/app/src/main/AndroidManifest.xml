@@ -29,6 +29,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:label="NINO Chat"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -53,13 +54,30 @@
             </intent-filter>
         </activity>
 
-        <!-- แอปตั้งค่า NINO (H2c): แอปจริงในลิ้นชักแอป ชื่อไม่ซ้ำกับการตั้งค่าของระบบ -->
+        <!-- NDS: standalone emulator entry in the Android app drawer. -->
         <activity
             android:name=".NdsActivity"
             android:exported="true"
             android:label="NDS"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode" />
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="${ndsLauncherCategory}" />
+            </intent-filter>
+        </activity>
+
+        <!-- MiM opens directly into its existing private chat surface, without the lobby. -->
+        <activity
+            android:name=".MimLauncherActivity"
+            android:exported="true"
+            android:label="MiM"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="${mimLauncherCategory}" />
+            </intent-filter>
+        </activity>
             
     <activity
             android:name=".SettingsActivity"
