@@ -55,3 +55,17 @@ The Function source and focused Node 24 test/bundle workflow are in this PR. **I
 6. Only then consider production deployment as a separately reviewed operation.
 
 No user memory has been uploaded. Cross-device sync is not yet implemented.
+
+
+## Client-side encryption helper
+
+Runtime helper: `js/neon-sync-crypto.js`, loaded by `chat.html`. It uses the platform Web Crypto API only; no network calls, external library, LLM provider, or API key are required.
+
+- Derive a non-extractable AES-256-GCM key from a separate user-chosen sync passphrase using PBKDF2-HMAC-SHA-256 (600,000 iterations) and a per-account domain-separated salt.
+- Generate a fresh 96-bit random nonce for every record encryption.
+- Authenticate account UUID, namespace, record type, record ID, and key version as AES-GCM additional authenticated data.
+- Enforce bounded plaintext/ciphertext sizes and reject malformed envelopes.
+- Keep the passphrase and key out of localStorage, IndexedDB, logs, and the server. The key exists only in the caller's memory.
+- The same separate passphrase can derive the same key on another device for the same account. A lost passphrase cannot be recovered by NINO or Neon; users must not use their Neon login password as the sync passphrase.
+
+The helper is loaded but not yet called by the app. No consent UI, sign-in flow, passphrase entry/recovery UI, background sync, or upload of local memories has been implemented. Sync remains inactive and offline memory behavior is unchanged.
