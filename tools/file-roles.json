@@ -749,5 +749,7 @@
   "house/svg-visualization.js": "Reusable, bounded SVG primitives for evidence dashboards: rings, charts, system maps and fixed-palette pixel grids",
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
-  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds."
+  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds.",
+  "research/llm/decision_dataset.py": "Provenance-gated OpenThai-SystemOne decision dataset validator and leakage-safe train/eval splitter; data artifacts remain outside the repository.",
+  "research/llm/test_decision_dataset.py": "Standard-library regression tests for decision dataset provenance, schema validation and group leakage prevention."
 }
