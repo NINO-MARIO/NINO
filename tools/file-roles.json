@@ -408,6 +408,7 @@
   "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain",
   "mim/tests/mim-assist-popup-test.js": "เทสต์เบราว์เซอร์: แถบช่วยพิมพ์ของมิ้ม (แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ปิดแล้วซ่อน) และ LOG ใต้คำตอบที่ความรู้ไม่มี",
   "mim/tests/mim-e2e-browser-test.js": "เทสต์เบราว์เซอร์แบบผู้ใช้จริง: เปิดมิ้ม สอน ถามคำที่พิมพ์ผิด และแถบแก้คำผิด",
+  "tools/script-admission.d/mim-cloud-browser-settle.json": "Trusted script-admission record for the MiM cloud browser timing regression test.",
   "mim/tests/multi-brain-specialist-integration-test.js": "ทดสอบ Math และ YES/NO ผ่าน Router และ Model Room พร้อม provenance",
   "mim/tests/neuropil-map-test.js": "เทสต์หน้าแผนที่ neuropil บนเบราว์เซอร์ 390 px: 78 แถว ค้นได้ ไม่มีแถบเลื่อนแนวนอน ไม่มีข้อผิดพลาด",
   "mim/tests/nextword-test.js": "เทสต์ node ของตัวเดาคำถัดไป: แบ่งชุดความรู้ฝึกและทดสอบ วัด top-3 แบบถอยไปใช้ความถี่",
@@ -747,5 +748,6 @@
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "house/svg-visualization.js": "Reusable, bounded SVG primitives for evidence dashboards: rings, charts, system maps and fixed-palette pixel grids",
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
-  "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine"
+  "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
+  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds."
 }

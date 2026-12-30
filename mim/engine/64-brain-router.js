@@ -29,7 +29,7 @@
     const opts = options && typeof options === 'object' ? options : {};
     const requestedMax = Number(opts.maxBrains);
     const maxBrains = Number.isFinite(requestedMax) && requestedMax > 0
-      ? Math.min(HARD_MAX_BRAINS, Math.floor(requestedMax))
+      ? Math.max(1, Math.min(HARD_MAX_BRAINS, Math.floor(requestedMax)))
       : HARD_MAX_BRAINS;
 
     if (!request || !requestId || requestId.length > 128 ||
