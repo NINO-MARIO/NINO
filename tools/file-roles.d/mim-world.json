@@ -6,5 +6,6 @@
   "mim-world/index.html": "Standalone MiM World entry page with 3D map and central computer panels.",
   "mim-world/README.md": "Build, runtime, training, privacy, and publication boundaries for the standalone MiM application.",
   "research/llm/ANTHROPIC_METHODS_FOR_MIM.md": "Public Anthropic training research synthesis and evidence-gated adaptation plan for MiM.",
-  "tools/file-roles.d/mim-world.json": "Sharded file-role registry for the standalone MiM World application."
+  "tools/file-roles.d/mim-world.json": "Sharded file-role registry for the standalone MiM World application.",
+  "mim-world/tests/world-contract.test.js": "Node contract tests for the separate Android launcher app, WebGL map, local LLM runtime and truthful training evidence gate."
 }
