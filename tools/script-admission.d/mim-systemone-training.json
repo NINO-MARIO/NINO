@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "research/llm/decision_dataset.py",
+      "change": "A",
+      "purpose": "Validate approved SystemOne decision records and create deterministic train, calibration and untouched evaluation splits.",
+      "rationale": "Training data must carry license and provenance, pass privacy review, exclude private memory and hidden reasoning, and prevent exact-state or source-group leakage across evaluation boundaries.",
+      "reuse_check": "Reuses the published OpenThai-SystemOne Record JSONL schema and Python standard library; it does not add a trainer, network client, package dependency, or in-repository dataset storage.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_decision_dataset.py",
+      "change": "A",
+      "purpose": "Regression-test decision-record validation, provenance gates and group-disjoint three-way dataset splitting.",
+      "rationale": "The data-preparation gate must fail closed on privacy, label, duplicate-state and split-leakage regressions before any training process can consume its output.",
+      "reuse_check": "Uses unittest and deterministic local fixtures; focused tests are also wired into the candidate Android CI job without installing a test framework.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/systemone_adapter.py",
+      "change": "A",
+      "purpose": "Invoke the pinned official SystemOne SFT, calibration and evaluation stages through an explicit provenance-checked adapter.",
+      "rationale": "MiM must reuse the upstream decision-head implementation while verifying immutable code and model revisions, data manifests, output boundaries and completed optimizer-step evidence.",
+      "reuse_check": "Calls the upstream scripts at one pinned commit and uses subprocess argument arrays; it does not clone, install, download, execute automatically, or introduce another model trainer.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_systemone_adapter.py",
+      "change": "A",
+      "purpose": "Regression-test upstream pinning, calibration staging, base-model hash verification and repository output boundaries.",
+      "rationale": "The adapter must reject moving upstream refs, malformed model provenance, altered weights and unsafe data/output locations before a costly training run is launched.",
+      "reuse_check": "Uses Python unittest and temporary local fixtures only; no model weights, network access, GPU, or third-party testing framework is required.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/decision_thresholds.py",
+      "change": "A",
+      "purpose": "Measure YES/NO/UNKNOWN abstention trade-offs from separate SystemOne calibration and evaluation predictions.",
+      "rationale": "A confidence threshold must not be guessed; false-YES, false-NO and coverage must be visible on calibration data before a selected threshold is tested on untouched evaluation data.",
+      "reuse_check": "Uses standard-library JSONL processing and a deterministic threshold sweep; it does not train a model, select a threshold automatically, or alter the upstream SystemOne trainer.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_decision_thresholds.py",
+      "change": "A",
+      "purpose": "Regression-test threshold bands, false-YES and false-NO rates, abstention coverage and calibration/eval isolation.",
+      "rationale": "The threshold report must not silently trade false positives for false negatives or select a threshold from the final evaluation set.",
+      "reuse_check": "Uses unittest with small in-memory fixtures; the focused tests run in the existing candidate CI job without new dependencies.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/ci-gate.sh",
+      "change": "M",
+      "purpose": "Keep the repository's non-browser CI gate aligned with the current supported regression suites and the new SystemOne data-validation checks.",
+      "rationale": "The gate must invoke tests that exist and cover current runtime behavior; stale test filenames otherwise make the repository-wide admission gate fail before useful checks run.",
+      "reuse_check": "Retains the existing shell gate, Node test loop, Python unittest runner, and unpack-zip workflow; no new test framework or alternate gate is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/lessons/lint-thai-json.js",
+      "change": "M",
+      "purpose": "Permit only the explicitly used Thai, Latin, punctuation and approved UI glyphs in JSON registries while rejecting unrelated Unicode characters.",
+      "rationale": "The existing allowlist omitted symbols already used by trusted registries, causing false failures; a narrow explicit allowlist fixes those false positives without broadly permitting arbitrary Unicode.",
+      "reuse_check": "Keeps the existing recursive JSON parser, per-code-point validation and fail-closed reporting; only enumerated symbols already present in repository data are added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/lib-health.test.js",
+      "change": "M",
+      "purpose": "Use valid category, shelf and book paths in the skill-library health regression fixtures.",
+      "rationale": "The old fixtures did not match the production Skill.md path contract, so the auditor ignored them and the test did not verify real library grouping behavior.",
+      "reuse_check": "Retains the existing standard-library Node test and production lib-health module; only fixture paths are corrected.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}

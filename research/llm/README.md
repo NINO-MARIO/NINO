@@ -123,3 +123,10 @@ The command safely merges the saved PEFT adapter into the exact base-model revis
 2. ตัวตัดคำระดับพยางค์แทนตัวอักษร (ลดลำดับยาว ให้โมเดลเห็นบริบทมากขึ้นต่อขนาด)
 3. ทรานส์ฟอร์เมอร์ชั้นเดียวที่มี attention เขียน backprop เองและตรวจด้วย gradient check เหมือนเดิม
 4. รูปแบบตัวเลขที่ต่ำกว่า int8 (เช่น fp8 แบบจำลอง) และวัดผลเทียบกัน
+
+
+## MiM SystemOne decision-model research
+
+The separate OpenThai-SystemOne decision-model pathway is documented in [ANTHROPIC_TRAINING_RESEARCH.md](ANTHROPIC_TRAINING_RESEARCH.md), with MiM behavior principles in [MIM_CONSTITUTION.md](MIM_CONSTITUTION.md). The constitution is a draft and is not approved training data.
+
+`decision_dataset.py` validates licensed, privacy-reviewed decision records and creates group-disjoint train/calibration/evaluation splits. `systemone_adapter.py` invokes the pinned upstream SFT/calibration/evaluation implementation only on explicit command; it does not download models or train automatically. `decision_thresholds.py` evaluates YES/NO/UNKNOWN abstention trade-offs without inventing a default threshold. Datasets, model weights, checkpoints and run artifacts stay outside the repository. Run the standard-library tests with `cd research/llm && python3 -B -m unittest -v test_decision_dataset test_systemone_adapter test_decision_thresholds`.

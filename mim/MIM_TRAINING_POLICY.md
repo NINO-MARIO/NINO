@@ -144,3 +144,67 @@ MiM training is real only when a reproducible run has consumed a pinned base and
 MiM streaming is real only when actual incremental generation events reach the UI in order, can be cancelled, are measured, and are covered by integration tests. A visible work trace must be grounded in actual generation/tool events and must never be mislabeled as private chain-of-thought.
 
 Promotion requires exact-revision evidence for the model artifact, evaluation report, runtime load, offline behavior, privacy controls, and supported-device resource use. Until then, report the exact stage reached and the remaining gates.
+
+## 12. Research precedents and MiM's independent-model pathway
+
+This section turns public small-language-model research into design constraints and experiments for MiM. These projects are precedents, not guarantees that MiM will reach their results. Their reported scores, data budgets, hardware, licenses, and evaluation suites are not directly interchangeable. Re-check each project's current model card, license, training recipe, and immutable revision before selecting or redistributing any artifact.
+
+### 12.1 Ten reference projects
+
+1. **Meta MobileLLM (ICML 2024)** — demonstrates sub-billion on-device model design using deep-and-thin Transformer layouts, grouped-query attention, embedding sharing, and block-wise weight sharing. MiM lesson: test architecture and parameter efficiency before simply increasing model size. Sources: [PMLR paper](https://proceedings.mlr.press/v235/liu24ce.html) · [official training code](https://github.com/facebookresearch/MobileLLM).
+
+2. **Meta MobileLLM-R2** — a 2.5B model trained from scratch, followed by staged mid-training, supervised fine-tuning, agentic reasoning training, and on-policy distillation. Its published recipe is useful for understanding the complete lifecycle from initialization to a capable on-device agent; its 2.5B scale is a research reference, not MiM's prescribed size target. MiM lesson: separate pretraining, capability-building stages, post-training, and distillation, then measure the contribution of each stage. Sources: [project and training recipe](https://facebookresearch.github.io/MobileLLM/R2/) · [paper](https://arxiv.org/abs/2611.39870).
+
+3. **Hugging Face SmolLM** — a family of 135M, 360M, and 1.7B models built around curated training data, documented architecture choices, and repeated evaluation during training. MiM lesson: data selection, filtering, deduplication, and evaluation cadence can matter as much as model size. Sources: [SmolLM training and data-curation report](https://huggingface.co/blog/smollm) · [official repository](https://github.com/huggingface/smollm).
+
+4. **Hugging Face SmolLM2** — extends the small-model line with staged pretraining and instruction post-training, including SFT and DPO; the published model cards report different token budgets for different sizes. MiM lesson: preserve separate base, instruction-tuned, and preference-optimized checkpoints and evaluate each stage on the same held-out suite. Do not copy token-budget figures as a MiM requirement. Sources: [SmolLM2 technical paper](https://arxiv.org/abs/2502.02737) · [official model card](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct).
+
+5. **Apple OpenELM** — explores layer-wise parameter allocation and publishes training/evaluation code, logs, checkpoints, and configurations. MiM lesson: reproducibility requires more than a downloadable weight file; preserve architecture configuration, training provenance, checkpoints, and evaluation artifacts. Sources: [Apple research report](https://machinelearning.apple.com/research/openelm) · [paper](https://arxiv.org/abs/2404.14619) · [CoreNet code](https://github.com/apple/corenet).
+
+6. **Microsoft Phi-3 Mini** — reports a 3.8B model trained on a large, heavily filtered mixture of web and synthetic data, with post-training for instruction following and safety, and designed to run locally on phones. MiM lesson: data quality, filtering, synthetic-data validation, and post-training are central parts of a small-model recipe. Its parameter count and training budget are not assumed to fit MiM's resource limits. Source: [Microsoft technical report](https://www.microsoft.com/en-us/research/publication/phi-3-technical-report-a-highly-capable-language-model-locally-on-your-phone/).
+
+7. **OpenBMB MiniCPM** — studies 1.2B and 2.4B models, model/data scaling, and a Warmup-Stable-Decay learning-rate schedule for continued training and domain adaptation. MiM lesson: use controlled scaling experiments and compare continued-training schedules instead of assuming one schedule is universally best. Sources: [paper](https://arxiv.org/abs/2404.06395) · [official project](https://github.com/OpenBMB/MiniCPM).
+
+8. **DeepSeek-R1-Distill-Qwen / Llama family** — demonstrates transferring teacher-generated reasoning examples into smaller existing base models through supervised fine-tuning. MiM lesson: high-quality teacher demonstrations can improve a student, but a distilled model that starts from Qwen or Llama still inherits that base-model dependency. Distillation alone does not prove independent MiM weights. Source: [DeepSeek-R1 technical report and releases](https://github.com/deepseek-ai/DeepSeek-R1).
+
+9. **Google Gemma 3** — offers lightweight model variants, including 270M and 1B options on the official model page, and documents post-training and architecture choices intended to improve multilingual capability and reduce memory pressure. MiM lesson: compare a permitted, pinned pretrained foundation as a practical starting point, and measure context/KV-cache costs as well as weight size. Gemma remains a foundation unless MiM's own training lineage is proven. Sources: [official model family](https://deepmind.google/models/gemma/gemma-3/) · [technical report](https://storage.googleapis.com/deepmind-media/gemma/Gemma3Report.pdf).
+
+10. **Alibaba Qwen2.5** — publishes a family spanning 0.5B and larger models, with architecture and model-card details and variant-specific licensing. MiM lesson: small pretrained foundations can be useful baselines, but every candidate must be checked for exact revision, language performance, license, tokenizer behavior, and runtime fit. Source: [Qwen2.5 official technical overview and model details](https://qwenlm.github.io/blog/qwen2.5-llm/).
+
+### 12.2 What these precedents mean for MiM
+
+Keep three model states distinct:
+
+- **Pretrained foundation:** an existing model with published weights and a known license/revision. It is a starting point or baseline, not automatically MiM.
+- **Adapted MiM candidate:** a foundation plus MiM-specific SFT, LoRA, preference optimization, or other documented adaptation. If inference still needs the original foundation weights, the candidate remains dependent on that foundation even if its adapter is merged into a single export.
+- **Independent MiM student:** a separately trained model artifact whose inference does not load, fetch, or require the teacher or an external foundation checkpoint. It must have its own reproducible training lineage, compatible tokenizer/configuration, and verified runtime. A teacher may provide reviewed demonstrations or targets during training; the teacher must not be required at inference.
+
+The project may use a pretrained foundation now to establish a useful local conversational baseline while pursuing an independent student as a separate, evidence-gated research milestone. Do not delay all usable MiM progress in pursuit of from-scratch pretraining, and do not mislabel a foundation or adapter as an independent model.
+
+### 12.3 Required experiment and promotion protocol
+
+For every candidate, record:
+
+- candidate role: foundation, adapted candidate, or independent student;
+- model family, exact immutable source revision, architecture/configuration, tokenizer and chat template;
+- license and permitted training, modification, redistribution, and bundling terms;
+- dataset manifest and hashes, source provenance, language/domain composition, deduplication and contamination checks;
+- initialization lineage, teacher identity where applicable, training stages, code revision, configuration, seed, hardware, optimizer steps, and checkpoint hashes;
+- before/after held-out results on the same Thai and English dialogue, instruction-following, factuality, multi-turn, reasoning, and safety suites;
+- exported artifact size and SHA-256, peak RAM, context/KV-cache cost, time-to-first-token, generation throughput, cancellation behavior, and offline reload on the target device.
+
+Use paired comparisons against the untouched foundation and the previous best MiM candidate. Keep the final test set untouched until the candidate and evaluation protocol are frozen. Report sample counts, uncertainty, failure cases, and per-language results; do not promote based on training loss, a single benchmark, or hand-picked examples.
+
+An independent student passes the independence gate only when a clean environment with network access disabled can load the candidate using its declared tokenizer/configuration/runtime, complete the agreed dialogue tests, and demonstrate that no external foundation weights or teacher service are fetched or loaded. Record the exact artifact hash and test environment. A merged adapter is not independent if it still requires the original base weights; conversely, a fully materialized student checkpoint may be independent even though its training data was distilled from a teacher.
+
+### 12.4 Research-to-MiM priorities
+
+Apply the references in this order of practical value:
+
+1. **Data and evaluation discipline:** SmolLM, SmolLM2, and Phi-3.
+2. **Small-model architecture and memory efficiency:** MobileLLM and OpenELM.
+3. **Pretrained foundation comparisons:** Gemma 3 and Qwen2.5, subject to license and Thai/device tests.
+4. **Teacher-to-student capability transfer:** DeepSeek-R1 distillation and MobileLLM-R2's staged on-policy distillation.
+5. **Controlled scaling and continued-training experiments:** MiniCPM.
+
+Do not copy another project's parameter count, token count, dataset, benchmark score, or training schedule as MiM's target without a controlled experiment. The decision criterion remains measurable capability per parameter, artifact byte, RAM byte, latency, and energy, under MiM's own Thai/English and target-device evaluation.
