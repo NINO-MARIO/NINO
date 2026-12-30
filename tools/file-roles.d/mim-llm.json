@@ -11,5 +11,6 @@
   "research/llm/decision_dataset.py": "Pure-Python provenance/privacy gate and grouped train/eval split builder for OpenThai-SystemOne decision records.",
   "research/llm/test_systemone_pipeline.py": "Standard-library tests for decision dataset privacy, tri-state labels, deterministic splits and manifest integrity.",
   "research/llm/systemone_adapter.py": "Pinned OpenThai-SystemOne training orchestrator with immutable base snapshots and explicit execute gates.",
-  "research/llm/test_systemone_adapter.py": "Standard-library tests for pinned base checkpoint integrity and SystemOne adapter safety gates."
+  "research/llm/test_systemone_adapter.py": "Standard-library tests for pinned base checkpoint integrity and SystemOne adapter safety gates.",
+  "research/llm/SYSTEMONE_MIM_ADAPTER.md": "Pinned OpenThai-SystemOne Decision Brain adapter instructions, data contract, training stages and evidence requirements."
 }
