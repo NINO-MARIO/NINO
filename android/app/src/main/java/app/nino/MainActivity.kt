@@ -37,6 +37,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.webkit.WebViewFeature
 
 class MainActivity : Activity(), BridgeHost {
@@ -119,6 +122,47 @@ class MainActivity : Activity(), BridgeHost {
 
 
 
+    /**
+     * Offer a dedicated NDS icon on the Android launcher's home screen.
+     * The launcher controls the approval prompt; no icon is added without user consent.
+     */
+    private fun requestNdsHomeShortcut() {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) return
+        val prefs = getSharedPreferences("nino-home-shortcuts", MODE_PRIVATE)
+        if (prefs.getBoolean("nds_pin_request_sent", false)) return
+
+        val alreadyPinned = try {
+            ShortcutManagerCompat.getShortcuts(this, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                .any { it.id == "nino-nds" }
+        } catch (_: Exception) {
+            false
+        }
+        if (alreadyPinned) {
+            prefs.edit().putBoolean("nds_pin_request_sent", true).apply()
+            return
+        }
+
+        val launchIntent = Intent(this, NdsActivity::class.java).apply {
+            action = "app.nino.OPEN_NDS"
+            putExtra(EXTRA_SKIP_INTRO, true)
+            putExtra(EXTRA_OPEN_NDS, true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        val shortcut = ShortcutInfoCompat.Builder(this, "nino-nds")
+            .setShortLabel("NDS")
+            .setLongLabel("NINO DS")
+            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(launchIntent)
+            .build()
+
+        val requestSubmitted = try {
+            ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+        } catch (_: Exception) {
+            false
+        }
+        if (requestSubmitted) prefs.edit().putBoolean("nds_pin_request_sent", true).apply()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openNdsOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true
@@ -137,6 +181,7 @@ class MainActivity : Activity(), BridgeHost {
         setContentView(root)
         build()
         boot()
+        ui.postDelayed({ requestNdsHomeShortcut() }, 1200L)
     }
 
     /** Counts the boot attempt (auto-rollback guard), loads the UI and arms the health watchdog. */
