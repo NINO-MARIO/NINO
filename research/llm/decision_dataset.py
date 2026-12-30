@@ -330,7 +330,14 @@ def main() -> int:
     parser.add_argument("--eval-ratio", type=float, default=0.1)
     parser.add_argument("--calibration-ratio", type=float, default=0.1)
     args = parser.parse_args()
-    manifest = prepare(args.input.expanduser().resolve(), args.out.expanduser().resolve(), args.seed, args.eval_ratio)
+    repo_root = Path(__file__).resolve().parents[2]
+    input_path = args.input.expanduser().resolve()
+    output_path = args.out.expanduser().resolve()
+    if input_path == repo_root or repo_root in input_path.parents:
+        parser.error("approved training data must stay outside the NINO Git repository")
+    if output_path == repo_root or repo_root in output_path.parents:
+        parser.error("prepared datasets must stay outside the NINO Git repository")
+    manifest = prepare(input_path, output_path, seed=args.seed, eval_ratio=args.eval_ratio, calibration_ratio=args.calibration_ratio)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return 0
 
