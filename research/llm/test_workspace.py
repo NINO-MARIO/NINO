@@ -394,7 +394,7 @@ class WorkspaceTests(unittest.TestCase):
                 return [("adapter.lora_B", self.parameter)]
 
         before, count_before = WORKSPACE.trainable_state_digest(FakeModel(b"zero"))
-        after, count_after = WORKSPACE.trainable_state_digest(FakeModel(b"tuned"))
+        after, count_after = WORKSPACE.trainable_state_digest(FakeModel(b"tune"))
         self.assertEqual(count_before, 4)
         self.assertEqual(count_after, count_before)
         self.assertNotEqual(before, after)
