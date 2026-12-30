@@ -122,6 +122,32 @@ Only the explicit `run` command starts training. Start with a two-step smoke run
 python research/llm/systemone_adapter.py run --stage sft --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --base-model /path/to/systemone-base --base-manifest /path/to/systemone-base-provenance.json --output-dir ~/.cache/nino-research/systemone-sft-smoke --steps 2 --micro-batch 1 --grad-accum 1 --seq-len 1024
 ```
 
+After SFT, run calibration against the separate calibration split by passing the SFT `latest` checkpoint to `--init`. Example:
+
+```bash
+python research/llm/systemone_adapter.py run --stage calibration --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --init ~/.cache/nino-research/systemone-sft-smoke/latest --output-dir ~/.cache/nino-research/systemone-calibration-smoke --steps 2 --micro-batch 1 --grad-accum 1 --seq-len 1024
+```
+
+Then run the upstream evaluator on the untouched eval split:
+
+```bash
+python research/llm/systemone_adapter.py evaluate --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --checkpoint ~/.cache/nino-research/systemone-calibration-smoke/latest --output ~/.cache/nino-research/systemone-eval.json
+```
+
+The base-model provenance file is JSON with this shape (replace placeholders with the exact Hub commit and SHA-256 hashes from the locally downloaded snapshot):
+
+```json
+{
+  "repo_id": "iapp/OpenThai-SystemOne",
+  "revision": "<40-character-model-commit>",
+  "license": "Apache-2.0",
+  "files": {
+    "config.json": "<64-character-sha256>",
+    "model.safetensors": "<64-character-sha256>"
+  }
+}
+```
+
 After SFT, run calibration against the separate calibration split by passing the SFT `latest` checkpoint to `--init`. The adapter stages only that calibration split into the upstream trainer's expected `split=train` format, while retaining the original calibration source and manifest hash. Evaluation continues to read only `decision.eval.jsonl`. Every completed run must contain `nino-run-evidence.json` with upstream revision, dataset/base provenance hashes, actual optimizer steps, checkpoint tree hash, trainer-state hash and weight-file hashes.
 
 The adapter deliberately does not choose a YES/NO abstention threshold. SystemOne's `noul` is a YES-probability interface; UNKNOWN policy must be calibrated and evaluated on the dedicated calibration split, then reported on the untouched eval split. No arbitrary confidence threshold is accepted as a default.

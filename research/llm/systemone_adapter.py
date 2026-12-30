@@ -350,7 +350,7 @@ def _evaluate(args: argparse.Namespace) -> int:
     upstream = verify_upstream_checkout(checkout)
     dataset_dir = require_outside_repository(args.dataset_dir, repo_root, checkout)
     manifest, splits = load_dataset(dataset_dir)
-    checkpoint = args.checkpoint.expanduser().absolute()
+    checkpoint = require_outside_repository(args.checkpoint, repo_root, checkout)
     if not checkpoint.exists():
         raise ValueError(f"checkpoint does not exist: {checkpoint}")
     output_path = require_outside_repository(args.output, repo_root, checkout)
@@ -389,7 +389,9 @@ def _verify(args: argparse.Namespace) -> int:
     upstream = verify_upstream_checkout(checkout)
     dataset_dir = require_outside_repository(args.dataset_dir, repo_root, checkout)
     manifest, splits = load_dataset(dataset_dir)
-    base = verify_base_model(args.base_model, args.base_manifest)
+    model_dir = require_outside_repository(args.base_model, repo_root, checkout)
+    provenance_file = require_outside_repository(args.base_manifest, repo_root, checkout)
+    base = verify_base_model(model_dir, provenance_file)
     print(json.dumps({
         "status": "verified_ready_for_explicit_training_command",
         "upstream": upstream,
