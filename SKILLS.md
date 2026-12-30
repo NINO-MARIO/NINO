@@ -35,7 +35,7 @@ When the user says **"รายงานความคืบหน้า"** or 
 | Web/mobile UI | **skills/code/web-files/** | HTML workbench and mobile UI repair |
 | Language | **skills/lang/** | Thai text and language handling |
 | Library maintenance | **skills/library/** | Skill writing, notebook continuity, automatic skill evolution, library and pointer audits |
-- Over-engineering prevention: **[skills/library/keep/over-engineering/Skill.md](skills/library/keep/over-engineering/Skill.md)**; read its cross-discipline [over-engineering.md](skills/library/keep/over-engineering/over-engineering.md) before material design or scope expansion.
+- Complexity guardrails and conditional pathways: **[skills/library/keep/over-engineering/Skill.md](skills/library/keep/over-engineering/Skill.md)**; read its cross-discipline [over-engineering.md](skills/library/keep/over-engineering/over-engineering.md) before material design or scope expansion.
 | Android | **skills/system/android/** | Native Android work |
 | Repository operations | **skills/system/repo-self/** | GitHub operations, PR coordination, repository exploration and self-maintenance |
 | Work/comms | **skills/work/comms/** | Technical reports and stakeholder communication |
