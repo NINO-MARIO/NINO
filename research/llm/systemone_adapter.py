@@ -392,8 +392,6 @@ def _predict(args: argparse.Namespace) -> int:
     if not checkpoint.exists():
         raise ValueError(f"checkpoint does not exist: {checkpoint}")
     verify_run_checkpoint(args.checkpoint, "calibration")
-    verify_run_checkpoint(args.checkpoint, "calibration")
-    verify_run_checkpoint(args.checkpoint, "calibration")
     output_path = require_outside_repository(args.output, repo_root, checkout)
     ensure_disjoint_paths(output_path, dataset_dir, "dataset directory")
     ensure_disjoint_paths(output_path, checkpoint, "checkpoint directory")
@@ -462,6 +460,7 @@ def _evaluate(args: argparse.Namespace) -> int:
     checkpoint = require_outside_repository(args.checkpoint, repo_root, checkout)
     if not checkpoint.exists():
         raise ValueError(f"checkpoint does not exist: {checkpoint}")
+    verify_run_checkpoint(args.checkpoint, "calibration")
     output_path = require_outside_repository(args.output, repo_root, checkout)
     ensure_disjoint_paths(output_path, dataset_dir, "dataset directory")
     ensure_disjoint_paths(output_path, checkpoint, "checkpoint directory")
