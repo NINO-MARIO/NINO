@@ -217,6 +217,35 @@ assert(audit.validateReport(auditBlocked).some(x => x.includes('requires reason'
 const auditSecret = JSON.parse(JSON.stringify(auditReport));
 auditSecret.evidence[0].summary = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
 assert(audit.validateReport(auditSecret).some(x => x.includes('appears to contain a secret')));
+const auditFailWithFinding = JSON.parse(JSON.stringify(auditReport));
+auditFailWithFinding.cases[0].status = 'FAIL';
+auditFailWithFinding.findings = [{
+  finding_id: 'F-1', case_id: 'C-1', severity: 'P1', title: 'Runtime path remains unverified',
+  root_cause: 'Only a synthetic fixture has been exercised.', impact: 'Production model behavior remains unknown.',
+  minimal_fix: 'Add an isolated integration test for the real adapter boundary.',
+  verification: 'Run the integration test against the exact candidate revision.', evidence_ids: ['E-1']
+}];
+assert.deepStrictEqual(audit.validateReport(auditFailWithFinding), []);
+const auditNoFinding = JSON.parse(JSON.stringify(auditFailWithFinding));
+auditNoFinding.findings = [];
+assert(audit.validateReport(auditNoFinding).some(x => x.includes('requires at least one finding')));
+const auditRecheck = JSON.parse(JSON.stringify(auditReport));
+auditRecheck.re_audit = {
+  previous_audit_id: 'audit-previous', previous_head_sha: auditSha,
+  results: [{ finding_id: 'F-OLD', status: 'VERIFIED_FIXED', evidence_ids: ['E-1'], notes: 'Comparable regression passed on the new revision.' }]
+};
+assert.deepStrictEqual(audit.validateReport(auditRecheck), []);
+const auditStaleRecheck = JSON.parse(JSON.stringify(auditRecheck));
+auditStaleRecheck.re_audit.previous_head_sha = auditHead;
+assert(audit.validateReport(auditStaleRecheck).some(x => x.includes('different valid SHA')));
+const auditNa = JSON.parse(JSON.stringify(auditReport));
+auditNa.cases[0].status = 'N/A';
+auditNa.cases[0].reason = 'This scope has no public web surface.';
+assert.deepStrictEqual(audit.validateReport(auditNa), []);
+const auditSameSha = JSON.parse(JSON.stringify(auditReport));
+auditSameSha.target.base_sha = auditHead;
+assert(audit.validateReport(auditSameSha).some(x => x.includes('must differ from target.base_sha')));
+
 
 
 const repoIntelligenceTest=spawnSync(process.execPath,[path.join(__dirname,'test/repo-intelligence-collector.test.js')],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
