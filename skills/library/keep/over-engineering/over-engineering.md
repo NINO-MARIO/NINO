@@ -4,13 +4,15 @@
 
 เอกสารนี้เป็น **รั้วนำทาง (guardrails)** สำหรับการเลือกขนาดและความซับซ้อนของวิธีแก้ปัญหาใน NINO ไม่ใช่กำแพงจำกัดความคิดหรือการเพิ่มความสามารถ
 
-หลักตั้งต้นคือเลือกวิธีที่เรียบง่ายที่สุดซึ่งยังตอบโจทย์ได้ครบ ปลอดภัย เชื่อถือได้ ทดสอบได้ และดูแลต่อได้ เมื่อมีเงื่อนไขหรือหลักฐานที่ชัดเจน การเพิ่ม abstraction, module, service, dependency, data store หรือ orchestration ก็เป็นทางเลือกที่เหมาะสมได้
+หลักตั้งต้นคือเลือกวิธีที่เรียบง่ายที่สุดซึ่งยังตอบโจทย์ได้ครบ ปลอดภัย เชื่อถือได้ ทดสอบได้ และดูแลต่อได้
+เมื่อมีเงื่อนไขหรือหลักฐานชัดเจน การเพิ่ม abstraction, module, service, dependency, data store หรือ orchestration ก็เป็นทางเลือกที่เหมาะสมได้
 
 **ความเรียบง่ายไม่เท่ากับการตัดความสามารถที่จำเป็น** และ **ความซับซ้อนไม่ได้แปลว่าออกแบบผิดเสมอไป** สิ่งที่ต้องพิจารณาคือเหตุผล ผลกระทบ และความสามารถในการดูแลตลอดอายุระบบ
 
 ## ขอบเขตการใช้งาน
 
-ใช้เป็นกรอบคิดกับ Product/UX, Software Architecture, Android, Rust/WASM, APIs, databases, AI/ML และ MiM, data/analytics, security/privacy, performance, reliability/SRE, DevOps, testing, documentation และ project delivery
+ใช้กับ Product/UX, Software Architecture, Android, Rust/WASM, APIs, databases, AI/ML และ MiM,
+data/analytics, security/privacy, performance, reliability/SRE, DevOps, testing, documentation และ project delivery
 
 ## 1. รั้วชั้นแรก: เข้าใจโจทย์ก่อนเลือกโครงสร้าง
 
@@ -22,7 +24,8 @@
 - acceptance criteria ที่สังเกตหรือทดสอบได้
 - ขอบเขตที่ตั้งใจรวมและสิ่งที่เลื่อนไปพิจารณาภายหลัง
 
-แยก **ข้อเท็จจริง**, **สมมติฐาน**, **ความเป็นไปได้ในอนาคต** และ **สิ่งที่ยังไม่ทราบ** ออกจากกัน หากข้อมูลที่ขาดอาจเปลี่ยนการตัดสินใจเชิงสถาปัตยกรรม ให้ตรวจเพิ่มหรือทำ prototype ขนาดเล็กก่อนตัดสินใจถาวร
+แยก **ข้อเท็จจริง**, **สมมติฐาน**, **ความเป็นไปได้ในอนาคต** และ **สิ่งที่ยังไม่ทราบ**
+หากข้อมูลที่ขาดอาจเปลี่ยนการตัดสินใจเชิงสถาปัตยกรรม ให้ตรวจเพิ่มหรือทำ prototype ขนาดเล็กก่อนตัดสินใจถาวร
 
 ## 2. รั้วชั้นที่สอง: ตรวจของเดิมและเจ้าของความรับผิดชอบ
 
@@ -36,7 +39,8 @@
 - **New component:** เมื่อมีขอบเขตใหม่ที่พิสูจน์ได้ เช่น ownership, deployment, trust, failure isolation, performance หรือ capability ที่ของเดิมรองรับไม่ได้อย่างเหมาะสม
 - **Replace / consolidate:** เมื่อหลักฐานแสดงว่าระบบเดิมซ้ำซ้อน ดูแลยาก หรือไม่ตอบ requirement แล้วมีแผน migration และ rollback ที่ปลอดภัย
 
-การ reuse เป็นค่าเริ่มต้นที่ควรตรวจสอบ ไม่ใช่ข้อบังคับ หากการ reuse ทำให้ coupling สูงขึ้น ละเมิด ownership หรือทำให้ security/reliability แย่ลง การแยกส่วนอย่างมีขอบเขตอาจเป็นคำตอบที่ดีกว่า
+การ reuse เป็นค่าเริ่มต้นที่ควรตรวจสอบ ไม่ใช่ข้อบังคับ
+หากทำให้ coupling สูงขึ้น ละเมิด ownership หรือทำให้ security/reliability แย่ลง การแยกส่วนอย่างมีขอบเขตอาจเหมาะกว่า
 
 ## 3. รั้วชั้นที่สาม: เลือกระดับความซับซ้อนตามหลักฐาน
 
@@ -198,7 +202,8 @@
 
 ## 10. ทางผ่านเมื่อมีเหตุผลให้ซับซ้อน
 
-เมื่อ requirement, security, privacy, safety, accessibility, compliance, data integrity, compatibility, recovery หรือ measured performance ทำให้ต้องใช้โครงสร้างที่ใหญ่ขึ้น ให้ดำเนินการตามทางผ่านนี้:
+เมื่อ requirement, security, privacy, safety, accessibility, compliance, data integrity, compatibility, recovery หรือ measured performance
+ทำให้ต้องใช้โครงสร้างที่ใหญ่ขึ้น ให้ดำเนินการตามทางผ่านนี้:
 
 1. ระบุเงื่อนไขที่ต้องรองรับและผลกระทบหากไม่ทำ
 2. อ้างอิง evidence, test, policy, benchmark หรือ user requirement
@@ -235,4 +240,5 @@
 - linchpin/skills — engineering-discipline: https://github.com/linchpin/skills
 - Robot-Inventor/agent-skills — simple-engineering: https://github.com/Robot-Inventor/agent-skills
 
-External skill repositories and their licensing can change. This document summarizes general ideas and links to sources; it does not redistribute their scripts, prompts, or skill text.
+External skill repositories and their licensing can change.
+This document summarizes general ideas and links to sources; it does not redistribute their scripts, prompts, or skill text.
