@@ -264,63 +264,23 @@ function reconcileMovingAncestralBase(input) {
   const mainMoved = input.previousMainSha != null && input.previousMainSha !== input.currentMainSha;
   const seen = new Set();
   const pullRequests = input.pullRequests.map(pr => {
-    if (!pr || typeof pr.id !== 'string' || !pr.id.trim()) fail('each PR needs a stable descriptive id');
-    if (seen.has(pr.id)) fail('duplicate PR id: ' + pr.id);
-    seen.add(pr.id);
-    if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.id + ': baseRef is required');
-    fullSha(pr.baseSha, pr.id + '.baseSha');
-    fullSha(pr.headSha, pr.id + '.headSha');
-    fullSha(pr.mergeBaseSha, pr.id + '.mergeBaseSha');
-    fullSha(pr.compareBaseSha, pr.id + '.compareBaseSha');
-    if (!['ahead', 'behind', 'identical', 'diverged'].includes(pr.compareStatus)) fail(pr.id + '.compareStatus is invalid');
-    if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.id + '.behindBy must be a non-negative integer');
-    const blockers = [];
-    let state = 'current_ancestry';
-    let action = 'revalidate_exact_head_checks';
-    if (pr.baseRef !== 'main') {
-      state = 'base_mismatch';
-      action = 'plan_retarget_to_live_main';
-      blockers.push('PR does not target the moving main base');
-    } else if (pr.compareBaseSha !== input.currentMainSha) {
-      state = 'compare_base_stale';
-      action = 'repeat_compare_against_live_main';
-      blockers.push('GitHub comparison did not use the exact current main SHA');
-    } else if (pr.baseSha !== input.currentMainSha) {
-      state = 'stale_base_snapshot';
-      action = 'refresh_live_pr_and_main_snapshot';
-      blockers.push('PR base snapshot does not match current main');
-    } else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha || pr.compareStatus === 'diverged' || pr.compareStatus === 'behind') {
-      state = 'ancestry_stale';
-      action = 'integrate_current_main_then_rerun_evidence';
-      blockers.push('PR head does not descend from the exact current main base');
-    }
+    if (!pr || typeof pr.workId !== 'string' || !pr.workId.trim()) fail('each delivery record needs a stable workId; PR numbers are lookup metadata only');
+    if (seen.has(pr.workId)) fail('duplicate workId: ' + pr.workId);
+    seen.add(pr.workId);
+    if (pr.pullRequestNumber != null && (!Number.isSafeInteger(pr.pullRequestNumber) || pr.pullRequestNumber < 1)) fail(pr.workId + '.pullRequestNumber must be a positive integer when supplied');
+    if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.workId + ': baseRef is required');
+    fullSha(pr.baseSha, pr.workId + '.baseSha'); fullSha(pr.headSha, pr.workId + '.headSha'); fullSha(pr.mergeBaseSha, pr.workId + '.mergeBaseSha'); fullSha(pr.compareBaseSha, pr.workId + '.compareBaseSha');
+    if (!['ahead', 'behind', 'identical', 'diverged'].includes(pr.compareStatus)) fail(pr.workId + '.compareStatus is invalid');
+    if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.workId + '.behindBy must be a non-negative integer');
+    const blockers = []; let state = 'current_ancestry'; let action = 'revalidate_exact_head_checks';
+    if (pr.baseRef !== 'main') { state = 'base_mismatch'; action = 'plan_retarget_to_live_main'; blockers.push('delivery record does not target the moving main base'); }
+    else if (pr.compareBaseSha !== input.currentMainSha) { state = 'compare_base_stale'; action = 'repeat_compare_against_live_main'; blockers.push('GitHub comparison did not use the exact current main SHA'); }
+    else if (pr.baseSha !== input.currentMainSha) { state = 'stale_base_snapshot'; action = 'refresh_live_delivery_and_main_snapshot'; blockers.push('delivery base snapshot does not match current main'); }
+    else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha || pr.compareStatus === 'diverged' || pr.compareStatus === 'behind') { state = 'ancestry_stale'; action = 'integrate_current_main_then_rerun_evidence'; blockers.push('delivery head does not descend from the exact current main base'); }
     const requiresEvidenceRefresh = mainMoved || state !== 'current_ancestry';
-    return {
-      id: pr.id,
-      state,
-      action,
-      blockers,
-      baseRef: pr.baseRef,
-      baseSha: pr.baseSha,
-      headSha: pr.headSha,
-      mergeBaseSha: pr.mergeBaseSha,
-      compareBaseSha: pr.compareBaseSha,
-      compareStatus: pr.compareStatus,
-      behindBy: pr.behindBy,
-      requiresEvidenceRefresh,
-      mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved,
-    };
+    return { workId: pr.workId, pullRequestNumber: pr.pullRequestNumber == null ? null : pr.pullRequestNumber, state, action, blockers, baseRef: pr.baseRef, baseSha: pr.baseSha, headSha: pr.headSha, mergeBaseSha: pr.mergeBaseSha, compareBaseSha: pr.compareBaseSha, compareStatus: pr.compareStatus, behindBy: pr.behindBy, requiresEvidenceRefresh, mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved };
   });
-  return {
-    ok: pullRequests.every(pr => pr.state === 'current_ancestry') && !mainMoved,
-    currentMainSha: input.currentMainSha,
-    previousMainSha: input.previousMainSha || null,
-    mainMoved,
-    invalidateAllPriorEvidence: mainMoved,
-    pullRequests,
-    policy: 'main is the moving ancestral base; no fixed historical PR identity is authoritative',
-    mutationAllowed: false,
-  };
+  return { ok: pullRequests.every(pr => pr.state === 'current_ancestry') && !mainMoved, currentMainSha: input.currentMainSha, previousMainSha: input.previousMainSha || null, mainMoved, invalidateAllPriorEvidence: mainMoved, pullRequests, policy: 'main SHA and stable workId are authoritative; PR numbers are lookup metadata only', mutationAllowed: false };
 }
 
 function scheduleIndependentLanes(items, topology, options = {}) {
