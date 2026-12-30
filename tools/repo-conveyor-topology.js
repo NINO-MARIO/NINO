@@ -8,7 +8,7 @@ function fullSha(value, label) {
   if (typeof value !== 'string' || !SHA.test(value)) fail(label + ' must be a full 40-character SHA-1');
 }
 function stableWorkId(value, label) {
-  if (typeof value !== 'string' || !value.trim() || /^#?\\d+$/.test(value.trim()) || /^https?:\\/\\//i.test(value.trim())) fail((label || 'workId') + ' must be a stable work ID, not a PR number or URL');
+  if (typeof value !== 'string' || !value.trim() || /^#?\d+$/.test(value.trim()) || /^https?:\/\//i.test(value.trim())) fail((label || 'workId') + ' must be a stable work ID, not a PR number or URL');
   return value.trim();
 }
 function cleanPath(value) {
