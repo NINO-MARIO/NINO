@@ -20,46 +20,38 @@ Neon is an optional sync service, not a replacement for NINO's local memory.
 
 Migration: `docs/schemas/neon-sync-v1.sql`
 
-The table `public.nino_sync_items` stores:
-- authenticated owner UUID;
-- isolated namespace and record type;
-- stable local record ID;
-- AES-GCM ciphertext and 96-bit nonce;
-- key version and monotonic record revision;
-- timestamps and a deletion tombstone.
+The table `public.nino_sync_items` stores authenticated owner UUID, isolated namespace and record type, stable local record ID, AES-GCM ciphertext and 96-bit nonce, key version, revision, timestamps and a deletion tombstone.
 
-The database rejects oversized payloads and malformed identifiers. The unique key is `(owner_id, namespace, record_id)`.
+Row-level security is enabled and forced. The policy checks the transaction-local `nino.user_id` setting. That value must come from a verified Neon Auth JWT, never from an untrusted request body or client-supplied owner field.
 
-Row-level security is enabled and forced. Every database transaction must set the verified identity with a transaction-local setting:
+## Restricted database role
 
-```sql
-SELECT set_config('nino.user_id', '<verified-neon-auth-user-uuid>', true);
-```
+The preview branch has a dedicated `nino_sync_api` role provisioned through Neon Management with `NOLOGIN`, `NOSUPERUSER`, and `NOBYPASSRLS`. It has CRUD grants only on the sync table and is a member granted to `nino_owner` so the Function can switch roles within each transaction. The actual transaction was tested: `current_user=nino_sync_api`, `rolbypassrls=false`, and no identity means zero visible rows.
 
-The value must come from a verified Neon Auth JWT, never from an untrusted request body or client-supplied owner field. The transaction-local setting must be set before any row query or mutation. If it is absent, the policy returns no rows and rejects writes.
+Grant contract: `docs/schemas/neon-sync-v2-role-grants.sql`. The owner role name is preview-specific; production role provisioning is not performed.
+
+## Function API
+
+Source: `functions/neon-sync/index.mjs`. It verifies Neon Managed Auth EdDSA JWT signatures against the injected JWKS, checks issuer/audience/expiry/subject, derives owner identity only from verified `sub`, and runs SQL using parameterized values after `SET LOCAL ROLE nino_sync_api`. It exposes bounded read, optimistic upsert, and tombstone routes. Tests cover JWT verification, envelope bounds, origin checks, transaction role setup, rollback, and parameterized writes.
+
+The Function source and focused Node 24 test/bundle workflow are in this PR. **It has not been deployed**. No trusted browser origins are configured, and the app does not call it yet.
 
 ## Security boundary
 
 - Never put `DATABASE_URL`, database passwords, server keys, or admin credentials in browser code, WebView assets, or APKs.
-- The application must verify Neon Auth sessions and use a server-side API before accessing sync rows.
-- Do not expose direct database access or enable Data API for this feature as a shortcut.
 - AES-GCM encryption/decryption must happen on the client. The encryption key must not be stored in Neon or derived from the account password without a reviewed key-management design.
 - A new device must not silently gain decryption capability merely by signing in. Recovery/key transfer needs an explicit user-approved design.
 - No raw chat transcripts, raw LOGS, prompts, model traces, API keys, provider credentials, or embeddings are eligible for sync in v1.
-- Do not enable production trusted origins, production auth, or production data migration from this preview PR.
+- Browser origins are denied unless an exact `NINO_ALLOWED_ORIGINS` allowlist is configured. No preview origin is configured.
+- Keep existing local memory as the offline source of truth; sync failures must never block local reads/writes.
 
 ## Rollout gates
 
-1. Apply the migration to the isolated preview branch and verify table constraints and RLS.
-2. Implement and test JWT verification and transaction-scoped owner isolation in a Neon Function.
-3. Implement client-side encryption, key recovery, conflict handling, tombstones, and user consent UI.
+1. Preview-only schema and role isolation are verified.
+2. Function source passes exact-head tests and bundle build; deploy only after explicit preview deployment approval.
+3. Implement client-side encryption, key recovery, conflict handling, tombstones, and consent UI.
 4. Test offline behavior and ensure sync failures never block local reads/writes.
 5. Review privacy/security and run exact-head CI.
 6. Only then consider production deployment as a separately reviewed operation.
 
-## Known limits
-
-- This PR establishes the database envelope only; it does not claim cross-device sync is implemented.
-- The preview Neon Auth configuration has no trusted production origins.
-- No user memory has been uploaded.
-- RLS protects database rows only when the API verifies the JWT and sets the transaction-local identity correctly.
+No user memory has been uploaded. Cross-device sync is not yet implemented.
