@@ -415,6 +415,31 @@ def validate_dialogue_provenance(dataset_dir, manifest, splits):
         raise ValueError("dialogue provenance does not match the exact train/validation/test examples")
     return digest(raw)
 
+def trainable_state_digest(model):
+    """Fingerprint all trainable parameters to prove that fine-tuning changed adapter weights."""
+    hasher = hashlib.sha256()
+    parameter_count = 0
+    for name, parameter in model.named_parameters():
+        if not getattr(parameter, "requires_grad", False):
+            continue
+        tensor = parameter.detach().cpu().contiguous()
+        array = tensor.numpy()
+        metadata = json.dumps({
+            "name": name,
+            "shape": list(tensor.shape),
+            "dtype": str(tensor.dtype)
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        hasher.update(len(metadata).to_bytes(4, "big"))
+        hasher.update(metadata)
+        raw = array.tobytes(order="C")
+        hasher.update(len(raw).to_bytes(8, "big"))
+        hasher.update(raw)
+        parameter_count += int(array.size)
+    if parameter_count <= 0:
+        raise ValueError("fine-tuning model has no trainable parameters")
+    return hasher.hexdigest(), parameter_count
+
+
 def train_dialogue(args):
     dataset_id = checked_name(args.dataset, "dialogue dataset id")
     run_id = checked_name(args.run_id, "fine-tuning run id")
@@ -533,10 +558,18 @@ def train_dialogue(args):
             remove_unused_columns=False
         )
         trainer = Trainer(model=model, args=training, train_dataset=train_data, eval_dataset=validation_data, data_collator=collator, processing_class=tokenizer)
+        initial_weight_sha256, trainable_parameters = trainable_state_digest(trainer.model)
         # LoRA starts with a zero-initialized B matrix, so this is the untouched base-model
         # baseline on the held-out split. It is measured before any optimizer step.
         baseline_test_metrics = trainer.evaluate(test_data, metric_key_prefix="baseline_test")
-        trainer.train()
+        train_result = trainer.train()
+        if getattr(train_result, "global_step", 0) <= 0:
+            raise RuntimeError("LoRA training completed without an optimizer step")
+        trained_weight_sha256, trained_parameter_count = trainable_state_digest(trainer.model)
+        if trained_parameter_count != trainable_parameters:
+            raise RuntimeError("trainable parameter count changed during fine-tuning")
+        if trained_weight_sha256 == initial_weight_sha256:
+            raise RuntimeError("LoRA training completed without changing trainable adapter weights")
         validation_metrics = trainer.evaluate(validation_data, metric_key_prefix="validation")
         test_metrics = trainer.evaluate(test_data, metric_key_prefix="test")
         adapter_dir = run_dir / "adapter"
@@ -545,7 +578,13 @@ def train_dialogue(args):
         run_state["status"] = "completed"
         run_state["finished_at"] = datetime.now(timezone.utc).isoformat()
         run_state["metrics"] = {"base_model_held_out_test": baseline_test_metrics, "validation": validation_metrics, "fine_tuned_held_out_test": test_metrics}
-        run_state["trainable_parameters"] = sum(parameter.numel() for parameter in trainer.model.parameters() if parameter.requires_grad)
+        run_state["trainable_parameters"] = trainable_parameters
+        run_state["weight_change_evidence"] = {
+            "initial_trainable_sha256": initial_weight_sha256,
+            "trained_trainable_sha256": trained_weight_sha256,
+            "weights_changed": True,
+            "optimizer_steps": int(train_result.global_step)
+        }
         run_state["outputs"] = sorted(str(path.relative_to(run_dir)) for path in run_dir.rglob("*") if path.is_file())
         write_json(run_manifest, run_state)
         print(json.dumps({"run_id": run_id, "status": run_state["status"], "metrics": run_state["metrics"], "adapter": str(adapter_dir)}, ensure_ascii=False, indent=2))
