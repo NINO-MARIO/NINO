@@ -59,6 +59,7 @@ status-session/
 - Never write directly to protected `main`, disable or bypass rulesets, or treat connector success as proof of merge. Use the repository's actual active ruleset and required checks, exact current head SHA, and GitHub's expected-head merge contract.
 - Independent review is retired as a routine workflow and must not be used as a required merge gate, approval queue, or reason to pause the autonomous conveyor. Do not request, wait for, fabricate, or require a separate reviewer. Use exact-revision automated tests, security scans, provenance, ancestry/freshness checks, and the active Merge Guard instead. A reproducible failed safety check blocks only the affected change; reviewer availability never blocks the conveyor.
 - Separate failure from stale evidence, skipped checks, missing checks, and unknown state. Do not report green unless every required check belongs to the exact current PR head and the live base has not moved.
+- **Failed-gate recovery is mandatory:** inspect the failing job/step logs, identify and repair the root cause (never weaken a guard to hide it), keep the fix focused, commit a new SHA, and rerun all applicable required checks plus freshness/admission/Merge Guard against that exact new SHA. Retry transient infrastructure failures only on bounded evidence; record a concrete blocker and next action if it cannot be repaired. Do not leave a small, understood, repairable error parked in an open PR. Follow [the Fail-fast root-cause repair and exact-SHA retry policy](docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md#14-fail-fast-root-cause-repair-and-exact-sha-retry).
 - After merge, verify the PR's merged state and merge commit, verify live `main` contains that commit, inspect all merge-triggered workflows, and update `TASK_STATE.md` and `BUILD_STATE.md` in a follow-up protected-branch change when needed. A post-merge failure reopens the delivery loop; it is not hidden by the pre-merge green result.
 
 ## PR freshness watchdog invariants
@@ -106,3 +107,10 @@ The exact Thai commands **`รายงานความคืบหน้า`*
 - A connected plugin, credential, existing service, provider manifest (including `render.yaml`), tool capability, AI-generated plan, or prior deployment is not authorization. Never provision, configure, deploy, modify, or delete external infrastructure based only on those signals.
 - General instructions such as “continue”, “fix NINO”, or permission to edit/merge repository code do not authorize Render or other provider mutations. Verify the exact user authorization before calling a mutating provider tool; otherwise continue repository-only or ask.
 - Existing external resources are read-only inventory by default. Do not delete or change them without action-specific authorization.
+
+
+## NINO Command Center architecture — mandatory for Home/app-platform work
+- Before any task involving Home, Android Launcher entries, app routing/lifecycle, shared resource management, Rust Core Runtime, or Blood/WASM integration, read [docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md](docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md).
+- Preserve the owner's intent: Home is NINO's Command Center/base station, not merely an app picker or theme. It is the platform control plane while Android OS remains the lifecycle/permission authority.
+- Treat the Mermaid architecture diagram as the durable target design, not proof of implementation. Inspect existing code and measure performance before selecting a Rust/Blood rewrite or migration.
+- Preserve one NINO installation with multiple app experiences; launcher entries do not imply separate APKs/packages/processes. Keep app execution independent from Home UI and enforce bounded capability/failure-isolation boundaries.
