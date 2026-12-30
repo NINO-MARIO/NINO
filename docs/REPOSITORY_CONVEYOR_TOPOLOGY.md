@@ -38,6 +38,16 @@ A fold recommendation is not permission to squash unrelated history. A stack rec
 
 ## 4. Base migration rules
 
+### Exact live-main ancestry is mandatory
+
+For every ordinary NINO branch and PR, the full SHA at the freshly fetched `refs/heads/main` HEAD is the required ancestral base.
+
+- Create new work branches from that exact live `main` HEAD SHA; an older commit that is merely an ancestor of `main` is historical provenance, not a valid current starting base.
+- Keep ordinary PRs targeted at `main`. Before integration, require the PR's live base SHA to equal the freshly fetched `main` HEAD SHA and prove `merge-base(main, PR head) == main HEAD`. The head must therefore descend from the exact current main commit.
+- If main advances, the previous base/head evidence is stale even when the old main commit remains an ancestor. Reconcile the branch against the new main without rewriting shared history, then recompute the diff and rerun all affected checks and gates on the new exact SHA pair.
+- A prerequisite branch may be used only in a short-lived staging workspace. It must not become a long-lived PR base; after the prerequisite is merged and verified, move the work onto the newest main HEAD.
+- Missing or stale main SHA, an ancestor-only match, a mismatched PR base, or an unproven merge-base is blocked/unknown—not parallel, ready, or mergeable. Re-fetch main immediately before every base migration and merge decision.
+
 A base migration is a structural operation, not a cosmetic PR edit. Before proposing it:
 - fetch source head, current base, target base, and compare merge-base from GitHub;
 - prove the current base is an ancestor of the requested target base by comparing the current-base/target-base merge base and requiring it to equal the current base;
