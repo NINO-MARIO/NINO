@@ -1,0 +1,25 @@
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+require(path.join(root, 'answer-validator.js'));
+const validator = global.MiMAnswerValidator;
+assert.ok(validator, 'validator should register');
+assert.equal(validator.validate('สวัสดีค่ะ').ok, true);
+assert.equal(validator.validate('Hello MiM').code, 'THAI_ONLY');
+assert.equal(validator.validate('สวัสดี 😊').code, 'EMOJI');
+assert.equal(validator.validate('อ่าน https://example.com').code, 'UNVERIFIED_URL');
+assert.equal(validator.validate('ฉันค้นหาเว็บแล้ว').code, 'UNVERIFIED_LIVE_ACCESS');
+assert.equal(validator.validate('นี่คือ chain-of-thought').code, 'PRIVATE_REASONING');
+assert.equal(validator.validate('').code, 'EMPTY');
+
+delete global.NINO;
+require(path.join(root, 'chat-host.js'));
+const replies = [];
+global.MiMChatHost.send('เรื่องนี้จริงไหม?', { onReply: (...args) => replies.push(args) });
+assert.equal(replies[0][0], 'skill');
+assert.match(replies[0][1], /Decision Brain/);
+global.MiMChatHost.send('2 + 2 เท่ากับเท่าไร', { onReply: (...args) => replies.push(args) });
+assert.equal(replies[1][0], 'skill');
+assert.match(replies[1][1], /Math Brain/);
+console.log('MiM Answer Validator and specialist abstention: PASS');
