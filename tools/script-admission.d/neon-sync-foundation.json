@@ -54,16 +54,6 @@
       ]
     },
     {
-      "path": "tools/ci-gate.sh",
-      "change": "M",
-      "purpose": "Run client-side Neon encryption regressions in the non-browser CI gate.",
-      "rationale": "The device encryption helper must remain covered by the normal blocking CI gate, not only by a manually invoked test.",
-      "reuse_check": "Adds the existing Node regression test to the established gate; no new runtime or dependency.",
-      "tests": [
-        "tools/test/neon-sync-crypto.test.js"
-      ]
-    },
-    {
       "path": "docs/schemas/neon-sync-v2-role-grants.sql",
       "change": "A",
       "purpose": "Grant only the sync API's required read/insert/update operations and revoke physical DELETE.",
