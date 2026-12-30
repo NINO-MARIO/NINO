@@ -123,3 +123,101 @@ The command safely merges the saved PEFT adapter into the exact base-model revis
 2. ตัวตัดคำระดับพยางค์แทนตัวอักษร (ลดลำดับยาว ให้โมเดลเห็นบริบทมากขึ้นต่อขนาด)
 3. ทรานส์ฟอร์เมอร์ชั้นเดียวที่มี attention เขียน backprop เองและตรวจด้วย gradient check เหมือนเดิม
 4. รูปแบบตัวเลขที่ต่ำกว่า int8 (เช่น fp8 แบบจำลอง) และวัดผลเทียบกัน
+
+
+## MiM Constitution and training research
+
+See [MIM_CONSTITUTION.md](MIM_CONSTITUTION.md) for the original MiM behavior principles. Version 0.1 is a draft for owner review, not yet authorized as training data.
+
+
+See [ANTHROPIC_TRAINING_RESEARCH.md](ANTHROPIC_TRAINING_RESEARCH.md) for the public Anthropic methods review, OpenThai-SystemOne training pipeline, open-source framework comparison, and the staged MiM training plan.
+
+## OpenThai-SystemOne decision data preparation
+
+`decision_dataset.py` validates decision records against the public OpenThai-SystemOne schema, requires row-level license/provenance/revision metadata, an approved privacy review and opaque SHA-256 group IDs; it rejects private-memory and hidden-reasoning fields, co-locates normalized duplicate states, and creates deterministic, group-aware train/calibration/eval splits. Repeated states are kept in the same split to reduce exact-state leakage.
+
+Run the standard-library tests with:
+
+```bash
+cd research/llm
+python -m unittest -v test_decision_dataset
+```
+
+Prepare a local dataset (keep source data and generated artifacts outside the Git repository):
+
+```bash
+python research/llm/decision_dataset.py --input /path/to/approved-decision-records.jsonl --out ~/.cache/nino-research/systemone-data --seed 17 --eval-ratio 0.1 --calibration-ratio 0.1
+```
+
+The outputs `decision.train.jsonl`, `decision.calibration.jsonl`, and `decision.eval.jsonl` follow the upstream `Record` schema. The calibration split is kept separate from the untouched evaluation split. The manifest explicitly says `prepared_only_not_trained`; this utility does not download weights, invoke a teacher, or train a model.
+
+
+### OpenThai-SystemOne upstream training adapter
+
+`systemone_adapter.py` is the execution bridge to the official upstream trainer; it does not reimplement the 256-slot model or optimizer. The adapter pins upstream commit `e059961394bbb7979da932be29923b2b9fb3c615`, checks the clean checkout and official origin, verifies every dataset split against the manifest, and requires a locally materialized Apache-2.0 base checkpoint with a full model revision and per-file SHA-256 provenance manifest.
+
+Prepare three independent, group-disjoint splits:
+
+```bash
+python research/llm/decision_dataset.py --input /path/to/approved-records.jsonl --out ~/.cache/nino-research/systemone-data --seed 17 --eval-ratio 0.1 --calibration-ratio 0.1
+```
+
+The adapter expects the pinned upstream repository and verified base snapshot to be prepared locally; it never clones, installs packages, downloads weights, or uses external infrastructure. Dataset and run artifacts must remain outside both Git repositories. First run the read-only readiness check:
+
+```bash
+python research/llm/systemone_adapter.py verify --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --base-model /path/to/systemone-base --base-manifest /path/to/systemone-base-provenance.json
+```
+
+Only the explicit `run` command starts training. Start with a two-step smoke run on available hardware, then inspect the evidence file before increasing the budget:
+
+```bash
+python research/llm/systemone_adapter.py run --stage sft --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --base-model /path/to/systemone-base --base-manifest /path/to/systemone-base-provenance.json --output-dir ~/.cache/nino-research/systemone-sft-smoke --steps 2 --micro-batch 1 --grad-accum 1 --seq-len 1024
+```
+
+After SFT, run calibration against the separate calibration split by passing the SFT `latest` checkpoint to `--init`. Example:
+
+```bash
+python research/llm/systemone_adapter.py run --stage calibration --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --init ~/.cache/nino-research/systemone-sft-smoke/latest --output-dir ~/.cache/nino-research/systemone-calibration-smoke --steps 2 --micro-batch 1 --grad-accum 1 --seq-len 1024
+```
+
+Then run the upstream evaluator on the untouched eval split:
+
+```bash
+python research/llm/systemone_adapter.py evaluate --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --checkpoint ~/.cache/nino-research/systemone-calibration-smoke/latest --output ~/.cache/nino-research/systemone-eval.json
+```
+
+The base-model provenance file is JSON with this shape (replace placeholders with the exact Hub commit and SHA-256 hashes from the locally downloaded snapshot):
+
+```json
+{
+  "repo_id": "iapp/OpenThai-SystemOne",
+  "revision": "<40-character-model-commit>",
+  "license": "Apache-2.0",
+  "files": {
+    "config.json": "<64-character-sha256>",
+    "model.safetensors": "<64-character-sha256>"
+  }
+}
+```
+
+Every completed training run writes `nino-run-evidence.json` with the upstream revision, dataset/base provenance hashes, actual optimizer steps, checkpoint tree hash, trainer-state hash and weight-file hashes. Evaluation writes a separate evidence file binding the untouched eval split, checkpoint and metrics.
+
+The adapter deliberately does not choose a YES/NO abstention threshold. SystemOne's `noul` is a YES-probability interface; UNKNOWN policy must be calibrated and evaluated on the dedicated calibration split, then reported on the untouched eval split. No arbitrary confidence threshold is accepted as a default.
+
+### YES / NO / UNKNOWN threshold calibration
+
+The pinned adapter can export per-example \`noul\` YES probabilities from the calibration or eval split. The separate \`decision_thresholds.py\` tool measures a symmetric confidence band: high probabilities become YES, low probabilities become NO, and the middle band becomes UNKNOWN. It reports false-YES rate, false-NO rate, decision coverage, unknown rate and selective accuracy. It deliberately does not select a threshold.
+
+\`\`\`bash
+python research/llm/systemone_adapter.py predict --split calibration --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --checkpoint ~/.cache/nino-research/systemone-calibration-smoke/latest --output ~/.cache/nino-research/systemone-calibration-predictions.jsonl
+python research/llm/decision_thresholds.py --input ~/.cache/nino-research/systemone-calibration-predictions.jsonl --out ~/.cache/nino-research/abstention-curve.json
+\`\`\`
+
+After reviewing the calibration curve and explicitly choosing one of its measured candidates, score the untouched eval split with the same checkpoint:
+
+\`\`\`bash
+python research/llm/systemone_adapter.py predict --split eval --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --checkpoint ~/.cache/nino-research/systemone-calibration-smoke/latest --output ~/.cache/nino-research/systemone-eval-predictions.jsonl
+python research/llm/decision_thresholds.py --input ~/.cache/nino-research/systemone-eval-predictions.jsonl --calibration-report ~/.cache/nino-research/abstention-curve.json --threshold [chosen-calibration-candidate] --out ~/.cache/nino-research/abstention-eval.json
+\`\`\`
+
+The evaluator rejects calibration predictions in eval mode, eval predictions in calibration mode, and thresholds absent from the supplied calibration curve. It never tunes on the final eval set.

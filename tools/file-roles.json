@@ -436,7 +436,7 @@
   "patches/": "เลิกใช้ — เนื้อหาย้ายเข้าหอสมุดสกิลแล้ว (ลบโฟลเดอร์ได้)",
   "plans/FLUXSIM-PLAN.md": "แผน Flux-Sim v3.2: ระยะ A เส้นทาง Android จำลองใน CI ให้ Claude ทดสอบ APK ได้ (หัวข้อ 22–25) และระยะ B เว็บ (หัวข้อ 1–21) สถานะ: ระยะ A กำลังลงมือ",
   "render.yaml": "การตั้งค่า Render Blueprint ของ Flux-Sim H1: สองไซต์ static คนละ origin พร้อม CSP header",
-  "research/llm/README.md": "บันทึกงานวิจัยโมเดลตัวอักษรไทย: ผล ข้อจำกัด และขั้นต่อไป",
+  "research/llm/README.md": "Research notes for NINO's small language-model experiments and the separate OpenThai-SystemOne decision-model training adapter.",
   "research/llm/autodiff.py": "อนุพันธ์อัตโนมัติแบบย้อนกลับขนาดจิ๋ว (numpy) สำหรับงานวิจัย ไม่ใช่ส่วนของแอป",
   "research/llm/bigtf.py": "Transformer ขนาดใหญ่ที่ตั้งค่าได้ (numpy) เขียนเอง ใช้วัดว่าขนาดเพิ่มช่วยหรือไม่ ยังไม่ส่งเข้าแอป",
   "research/llm/charlm.py": "งานวิจัยโมเดลตัวอักษรไทยที่เขียนเอง (numpy) ไม่ใช่ส่วนของแอป",
@@ -749,5 +749,14 @@
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "tools/script-admission.d/mim-cloud-browser-settle.json": "Trusted script-admission record for the MiM cloud browser timing regression test.",
-  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds."
+  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds.",
+  "research/llm/ANTHROPIC_TRAINING_RESEARCH.md": "Research synthesis of public Anthropic training disclosures, OpenThai-SystemOne architecture, open-source training frameworks, and the evidence-gated MiM training sequence.",
+  "research/llm/MIM_CONSTITUTION.md": "Original versioned MiM behavior constitution; v0.1 is a draft for owner review and is not yet authorized as training data.",
+  "research/llm/decision_dataset.py": "Provenance-gated OpenThai-SystemOne decision dataset validator with deterministic group-disjoint train/calibration/eval splits; artifacts remain outside the repository.",
+  "research/llm/decision_thresholds.py": "Calibrate a symmetric YES/NO/UNKNOWN abstention band from separate SystemOne prediction sets; report false-YES, false-NO and coverage without selecting a default threshold.",
+  "research/llm/systemone_adapter.py": "Pinned, provenance-checked adapter to the official OpenThai-SystemOne SFT/calibration/evaluation pipeline; explicit execution only and artifacts remain outside Git.",
+  "research/llm/test_decision_dataset.py": "Standard-library regression tests for decision dataset provenance, schema validation and group-disjoint three-way split safety.",
+  "research/llm/test_decision_thresholds.py": "Standard-library regression tests for false-YES/false-NO rates, abstention coverage, split separation and threshold validation.",
+  "research/llm/test_systemone_adapter.py": "Standard-library tests for upstream pinning, calibration staging, base checkpoint provenance and repository output boundaries.",
+  "tools/script-admission.d/mim-systemone-training.json": "Trusted-base script-admission records for the provenance-gated SystemOne dataset preparation, pinned training adapter, and their focused tests."
 }
