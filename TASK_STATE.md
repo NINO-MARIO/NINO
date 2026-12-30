@@ -1,3 +1,36 @@
+# Current operational checkpoint — 2026-12-30 (verified after MiM/SystemOne consolidation)
+
+- Repository: `NINO-MARIO/NINO`, canonical branch `main`.
+- `snapshot_main_sha`: `adce9df418b48e1ff6795b0d810506db65cb6463`.
+- `observed_at`: `2026-12-30T07:28:11.682Z` (UTC).
+- Live `refs/heads/main` was fetched and confirmed at the snapshot SHA immediately before this checkpoint was prepared.
+- Open-PR inventory: **0**. The complete first-page REST inventory returned no open PRs.
+- Consolidation: PR [#542](https://github.com/NINO-MARIO/NINO/pull/542) merged into main as `adce9df418b48e1ff6795b0d810506db65cb6463`. PR [#541](https://github.com/NINO-MARIO/NINO/pull/541) was closed as superseded by #542; its valuable SystemOne dataset/adapter/threshold/test work was consolidated, while the unsafe cache-scan exclusions and root file-role manifest rewrite were intentionally not carried forward.
+- No new application Issue or application work PR was created for this consolidation. This checkpoint is documentation-only and will be delivered separately; it does not change application source.
+- Exact post-merge workflow evidence on `adce9df418b48e1ff6795b0d810506db65cb6463`:
+  - [NINO Android APK · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819617): **success**. Android local unit tests, APK build, APK validation, signing-key requirement, artifact upload, and release publication all succeeded.
+  - [Browser, Security and Service Lab · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819620): **success**; Chromium, Firefox, WebKit, real Rust-core browser integration, Java/Kotlin CodeQL, Docker service connectivity, and Trivy succeeded.
+  - [Required CodeQL · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819667): **success**.
+  - [Repository Intelligence Tests · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819605): **success**.
+  - [GitHub Workflow Quality · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819627): **success**.
+  - [PR Freshness Watchdog · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819636): **success**; no open PRs remained.
+  - [House / Doraemon notification · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819635): **success**.
+  - Realtime Status Bot push run `52701819674` was **cancelled**; subsequent workflow_run bot runs include successful runs. Do not count the cancelled push run as a pass.
+- Active bug/worm ledger remains unchanged; do not close by implication:
+  - Bugs: `BUG-STATUS-001`, `BUG-ANDROID-001`.
+  - Worms: `WORM-STATUS-001`, `WORM-AGENT-CAPABILITY-001`, `WORM-HOUSE-RUNTIME-OBSERVABILITY-001`.
+  - The emulator/ADB post-tap snapshot issue remains unresolved; this APK CI success is not Flux-Sim evidence.
+- Outstanding operational work, ordered by impact:
+  1. Verify/fix the actual ChatGPT/GIDEON four-view status response integration for `BUG-STATUS-001`; repository SVG renderer tests alone do not prove chat-host rendering.
+  2. Run Flux-Sim on this exact source SHA and obtain the required post-tap UI snapshot before considering `BUG-ANDROID-001) resolved.
+  3. Refresh generated `house/CODEMAP.md` using `node tools/gen-codemap.js --write`; do not hand-edit it.
+  4. Refresh generated `NOW.md` using `node tools/make-now.js`; do not hand-edit it.
+  5. Refresh generated `house/state.json` using `node house/build.js --write`; do not hand-edit it.
+- Session capabilities: GitHub repository read/write through connected GitHub operations: available. Host shell/local checkout and direct generator execution: **NOT_AVAILABLE**. Physical ARM64 phone install/upgrade: **NOT PERFORMED**. Live agent/provider instance inventory: **UNKNOWN**, not zero.
+- Checkpoint carrier: this documentation-only PR, created from `adce9df418b48e1ff6795b0d810506db65cb6463`; its PR number, head SHA, checks, and merge result must be recorded separately after creation/merge.
+
+---
+
 ## Current operational checkpoint — 2026-12-29 (verified after PR #535 merge)
 
 - Repository: `NINO-MARIO/NINO`, branch `main`.
