@@ -134,6 +134,7 @@ step "เพลงไฟล์ในเครื่อง (bridge 7)" node tools
 step "เพลง: ลิงก์เพลย์ลิสต์ การเล่นเพลย์ลิสต์ ตำแหน่งกรอบวิดีโอ ปุ่มขยาย (ไม่ใช้เบราว์เซอร์)" node tools/test/music-playlist.test.js
 step "mood label tests" node tools/test/mood.test.js
 step "Hybrid RRF: สูตร RRF, ตัดคำไทย, trigram, การค้นบนคลังทดสอบ, สวิตช์ flag (node)" node tools/test/hybrid-rrf.test.js
+step "Neon sync client crypto: PBKDF2, AES-GCM, metadata binding and tamper rejection (node, no network)" node tools/test/neon-sync-crypto.test.js
 step "CG picker pure tests" node tools/test/cg-pick.test.js
 step "research + Google tests" node tools/test/research.test.js
 step "มิ้ม engine tests (53 cases from the Local AI project)" node mim/tests/engine-tests.js
