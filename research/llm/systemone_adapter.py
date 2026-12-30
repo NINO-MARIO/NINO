@@ -378,7 +378,7 @@ def _evaluate(args: argparse.Namespace) -> int:
         "command": command,
     }
     evidence_path = output_path.with_suffix(output_path.suffix + ".evidence.json")
-    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "completed", "results": str(output_path), "evidence": str(evidence_path)}, indent=2))
     return 0
 

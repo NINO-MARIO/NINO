@@ -94,10 +94,10 @@ python -m unittest -v test_decision_dataset
 Prepare a local dataset (keep source data and generated artifacts outside the Git repository):
 
 ```bash
-python research/llm/decision_dataset.py --input /path/to/approved-decision-records.jsonl --out ~/.cache/nino-research/systemone-data --seed 17 --eval-ratio 0.1
+python research/llm/decision_dataset.py --input /path/to/approved-decision-records.jsonl --out ~/.cache/nino-research/systemone-data --seed 17 --eval-ratio 0.1 --calibration-ratio 0.1
 ```
 
-The output `decision.train.jsonl` and `decision.eval.jsonl` follow the upstream `Record` schema and can be consumed by a pinned OpenThai-SystemOne training checkout. The manifest explicitly says `prepared_only_not_trained`; this utility does not download weights, invoke a teacher, or train a model.
+The outputs `decision.train.jsonl`, `decision.calibration.jsonl`, and `decision.eval.jsonl` follow the upstream `Record` schema. The calibration split is kept separate from the untouched evaluation split. The manifest explicitly says `prepared_only_not_trained`; this utility does not download weights, invoke a teacher, or train a model.
 
 
 ### OpenThai-SystemOne upstream training adapter
@@ -148,6 +148,6 @@ The base-model provenance file is JSON with this shape (replace placeholders wit
 }
 ```
 
-After SFT, run calibration against the separate calibration split by passing the SFT `latest` checkpoint to `--init`. The adapter stages only that calibration split into the upstream trainer's expected `split=train` format, while retaining the original calibration source and manifest hash. Evaluation continues to read only `decision.eval.jsonl`. Every completed run must contain `nino-run-evidence.json` with upstream revision, dataset/base provenance hashes, actual optimizer steps, checkpoint tree hash, trainer-state hash and weight-file hashes.
+Every completed training run writes `nino-run-evidence.json` with the upstream revision, dataset/base provenance hashes, actual optimizer steps, checkpoint tree hash, trainer-state hash and weight-file hashes. Evaluation writes a separate evidence file binding the untouched eval split, checkpoint and metrics.
 
 The adapter deliberately does not choose a YES/NO abstention threshold. SystemOne's `noul` is a YES-probability interface; UNKNOWN policy must be calibrated and evaluated on the dedicated calibration split, then reported on the untouched eval split. No arbitrary confidence threshold is accepted as a default.
