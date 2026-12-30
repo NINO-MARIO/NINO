@@ -134,6 +134,7 @@ Never label a PR complete when only its branch or PR was created. Never claim re
 Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting a branch. Do not use confidence scoring as a substitute for topology reasoning.
 
 - Decompose work into stable task IDs with explicit concern keys, changed-path sets and dependency edges.
+- **Identity rule:** use stable workId/task IDs for planner nodes and dependency edges; never use PR numbers, URLs, titles, or branch names as work identity. PR number/URL is optional GitHub lookup/display metadata only. Bind delivery to full base/head/merge SHAs and evidence. Replacing a PR preserves the work ID and dependency edges.
 - Run \`planRepositoryTopology(items)\` to identify parent-first order, cycles, missing dependencies, shared-path collisions, fold candidates, stacks, parallel lanes and
   serialized lanes.
 - **Fold** only when tasks share an explicit concern, both are marked foldable, and no shared-path collision exists; review the combined diff as one coherent unit.
@@ -176,7 +177,7 @@ The live `main` ref is the only moving ancestral base for ordinary PR integratio
 
 - Do not pin a base to a historical PR identity. Resolve the current `main` ref and full SHA from GitHub at session start and immediately before every integration decision.
 - Every active PR must be reconciled against that live base after `main` moves. Use the pure `reconcileMovingAncestralBase({ previousMainSha, currentMainSha, pullRequests })` function in `tools/repo-conveyor-topology.js`; do not create a parallel classifier.
-- The input inventory must cover all open PRs and include each PR's stable descriptive identity, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
+- The input inventory must cover all open delivery records and bind each to a stable workId, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. PR number/URL is lookup/display metadata only and never an identity or dependency key. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
 - A PR targeting a historical feature base is `base_mismatch`; plan a verified move to live `main`. A PR whose base snapshot is stale is `stale_base_snapshot`. A PR whose head does not descend from the exact live main SHA is `ancestry_stale`. None is merge-ready.
 - When `main` SHA changes, invalidate all prior PR check, review, diff, admission, and Merge Guard evidence for every active PR, even if a PR's ancestry still matches. Re-fetch and revalidate on the new exact base/head.
 - Preserve useful work and source history. Never force-push, rewrite main, discard a branch, or silently leave a child attached to a retired parent. Recompute dependencies and shared-path collisions; if the GitHub base-update API lacks atomic expected-head protection, report the capability gap and do not pretend a read-then-write retarget is safe.
