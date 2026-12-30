@@ -41,6 +41,8 @@ Source reviewed: [ohmiler/awesome-web-audit-prompts](https://github.com/ohmiler/
 
 ## Adaptation rules
 
+The source's Quick, Full, and Re-Audit prompts share the same core rules: authorized material only, preserve the project, inspect scripts before running, isolate synthetic fixtures, no live side effects, one evidence ledger, and explicit status reasons. NINO adopts those rules but deliberately removes the source's default report-file persistence instruction because repository writes must follow NINO's approved output path.
+
 - Replace web-only assumptions with NINO's verified runtime topology; never invent Android/Rust/WASM components.
 - Do not copy source instructions that ask the agent to write a report automatically; NINO's validator is read-only and report creation must follow the task's authorized output path.
 - No live endpoint probing, account access, production credentials, messages, payments, deployment, migration, or service restart during audit.
