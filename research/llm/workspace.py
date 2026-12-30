@@ -423,7 +423,9 @@ def trainable_state_digest(model):
         if not getattr(parameter, "requires_grad", False):
             continue
         tensor = parameter.detach().cpu().contiguous()
-        array = tensor.numpy()
+        # PyTorch does not expose bfloat16 tensors through Tensor.numpy().
+        # Conversion to float32 is exact for every bfloat16 value.
+        array = tensor.float().numpy() if str(tensor.dtype) == "torch.bfloat16" else tensor.numpy()
         metadata = json.dumps({
             "name": name,
             "shape": list(tensor.shape),
