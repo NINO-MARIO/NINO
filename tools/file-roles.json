@@ -751,5 +751,6 @@
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds.",
   "research/llm/decision_dataset.py": "Provenance-gated OpenThai-SystemOne decision dataset validator and leakage-safe train/eval splitter; data artifacts remain outside the repository.",
-  "research/llm/test_decision_dataset.py": "Standard-library regression tests for decision dataset provenance, schema validation and group leakage prevention."
+  "research/llm/test_decision_dataset.py": "Standard-library regression tests for decision dataset provenance, schema validation and group leakage prevention.",
+  "research/llm/ANTHROPIC_TRAINING_RESEARCH.md": "Research synthesis of public Anthropic training disclosures, OpenThai-SystemOne architecture, open-source training frameworks, and the evidence-gated MiM training sequence."
 }
