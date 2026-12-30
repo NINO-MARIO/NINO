@@ -41,6 +41,26 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "research/llm/decision_thresholds.py",
+      "change": "A",
+      "purpose": "Measure YES/NO/UNKNOWN abstention trade-offs from separate SystemOne calibration and evaluation predictions.",
+      "rationale": "A confidence threshold must not be guessed; false-YES, false-NO and coverage must be visible on calibration data before a selected threshold is tested on untouched evaluation data.",
+      "reuse_check": "Uses standard-library JSONL processing and a deterministic threshold sweep; it does not train a model, select a threshold automatically, or alter the upstream SystemOne trainer.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_decision_thresholds.py",
+      "change": "A",
+      "purpose": "Regression-test threshold bands, false-YES and false-NO rates, abstention coverage and calibration/eval isolation.",
+      "rationale": "The threshold report must not silently trade false positives for false negatives or select a threshold from the final evaluation set.",
+      "reuse_check": "Uses unittest with small in-memory fixtures; the focused tests run in the existing candidate CI job without new dependencies.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
