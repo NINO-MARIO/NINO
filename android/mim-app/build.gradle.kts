@@ -2,6 +2,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+val ksPath: String? = System.getenv("NINO_KEYSTORE")
+
 android {
     namespace = "app.mim"
     compileSdk = 35
@@ -13,6 +15,22 @@ android {
         versionName = "0.1.0"
     }
     buildFeatures { buildConfig = false }
+    signingConfigs {
+        if (ksPath != null && File(ksPath).exists()) {
+            create("mim") {
+                storeFile = File(ksPath)
+                storePassword = System.getenv("NINO_KS_PASS")
+                keyAlias = System.getenv("NINO_KEY_ALIAS")
+                keyPassword = System.getenv("NINO_KEY_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("mim")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
