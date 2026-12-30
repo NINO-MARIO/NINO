@@ -15,7 +15,7 @@ MiM World is a separate Android application (applicationId app.mim) with its own
 
 The Gradle module reads the prepared shared web tree from android/app/src/main/assets/web. The existing Android workflow prepares this tree before Gradle builds. The Android root assembleRelease task compiles both application modules.
 
-The existing Android workflow currently publishes the NINO APK only. Publishing a separate MiM APK asset requires a focused workflow-output change and matching android/ci mirror; this branch does not claim that artifact has been published.
+The Android workflow now builds and signer-checks the separate MiM APK and uploads it as a distinct MiM-apk Actions artifact (7-day retention). It is not attached to the public NINO release. The APK uses the repository's existing project signing identity.
 
 ## Training
 
