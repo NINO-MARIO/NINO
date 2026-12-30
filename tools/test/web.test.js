@@ -707,6 +707,15 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     [path.join(__dirname, 'neon-sync-crypto.test.js')], { cwd: ROOT, encoding: 'utf8' });
   if (neonCryptoTest.status !== 0) console.log((neonCryptoTest.stdout || '') + (neonCryptoTest.stderr || ''));
   ok(neonCryptoTest.status === 0, 'Neon sync client crypto suite passes without network or LLM API key');
+  console.log('== Neon sync server API security tests (offline, no LLM API key)');
+  const neonApiTest = require('child_process').spawnSync(process.execPath,
+    [path.join(ROOT, 'functions/neon-sync/test/neon-sync.test.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  if (neonApiTest.status !== 0) console.log((neonApiTest.stdout || '') + (neonApiTest.stderr || ''));
+  ok(neonApiTest.status === 0, 'Neon sync server JWT, RLS transaction and bounded-body tests pass without network or LLM API key');
+  const neonCiGate = fs.readFileSync(path.join(ROOT, 'tools/ci-gate.sh'), 'utf8');
+  const neonFullGate = fs.readFileSync(path.join(ROOT, 'tools/verify-all.sh'), 'utf8');
+  ok(neonCiGate.includes('hybrid-rrf neon-sync-crypto') && neonFullGate.includes('neon-sync-crypto.test.js'),
+    'portable and full CI gates both include the zero-cost client crypto regression');
 
   console.log('== Home character offline chat contract');
   const homeHtml = fs.readFileSync(path.join(ROOT, 'android/app/src/main/assets/home/index.html'), 'utf8');
