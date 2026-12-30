@@ -26,7 +26,7 @@ Row-level security is enabled and forced. The policy checks the transaction-loca
 
 ## Restricted database role
 
-The preview branch has a dedicated `nino_sync_api` role provisioned through Neon Management with `NOLOGIN`, `NOSUPERUSER`, and `NOBYPASSRLS`. It has CRUD grants only on the sync table and is a member granted to `nino_owner` so the Function can switch roles within each transaction. The actual transaction was tested: `current_user=nino_sync_api`, `rolbypassrls=false`, and no identity means zero visible rows.
+The preview branch has a dedicated `nino_sync_api` role provisioned through Neon Management with `NOLOGIN`, `NOSUPERUSER`, and `NOBYPASSRLS`. It is a member granted to `nino_owner` so the Function can switch roles within each transaction. The actual transaction was tested: `current_user=nino_sync_api`, `rolbypassrls=false`, and no identity means zero visible rows. The preview role was initially provisioned using Neon’s `read_write` preset, which also grants physical DELETE; the API itself uses tombstones and never needs DELETE. The grant contract now explicitly revokes DELETE, and that SQL must be applied and verified before any Function deployment.
 
 Grant contract: `docs/schemas/neon-sync-v2-role-grants.sql`. The owner role name is preview-specific; production role provisioning is not performed.
 
