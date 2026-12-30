@@ -217,6 +217,10 @@ assert(audit.validateReport(auditBlocked).some(x => x.includes('requires reason'
 const auditSecret = JSON.parse(JSON.stringify(auditReport));
 auditSecret.evidence[0].summary = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
 assert(audit.validateReport(auditSecret).some(x => x.includes('appears to contain a secret')));
+const auditSecretLocator = JSON.parse(JSON.stringify(auditReport));
+auditSecretLocator.evidence[0].locator = 'https://example.invalid/?token=ghp_abcdefghijklmnopqrstuvwxyz123456';
+assert(audit.validateReport(auditSecretLocator).some(x => x.includes('appears to contain a secret')));
+
 const auditFailWithFinding = JSON.parse(JSON.stringify(auditReport));
 auditFailWithFinding.cases[0].status = 'FAIL';
 auditFailWithFinding.findings = [{
