@@ -90,6 +90,10 @@ jobs:
           assert.match(doc, /Microtype is for secondary labels only/i);
           console.log('retro-sci-fi kawaii UI typography/status-chip contract: PASS');
           NODE
+      - name: MiM SystemOne research dataset and adapter tests
+        run: |
+          cd research/llm
+          python3 -m unittest -v test_decision_dataset test_systemone_adapter
       - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
           node tools/test/web.test.js
