@@ -21,6 +21,16 @@
       "tests": [
         "mim/tests/mim-e2e-browser-test.js"
       ]
+    },
+    {
+      "path": "tools/test/answer-stream.test.js",
+      "change": "M",
+      "purpose": "Verify the shared answer-stream event consumer and its bounded focus-chat integration contract.",
+      "rationale": "The test covers event sequencing, stale request rejection, grapheme-safe provisional output, validated replacement, and terminal error or cancellation handling.",
+      "reuse_check": "Extends the existing Node VM regression suite and is already executed by the trusted Android static-test workflow; no new test framework or runtime dependency.",
+      "tests": [
+        "tools/test/answer-stream.test.js"
+      ]
     }
   ]
 }
