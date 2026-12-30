@@ -40,7 +40,8 @@
 <nav class="tabs"><button class="active" data-tab="chat">CHAT</button><button data-tab="training">TRAINING</button><button data-tab="inspect">MODEL INSPECTOR</button></nav>
 <section id="chat" class="panel active">
 <div class="panel-status"><span id="dot" class="dot"></span><span id="model-label">กำลังตรวจ runtime…</span></div>
-<div id="decision-status" class="panel-status">Decision Brain: runtime integration pending</div>
+<div id="mim-cloud-status" class="panel-status">กำลังตรวจ Language Brain…</div>
+<div id="decision-status" class="panel-status">Decision Brain และ Math Brain: ยังไม่เชื่อม runtime; Answer Validator ตรวจภาษา/นโยบายเบื้องต้น ไม่ได้รับรองข้อเท็จจริง</div>
 <div id="log" class="log" aria-live="polite"><p class="muted">MiM จะใช้ local model runtime เมื่อพร้อม และจะแสดง Base Model ตามจริงจนกว่าจะมีหลักฐานการฝึก</p></div>
 <form id="composer" class="composer"><textarea id="prompt" maxlength="4000" rows="2" placeholder="คุยกับ MiM…"></textarea><div class="actions"><span>ดาวน์โหลดโมเดลครั้งแรกต้องยืนยัน</span><button id="send">SEND</button><button id="cancel" type="button" disabled>CANCEL</button></div></form>
 </section>
@@ -64,6 +65,9 @@
   <p class="muted">คัดลอก JSON นี้แล้วส่งให้ ChatGPT เพื่อตรวจสอบผล หรือเลือกข้อความทั้งหมดแล้วคัดลอกด้วยตนเอง</p>
 </section>
 <script src="mim-world/local-llm.js"></script>
+<script src="mim-world/answer-validator.js"></script>
+<script src="mim-world/chat-host.js"></script>
+<script src="mim-world/73-language-brain-bridge.js"></script>
 <script>
 (function(){
 'use strict';
@@ -89,8 +93,49 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
 const $=id=>document.getElementById(id),log=$('log');let active=null,turn=0,manifest=null;
 function add(t,k){const d=document.createElement('div');d.className='bubble '+k;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
 function refresh(){const llm=window.NINOLocalLLM;$('decision-status').textContent='Decision Brain: SystemOne trainer prepared; runtime adapter not yet connected';if(!llm){$('model-label').textContent='Local Language Brain runtime not found';return;}const st=llm.status?llm.status():{},m=llm.MODEL||{};$('model-label').textContent=(m.name||m.id||'Base Language Model')+' · '+(st.state||'not loaded')+' · Base Model / not yet MiM-trained';$('dot').style.background=st.state==='ready'?'#6ed8a4':'#e5a15f';}
-$('composer').onsubmit=async e=>{e.preventDefault();const text=$('prompt').value.trim(),llm=window.NINOLocalLLM;if(!text||active)return;if(!llm||!llm.generate){add('ไม่พบ local model runtime จึงไม่สร้างคำตอบจำลอง','error');return;}add(text,'user');$('prompt').value='';const id=++turn,ctrl=new AbortController();active=ctrl;$('send').disabled=true;$('cancel').disabled=false;const b=add('กำลังเตรียมโมเดล…','');try{if(llm.isReady&&!llm.isReady()){const m=llm.MODEL||{},bytes=Number(m.bytes||0),size=bytes?((bytes/1000000).toFixed(0)+' MB'):'ไม่ทราบขนาด',details=['ก่อนดาวน์โหลดโมเดล MiM โปรดตรวจสอบ:','ชื่อ: '+(m.name||m.id||'ไม่ทราบ'),'แหล่ง: '+(m.repo||'ไม่ทราบ')+'/'+(m.file||''),'ขนาดโดยประมาณ: '+size,'ใบอนุญาต: '+(m.license||'ต้องตรวจสอบ'),'ต้องใช้อินเทอร์เน็ตและพื้นที่เก็บข้อมูลอย่างน้อย '+size,'หมายเหตุ: '+(m.note||'Base Model ยังไม่ใช่โมเดลที่ฝึกเป็น MiM แล้ว'),'ต้องการยินยอมและเริ่มดาวน์โหลดหรือไม่?'].join('\n');if(!confirm(details)){b.textContent='ยกเลิกการเตรียมโมเดล';return;}if(!llm.ensureReady||!(await llm.ensureReady(true)))throw Error('MODEL_NOT_READY');}if(id!==turn||ctrl.signal.aborted)return;b.textContent='กำลังสร้างคำตอบจากโมเดลจริง…';let streamRequestId=null,streamSeq=0,streamValid=true,streamText='';const answer=await llm.generate({purpose:'mim',systemInstruction:'คุณคือ MiM ผู้ช่วยสนทนาส่วนตัว ตอบภาษาไทยเท่านั้น ตอบตรงและเป็นธรรมชาติ แยกข้อเท็จจริง การอนุมาน และสิ่งที่ยังไม่รู้ ห้ามแต่งแหล่งข้อมูล ความทรงจำ หรือการกระทำ หากหลักฐานไม่พอให้บอกว่าไม่ทราบ เคารพความเป็นส่วนตัวและความปลอดภัย ไม่อ้างว่าเป็น GPT หรือ Claude และไม่เปิดเผย private chain-of-thought',contents:[{role:'user',parts:[{text}]}],maxPrompt:4200,maxTokens:512,temperature:.65,signal:ctrl.signal,onStreamEvent:event=>{if(id!==turn||ctrl.signal.aborted||!event||!Number.isInteger(event.seq))return;if(streamRequestId===null)streamRequestId=event.requestId;if(event.requestId!==streamRequestId||event.seq!==streamSeq+1){streamValid=false;return;}streamSeq=event.seq;const payload=event.payload||{};if(event.type==='answer.chunk'&&streamValid){streamText+=String(payload.text||'');b.textContent=streamText;}else if(event.type==='answer.replace'){streamValid=true;streamText=String(payload.text||'');b.textContent=streamText;}else if(event.type==='answer.error'){streamValid=false;b.textContent='คำตอบไม่ผ่านการตรวจสอบจาก runtime';}}});if(id===turn&&!ctrl.signal.aborted)b.textContent=String(answer||'โมเดลไม่ได้ส่งคำตอบ');}catch(err){if(id===turn){b.classList.add('error');b.textContent=ctrl.signal.aborted?'หยุดแล้ว':'สร้างคำตอบไม่สำเร็จ: '+String(err.message||'MODEL_FAILED');}}finally{if(id===turn){active=null;$('send').disabled=false;$('cancel').disabled=true;refresh();}}};
-$('cancel').onclick=()=>{turn++;if(active)active.abort();active=null;$('send').disabled=false;$('cancel').disabled=true;};
+let activeBubble=null;
+$('composer').onsubmit=async e=>{
+ e.preventDefault();
+ const text=$('prompt').value.trim();
+ if(!text||active)return;
+ if(!window.MiMChatHost){add('ยังไม่พบ Language Brain bridge จึงไม่สร้างคำตอบจำลอง','error');return;}
+ add(text,'user');$('prompt').value='';
+ const id=++turn;active=true;$('send').disabled=true;$('cancel').disabled=false;
+ const bubble=add('กำลังเตรียมโมเดลสนทนา…','');activeBubble=bubble;
+ let streamId=null,streamSeq=0,streamText='',streamValid=true;
+ try{
+  await window.MiMChatHost.send(text,{
+   onStream:event=>{
+    if(id!==turn||!active||!event||!Number.isInteger(event.seq))return;
+    if(streamId===null)streamId=event.requestId;
+    if(event.requestId!==streamId||event.seq!==streamSeq+1){streamValid=false;return;}
+    streamSeq=event.seq;const payload=event.payload||{};
+    if(event.type==='answer.chunk'&&streamValid){streamText+=String(payload.text||'');bubble.textContent=streamText;}
+    else if(event.type==='answer.replace'){streamValid=true;streamText=String(payload.text||'');bubble.textContent=streamText;}
+    else if(event.type==='answer.error'){streamValid=false;bubble.textContent='คำตอบจากโมเดลไม่ผ่านการตรวจสอบของ runtime';}
+   },
+   onReply:(kind,answer,status)=>{
+    if(id!==turn)return;
+    bubble.textContent=String(answer||'');
+    bubble.dataset.kind=kind||'';
+    bubble.dataset.status=status||'';
+    if(kind==='error')bubble.classList.add('error');
+    if(status)$('mim-cloud-status').textContent=status;
+   }
+  });
+ }catch(err){
+  if(id===turn){bubble.classList.add('error');bubble.textContent='สร้างคำตอบไม่สำเร็จค่ะ';}
+ }finally{
+  if(id===turn){active=false;activeBubble=null;$('send').disabled=false;$('cancel').disabled=true;refresh();}
+ }
+};
+$('cancel').onclick=()=>{
+ if(!active)return;
+ turn++;
+ if(window.MiMChatHost)window.MiMChatHost.cancel();
+ if(activeBubble){activeBubble.textContent='หยุดการสร้างคำตอบแล้วค่ะ';activeBubble=null;}
+ active=false;$('send').disabled=false;$('cancel').disabled=true;
+};
 function trainingVerified(m){const a=m.weights_before_sha256||'',b=m.weights_after_sha256||'',steps=Number(m.optimizer_steps||0),ck=m.checkpoint_sha256||'';return steps>0&&!!ck&&!!a&&!!b&&a!==b&&m.weights_changed===true&&!!(m.base_revision||m.model_revision)&&!!(m.dataset_manifest_sha256||m.dataset_sha256);}
 function promotionReady(m){const evalData=m.held_out_evaluation||{},evalStatus=String(m.evaluation_status||m.eval_status||evalData.status||'').toLowerCase(),evalPass=evalData.passed===true||['pass','passed','ok'].includes(evalStatus);return trainingVerified(m)&&evalPass&&!!(m.export_sha256||m.artifact_sha256)&&m.runtime_reload===true;}
 function inspect(m){manifest=m;const trained=trainingVerified(m),ready=promotionReady(m);$('inspect-state').textContent=trained?'MANIFEST CLAIM':'UNVERIFIED';$('train-state').textContent=ready?'PROMOTION CLAIM · REVIEW':trained?'EVAL / EXPORT PENDING':'NOT VERIFIED';$('evidence').replaceChildren(...[['MODEL',m.model_id||m.base_model||'—'],['OPTIMIZER STEPS',m.optimizer_steps||0],['WEIGHTS CHANGED',m.weights_changed===true?'YES':m.weights_changed===false?'NO':'UNKNOWN'],['CHECKPOINT SHA-256',m.checkpoint_sha256||'—'],['BASE REVISION',m.base_revision||'—'],['DATASET SHA-256',m.dataset_manifest_sha256||'—'],['EVALUATION',m.evaluation_status||'NOT PROVIDED'],['EXPORT SHA-256',m.export_sha256||'—'],['RUNTIME RELOAD',m.runtime_reload===true?'VERIFIED':'NOT VERIFIED'],['STATUS',m.status||m.training_status||'UNKNOWN']].map(([k,v])=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=k;b.textContent=String(v).slice(0,180);d.append(s,b);return d;}));}
