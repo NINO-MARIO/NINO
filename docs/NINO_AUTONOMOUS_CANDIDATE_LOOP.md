@@ -47,6 +47,23 @@ The candidate loop is the worker; GitHub Actions is the reproducible conveyor; M
 
 The new `tools/terminal-agent-loop-policy.js` is deliberately pure: it models lifecycle transitions and evaluates promotion evidence. It cannot run commands, access GitHub, write files, push, open PRs, or merge. The existing candidate-workspace test file now exercises its policy behavior in the trusted candidate-admission workflow; this proves the policy contract, not a connected runtime.
 
+### Root-cause repair and continue policy
+
+A failed check is a diagnostic signal, not a reason to stop at the symptom or to weaken the gate. The owner of the candidate loop must continue the bounded delivery cycle until the candidate is verified, explicitly blocked with evidence, or handed off with a concrete next action.
+
+For every failure:
+
+1. **Pin the failure:** record the exact candidate head SHA, base SHA, workflow/run, job, step, toolchain/runtime context, and the failing log excerpt. Re-fetch live evidence; stale summaries and old run attempts are not diagnostic proof.
+2. **Classify before acting:** distinguish a deterministic implementation/configuration/test defect, a transient provider or infrastructure failure, stale/missing evidence, and an external permission/availability blocker. Do not label an unclassified failure transient merely to justify a retry.
+3. **Find the structural cause:** trace the failure through the owning invariant, state transition, lifecycle boundary, dependency, input contract, and failure propagation. Form a testable cause hypothesis and identify the smallest owner-level correction that prevents recurrence. If evidence does not isolate a cause, gather the next discriminating evidence instead of guessing.
+4. **Repair the cause, not the gate:** change the responsible implementation, configuration, policy, or test at its proper owner. Do not suppress the failing assertion, skip or rename a required check, loosen security, falsify evidence, bypass Merge Guard, or add a symptom-only workaround unless that behavior is itself proven to be the intended contract.
+5. **Verify progressively:** run the focused regression that reproduces the failure, then the relevant broader test/build suite. Commit the repair as a new head SHA; rerun trusted admission, all affected required checks, freshness/ancestry validation, and Merge Guard against that exact SHA. No result from the previous head carries forward.
+6. **Retry only transient failures:** retry only after recording why the failure is transient and retryable, checking current remote state and idempotency, and using bounded backoff. A retry does not replace a code repair for a deterministic defect.
+7. **Continue within bounds:** allow at most three repair/recovery attempts per candidate task, counting retries that consume the same failure budget. After each unsuccessful attempt, revise the diagnosis from new evidence. On the third unsuccessful attempt, set the task to `blocked`, preserve evidence and the next discriminating action, and stop that candidate rather than looping indefinitely.
+8. **Close the loop after merge:** inspect merge-triggered workflows and applicable artifacts. A post-merge regression reopens the same evidence → root-cause → repair → exact-SHA verification cycle on a new branch based on the then-live `main`; it is not hidden by pre-merge green checks.
+
+A task is complete only when the intended repair is merged and post-merge verification is complete, or when a bounded blocker is recorded with evidence, owner, and a specific next action. “CI still running” is a waiting state, not a completed repair.
+
 ## Promotion and risk tiers
 
 - Tier 0: read/search/diagnose; no repository mutation.
