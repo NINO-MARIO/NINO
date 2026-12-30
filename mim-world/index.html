@@ -102,17 +102,16 @@ $('composer').onsubmit=async e=>{
  add(text,'user');$('prompt').value='';
  const id=++turn;active=true;$('send').disabled=true;$('cancel').disabled=false;
  const bubble=add('กำลังเตรียมโมเดลสนทนา…','');activeBubble=bubble;
- let streamId=null,streamSeq=0,streamText='',streamValid=true;
+ let streamId=null,streamSeq=0,streamChunks=0;
  try{
   await window.MiMChatHost.send(text,{
    onStream:event=>{
     if(id!==turn||!active||!event||!Number.isInteger(event.seq))return;
     if(streamId===null)streamId=event.requestId;
-    if(event.requestId!==streamId||event.seq!==streamSeq+1){streamValid=false;return;}
-    streamSeq=event.seq;const payload=event.payload||{};
-    if(event.type==='answer.chunk'&&streamValid){streamText+=String(payload.text||'');bubble.textContent=streamText;}
-    else if(event.type==='answer.replace'){streamValid=true;streamText=String(payload.text||'');bubble.textContent=streamText;}
-    else if(event.type==='answer.error'){streamValid=false;bubble.textContent='คำตอบจากโมเดลไม่ผ่านการตรวจสอบของ runtime';}
+    if(event.requestId!==streamId||event.seq!==streamSeq+1)return;
+    streamSeq=event.seq;
+    if(event.type==='answer.chunk'){streamChunks++;bubble.textContent='กำลังสร้างคำตอบจากโมเดลในเครื่อง… (ได้รับสตรีมจริง '+streamChunks+' ช่วง)';}
+    else if(event.type==='answer.error'){bubble.textContent='โมเดลรายงานข้อผิดพลาด จึงรอตรวจผลสุดท้าย';}
    },
    onReply:(kind,answer,status)=>{
     if(id!==turn)return;
