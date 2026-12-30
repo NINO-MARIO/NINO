@@ -83,7 +83,8 @@ function validateReport(report) {
     for (const field of ['kind','source','locator','summary']) if (!nonempty(item[field])) errors.push('evidence ' + item.evidence_id + ' requires ' + field);
     if (!SHA.test(item.revision_sha || '') || item.revision_sha !== (report.target && report.target.head_sha)) errors.push('evidence ' + item.evidence_id + ' must bind to target.head_sha');
     if (!ISO.test(item.observed_at || '') || Number.isNaN(Date.parse(item.observed_at))) errors.push('evidence ' + item.evidence_id + ' observed_at must be UTC ISO-8601');
-    if (typeof item.summary === 'string' && /(gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)/.test(item.summary)) errors.push('evidence ' + item.evidence_id + ' summary appears to contain a secret; redact it');
+    const evidenceText = [item.source, item.locator, item.summary].filter(x => typeof x === 'string').join(' ');
+    if (/(gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)/.test(evidenceText)) errors.push('evidence ' + item.evidence_id + ' reference or summary appears to contain a secret; redact it');
   }
 
   for (const item of cases) {
