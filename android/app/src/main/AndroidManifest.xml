@@ -54,7 +54,7 @@
             </intent-filter>
         </activity>
 
-        <!-- แอปตั้งค่า NINO (H2c): แอปจริงในลิ้นชักแอป ชื่อไม่ซ้ำกับการตั้งค่าของระบบ -->
+        <!-- NDS: standalone emulator entry in the Android app drawer. -->
         <activity
             android:name=".NdsActivity"
             android:exported="true"
