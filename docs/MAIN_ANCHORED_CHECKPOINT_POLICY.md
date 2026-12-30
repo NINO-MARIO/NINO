@@ -12,6 +12,18 @@
 - After merge, re-fetch live `main`, verify that it contains the checkpoint PR's merge commit, and record the merge result in the delivery report. The next session always re-reads live `main`; it does not infer the new SHA from the checkpoint.
 - If `main` moves while the checkpoint is being prepared, discard the stale capture and rebuild it against the new SHA, or label it superseded/partial. Never silently combine evidence from different base revisions.
 
+## 1.1 Branch ancestry and exact-main-base invariant
+
+For ordinary NINO engineering work, the full SHA observed at the live `refs/heads/main` HEAD is the only valid ancestral starting point and PR integration base.
+
+- Before creating a work branch, fetch live `refs/heads/main` and create the branch from that exact 40-character HEAD SHA. A commit that is merely an ancestor of current `main`, a historical merge commit, an old checkpoint SHA, or a remembered branch tip is not an acceptable substitute.
+- Every ordinary PR must target `main`. At the time of validation, its live base SHA must equal the freshly fetched `main` HEAD SHA, and Git ancestry must prove that the PR head descends from that exact SHA (the merge-base of current `main` and PR head must equal current `main`). A matching branch name or a green check is not ancestry proof.
+- If `main` advances after branch creation or during review, the branch/PR is stale for integration. Reconcile it onto the new live `main` without rewriting shared history, then recompute the diff and rerun every affected exact-head check, admission gate, review inspection, and Merge Guard. Do not merge using the former SHA.
+- Temporary dependency/integration workspaces may consume an unmerged prerequisite only as a short-lived staging mechanism. They are not a lasting PR base. Once prerequisites merge, rebuild/reconcile the work against the newest live `main` and verify ancestry again.
+- Before every base migration and merge decision, re-fetch live `main`; require exact SHA equality and both ancestry proofs. If the evidence is missing, stale, contradictory, or cannot prove the current HEAD as the base, mark the lane `UNKNOWN`/blocked and continue only unrelated safe work.
+- A historical ancestor may remain in Git history and may be cited for provenance, but it must never be described or used as the current `main` HEAD.
+
+
 ## 2. Required checkpoint envelope
 
 Every current operational checkpoint at the top of `TASK_STATE.md` must state:
