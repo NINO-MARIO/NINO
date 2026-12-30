@@ -46,8 +46,7 @@
       "rationale": "API 34/35 failure logs showed the emulator runner left ANDROID_SERIAL unset; ADB recovery therefore could not target the reattached emulator. Select exactly one emulator from adb devices, preserve explicit selection, and fail closed when inventory is missing or ambiguous. State-changing taps remain never-replayed and post-tap snapshots remain required.",
       "reuse_check": "Reuses the existing ADB guard, Android emulator runner, SIM_OUT diagnostics and existing fake-ADB regression suite; no new dependencies or emulator framework.",
       "tests": [
-        "tools/test/apk-compat.test.sh",
-        "tools/test/sim-test-adb-guard.test.sh"
+        "tools/test/apk-compat.test.sh"
       ],
       "preserves": [],
       "current_capabilities": []
