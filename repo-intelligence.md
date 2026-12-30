@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-30T00:01:33.842Z
+- Observed UTC: 2026-12-30T00:02:07.997Z
 - Main SHA: 21b4c43c68f9e7056005c058cdded4e64db71378
 - Main consistency: **Verified** (initial 21b4c43c68f9e7056005c058cdded4e64db71378; rechecked 21b4c43c68f9e7056005c058cdded4e64db71378)
 - Coverage: **Partial**
@@ -26,14 +26,14 @@
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
 | main_checks | **Partial** — Inventory exceeded the configured pagination cap. | 1000 |
-| events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 281 |
+| events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 282 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
 | agent_runtime | **Unknown** — Agent Sentinel status endpoint and operator credential are not configured. | — |
 
 ## Open pull requests
 
-- **#540 feat(mim): integrate compact offline Gemma Language Brain** — main → feat/mim-llm-first-training-workspace-2026-12-30; head 559c0de8df6283840aa37d94d4dbb7d43b27bfe5; ancestry ahead (131 ahead / 0 behind); exact-head checks **Failed** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/540
+- **#540 feat(mim): integrate compact offline Gemma Language Brain** — main → feat/mim-llm-first-training-workspace-2026-12-30; head 12e2401a5de2b3a275161202546eaa8233fbb3e1; ancestry ahead (132 ahead / 0 behind); exact-head checks **In progress** (23); reviews 0. https://github.com/NINO-MARIO/NINO/pull/540
 - **#539 ci(mim): retire Flux-Sim API matrix and stabilize MiM browser test** — main → work/remove-flux-sim-matrix-focus-mim-2026-12-30; head 1388df21db637cdea70ff7aeb45b18ca9f2592b7; ancestry ahead (5 ahead / 0 behind); exact-head checks **Partial** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/539
 
 ## Issues and delivery
@@ -41,7 +41,7 @@
 - runs: **Partial** (500)
 - artifacts: **Partial** (500)
 - releases: **Verified** (44)
-- events: **Partial** (281)
+- events: **Partial** (282)
 - rulesets: **Verified** (2)
 - protection: **Unknown**
 - code_scanning: **Verified** (84)
@@ -50,26 +50,26 @@
 
 ## Recent workflow job details
 
-- Run #52641909552 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: pending/pending
+- Run #52642007813 NINO Realtime Status Bot [12e2401]: queued/pending
+- Run #52641996890 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: pending/pending
+- Run #52641990441 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
+- Run #52641989607 NINO Realtime Status Bot [21b4c43]: pending/pending
+- Run #52641983731 NINO Realtime Status Bot [21b4c43]: completed/cancelled
+- Run #52641968470 NINO Realtime Status Bot [21b4c43]: completed/cancelled
+- Run #52641966535 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
+- Run #52641965109 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
+- Run #52641959455 NINO Realtime Status Bot [21b4c43]: in_progress/pending
+- Run #52641909552 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
 - Run #52641908503 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641902603 NINO Realtime Status Bot [21b4c43]: pending/pending
+- Run #52641902603 NINO Realtime Status Bot [21b4c43]: completed/cancelled
 - Run #52641901269 NINO Realtime Status Bot [21b4c43]: completed/cancelled
 - Run #52641892842 NINO Realtime Status Bot [21b4c43]: completed/cancelled
 - Run #52641868577 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
 - Run #52641856648 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
 - Run #52641854809 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641849342 NINO Realtime Status Bot [21b4c43]: in_progress/pending
+- Run #52641849342 NINO Realtime Status Bot [21b4c43]: completed/success
 - Run #52641846158 NINO Realtime Status Bot [21b4c43]: completed/cancelled
 - Run #52641835881 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641823906 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52641803270 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641795416 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52641794007 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641787087 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52641775316 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641767213 NINO Realtime Status Bot [21b4c43]: completed/cancelled
-- Run #52641755282 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
-- Run #52641750018 บ้านของ Claude: แจ้งเตือนสถานะรีโป [21b4c43]: completed/cancelled
 - Artifact nds-player-visual-1; 624028 bytes; expired=false; digest sha256:8fe3ff7eca0eb730684afa3509d22745c3d810a462dd4dcf1bc9146a9cb75071
 - Artifact nino-live-status-52641485696-1; 270021 bytes; expired=false; digest sha256:0259b34018a8eeb1593af3d2c275d026d15ec8d49ebda5128ba4bf37e69f35a3
 - Artifact nds-player-visual-1; 623731 bytes; expired=false; digest sha256:75a284c5aacc7166c265e69459e51477ce7226f7d3e524c7fca2a9f337e68836
@@ -101,6 +101,7 @@
 - Release web-73ec3a5 NINO web v1.0.1 · run 2877; published 2026-12-29T06:06:22Z; assets 3
 - Release web-6aacf30 NINO web v1.0.1 · run 2884; published 2026-12-29T07:26:54Z; assets 3
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
@@ -1099,10 +1100,10 @@
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 
 ## Recent repository event ledger
-- Event history: **Partial** · 281 redacted records (GitHub Events API window; no comment bodies or raw issue text).
+- Event history: **Partial** · 282 redacted records (GitHub Events API window; no comment bodies or raw issue text).
+- PushEvent  · NINO-MARIO · refs/heads/nino/status-feed-freshness-guard · 2026-12-29T09:02:25Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T09:01:22Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T09:00:03Z
 - PushEvent  · NINO-MARIO · refs/heads/nino/status-feed-freshness-guard · 2026-12-29T08:17:09Z
@@ -1132,10 +1133,9 @@
 - PushEvent  · NINO-MARIO · refs/heads/nino/status-feed-freshness-guard · 2026-12-29T08:17:19Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T11:00:25Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T10:58:53Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T15:40:00Z
 
 ## Latest event observation
-- check_run / completed; actor NINO-MARIO; resource 162905288766; revision 2026-12-30T00:01:04Z
+- check_run / created; actor NINO-MARIO; resource 162905667813; revision 2026-12-30T00:01:46Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
