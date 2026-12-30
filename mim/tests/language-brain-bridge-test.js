@@ -24,7 +24,7 @@ function harness(dispatch, localLLM, confirm) {
   }
   bus.on('chat.llm.stream', event => streamEvents.push(event));
   const ctx = { NINO: { ChatNode, SpecialistDispatcher: { dispatch: dispatch || (() => Promise.resolve({ status: 'chat' })), cancel: () => true } }, NINOLocalLLM: localLLM, confirm: confirm || (() => true), AbortController, Promise, Map, Set, Object, Array, Number, String };
-  ctx.globalThis = ctx; vm.createContext(ctx);
+  ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
   vm.runInContext(languageSource, ctx, { filename: '73-language-brain-bridge.js' });
   vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
   return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO, AnswerStream: ctx.NINOAnswerStream, streamEvents };
