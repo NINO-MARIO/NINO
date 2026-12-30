@@ -97,3 +97,46 @@ test("retries pool creation after a transient initialization failure", async () 
   assert.equal((await handler.fetch(request())).status, 200);
   assert.equal(attempts, 2);
 });
+
+test("bounds streamed request bodies before parsing or opening Postgres", async () => {
+  let cancelled = false;
+  let opened = false;
+  const handler = createHandler({
+    env: {},
+    verifyToken: async () => ({ userId }),
+    poolFactory: async () => { opened = true; return { connect: async () => ({ query: async () => ({ rows: [] }), release() {} }) }; }
+  });
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(200000));
+      controller.enqueue(new Uint8Array(200000));
+    },
+    cancel() { cancelled = true; }
+  });
+  const request = new Request("https://fn.test/v1/items", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token(), "content-type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await handler.fetch(request);
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+  assert.equal(opened, false);
+});
+
+test("requires JSON content type before reading a write body", async () => {
+  let opened = false;
+  const handler = createHandler({
+    env: {},
+    verifyToken: async () => ({ userId }),
+    poolFactory: async () => { opened = true; }
+  });
+  const response = await handler.fetch(new Request("https://fn.test/v1/items", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token() },
+    body: "{}"
+  }));
+  assert.equal(response.status, 415);
+  assert.equal(opened, false);
+});
