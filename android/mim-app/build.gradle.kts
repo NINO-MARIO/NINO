@@ -25,7 +25,7 @@ val verifyMiMWorldAssets by tasks.registering {
     doLast {
         val entry = file("../app/src/main/assets/web/mim-world/index.html")
         check(entry.isFile) { "MiM World web assets are missing from the prepared web tree." }
-        check(file("../app/src/main/assets/web/js/local-llm.js").isFile) { "MiM local LLM runtime is missing." }
+        check(file("../app/src/main/assets/web/mim-world/local-llm.js").isFile) { "MiM local LLM runtime is missing." }
     }
 }
 tasks.named("preBuild").configure { dependsOn(verifyMiMWorldAssets) }
