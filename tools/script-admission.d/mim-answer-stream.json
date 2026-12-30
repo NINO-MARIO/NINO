@@ -13,16 +13,6 @@
       ]
     },
     {
-      "path": "mim/tests/mim-e2e-browser-test.js",
-      "change": "M",
-      "purpose": "Exercise MiM's browser-facing local LLM conversation, incremental visible answer stream, and cloud character state transitions.",
-      "rationale": "The end-to-end regression verifies that generated local model text appears before completion and that the surrounding MiM interaction remains stable in a real browser.",
-      "reuse_check": "Extends the repository's existing Playwright harness and trusted House browser suite; it adds no browser framework, remote model provider, or network inference path.",
-      "tests": [
-        "mim/tests/mim-e2e-browser-test.js"
-      ]
-    },
-    {
       "path": "tools/test/answer-stream.test.js",
       "change": "M",
       "purpose": "Verify the shared answer-stream event consumer and its bounded focus-chat integration contract.",
