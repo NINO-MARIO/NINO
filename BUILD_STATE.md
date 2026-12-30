@@ -1,3 +1,36 @@
+# Latest verified application-source build — 2026-12-30 (PR #542 merge)
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `adce9df418b48e1ff6795b0d810506db65cb6463`; `observed_at`: `2026-12-30T07:28:11.682Z` (UTC).
+- Application/source SHA: `adce9df418b48e1ff6795b0d810506db65cb6463` (PR #542 merge commit; PR #541 superseded).
+- Workflow: [NINO Android APK · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819617), event `push`, head SHA `adce9df418b48e1ff6795b0d810506db65cb6463`, completed **success**.
+- Static checks and tests: **success**.
+- Native/WASM and MiM SystemOne tests: **success** in the post-merge validation workflow.
+- Android local unit tests: **success**.
+- Android APK build: **success**; APK validation and signer/production signing-key checks: **success**.
+- APK artifact: `NINO-apk`, artifact ID `18220602045`, 63,387,303 bytes; Actions artifact ZIP digest `sha256:3277b1c53b5209c60a8ee7f9c8dc67ac2c2bba518a31fdf26899e8f3f29a0e1a`.
+- APK prerelease: [`apk-3275`](https://github.com/NINO-MARIO/NINO/releases/tag/apk-3275), target commit `adce9df418b48e1ff6795b0d810506db65cb6463`.
+  - [Direct `NINO.apk`](https://github.com/NINO-MARIO/NINO/releases/download/apk-3275/NINO.apk) — 70,376,383 bytes; SHA-256 `e31b64f0e6cbc3de28e07a5d55def18941b552ca254f7f3b278afa72ed9f47f1`.
+  - [`apk.json`](https://github.com/NINO-MARIO/NINO/releases/download/apk-3275/apk.json) — 514 bytes; SHA-256 `fe235a9ad8d72e316cdcc318bfefc0abf3e9ca22bf400fc93dd850697cff342b`.
+- OTA web prerelease: [`web-adce9df`](https://github.com/NINO-MARIO/NINO/releases/tag/web-adce9df), target commit `adce9df418b48e1ff6795b0d810506db65cb6463`.
+  - [`web-bundle.zip`](https://github.com/NINO-MARIO/NINO/releases/download/web-adce9df/web-bundle.zip) — 35,001,983 bytes; SHA-256 `c577cf18ae414fee3d2f35a57d4da5428b86626e2f198edeff78489adca7c51f`.
+  - [`bundle.json`](https://github.com/NINO-MARIO/NINO/releases/download/web-adce9df/bundle.json) — 418 bytes; SHA-256 `611d588f5430d9b10c68fa24e168f3c1a5241b561df112e2d0c51ec31514113f`.
+  - [`bundle.json.sig`](https://github.com/NINO-MARIO/NINO/releases/download/web-adce9df/bundle.json.sig) — 512 bytes; SHA-256 `895c68787953d3b2359c2b039f969ad51123af3da313efcb5e9e07228288b120`.
+- Other post-merge workflows on the same source SHA:
+  - [Browser, Security and Service Lab · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819620): **success**.
+  - [Required CodeQL · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819667): **success**.
+  - [Repository Intelligence Tests · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819605): **success**.
+  - [GitHub Workflow Quality · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819627): **success**.
+  - [House / Doraemon · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819635): **success**.
+  - [PR Freshness Watchdog · run #3275](https://github.com/NINO-MARIO/NINO/actions/runs/52701819636): **success**; open-PR inventory zero.
+- Emulator validation: **NOT RUN / not evidenced** for this exact source SHA in the inspected push-run inventory. Physical ARM64 phone install/upgrade: **NOT PERFORMED**. A successful signed APK build does not prove physical-device installation or upgrade.
+- Model boundary: `tools/model-release.json` has no verified `mim-trained` release entry. The workflow's trained-model guard passed without a base-model fallback; do not claim that a trained MiM model was embedded or published.
+- Release status: APK and OTA releases are GitHub **prereleases**, not stable releases.
+- Host shell/local checkout: **NOT_AVAILABLE** in this session. CI and release metadata were verified through GitHub.
+- Checkpoint documentation delta: a separate docs-only PR updates `TASK_STATE.md` and `BUILD_STATE.md`; it does not alter application source or imply a rebuild.
+
+---
+
 ## Latest verified application-source build — 2026-12-29 (PR #535 merge)
 
 - Repository: `NINO-MARIO/NINO`.
