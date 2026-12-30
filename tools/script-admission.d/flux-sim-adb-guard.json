@@ -49,11 +49,7 @@
         "tools/test/apk-compat.test.sh",
         "tools/test/sim-test-adb-guard.test.sh"
       ],
-      "preserves": [
-        "No tap replay",
-        "Post-tap UI snapshot required",
-        "Ambiguous device inventory fails closed"
-      ],
+      "preserves": [],
       "current_capabilities": []
     }
   ],
