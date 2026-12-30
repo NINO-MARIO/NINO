@@ -7,5 +7,9 @@
   "mim-world/README.md": "Build, runtime, training, privacy, and publication boundaries for the standalone MiM application.",
   "tools/file-roles.d/mim-world.json": "Sharded file-role registry for the standalone MiM World application.",
   "mim-world/tests/world-contract.test.js": "Node contract tests for the separate Android launcher app, WebGL map, local LLM runtime and truthful training evidence gate.",
-  "mim-world/local-llm.js": "MiM-local copy of the pinned wllama runtime with explicit consent, model artifact SHA-256 verification, cancellation, and real stream events."
+  "mim-world/local-llm.js": "MiM-local copy of the pinned wllama runtime with explicit consent, model artifact SHA-256 verification, cancellation, and real stream events.",
+  "mim-world/73-language-brain-bridge.js": "Owner-authored Language Brain bridge reused by the standalone MiM computer for consent, offline local generation, cancellation and ordered stream events.",
+  "mim-world/answer-validator.js": "Initial deterministic Thai-only, no-emoji, no-unverified-network-claim and private-reasoning policy gate; not a factuality verifier.",
+  "mim-world/chat-host.js": "Minimal standalone host shim for the owner Language Brain bridge with recent-turn context and fail-closed Math/Decision specialist abstention.",
+  "mim-world/tests/answer-validator.test.js": "Node tests for the Thai-only answer gate and explicit abstention while Math/Decision runtime adapters are unavailable."
 }
