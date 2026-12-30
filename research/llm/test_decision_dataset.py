@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -19,8 +20,9 @@ def row(record_id, group, state=None, label="yes", source="sample"):
             "provenance": "test fixture authored for unit tests",
             "source_revision": "fixture-v1",
             "source_type": "creator_authored",
-            "group_id": group,
+            "group_id": hashlib.sha256(group.encode("utf-8")).hexdigest(),
             "private_data_excluded": True,
+            "privacy_review": "approved",
         },
     }
 
@@ -35,8 +37,20 @@ class DecisionDatasetTests(unittest.TestCase):
         self.assertFalse(train_groups & eval_groups)
         self.assertEqual(stats["groups"], 20)
 
+    def test_group_id_must_be_opaque_hash(self):
+        item = row("raw-id", "not-private")
+        item["meta"]["group_id"] = "person@example.com"
+        with self.assertRaisesRegex(ValueError, "opaque SHA-256"):
+            dd.validate_record(item, 1)
+
+    def test_unapproved_privacy_review_is_rejected(self):
+        item = row("no-review", "g1")
+        item["meta"]["privacy_review"] = "pending"
+        with self.assertRaisesRegex(ValueError, "privacy_review must be approved"):
+            dd.validate_record(item, 1)
+
     def test_same_state_cannot_cross_splits(self):
-        rows = [row("a", "group-a", {"claim": "same"}), row("b", "group-b", {"claim": "same"})]
+        rows = [row("a", "group-a", {"claim": "same"}), row("b", "group-b", {"claim": " same  "})]
         with self.assertRaisesRegex(ValueError, "at least two independent groups"):
             dd.grouped_split(rows, 1, 0.1)
 
