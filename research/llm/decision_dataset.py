@@ -10,7 +10,6 @@ import argparse
 import hashlib
 import json
 import re
-import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -127,7 +126,9 @@ def validate_record(record: Any, line_no: int = 0) -> Dict[str, Any]:
     meta = record.get("meta")
     if not isinstance(meta, dict):
         raise ValueError(f"{rid}: meta provenance object is required")
-    _require_text(meta, "license", rid)
+    license_name = _require_text(meta, "license", rid)
+    if license_name.casefold() in {"unknown", "none", "unlicensed", "no license"}:
+        raise ValueError(f"{rid}: an identifiable license is required")
     _require_text(meta, "provenance", rid)
     _require_text(meta, "source_revision", rid)
     source_type = _require_text(meta, "source_type", rid)
@@ -143,7 +144,7 @@ def validate_record(record: Any, line_no: int = 0) -> Dict[str, Any]:
     if meta.get("privacy_review") != "approved":
         raise ValueError(f"{rid}: privacy_review must be approved")
     if source_type == "teacher_synthetic":
-        for key in ("teacher_provider", "teacher_model", "teacher_prompt_version", "generated_at", "validation_method"):
+        for key in ("teacher_provider", "teacher_model", "teacher_prompt_version", "teacher_rubric", "generated_at", "validation_method"):
             _require_text(meta, key, rid)
         try:
             generated = datetime.fromisoformat(meta["generated_at"].replace("Z", "+00:00"))
