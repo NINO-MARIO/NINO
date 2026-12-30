@@ -134,14 +134,15 @@ Never label a PR complete when only its branch or PR was created. Never claim re
 Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting a branch. Do not use confidence scoring as a substitute for topology reasoning.
 
 - Decompose work into stable task IDs with explicit concern keys, changed-path sets and dependency edges.
+- **Identity rule:** use stable workId/task IDs for planner nodes and dependency edges; never use PR numbers, URLs, titles, or branch names as work identity. PR number/URL is optional GitHub lookup/display metadata only. Bind delivery to full base/head/merge SHAs and evidence. Replacing a PR preserves the work ID and dependency edges.
 - Run \`planRepositoryTopology(items)\` to identify parent-first order, cycles, missing dependencies, shared-path collisions, fold candidates, stacks, parallel lanes and
   serialized lanes.
 - **Fold** only when tasks share an explicit concern, both are marked foldable, and no shared-path collision exists; review the combined diff as one coherent unit.
 - **Dependency staging is temporary, not a permanent PR base.** Record prerequisite edges in the DAG; the authoritative PR base remains live `main`. If a short-lived integration workspace must consume an unmerged prerequisite, do not leave a long-lived child PR pinned to that branch. Once the prerequisite lands, reconcile the child against the new live `main`, rebuild/rebase without force-push, and rerun all evidence. If safe migration cannot be proven, keep that lane waiting rather than preserving a retired ancestor.
 - **Integration branch** when multiple prerequisites exist; identify and verify a real common base before creating it. Never guess.
 - **Parallel** independent work when paths do not overlap. **Serialize** writes when paths are identical or one path is a directory ancestor of another.
-- Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/base SHAs, GitHub compare merge-base equal to the requested target base, verified
-  dependencies, and an explicit empty path-conflict list. The result is advisory only; it does not move a ref.
+- Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/current/target base SHAs and both ancestry proofs: GitHub compare merge-base(current base, target base) must equal current base, and compare merge-base(target base, source head) must equal target base. Also require verified
+  dependencies and an explicit empty path-conflict list. The result is advisory only; it does not move a ref.
 - Any retarget/rebase invalidates prior checks and review assumptions. Re-fetch the PR, recompute its diff, rerun all required checks and Merge Guard on the new exact
   base/head, and inspect reviews again.
 - Missing dependency or cycle blocks only the affected lane. Continue independent work, but never bypass a shared-path reservation.
@@ -170,9 +171,13 @@ mutation. A production adapter must supply durable atomic storage, authorization
 
 The live `main` ref is the only moving ancestral base for ordinary PR integration. A historical PR number, old parent branch, or remembered merge SHA is never a permanent base selector or a policy exception.
 
+- **Exact HEAD, not merely an ancestor:** create every new work branch from the full SHA of the freshly fetched live `main` HEAD. Before a PR can be considered current, require its base ref to be `main`, its live base SHA to equal that same freshly fetched HEAD, and `merge-base(main, PR head)` to equal the current main SHA. An older main commit remaining in the ancestry does not satisfy this rule.
+- If `main` moves, mark affected branches and all prior checks/reviews/admission/Merge Guard evidence stale. Reconcile the branch onto the new main without rewriting shared history, then repeat diff review and exact-head gates. Never integrate from the former SHA.
+- Temporary prerequisite staging is not a permanent PR base. After a prerequisite is merged and verified, return the child work to the newest live main HEAD and prove ancestry again.
+
 - Do not pin a base to a historical PR identity. Resolve the current `main` ref and full SHA from GitHub at session start and immediately before every integration decision.
 - Every active PR must be reconciled against that live base after `main` moves. Use the pure `reconcileMovingAncestralBase({ previousMainSha, currentMainSha, pullRequests })` function in `tools/repo-conveyor-topology.js`; do not create a parallel classifier.
-- The input inventory must cover all open PRs and include each PR's stable descriptive identity, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
+- The input inventory must cover all open delivery records and bind each to a stable workId, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. PR number/URL is lookup/display metadata only and never an identity or dependency key. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
 - A PR targeting a historical feature base is `base_mismatch`; plan a verified move to live `main`. A PR whose base snapshot is stale is `stale_base_snapshot`. A PR whose head does not descend from the exact live main SHA is `ancestry_stale`. None is merge-ready.
 - When `main` SHA changes, invalidate all prior PR check, review, diff, admission, and Merge Guard evidence for every active PR, even if a PR's ancestry still matches. Re-fetch and revalidate on the new exact base/head.
 - Preserve useful work and source history. Never force-push, rewrite main, discard a branch, or silently leave a child attached to a retired parent. Recompute dependencies and shared-path collisions; if the GitHub base-update API lacks atomic expected-head protection, report the capability gap and do not pretend a read-then-write retarget is safe.

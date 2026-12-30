@@ -7,6 +7,10 @@ function fail(message) { throw new TypeError(message); }
 function fullSha(value, label) {
   if (typeof value !== 'string' || !SHA.test(value)) fail(label + ' must be a full 40-character SHA-1');
 }
+function stableWorkId(value, label) {
+  if (typeof value !== 'string' || !value.trim() || /^#?\d+$/.test(value.trim()) || /^https?:\/\//i.test(value.trim())) fail((label || 'workId') + ' must be a stable work ID, not a PR number or URL');
+  return value.trim();
+}
 function cleanPath(value) {
   if (typeof value !== 'string' || !value.trim()) fail('changed paths must be non-empty strings');
   const path = value.replace(/\\/g, '/').replace(/^\.\/+/, '').replace(/\/+/g, '/');
@@ -24,12 +28,13 @@ function planRepositoryTopology(items) {
   if (!Array.isArray(items) || items.length === 0) fail('work items must be a non-empty array');
   const byId = new Map();
   for (const raw of items) {
-    if (!raw || typeof raw.id !== 'string' || !raw.id.trim()) fail('work item id is required');
+    if (!raw) fail('work item is required');
+    stableWorkId(raw.id, 'work item id');
     if (byId.has(raw.id)) fail('duplicate work item: ' + raw.id);
     if (!Array.isArray(raw.paths) || !Array.isArray(raw.dependsOn || [])) fail('paths and dependsOn must be arrays');
     const paths = [...new Set(raw.paths.map(cleanPath))].sort();
     const dependsOn = [...new Set(raw.dependsOn || [])];
-    if (dependsOn.some(id => typeof id !== 'string' || !id.trim())) fail('dependency IDs must be non-empty strings');
+    for (const dependencyId of dependsOn) stableWorkId(dependencyId, 'dependency ID');
     byId.set(raw.id, { ...raw, paths, dependsOn });
   }
 
@@ -104,8 +109,10 @@ function planRepositoryTopology(items) {
     }
   }
 
-    const placements = [];
-  for (const id of order) {
+    const orderedIds = new Set(order);
+  const placementOrder = [...order, ...[...byId.keys()].filter(id => !orderedIds.has(id)).sort()];
+  const placements = [];
+  for (const id of placementOrder) {
     const item = byId.get(id);
     const parents = item.dependsOn.filter(parent => byId.has(parent));
     const itemCollisions = collisions.filter(c => c.items.includes(id));
@@ -155,6 +162,16 @@ function planRepositoryTopology(items) {
     }
   }
   const blockedItems = [...blockedSet].sort();
+  const missingItemIds = new Set(missingDependencies.map(item => item.itemId));
+  for (const placement of placements) {
+    if (!blockedSet.has(placement.id)) continue;
+    placement.strategy = 'blocked';
+    placement.reason = cycleSet.has(placement.id)
+      ? 'dependency cycle prevents this lane from advancing'
+      : missingItemIds.has(placement.id)
+        ? 'one or more declared dependencies are missing'
+        : 'a prerequisite is blocked or depends on an unresolved prerequisite';
+  }
   return {
     ok: missingDependencies.length === 0 && cycleNodes.length === 0,
     order,
@@ -191,6 +208,9 @@ function evaluateBaseMigration(input) {
   fullSha(input.currentBaseSha, 'currentBaseSha');
   fullSha(input.targetBaseSha, 'targetBaseSha');
   if (input.mergeBaseSha != null) fullSha(input.mergeBaseSha, 'mergeBaseSha');
+  if (input.currentBaseTargetMergeBaseSha != null) {
+    fullSha(input.currentBaseTargetMergeBaseSha, 'currentBaseTargetMergeBaseSha');
+  }
 
   if (input.currentBaseSha === input.targetBaseSha) {
     return {
@@ -203,6 +223,9 @@ function evaluateBaseMigration(input) {
   }
   const blockers = [];
   if (input.dependencySatisfied !== true) blockers.push('target base dependency is not verified');
+  if (input.currentBaseTargetMergeBaseSha !== input.currentBaseSha) {
+    blockers.push('current base is not proven as an ancestor of the target base');
+  }
   if (input.mergeBaseSha !== input.targetBaseSha) blockers.push('target base is not proven as an ancestor of the source head');
   if (!Array.isArray(input.pathConflicts) || input.pathConflicts.length) blockers.push('changed-path conflicts are present or unknown');
   if (input.sourceHeadSha === input.targetBaseSha) blockers.push('source head and target base are identical; no candidate diff exists');
@@ -234,8 +257,8 @@ function evaluateBaseMigration(input) {
 
 
 /**
- * Reconcile every active PR against the live moving main base.
- * PR identity is descriptive only: no historical PR number or fixed ancestor is policy.
+ * Reconcile delivery records against the live moving main base.
+ * Stable workId and exact SHAs are authoritative; PR numbers are lookup metadata only.
  * This is a read-only classifier; it never retargets or rewrites branches.
  */
 function reconcileMovingAncestralBase(input) {
@@ -246,84 +269,62 @@ function reconcileMovingAncestralBase(input) {
   const mainMoved = input.previousMainSha != null && input.previousMainSha !== input.currentMainSha;
   const seen = new Set();
   const pullRequests = input.pullRequests.map(pr => {
-    if (!pr || typeof pr.id !== 'string' || !pr.id.trim()) fail('each PR needs a stable descriptive id');
-    if (seen.has(pr.id)) fail('duplicate PR id: ' + pr.id);
-    seen.add(pr.id);
-    if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.id + ': baseRef is required');
-    fullSha(pr.baseSha, pr.id + '.baseSha');
-    fullSha(pr.headSha, pr.id + '.headSha');
-    fullSha(pr.mergeBaseSha, pr.id + '.mergeBaseSha');
-    fullSha(pr.compareBaseSha, pr.id + '.compareBaseSha');
-    if (!['ahead', 'behind', 'identical', 'diverged'].includes(pr.compareStatus)) fail(pr.id + '.compareStatus is invalid');
-    if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.id + '.behindBy must be a non-negative integer');
-    const blockers = [];
-    let state = 'current_ancestry';
-    let action = 'revalidate_exact_head_checks';
-    if (pr.baseRef !== 'main') {
-      state = 'base_mismatch';
-      action = 'plan_retarget_to_live_main';
-      blockers.push('PR does not target the moving main base');
-    } else if (pr.compareBaseSha !== input.currentMainSha) {
-      state = 'compare_base_stale';
-      action = 'repeat_compare_against_live_main';
-      blockers.push('GitHub comparison did not use the exact current main SHA');
-    } else if (pr.baseSha !== input.currentMainSha) {
-      state = 'stale_base_snapshot';
-      action = 'refresh_live_pr_and_main_snapshot';
-      blockers.push('PR base snapshot does not match current main');
-    } else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha || pr.compareStatus === 'diverged' || pr.compareStatus === 'behind') {
-      state = 'ancestry_stale';
-      action = 'integrate_current_main_then_rerun_evidence';
-      blockers.push('PR head does not descend from the exact current main base');
-    }
+    if (!pr || typeof pr.workId !== 'string' || !pr.workId.trim()) fail('each delivery record needs a stable workId; PR numbers are lookup metadata only');
+    if (seen.has(pr.workId)) fail('duplicate workId: ' + pr.workId);
+    seen.add(pr.workId);
+    if (pr.pullRequestNumber != null && (!Number.isSafeInteger(pr.pullRequestNumber) || pr.pullRequestNumber < 1)) fail(pr.workId + '.pullRequestNumber must be a positive integer when supplied');
+    if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.workId + ': baseRef is required');
+    fullSha(pr.baseSha, pr.workId + '.baseSha'); fullSha(pr.headSha, pr.workId + '.headSha'); fullSha(pr.mergeBaseSha, pr.workId + '.mergeBaseSha'); fullSha(pr.compareBaseSha, pr.workId + '.compareBaseSha');
+    if (!['ahead', 'behind', 'identical', 'diverged'].includes(pr.compareStatus)) fail(pr.workId + '.compareStatus is invalid');
+    if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.workId + '.behindBy must be a non-negative integer');
+    const blockers = []; let state = 'current_ancestry'; let action = 'revalidate_exact_head_checks';
+    if (pr.baseRef !== 'main') { state = 'base_mismatch'; action = 'plan_retarget_to_live_main'; blockers.push('delivery record does not target the moving main base'); }
+    else if (pr.compareBaseSha !== input.currentMainSha) { state = 'compare_base_stale'; action = 'repeat_compare_against_live_main'; blockers.push('GitHub comparison did not use the exact current main SHA'); }
+    else if (pr.baseSha !== input.currentMainSha) { state = 'stale_base_snapshot'; action = 'refresh_live_delivery_and_main_snapshot'; blockers.push('delivery base snapshot does not match current main'); }
+    else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha || pr.compareStatus === 'diverged' || pr.compareStatus === 'behind') { state = 'ancestry_stale'; action = 'integrate_current_main_then_rerun_evidence'; blockers.push('delivery head does not descend from the exact current main base'); }
     const requiresEvidenceRefresh = mainMoved || state !== 'current_ancestry';
-    return {
-      id: pr.id,
-      state,
-      action,
-      blockers,
-      baseRef: pr.baseRef,
-      baseSha: pr.baseSha,
-      headSha: pr.headSha,
-      mergeBaseSha: pr.mergeBaseSha,
-      compareBaseSha: pr.compareBaseSha,
-      compareStatus: pr.compareStatus,
-      behindBy: pr.behindBy,
-      requiresEvidenceRefresh,
-      mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved,
-    };
+    return { workId: pr.workId, pullRequestNumber: pr.pullRequestNumber == null ? null : pr.pullRequestNumber, state, action, blockers, baseRef: pr.baseRef, baseSha: pr.baseSha, headSha: pr.headSha, mergeBaseSha: pr.mergeBaseSha, compareBaseSha: pr.compareBaseSha, compareStatus: pr.compareStatus, behindBy: pr.behindBy, requiresEvidenceRefresh, mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved };
   });
-  return {
-    ok: pullRequests.every(pr => pr.state === 'current_ancestry') && !mainMoved,
-    currentMainSha: input.currentMainSha,
-    previousMainSha: input.previousMainSha || null,
-    mainMoved,
-    invalidateAllPriorEvidence: mainMoved,
-    pullRequests,
-    policy: 'main is the moving ancestral base; no fixed historical PR identity is authoritative',
-    mutationAllowed: false,
-  };
+  return { ok: pullRequests.every(pr => pr.state === 'current_ancestry') && !mainMoved, currentMainSha: input.currentMainSha, previousMainSha: input.previousMainSha || null, mainMoved, invalidateAllPriorEvidence: mainMoved, pullRequests, policy: 'main SHA and stable workId are authoritative; PR numbers are lookup metadata only', mutationAllowed: false };
 }
 
-function scheduleIndependentLanes(items, topology) {
-  if (!topology || !Array.isArray(topology.placements)) fail('a topology plan is required');
-  const byId = new Map(items.map(item => [item.id, item]));
+function scheduleIndependentLanes(items, topology, options = {}) {
+  if (!Array.isArray(items)) fail('work items must be an array');
+  if (!topology || !Array.isArray(topology.placements) || !Array.isArray(topology.blockedItems)) {
+    fail('a complete topology plan is required');
+  }
+  if (!options || typeof options !== 'object' || Array.isArray(options)) fail('scheduler options must be an object');
+  const currentMainSha = options.currentMainSha;
+  if (currentMainSha != null) fullSha(currentMainSha, 'currentMainSha');
+  const byId = new Map();
+  for (const item of items) {
+    if (!item) fail('each work item needs an id');
+    stableWorkId(item.id, 'work item id');
+    if (byId.has(item.id)) fail('duplicate work item: ' + item.id);
+    byId.set(item.id, item);
+  }
   const placementById = new Map(topology.placements.map(item => [item.id, item]));
+  const blockedIds = new Set(topology.blockedItems);
   const runnable = [];
   const waiting = [];
   const blocked = [];
   for (const item of items) {
     const placement = placementById.get(item.id);
-    if (!placement || topology.blockedItems.includes(item.id) || item.state === 'blocked') {
+    if (!placement || blockedIds.has(item.id) || placement.strategy === 'blocked' || item.state === 'blocked') {
       blocked.push(item.id);
       continue;
     }
     const pendingDependencies = (placement.dependencies || []).filter(id => {
       const dependency = byId.get(id);
-      return !dependency || !['done', 'merged', 'completed'].includes(dependency.state);
+      return !dependency ||
+        dependency.state !== 'merged_and_verified' ||
+        !SHA.test(dependency.mergeSha || '') ||
+        !SHA.test(dependency.mainSha || '') ||
+        dependency.mainSha !== currentMainSha ||
+        typeof dependency.evidenceRef !== 'string' || !dependency.evidenceRef.trim();
     });
     if (item.state === 'ready' && pendingDependencies.length) {
-      waiting.push({ id: item.id, reason: 'wait for prerequisites to land on live main: ' + pendingDependencies.join(', ') });
+      waiting.push({ id: item.id, reason: 'wait for prerequisites to be merged and verified on the exact current main SHA: ' + pendingDependencies.join(', ') });
     } else if (item.state === 'ready' && placement.strategy === 'serialize') {
       waiting.push({ id: item.id, reason: 'shared-path reservation must be acquired before writing' });
     } else if (item.state === 'ready') {
