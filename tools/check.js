@@ -19,7 +19,7 @@ function rd(p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); }
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
     const rel = path.join(dir, e.name);
-    if (e.isDirectory()) { if (!/^(\.git|node_modules|build|\.gradle)$/.test(e.name)) walk(rel, out); } else out.push(rel);
+    if (e.isDirectory()) { if (!/^(\.git|node_modules|build|\.gradle|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache)$/.test(e.name)) walk(rel, out); } else out.push(rel);
   }
   return out;
 }

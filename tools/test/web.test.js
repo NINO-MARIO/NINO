@@ -661,7 +661,7 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     const cp = require('child_process'), os = require('os');
     function trial(mut, extra) {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-gate-'));
-      for (const e of fs.readdirSync(ROOT)) { if (/^(\.git|node_modules)$/.test(e)) continue; fs.cpSync(path.join(ROOT, e), path.join(dir, e), { recursive: true }); }
+      for (const e of fs.readdirSync(ROOT)) { if (/^(\.git|node_modules|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache)$/.test(e)) continue; fs.cpSync(path.join(ROOT, e), path.join(dir, e), { recursive: true }); }
       const edit = (f, fn) => { const p = path.join(dir, f); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); };
       if (mut) mut(edit, dir);
       const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check.js'), '--root', dir].concat(extra || ['--strict']), { encoding: 'utf8' });
