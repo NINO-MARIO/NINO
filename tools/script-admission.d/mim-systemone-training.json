@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "research/llm/decision_dataset.py",
+      "change": "A",
+      "purpose": "Validate approved SystemOne decision records and create deterministic train, calibration and untouched evaluation splits.",
+      "rationale": "Training data must carry license and provenance, pass privacy review, exclude private memory and hidden reasoning, and prevent exact-state or source-group leakage across evaluation boundaries.",
+      "reuse_check": "Reuses the published OpenThai-SystemOne Record JSONL schema and Python standard library; it does not add a trainer, network client, package dependency, or in-repository dataset storage.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_decision_dataset.py",
+      "change": "A",
+      "purpose": "Regression-test decision-record validation, provenance gates and group-disjoint three-way dataset splitting.",
+      "rationale": "The data-preparation gate must fail closed on privacy, label, duplicate-state and split-leakage regressions before any training process can consume its output.",
+      "reuse_check": "Uses unittest and deterministic local fixtures; focused tests are also wired into the candidate Android CI job without installing a test framework.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/systemone_adapter.py",
+      "change": "A",
+      "purpose": "Invoke the pinned official SystemOne SFT, calibration and evaluation stages through an explicit provenance-checked adapter.",
+      "rationale": "MiM must reuse the upstream decision-head implementation while verifying immutable code and model revisions, data manifests, output boundaries and completed optimizer-step evidence.",
+      "reuse_check": "Calls the upstream scripts at one pinned commit and uses subprocess argument arrays; it does not clone, install, download, execute automatically, or introduce another model trainer.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_systemone_adapter.py",
+      "change": "A",
+      "purpose": "Regression-test upstream pinning, calibration staging, base-model hash verification and repository output boundaries.",
+      "rationale": "The adapter must reject moving upstream refs, malformed model provenance, altered weights and unsafe data/output locations before a costly training run is launched.",
+      "reuse_check": "Uses Python unittest and temporary local fixtures only; no model weights, network access, GPU, or third-party testing framework is required.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}
