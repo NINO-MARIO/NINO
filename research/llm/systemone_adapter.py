@@ -155,7 +155,7 @@ def prepare(args) -> int:
     }
     calib_steps = args.calib_steps
     calib = {
-        "output_dir": str(calib_dir), "model_path": str(sft_dir), "data": common_data,
+        "output_dir": str(calib_dir), "model_path": str(sft_dir / "latest"), "data": common_data,
         "seq_len": args.seq_len, "micro_batch": args.micro_batch, "grad_accum": args.grad_accum,
         "lr": 1.0e-3, "min_lr_ratio": 0.1, "weight_decay": 0.0, "warmup_ratio": 0.05,
         "epochs": 1.0, "max_steps": calib_steps, "grad_clip": 1.0, "bf16": bool(args.bf16),
@@ -179,8 +179,8 @@ def prepare(args) -> int:
         "evaluation_output": str(eval_path), "max_steps": args.max_steps, "calib_steps": calib_steps,
         "commands": {
             "train": [sys.executable, "scripts/04_decision_train.py", "--config", str(sft_config), "--init", str(base_dir), "--max-steps", str(args.max_steps), "--output-dir", str(sft_dir)],
-            "calibrate": [sys.executable, "scripts/04_decision_train.py", "--config", str(calib_config), "--init", str(sft_dir), "--max-steps", str(calib_steps), "--output-dir", str(calib_dir)],
-            "evaluate": [sys.executable, "scripts/06_eval.py", "--model", str(calib_dir), "--data", str(data_dir), "--out", str(eval_path)],
+            "calibrate": [sys.executable, "scripts/04_decision_train.py", "--config", str(calib_config), "--init", str(sft_dir / "latest"), "--max-steps", str(calib_steps), "--output-dir", str(calib_dir)],
+            "evaluate": [sys.executable, "scripts/06_eval.py", "--model", str(calib_dir / "latest"), "--data", str(data_dir), "--out", str(eval_path)],
         },
         "training_status": "prepared_only_not_trained",
         "evaluation_status": "not_run",
@@ -210,7 +210,6 @@ def _device_name(allow_cpu: bool) -> str:
 
 def _run_command(request_path: Path, stage: str, execute: bool, allow_cpu: bool = False) -> int:
     request = json.loads(request_path.read_text(encoding="utf-8"))
-    upstream = Path(request_path.parents[3]) if False else None
     # The pinned checkout root is stored relative to the request's run directory.
     run_root = request_path.parent
     upstream_root = run_root.parents[2]
@@ -255,7 +254,7 @@ def _run_command(request_path: Path, stage: str, execute: bool, allow_cpu: bool 
             before = request["base_weights_sha256"]
             after = digest_tree(actual, WEIGHT_SUFFIXES)
             existing.update({
-                "training_status": "executed_unverified",
+                "training_status": "executed_unverified" if steps > 0 and before != after else "execution_evidence_incomplete",
                 "optimizer_steps": steps,
                 "weights_before_sha256": before,
                 "weights_after_sha256": after,
@@ -342,7 +341,8 @@ def main(argv=None) -> int:
     ex.add_argument("--out", required=True)
     ex.add_argument("--execute", action="store_true")
     ex.set_defaults(func=export_local)
-    return parser.parse_args(argv).func(parser.parse_args(argv))
+    args = parser.parse_args(argv)
+    return args.func(args)
 
 
 if __name__ == "__main__":
