@@ -61,6 +61,36 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "tools/ci-gate.sh",
+      "change": "M",
+      "purpose": "Keep the repository's non-browser CI gate aligned with the current supported regression suites and the new SystemOne data-validation checks.",
+      "rationale": "The gate must invoke tests that exist and cover current runtime behavior; stale test filenames otherwise make the repository-wide admission gate fail before useful checks run.",
+      "reuse_check": "Retains the existing shell gate, Node test loop, Python unittest runner, and unpack-zip workflow; no new test framework or alternate gate is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/lessons/lint-thai-json.js",
+      "change": "M",
+      "purpose": "Permit only the explicitly used Thai, Latin, punctuation and approved UI glyphs in JSON registries while rejecting unrelated Unicode characters.",
+      "rationale": "The existing allowlist omitted symbols already used by trusted registries, causing false failures; a narrow explicit allowlist fixes those false positives without broadly permitting arbitrary Unicode.",
+      "reuse_check": "Keeps the existing recursive JSON parser, per-code-point validation and fail-closed reporting; only enumerated symbols already present in repository data are added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/lib-health.test.js",
+      "change": "M",
+      "purpose": "Use valid category, shelf and book paths in the skill-library health regression fixtures.",
+      "rationale": "The old fixtures did not match the production Skill.md path contract, so the auditor ignored them and the test did not verify real library grouping behavior.",
+      "reuse_check": "Retains the existing standard-library Node test and production lib-health module; only fixture paths are corrected.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
