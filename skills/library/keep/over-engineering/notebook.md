@@ -6,7 +6,7 @@
 - การ reuse ต้องพิจารณา ownership/lifecycle; การแยก component อาจเหมาะสมเมื่อมี trust, deployment, performance หรือ failure boundary จริง
 
 ## 2026-12-30 — เปลี่ยนจากกำแพงเป็นรั้วแบบมีเงื่อนไข
-- ปรับภาษาจากคำสั่งห้าม/ข้อห้ามเป็น decision guardrails, default paths และ conditional pathways
+- ปรับภาษาจากคำสั่งปิดทางเลือกเป็น decision guardrails, default paths และ conditional pathways
 - เพิ่มตารางเงื่อนไขที่รองรับการเพิ่มความซับซ้อน เช่น user requirement, security boundary, ownership, measured performance, reliability, compatibility และ data growth
 - เพิ่มทางผ่านสำหรับ prototype, staged rollout, reversible experiment, evidence collection และการทบทวนหลังใช้งานจริง
 - หลักความปลอดภัยและความสามารถที่จำเป็นยังคงเป็นข้อกำหนดในการออกแบบ แต่เปิดให้เลือก implementation ที่เหมาะกับความเสี่ยงและหลักฐาน
