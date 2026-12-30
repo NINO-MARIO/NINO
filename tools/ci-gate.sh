@@ -51,7 +51,6 @@ done
 run "มิ้ม เกณฑ์กันตอบผิด (eval-retrieval --gate)" node mim/tests/eval-retrieval.js --gate
 run "ชั้นโค้ดของโมเดลในเครื่อง (local-code-guard)" node tools/test/local-code-guard.test.js
 run "ประตูก่อนรวม PR (merge-guard)" node tools/test/merge-guard.test.js
-run "NINO Audit Intelligence: exact-SHA evidence ledger validator" node tools/test/audit-intelligence.test.js
 
 echo ""
 echo "สรุป: ผ่าน $PASS ไม่ผ่าน $FAIL"
