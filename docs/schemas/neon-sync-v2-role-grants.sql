@@ -7,5 +7,6 @@ BEGIN
 END
 $nino$;
 GRANT USAGE ON SCHEMA public TO nino_sync_api;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.nino_sync_items TO nino_sync_api;
+GRANT SELECT, INSERT, UPDATE ON public.nino_sync_items TO nino_sync_api;
+REVOKE DELETE ON public.nino_sync_items FROM nino_sync_api;
 GRANT nino_sync_api TO nino_owner;
