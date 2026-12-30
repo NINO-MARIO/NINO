@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from decision_dataset import prepare, tri_state_question, verify_manifest, validate_record
+from research.llm.decision_dataset import prepare, tri_state_question, verify_manifest, validate_record
 
 
 def record(rid, group, state, split="train", meta_extra=None):
@@ -74,7 +74,7 @@ class DecisionDatasetTests(unittest.TestCase):
         a = record("a", "same-group", "same", split="train")
         b = record("b", "same-group", "different", split="eval")
         with self.assertRaisesRegex(ValueError, "conflicting explicit"):
-            from decision_dataset import split_records
+            from research.llm.decision_dataset import split_records
             split_records([a, b], "seed", 0.2)
 
     def test_sensitive_field_is_rejected(self):
