@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-30T22:49:22.550Z
+- Observed UTC: 2026-12-30T23:20:00.573Z
 - Main SHA: e70c843480ce74a7ce468a3538f42c601a1b9951
 - Main consistency: **Verified** (initial e70c843480ce74a7ce468a3538f42c601a1b9951; rechecked e70c843480ce74a7ce468a3538f42c601a1b9951)
 - Coverage: **Partial**
@@ -25,25 +25,25 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 635 |
-| events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 290 |
+| main_checks | **Verified** | 638 |
+| events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 292 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
 | agent_runtime | **Unknown** — Agent Sentinel status endpoint and operator credential are not configured. | — |
 
 ## Open pull requests
 
+- **#557 feat(audit): add NINO Audit Intelligence evidence ledger** — main → feature/nino-audit-intelligence-2026-12-30; head dfafeb0940060f9a10ac98c04e643390ca7ddaca; ancestry ahead (23 ahead / 0 behind); exact-head checks **In progress** (14); reviews 0. https://github.com/NINO-MARIO/NINO/pull/557
+- **#556 docs(policy): enforce owner authority over skills** — main → policy/owner-authority-precedence-2026-12-30; head b9c21ba41f9c5415cf5aaf59d9f1c8ab0bfbf30b; ancestry ahead (5 ahead / 0 behind); exact-head checks **In progress** (13); reviews 0. https://github.com/NINO-MARIO/NINO/pull/556
 - **#554 docs(neon): establish opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head edd1e1e1ae9a19c016dcfd8bfa668ced3c8f90d8; ancestry ahead (32 ahead / 0 behind); exact-head checks **Failed** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 - **#555 docs(policy): define protocol delivery and stalled PR consolidation** — main → docs/protocol-only-and-pr-consolidation-policy; head 0ea3833aae2e724a1b4909300627b019059ece5e; ancestry ahead (1 ahead / 0 behind); exact-head checks **Partial** (14); reviews 0. https://github.com/NINO-MARIO/NINO/pull/555
-- **#556 docs(policy): enforce owner authority over skills** — main → policy/owner-authority-precedence-2026-12-30; head 0f5bc6d13ab94231792761bf94944d030136ad92; ancestry ahead (4 ahead / 0 behind); exact-head checks **Failed** (15); reviews 0. https://github.com/NINO-MARIO/NINO/pull/556
-- **#557 feat(audit): add NINO Audit Intelligence evidence ledger** — main → feature/nino-audit-intelligence-2026-12-30; head dfafeb0940060f9a10ac98c04e643390ca7ddaca; ancestry ahead (23 ahead / 0 behind); exact-head checks **Partial** (14); reviews 0. https://github.com/NINO-MARIO/NINO/pull/557
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
 - runs: **Partial** (500)
 - artifacts: **Partial** (500)
 - releases: **Verified** (44)
-- events: **Partial** (290)
+- events: **Partial** (292)
 - rulesets: **Verified** (2)
 - protection: **Unknown**
 - code_scanning: **Verified** (84)
@@ -52,7 +52,19 @@
 
 ## Recent workflow job details
 
-- Run #52856266903 NINO Realtime Status Bot [e70c843]: in_progress/pending
+- Run #52860854791 บ้านของ Claude: แจ้งเตือนสถานะรีโป [b9c21ba]: in_progress/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
+- Run #52860854705 NINO Android APK [b9c21ba]: in_progress/pending
+- Run #52860854640 Status Observability Ledger CI [b9c21ba]: in_progress/pending
+- Run #52860854626 NINO Required CodeQL [b9c21ba]: in_progress/pending
+- Run #52860854625 NINO Repository Intelligence Tests [b9c21ba]: in_progress/pending
+- Run #52860854613 Script Filter Regression [b9c21ba]: in_progress/pending
+- Run #52860848540 NINO Realtime Status Bot [b9c21ba]: pending/pending
+- Run #52860848518 PR Freshness Watchdog [b9c21ba]: completed/success
+- Run #52860848497 บ้านของ Claude: แจ้งเตือนสถานะรีโป [b9c21ba]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
+- Run #52860848490 Trusted PR Script Water Treatment [b9c21ba]: in_progress/pending
+- Run #52860846155 NINO Realtime Status Bot [b9c21ba]: in_progress/pending
+- Run #52856362296 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
+- Run #52856266903 NINO Realtime Status Bot [e70c843]: completed/success
 - Run #52807619627 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
 - Run #52807522814 NINO Realtime Status Bot [e70c843]: completed/success
 - Run #52803905032 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
@@ -60,18 +72,7 @@
 - Run #52803729174 NINO Realtime Status Bot [e70c843]: completed/success
 - Run #52803683500 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #52803668845 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled
-- Run #52803659722 NINO Realtime Status Bot [e70c843]: completed/success
-- Run #52803641892 NINO Realtime Status Bot [e70c843]: completed/cancelled
-- Run #52803578741 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52803548165 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52803542462 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled
-- Run #52803540019 NINO Realtime Status Bot [e70c843]: completed/success
-- Run #52803533421 NINO Realtime Status Bot [e70c843]: completed/cancelled
-- Run #52803511370 NINO Realtime Status Bot [e70c843]: completed/cancelled
-- Run #52803462327 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52803383323 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52803374155 NINO Realtime Status Bot [e70c843]: completed/success
-- Run #52803369812 NINO Realtime Status Bot [e70c843]: completed/cancelled
+- Artifact nino-live-status-52856266903-1; 239395 bytes; expired=false; digest sha256:e22903ea348aaa9a5ae97f285586fb8893bb5e7ded399d36511dc72869d13d56
 - Artifact nino-live-status-52807522814-1; 238355 bytes; expired=false; digest sha256:abdbe9709ee17627c70d063552e3ab6697c1d404723dcd39fc4d2378cf2c34c5
 - Artifact nino-live-status-52803200350-1; 233721 bytes; expired=false; digest sha256:44e52b8175dfe5a250ce524a76fad79d85fcd80584eabac946f906dc9e1c81c2
 - Artifact nino-live-status-52803343265-1; 235769 bytes; expired=false; digest sha256:a86bd31a23af322ab615f56872dae817c715b88f609ab9dc63c573c3c612cb6d
@@ -91,7 +92,6 @@
 - Artifact nino-live-status-52803729174-1; 237849 bytes; expired=false; digest sha256:06c957b97b4a81e317f839712a26e35e2a726b690d52cc283a6201e12484cec9
 - Artifact nino-live-status-52803108414-1; 231351 bytes; expired=false; digest sha256:7fcc9b6fe07379da1627597338f3bf0dfdf7f8d6befcd593a5cd274635b40210
 - Artifact nino-rust-http-cargo-lock; 10249 bytes; expired=false; digest sha256:dd2496acf2716c0e7a87e21aedb4e0c400fba3c87a62a8f5d97c4ba7438822a6
-- Artifact nds-player-visual-1; 623736 bytes; expired=false; digest sha256:4a2e6239689c481bb1148127a1b6e33530d38f11f0b6fb9cc335973c360833bf
 - Release web-ef74c2a NINO web v1.0.1 · run 3277; published 2026-12-30T07:42:56Z; assets 3
 - Release web-e70c843 NINO web v1.0.1 · run 3357; published 2026-12-30T17:29:07Z; assets 3
 - Release web-badaef5 NINO web v1.0.1 · run 3324; published 2026-12-30T11:23:50Z; assets 3
@@ -102,7 +102,10 @@
 - Release web-769fd1e NINO web v1.0.1 · run 3351; published 2026-12-30T12:12:29Z; assets 3
 - Release web-6395e38 NINO web v1.0.1 · run 3337; published 2026-12-30T11:39:49Z; assets 3
 - Release web-11b8b57 NINO web v1.0.1 · run 3176; published 2026-12-30T03:31:37Z; assets 3
-- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
+- Main check NINO Realtime Status Bot: completed / success
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
@@ -739,7 +742,27 @@
 - Main check Run repository intelligence regression tests: completed / success
 
 ## Recent repository event ledger
-- Event history: **Partial** · 290 redacted records (GitHub Events API window; no comment bodies or raw issue text).
+- Event history: **Partial** · 292 redacted records (GitHub Events API window; no comment bodies or raw issue text).
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T10:12:24Z
+- PushEvent  · NINO-MARIO · refs/heads/integration/nino-mim-conveyor-preservation-2026-12-30 · 2026-12-30T06:04:42Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-30T00:02:07Z
+- PushEvent  · NINO-MARIO · refs/heads/docs/mim-research-foundations-2026-12-30 · 2026-12-30T07:10:06Z
+- PushEvent  · NINO-MARIO · refs/heads/docs/mim-research-foundations-2026-12-30 · 2026-12-30T07:09:38Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:08:10Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:07:34Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T23:58:10Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T10:04:06Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T23:57:31Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T10:01:54Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-29T23:54:48Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-29T23:54:41Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-29T23:54:39Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T05:52:09Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T23:52:21Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T23:51:12Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T09:56:00Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T23:49:45Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T09:53:01Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T09:00:10Z
 - DeleteEvent  · github-actions[bot] · web-c837c0d · 2026-12-30T05:42:04Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T05:38:30Z
@@ -750,29 +773,9 @@
 - PushEvent  · NINO-MARIO · refs/heads/nino/nino-core/neon-sync-foundation-2026-12-30 · 2026-12-30T08:47:17Z
 - PushEvent  · NINO-MARIO · refs/heads/nino/nino-core/neon-sync-foundation-2026-12-30 · 2026-12-30T08:46:44Z
 - PushEvent  · NINO-MARIO · refs/heads/nino/nino-core/neon-sync-foundation-2026-12-30 · 2026-12-30T08:46:35Z
-- PushEvent  · NINO-MARIO · refs/heads/work/mim-systemone-decision-training-2026-12-30 · 2026-12-30T05:21:34Z
-- PushEvent  · NINO-MARIO · refs/heads/work/mim-systemone-decision-training-2026-12-30 · 2026-12-30T05:16:03Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T05:15:47Z
-- PushEvent  · NINO-MARIO · refs/heads/work/mim-systemone-decision-training-2026-12-30 · 2026-12-30T05:13:33Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T08:34:52Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T17:30:36Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T17:29:53Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T05:10:06Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T17:28:42Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-29T23:14:32Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T17:27:49Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T05:06:17Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T12:20:41Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T17:26:29Z
-- DeleteEvent  · github-actions[bot] · apk-3067 · 2026-12-30T12:15:45Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T08:23:30Z
-- DeleteEvent  · github-actions[bot] · apk-3007 · 2026-12-30T08:22:41Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T12:13:03Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/neon-sync-foundation-mainline-2026-12-30 · 2026-12-30T12:11:20Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-30T04:51:58Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 52790016821; revision 2026-12-30T17:56:15Z
+- push / no action; actor NINO-MARIO; resource refs/heads/policy/owner-authority-precedence-2026-12-30; revision b9c21ba41f9c5415cf5aaf59d9f1c8ab0bfbf30b
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
