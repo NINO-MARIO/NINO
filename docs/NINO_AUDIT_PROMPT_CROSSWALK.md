@@ -6,9 +6,9 @@ Source reviewed: [ohmiler/awesome-web-audit-prompts](https://github.com/ohmiler/
 |---|---|---|
 | Feature Verification | Trace user journey through UI, adapter, model/service, persistence, and visible result | Adopt |
 | Business Logic | Verify permissions, state transitions, quotas, idempotency, and calculations with synthetic fixtures | Adapt; no commerce assumptions |
-| Architecture | Map Android, Web Unit, Rust, WASM, MiM, API, storage, and actual dependency direction | Adopt |
+| Architecture | Map Android/Kotlin, Rust HTTP transport, NDS Rust/WASM, Web Unit, MiM Registry, APIs and storage; distinguish implemented routing from design-only brains | Adopt |
 | Frontend | Inspect web/chat/home rendering, accessibility, responsive layouts, and error states | Adapt |
-| Backend | Inspect native bridges, Rust services, workers, and server functions actually present | Adapt |
+| Backend | Inspect Kotlin/native bridges, the Rust HTTP transport, NDS Rust/WASM interfaces, workers and server functions actually present | Adapt |
 | Database | Inspect local stores and optional Neon schemas, RLS, migrations, ownership | Adapt |
 | API Contracts | Validate bridge/API schemas, version compatibility, error contracts | Adopt |
 | Integration | Trace cross-layer data flow and failure propagation | Adopt |
@@ -40,6 +40,8 @@ Source reviewed: [ohmiler/awesome-web-audit-prompts](https://github.com/ohmiler/
 | Re-Audit | Reuse Case and Finding IDs, original acceptance criteria, comparable conditions, and new-SHA evidence |
 
 ## Adaptation rules
+
+NINO architecture correction: the Android native HTTP client is Rust-backed, while the NDS core is a distinct Rust/WASM subsystem. The Multi-Brain design documents local specialist routing but explicitly leaves general Language Brain, Answer Validator, synthesis, and production streaming as gaps. The audit must preserve those distinctions and classify design-only or not-yet-wired paths as BLOCKED/NOT_TESTED rather than implemented.
 
 The source's Quick, Full, and Re-Audit prompts share the same core rules: authorized material only, preserve the project, inspect scripts before running, isolate synthetic fixtures, no live side effects, one evidence ledger, and explicit status reasons. NINO adopts those rules but deliberately removes the source's default report-file persistence instruction because repository writes must follow NINO's approved output path.
 
