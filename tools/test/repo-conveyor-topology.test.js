@@ -147,8 +147,8 @@ const movedBase = reconcileMovingAncestralBase({
   previousMainSha: priorMain,
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'active-work-a', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
-    { id: 'active-work-b', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'behind', behindBy: 2 },
+    { workId: 'task-runtime-a', pullRequestNumber: 549, baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+    { workId: 'task-runtime-b', pullRequestNumber: 888, baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'behind', behindBy: 2 },
   ],
 });
 assert.strictEqual(movedBase.mainMoved, true);
@@ -163,16 +163,18 @@ assert.strictEqual(movedBase.mutationAllowed, false);
 const stableBase = reconcileMovingAncestralBase({
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'active-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+    { workId: 'task-docs', pullRequestNumber: 549, baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
   ],
 });
 assert.strictEqual(stableBase.ok, true);
 assert.strictEqual(stableBase.pullRequests[0].mergeEligibleFromAncestry, true);
+assert.strictEqual(stableBase.pullRequests[0].workId, 'task-docs');
+assert.strictEqual(stableBase.pullRequests[0].pullRequestNumber, 549);
 
 const historicalBase = reconcileMovingAncestralBase({
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'legacy-parent-chain', baseRef: 'legacy-feature', baseSha: priorMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+    { workId: 'task-legacy-parent', pullRequestNumber: 463, baseRef: 'legacy-feature', baseSha: priorMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
   ],
 });
 assert.strictEqual(historicalBase.ok, false);
@@ -181,7 +183,7 @@ assert.strictEqual(historicalBase.pullRequests[0].action, 'plan_retarget_to_live
 const staleCompareBase = reconcileMovingAncestralBase({
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'stale-compare', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: priorMain, compareStatus: 'ahead', behindBy: 0 },
+    { workId: 'task-stale-compare', pullRequestNumber: 463, baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: priorMain, compareStatus: 'ahead', behindBy: 0 },
   ],
 });
 assert.strictEqual(staleCompareBase.pullRequests[0].state, 'compare_base_stale');
@@ -189,6 +191,8 @@ assert.strictEqual(staleCompareBase.ok, false);
 
 
 assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: 'short', pullRequests: [] }), /full 40-character/);
+assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [{ id: '549', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 }] }), /stable workId/);
+assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [{ workId: 'task-invalid-pr-locator', pullRequestNumber: 0, baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 }] }), /positive integer/);
 assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [
   { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
   { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
