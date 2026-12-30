@@ -65,6 +65,7 @@ function validateReport(report) {
     if (!nonempty(report.target.repository)) errors.push('target.repository is required');
     if (!SHA.test(report.target.base_sha || '')) errors.push('target.base_sha must be a 40-character SHA');
     if (!SHA.test(report.target.head_sha || '')) errors.push('target.head_sha must be a 40-character SHA');
+    if (SHA.test(report.target.base_sha || '') && report.target.base_sha === report.target.head_sha) errors.push('target.head_sha must differ from target.base_sha');
   }
   if (!nonempty(report.scope)) errors.push('scope is required');
   for (const field of ['cases','evidence','findings']) if (!Array.isArray(report[field])) errors.push(field + ' must be an array');
