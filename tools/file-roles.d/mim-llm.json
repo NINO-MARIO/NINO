@@ -1,0 +1,16 @@
+{
+  "mim/MANUAL_TH.md": "Owner-authored MiM employee manual updated to LLM-first offline-first behavior and operational constraints.",
+  "mim/LLM_FIRST_ARCHITECTURE_TH.md": "MiM LLM-first architecture contract distinguishing primary conversational inference, specialist brains, validation and model delivery.",
+  "mim/MIM_CONSTITUTION.md": "Versioned MiM behavior constitution used for dataset design, critique, preference labels and held-out evaluation.",
+  "mim/MIM_TRAINING_POLICY.md": "Owner-authored policy for teacher distillation, SFT/LoRA, process supervision, evaluation, export, privacy and genuine training evidence.",
+  "research/llm/TEACHER_PROMPT_V1.md": "Structured teacher prompt for candidate MiM demonstrations, critique/revision and preference pairs; output requires validation.",
+  "research/llm/workspace.py": "Reproducible local MiM dialogue training workspace with immutable dataset snapshots, provenance, checksum gates, LoRA training, evaluation and export.",
+  "research/llm/test_workspace.py": "Contract tests for the MiM training workspace and evidence-state integrity.",
+  "research/llm/ANTHROPIC_METHODS_FOR_MIM.md": "Public Anthropic training research synthesis and evidence-gated adaptation plan for MiM.",
+  "tools/file-roles.d/mim-llm.json": "Sharded file-role registry for MiM LLM-first architecture, policy and training workspace.",
+  "research/llm/decision_dataset.py": "Pure-Python provenance/privacy gate and grouped train/eval split builder for OpenThai-SystemOne decision records.",
+  "research/llm/test_systemone_pipeline.py": "Standard-library tests for decision dataset privacy, tri-state labels, deterministic splits and manifest integrity.",
+  "research/llm/systemone_adapter.py": "Pinned OpenThai-SystemOne training orchestrator with immutable base snapshots and explicit execute gates.",
+  "research/llm/test_systemone_adapter.py": "Standard-library tests for pinned base checkpoint integrity and SystemOne adapter safety gates.",
+  "research/llm/SYSTEMONE_MIM_ADAPTER.md": "Pinned OpenThai-SystemOne Decision Brain adapter instructions, data contract, training stages and evidence requirements."
+}

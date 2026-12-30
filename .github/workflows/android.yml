@@ -105,6 +105,9 @@ jobs:
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
+          node mim-world/tests/world-contract.test.js
+          node mim-world/tests/answer-validator.test.js
+          python3 -m unittest research.llm.test_systemone_pipeline research.llm.test_systemone_adapter
           node mim/tests/loader-order-test.js
           node tools/test/android-ci-trigger.test.js
           node mim/tests/agent-core-test.js
@@ -147,7 +150,7 @@ jobs:
             WEB=false
           fi
           if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(android/(app/|build\.gradle|settings\.gradle|gradle|ci/)|\.github/workflows/android\.yml$|tools/ci/|tools/ci-gate\.sh$|tools/check\.js$|tools/test/(apk-compat|signing-gate)\.test\.sh$)'; then
+            if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(android/(app/|mim-app/|build\.gradle|settings\.gradle|gradle|ci/)|\.github/workflows/android\.yml$|tools/ci/|tools/ci-gate\.sh$|tools/check\.js$|tools/test/(apk-compat|signing-gate)\.test\.sh$)'; then
               echo "::notice::Android pipeline files changed; APK build remains mandatory."
             else
               echo "::notice::Non-Android changes detected; APK build remains mandatory by NINO policy."
@@ -338,7 +341,101 @@ jobs:
             exit 1
           fi
           echo "NINO_APK_CERT_SHA256=$FP" >> "$GITHUB_ENV"
-          NATIVE=$(unzip -l "$APK" | awk '{print $4}' | grep '\.so$' || true)
+          MIM_APK=$(find android/mim-app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -s "$MIM_APK" || { echo "::error::MiM release APK is missing"; exit 1; }
+          MIM_FP=$("$AS" verify --print-certs "$MIM_APK" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          if [ -z "$MIM_FP" ] || [ "$MIM_FP" != "$EXPECTED" ]; then
+            echo "::error::MiM APK signer does not match the project certificate"
+            exit 1
+          fi
+          echo "MIM_APK_CERT_SHA256=$MIM_FP" >> "$GITHUB_ENV"
+          NATIVE=$(unzip -l "$APK" | awk '{print $4}' | grep '\.so
+          BAD=$(printf '%s\n' "$NATIVE" | grep -v '^lib/arm64-v8a/' | grep -v '^$' || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"
+            exit 1
+          fi
+          if ! printf '%s\n' "$NATIVE" | grep -qx 'lib/arm64-v8a/libnino_http.so'; then
+            echo "::error::production APK is missing the Rust HTTP transport library"
+            exit 1
+          fi
+      
+      # Values written to GITHUB_ENV by the compatibility checker and this step
+      # become available in the following step, not in the current shell.
+      - name: Upload resolved Rust HTTP Cargo.lock
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-rust-http-cargo-lock
+          path: android/native-http/Cargo.lock
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Summarize verified APK metadata
+        run: |
+          {
+            echo "### APK ที่สร้างรอบนี้"
+            echo "- ลายเซ็น SHA-256: $NINO_APK_CERT_SHA256"
+            echo "- project keystore signer: verified"
+            echo "- applicationId: $NINO_APK_PACKAGE"
+            echo "- minSdk: API $NINO_APK_MIN_SDK"
+            echo "- targetSdk: API $NINO_APK_TARGET_SDK"
+            echo "- native ABIs: $NINO_APK_NATIVE_ABIS"
+            echo "- MiM applicationId: app.mim"
+            echo "- MiM signer SHA-256: $MIM_APK_CERT_SHA256"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect APK and describe it
+        run: |
+          mkdir -p out
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          cp "$APK" out/NINO.apk
+          MIM_APK=$(find android/mim-app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -s "$MIM_APK" || { echo "::error::MiM release APK is missing"; exit 1; }
+          cp "$MIM_APK" out/MiM.apk
+          bash tools/ci/make-apk-info.sh out/NINO.apk out/apk.json "$NINO_CODE" "$NINO_VER"
+          ls -la out
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: NINO-apk
+          path: out/NINO.apk
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: MiM-apk
+          path: out/MiM.apk
+          retention-days: 7
+
+      - name: Publish a release with a direct APK link
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view nino-latest > /dev/null 2>&1 || gh release create nino-latest --title "NINO ล่าสุด" --notes "ไฟล์ APK จากบิลด์ล่าสุด" --prerelease
+          gh release upload nino-latest out/NINO.apk --clobber
+          gh release upload nino-latest out/apk.json --clobber
+          gh release edit nino-latest --title "NINO ล่าสุด · v$NINO_VER · run $GITHUB_RUN_NUMBER (${GITHUB_SHA:0:7})" --notes "ไฟล์ APK ล่าสุดที่สร้างสำเร็จ: run $GITHUB_RUN_NUMBER, commit ${GITHUB_SHA:0:7}, อัปเดต $(date -u +%Y-%m-%dT%H:%MZ). ถ้า run ใน Actions ที่เป็นสีเขียวใหม่กว่านี้ ให้รอจนมีรายการใหม่" || true
+          TAG="apk-$GITHUB_RUN_NUMBER"
+          gh release create "$TAG" out/NINO.apk out/apk.json --prerelease --target "$GITHUB_SHA" --title "NINO APK v$NINO_VER · run $GITHUB_RUN_NUMBER" --notes "สำเนาเก็บไว้ของบิลด์ run $GITHUB_RUN_NUMBER (ย้อนไปติดตั้งเวอร์ชันเก่าด้วยมือได้)" || true
+          gh release list --limit 200 --json tagName,createdAt -q '[.[]|select(.tagName|test("^apk-[0-9]+$"))]|sort_by(.createdAt)|reverse|.[10:]|.[].tagName' \
+            | while read -r t; do [ -n "$t" ] && gh release delete "$t" --cleanup-tag -y || true; done || true
+
+      - name: Explain the failure on the summary page
+        if: failure()
+        run: |
+          {
+            echo "### Android APK ล้ม"
+            echo "ท้ายล็อก SDK/Gradle (หาบรรทัดที่ขึ้นต้นด้วย \`FAILURE\`, \`What went wrong\`, \`error\` หรือ \`Could not\`):"
+            echo '```'
+            tail -n 60 "$RUNNER_TEMP/apk-fail.log" 2>/dev/null || echo "(ยังไม่ถึงขั้น SDK/Gradle — เปิดขั้นที่เป็นสีแดงในหน้า job)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # NDS core: wasm build + engine probe (report only), reused from nds-wasm.yml
+  nds-core:
+    uses: ./.github/workflows/nds-wasm.yml
+ || true)
           BAD=$(printf '%s\n' "$NATIVE" | grep -v '^lib/arm64-v8a/' | grep -v '^$' || true)
           if [ -n "$BAD" ]; then
             echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"

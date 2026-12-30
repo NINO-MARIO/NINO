@@ -17,4 +17,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "NINO"
-include(":app")
+include(":app", ":mim-app")

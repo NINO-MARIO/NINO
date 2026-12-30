@@ -1,10 +1,57 @@
 # NINO research | โมเดลภาษาที่เราสร้างเอง
 
-เป้าหมาย: เรียนรู้และทดสอบได้จริงว่าโมเดลภาษาเล็กที่เขียนเองทำอะไรได้บ้าง โดยไม่พึ่งโมเดลสำเร็จรูปภาษาอังกฤษ
-โค้ดทั้งหมดเป็น numpy ล้วน (เครื่องนี้ไม่มี torch และติดตั้งแพ็กเกจไม่ได้)
+เป้าหมายของโฟลเดอร์วิจัยนี้: เรียนรู้และทดสอบโมเดลภาษาเล็กที่เขียนเอง ส่วน MiM สำหรับบทสนทนาจริงแยกไปใช้โมเดล instruction-tuned ที่ผ่านการตรวจสอบและเชื่อมกับ runtime ในเครื่อง
+งานวิจัยตัวอักษรเดิมใช้ NumPy ล้วน ส่วนเส้นทาง MiM LoRA/ส่งออก GGUF เป็นเครื่องมือเสริมที่ต้องติดตั้ง PyTorch, Transformers, PEFT และเครื่องมือ llama.cpp แยกต่างหาก
 
-ส่วนที่ส่งเข้าแอปแล้ว: `ngramlm.py` (นับจำนวน), `transformer.py` (Transformer ตัวอักษร) และ `charlm.py` ผ่านสคริปต์ export
-ใช้เติมคำต่อในแถบคำแนะนำพิมพ์ของมิ้มแบบออฟไลน์เท่านั้น ไม่ใช้ตอบคำถาม ไฟล์ที่เหลือเป็นงานวิจัยล้วน
+ส่วนที่เคยส่งเข้าแอปแล้ว: `ngramlm.py` (นับจำนวน), `transformer.py` (Transformer ตัวอักษร) และ `charlm.py` ผ่านสคริปต์ export
+ทั้งหมดเป็นเส้นทางแนะนำคำพิมพ์แบบ legacy ที่เก็บไว้เพื่อความเข้ากันได้ ไม่ใช่สมองสนทนาหลักของ MiM และไม่ควรขยายเป็นระบบช่วยสะกดฝั่งผู้ใช้อีก ไฟล์ที่เหลือเป็นงานวิจัยล้วน
+
+## MiM local training workspace
+
+A reproducible local workspace is available in `workspace.py`. It keeps the original NumPy character Transformer as a separate research experiment and adds an optional **real instruction-LLM LoRA fine-tuning path**. All datasets, checkpoints, adapters, GGUF exports, and logs stay outside the repository by default.
+
+### Character-model research (not MiM chat training)
+
+```sh
+python3 research/llm/workspace.py prepare --input /path/to/research-corpus.txt --name char-research-v1 --license creator-owned --provenance 'Creator-provided research text'
+python3 research/llm/workspace.py train --dataset char-research-v1 --run-id char-exp-001
+```
+
+### MiM dialogue fine-tuning
+
+Prepare UTF-8 JSONL with one object per conversation, shaped as `{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}`. An optional initial `system` message is supported. Keep examples licensed and non-private; never use MiM memory, personal chat history, credentials, device identifiers, or personal files.
+
+Every row must include a `metadata` object with an explicit `source_type` (`teacher_synthetic`, `creator_authored`, `licensed_public`, or `verified_task`). For GPT/other teacher-generated examples, The workspace requires teacher identity, prompt-template version, timezone-aware generation timestamp, rubric version, and an explicit `approved` validation status with a human, deterministic, or independent-model review method. Unreviewed teacher outputs are refused. Provenance is written to a separate hashed `provenance.jsonl` sidecar keyed by example hash, including duplicate-source provenance; the manifest pins its checksum and record count, while training split files contain only the message payloads. Training rechecks the sidecar and binds every provenance hash to the exact train/validation/test examples before loading a model. Do not put private chain-of-thought or hidden-reasoning fields in datasets; only `trace_kind: "public_work_trace"` is allowed for an explainable, user-visible work trace.
+
+Example teacher row:
+```json
+{"messages":[{"role":"user","content":"Explain the difference between a list and a tuple."},{"role":"assistant","content":"A list is mutable; a tuple is immutable. Choose based on whether the collection needs to change."}],"metadata":{"source_type":"teacher_synthetic","teacher_provider":"OpenAI","teacher_model":"GPT-6","prompt_template_version":"mim-teacher-v1","generated_at":"2026-12-30T00:00:00Z","rubric_version":"mim-constitution-v1","validation_status":"approved","validation_method":"human_review","trace_kind":"public_work_trace"}}
+```
+
+The training policy and teacher/streaming boundaries are defined in `mim/MIM_TRAINING_POLICY.md`.
+
+```sh
+python3 research/llm/workspace.py prepare-dialogue --input /path/to/approved-dialogues.jsonl --name mim-thai-dialogue-v1 --license creator-owned --provenance 'Creator-authored synthetic examples' --exclude-private-data
+python3 research/llm/workspace.py train-dialogue --dataset mim-thai-dialogue-v1 --run-id mim-sft-001 --model google/gemma-3-270m-it --revision <40-character-Hugging-Face-commit-SHA>
+```
+
+The dialogue path validates roles and sizes, deduplicates examples, deterministically creates train/validation/test splits, hashes each split, and refuses altered data or a missing private-data exclusion attestation. Training uses the base tokenizer's chat template, masks user/system tokens so loss is applied only to assistant responses, and uses LoRA adapters rather than updating all base weights. The untouched base model is evaluated on the held-out test split before training; validation selects the best checkpoint, and the fine-tuned model is evaluated on the same held-out split afterward. The model revision must be a full immutable commit SHA. Gemma access is subject to Google's model terms and Hugging Face access requirements.
+
+The optional training environment needs compatible `torch`, `transformers`, `accelerate`, and `peft` packages; these are not installed by the NINO app and no training happens during chat. GPU is preferred; CPU fallback is supported but may be very slow. The training workflow has not yet been executed on a real dataset or training machine in this session.
+
+Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Dataset versions and run IDs are immutable. Manifests record source license, non-sensitive provenance, dataset hashes, base-model revision, configuration, base-model held-out metrics, validation metrics, and fine-tuned held-out metrics without recording source filenames or absolute paths.
+
+### Merge and export a completed adapter to GGUF
+
+After a completed training run, use a clean, pinned llama.cpp checkout and the quantizer built from that exact checkout:
+
+```sh
+python3 research/llm/workspace.py export-dialogue --run-id mim-sft-001 --export-id mim-thai-q4km-v1 --llama-cpp /path/to/llama.cpp --llama-cpp-revision <40-character-commit-SHA> --llama-quantize /path/to/llama.cpp/build/bin/llama-quantize --quant-type Q4_K_M
+```
+
+The command safely merges the saved PEFT adapter into the exact base-model revision, saves a temporary F16 GGUF, quantizes it, and writes an export manifest with the exact output byte count and SHA-256. It refuses unfinished runs, mismatched base-model metadata, a dirty or unpinned llama.cpp checkout, and quantizers outside that checkout. Temporary merged weights and F16 GGUF are removed after successful quantization. Standard llama.cpp quantization does not reproduce Unsloth's `UD-IQ3_XXS` dynamic quant; `IQ3_XXS` is a distinct standard quant type and its resulting size/quality must be measured. The default `Q4_K_M` may exceed the 200 MB target.
+
+**Production boundary:** adapter merge and GGUF export code now exist, but neither has been executed on a real trained adapter in this session. An exported artifact is marked `exported_unverified`, not eligible for activation. MiM's browser inference path must load the exact GGUF, pass Thai dialogue regression/evaluation, and prove offline behavior on a supported device before any model replacement. Do not bundle or activate an unverified artifact.
 
 ## ไฟล์
 - `charlm.py`: โมเดลระดับตัวอักษร (MLP แบบ Bengio) backprop เขียนเอง Adam ควอนไทซ์ int8 รายคอลัมน์ การสุ่มตัวอย่าง
@@ -68,6 +115,8 @@
 - ข้อมูลน้อย (ประมาณ 1.6 แสนตัวอักษร) และเป็นโดเมนเดียว ทำให้คุณภาพไม่ใกล้โมเดลภาษาจริง
 - ยังไม่มี attention ตัวอักษรระดับเดียวไม่เห็นบริบทไกล
 - ยังไม่ได้วัดการตอบคำถาม ใช้เพียง bits/char และการอ่านตัวอย่างด้วยตา
+
+> ขั้นต่อไปด้านล่างเป็นแผนทดลองเฉพาะโมเดลระดับตัวอักษร ไม่ใช่แผนฝึก MiM conversational LLM; การ fine-tune Gemma ต้องใช้ฐานโมเดลที่มีสิทธิ์ใช้งาน ชุดบทสนทนาที่ได้รับอนุญาต และการประเมินบทสนทนาแยกต่างหาก
 
 ## ขั้นต่อไปที่เสนอ
 1. ข้อความไทยที่มากขึ้นและหลากหลาย (ผู้ใช้ให้ไฟล์หรือลิงก์ที่อนุญาต) เป็นข้อจำกัดหลักตอนนี้ ไม่ใช่ขนาดโมเดล
