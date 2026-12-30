@@ -22,7 +22,7 @@ export function createTokenVerifier(env, fetcher = fetch, clock = () => Date.now
   let loadedAt = 0;
   async function getKeys(refresh = false) {
     if (!refresh && keys && clock() - loadedAt < 300000) return keys;
-    const res = await fetcher(jwksUrl, { signal: AbortSignal.timeout(5000), headers: { accept: "application/json" } });
+    const res = await fetcher(jwksUrl, { redirect: "error", signal: AbortSignal.timeout(5000), headers: { accept: "application/json" } });
     if (!res.ok) throw new Error("JWKS unavailable");
     const body = await res.json();
     if (!Array.isArray(body.keys) || body.keys.length > 32) throw new Error("Invalid JWKS");
@@ -85,7 +85,7 @@ export function createHandler({ env = process.env, verifyToken, poolFactory = ()
   const verify = verifyToken || createTokenVerifier(env);
   let poolPromise;
   async function scoped(userId, work) {
-    poolPromise ||= Promise.resolve().then(poolFactory);
+    if (!poolPromise) poolPromise = Promise.resolve().then(poolFactory).catch(error => { poolPromise = undefined; throw error; });
     const client = await (await poolPromise).connect();
     try {
       await client.query("BEGIN");
