@@ -702,6 +702,11 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   const memoryTest = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'chat-memory.test.js')], { cwd: ROOT, encoding: 'utf8' });
   if (memoryTest.status !== 0) console.log((memoryTest.stdout || '') + (memoryTest.stderr || ''));
   ok(memoryTest.status === 0, 'chat-memory regression suite passes (latest-10 window, long-range recall, and prompt budget)');
+  console.log('== Neon sync client encryption (offline, no LLM API key)');
+  const neonCryptoTest = require('child_process').spawnSync(process.execPath,
+    [path.join(__dirname, 'neon-sync-crypto.test.js')], { cwd: ROOT, encoding: 'utf8' });
+  if (neonCryptoTest.status !== 0) console.log((neonCryptoTest.stdout || '') + (neonCryptoTest.stderr || ''));
+  ok(neonCryptoTest.status === 0, 'Neon sync client crypto suite passes without network or LLM API key');
 
   console.log('== Home character offline chat contract');
   const homeHtml = fs.readFileSync(path.join(ROOT, 'android/app/src/main/assets/home/index.html'), 'utf8');
