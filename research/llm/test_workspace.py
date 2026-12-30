@@ -277,6 +277,10 @@ class WorkspaceTests(unittest.TestCase):
             (dataset / "train.jsonl").write_text("{}\n", encoding="utf-8")
             (dataset / "manifest.json").write_text(json.dumps({
                 "schema": "nino-mim-dialogue-dataset-v1",
+                "dataset_id": "dialogue-v1",
+                "source_license": "creator-owned",
+                "source_provenance": "Synthetic checksum regression fixture",
+                "private_data_policy": "local-only; private memory, chat transcripts, credentials, device identifiers, and personal files are excluded",
                 "splits": {"train": {"file": "train.jsonl", "sha256": "wrong", "examples": 1}}
             }), encoding="utf-8")
             args = type("Args", (), {

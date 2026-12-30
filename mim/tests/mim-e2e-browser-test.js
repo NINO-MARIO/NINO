@@ -1,5 +1,5 @@
-// มิ้ม | เทสต์เบราว์เซอร์แบบผู้ใช้จริง: เปิดมิ้ม สอน ถามคำถามที่พิมพ์ผิด และแถบคำแนะนำ
-// ตรวจ: คำตอบหลังสอนถูก, คำถามที่พิมพ์ผิดได้คำตอบถูกพร้อมหมายเหตุการแก้, แถบเสนอสะกดคำผิด, ไม่มีข้อผิดพลาดของหน้า
+// MiM browser regression: local conversational LLM, real visible streaming, and keyboard suggestions.
+// Checks that ordinary chat stays on the local LLM route and exposes generated output, not private reasoning.
 const H = require('../../tools/test/harness.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -238,49 +238,75 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.click('#mim-look-toggle');
   await P.click('#mim-enable');
   await sleep(800);
-  const send = async (t, wait = 1500) => { await P.fill('#mim-input', t); await P.click('#mim-send'); await sleep(wait); };
-  const lastBubble = () => P.evaluate(() => {
-    const kids = [...document.querySelectorAll('#mim-msgs > *')];
-    const b = kids[kids.length - 1];
-    return b ? b.innerText.replace(/\s+/g, ' ').trim() : '';
-  });
-  await send('สอน มิ้มคืออะไร | มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ', 1800);
-  ok((await lastBubble()).includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'หลังสอนมิ้มตอบคำที่สอนได้');
-  await send('มิ้มคืออะรไร', 1800);
-  const typoAns = await lastBubble();
-  ok(typoAns.includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'คำถามที่พิมพ์ผิดได้คำตอบที่สอนไว้');
-  ok(typoAns.includes('แก้คำพิมพ์: อะรไร → อะไร'), 'มีหมายเหตุการแก้คำพิมพ์ในข้อความ');
-  // ขั้นคิดแสดงทีละขั้นระหว่างเอนจินคิดจริง: จำนวนขั้นในกล่องกำลังคิดต้องเปลี่ยนหลายครั้งก่อนคำตอบมา
   await P.evaluate(() => {
-    window.__liveSeen = new Set();
-    window.__liveObs = new MutationObserver(() => { window.__liveSeen.add(document.querySelectorAll('#mim-msgs .mim-live-steps li').length); });
-    window.__liveObs.observe(document.getElementById('mim-msgs'), { childList: true, subtree: true });
-  });
-  await send('มิ้มคืออะไร', 1500);
-  const liveSeen = await P.evaluate(() => { window.__liveObs.disconnect(); return [...window.__liveSeen].filter(n => n > 0); });
-  ok(liveSeen.length >= 2, 'ขั้นคิดปรากฏทีละขั้นระหว่างคิด (จำนวนที่เห็น ' + JSON.stringify(liveSeen) + ')');
-  // คำตอบพิมพ์แบบสตรีมในฟองเดียวกัน: มีหน่วยอักขระ ข้อความเต็มอยู่ใน DOM และจบแล้วไม่มีตัวชี้กระพริบค้าง
-  const streamInfo = await P.evaluate(() => {
-    const kids = [...document.querySelectorAll('#mim-msgs > *')];
-    const b = kids[kids.length - 1];
-    const tx = b && b.querySelector('.mim-bub-text');
-    const steps = b && b.querySelector('.mim-steps');
-    return {
-      toks: tx ? tx.querySelectorAll('.mim-tok').length : -1,
-      full: tx ? tx.textContent.includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ') : false,
-      // ข้อความต้องอยู่เหนือขั้นตอนคิดและ LOG ไม่ใช่อยู่ใต้
-      aboveSteps: !steps || !!(tx && (tx.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    const model = { id: 'gemma3_270m', name: 'Test Gemma', bytes: 1, repo: 'test/model', license: 'test-only' };
+    window.__llmVisibleFrames = [];
+    window.__llmVisibleObserver = new MutationObserver(() => {
+      const node = document.querySelector('#mim-msgs .mim-live-llm-text');
+      if (node) window.__llmVisibleFrames.push(node.textContent || '');
+    });
+    window.__llmVisibleObserver.observe(document.getElementById('mim-msgs'), { childList: true, subtree: true, characterData: true });
+    window.NINOLocalLLM = {
+      MODELS: [model],
+      MODEL: model,
+      enabled: () => true,
+      canAutoLoadFor: () => true,
+      isReady: () => true,
+      ensureReady: () => Promise.resolve(true),
+      generate: async ({ contents, onStreamEvent }) => {
+        const last = contents[contents.length - 1];
+        const prompt = last && last.parts && last.parts[0] ? last.parts[0].text : '';
+        const answer = 'MiM local test answer: ' + prompt;
+        const requestId = 'browser-mim-' + Date.now();
+        const emit = (seq, type, payload) => onStreamEvent({ requestId, seq, type, payload });
+        emit(1, 'answer.start', { source: 'local-wllama', mode: 'provisional' });
+        emit(2, 'answer.chunk', { text: 'MiM local ' });
+        await new Promise(resolve => setTimeout(resolve, 220));
+        emit(3, 'answer.chunk', { text: 'test answer: ' });
+        await new Promise(resolve => setTimeout(resolve, 220));
+        emit(4, 'answer.chunk', { text: prompt });
+        emit(5, 'answer.replace', { text: answer, reason: 'validated-final' });
+        emit(6, 'answer.complete', { finishReason: 'stop' });
+        return answer;
+      }
     };
   });
-  ok(streamInfo.toks > 0 && streamInfo.full, 'คำตอบมีหน่วยสตรีมและข้อความเต็มใน DOM: ' + JSON.stringify(streamInfo));
-  ok(streamInfo.aboveSteps, 'ข้อความคำตอบอยู่เหนือขั้นตอนคิดและ LOG');
-  // กล่องกำลังคิดต้องถูกแทนที่ด้วยคำตอบเมื่อจบ ไม่ค้างบนหน้าจอ
-  const liveLeft = await P.evaluate(() => document.querySelectorAll('#mim-msgs .mim-live').length);
-  ok(liveLeft === 0, 'กล่องกำลังคิดถูกแทนที่เมื่อคำตอบมาถึง: ' + liveLeft);
-  await sleep(2800);
-  const stillStreaming = await P.evaluate(() => document.querySelectorAll('#mim-msgs .mim-streaming').length);
-  ok(stillStreaming === 0, 'การพิมพ์สตรีมจบแล้วไม่ค้าง: ' + stillStreaming);
-
+  const send = async text => { await P.fill('#mim-input', text); await P.click('#mim-send'); };
+  const awaitAnswer = async prompt => {
+    await send(prompt);
+    await P.waitForFunction(() => {
+      const live = document.querySelector('#mim-msgs .mim-live-llm-text');
+      return !!live && live.textContent.includes('MiM local ');
+    }, null, { timeout: 2500 });
+    const partial = await P.locator('#mim-msgs .mim-live-llm-text').textContent();
+    ok(partial.includes('MiM local '), 'ข้อความจากโมเดลเริ่มปรากฏใน DOM ก่อนจบคำตอบ');
+    await P.waitForFunction(expected => [...document.querySelectorAll('#mim-msgs .mim-bub-nino')]
+      .some(node => node.textContent.includes('MiM local test answer: ' + expected)), prompt, { timeout: 3500 });
+    return P.locator('#mim-msgs .mim-bub-nino').last().textContent();
+  };
+  const firstPrompt = 'ทดสอบเส้นทางสนทนา LLM';
+  const firstReply = await awaitAnswer(firstPrompt);
+  ok(firstReply.includes('MiM local test answer: ' + firstPrompt),
+    'แชตทั่วไปใช้คำตอบจาก local conversational LLM');
+  const unknownPrompt = 'คำถามที่ไม่มีอยู่ในคลังความรู้ xyz';
+  const unknownReply = await awaitAnswer(unknownPrompt);
+  ok(unknownReply.includes('MiM local test answer: ' + unknownPrompt),
+    'คำถามที่ไม่อยู่ในคลังยังคงใช้เส้นทาง LLM ไม่ย้อนกลับไปใช้ teach/knowledge chat');
+  const streamInfo = await P.evaluate(() => {
+    if (window.__llmVisibleObserver) window.__llmVisibleObserver.disconnect();
+    const frames = (window.__llmVisibleFrames || []).filter(Boolean);
+    return {
+      distinctVisibleFrames: new Set(frames).size,
+      liveLeft: document.querySelectorAll('#mim-msgs .mim-live').length,
+      privateTraceNodes: document.querySelectorAll('#mim-msgs .mim-live-steps li, #mim-msgs .mim-live-draft').length,
+      answer: [...document.querySelectorAll('#mim-msgs .mim-bub-nino')].map(node => node.textContent).join(' ')
+    };
+  });
+  ok(streamInfo.distinctVisibleFrames >= 2,
+    'ข้อความสตรีมจริงเปลี่ยนใน DOM หลายช่วงก่อนจบ: ' + JSON.stringify(streamInfo));
+  ok(streamInfo.liveLeft === 0, 'กล่องสตรีมถูกปิดเมื่อคำตอบเสร็จ');
+  ok(streamInfo.privateTraceNodes === 0 && !streamInfo.answer.includes('<think>'),
+    'UI ไม่แสดง private chain-of-thought หรือร่องรอยภายใน');
   await P.fill('#mim-input', 'กระทั้ง ');
   await sleep(400);
   const strip = await P.evaluate(() => document.getElementById('mim-suggest-text').textContent);
