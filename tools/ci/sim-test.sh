@@ -11,6 +11,10 @@ if ! nino_adb_wait_for_device; then
   echo "::error::Flux-Sim emulator did not become ready; refusing to run UI checks"
   exit 1
 fi
+if ! nino_adb_select_serial; then
+  echo "::error::Flux-Sim could not select one verified emulator serial for bounded ADB recovery"
+  exit 1
+fi
 OUT="${SIM_OUT:-sim-out}"
 PKG="app.nino.sim"
 mkdir -p "$OUT/screenshots"

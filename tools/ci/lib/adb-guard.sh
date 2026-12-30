@@ -80,6 +80,51 @@ nino_adb_is_unavailable() {
 }
 
 
+
+# Resolve the single emulator managed by the Android runner. The runner may not
+# export ANDROID_SERIAL even though it starts emulator-5554; without this value,
+# bounded offline recovery cannot target the device. Ambiguous inventories fail
+# closed instead of guessing or sending commands to an arbitrary device.
+nino_adb_select_serial() {
+  if [ -n "${ANDROID_SERIAL:-}" ]; then
+    if [[ "$ANDROID_SERIAL" =~ ^emulator-[0-9]+$ ]]; then
+      nino_adb_log "::notice::Using explicitly configured emulator serial: $ANDROID_SERIAL"
+      return 0
+    fi
+    nino_adb_log "::error::ANDROID_SERIAL must identify an emulator (emulator-N); refusing an ambiguous target"
+    return 2
+  fi
+
+  local devices_file
+  devices_file=$(mktemp) || {
+    nino_adb_log "::error::Could not create temporary ADB device inventory"
+    return 1
+  }
+  if ! timeout --foreground --signal=TERM --kill-after=1s 5s "$NINO_ADB_BIN" devices >"$devices_file" 2>&1; then
+    nino_adb_log "::error::Could not read the ADB device inventory; emulator serial remains unknown"
+    rm -f "$devices_file"
+    return 1
+  fi
+
+  local -a serials=()
+  mapfile -t serials < <(awk '$1 ~ /^emulator-[0-9]+$/ && $2 ~ /^(device|offline|unauthorized)$/{print $1}' "$devices_file" | sort -u)
+  rm -f "$devices_file"
+
+  if [ "${#serials[@]}" -ne 1 ]; then
+    if [ "${#serials[@]}" -eq 0 ]; then
+      nino_adb_log "::error::ADB inventory contains no emulator serial; refusing recovery without a verified target"
+    else
+      nino_adb_log "::error::ADB inventory contains multiple emulators; set ANDROID_SERIAL explicitly instead of guessing"
+    fi
+    return 1
+  fi
+
+  ANDROID_SERIAL="${serials[0]}"
+  export ANDROID_SERIAL
+  nino_adb_log "::notice::Selected the only emulator in the ADB inventory: $ANDROID_SERIAL"
+  return 0
+}
+
 nino_adb_wait_for_device() {
   if nino_adb_is_unavailable; then
     echo "::error::ADB guard is already in the unavailable state before emulator boot" >&2
