@@ -68,6 +68,12 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
+      - name: MiM D4 JSON/provider/lib-health regression gates
+        run: |
+          node tools/lessons/lint-thai-json.js
+          node tools/lessons/lint-provider-source.js
+          node tools/test/lib-health.test.js
+          bash -n tools/ci-gate.sh
       - name: Retro-sci-fi kawaii UI typography and status-chip contract
         run: |
           node <<'NODE'
