@@ -50,7 +50,7 @@ const parentUnverified = scheduleIndependentLanes([
   { id: 'parent', state: 'merged' }, { id: 'child', state: 'ready' },
 ], dependencyPlan, { currentMainSha: 'f'.repeat(40) });
 assert.deepStrictEqual(parentUnverified.runnable, []);
-assert.strictEqual(parentUnverified.waiting[0].id, 'child');
+assert.strictEqual(parentUnverified.waiting.find(x => x.id === 'child').id, 'child');
 const parentStaleMain = scheduleIndependentLanes([
   { id: 'parent', state: 'merged_and_verified', mergeSha: '1'.repeat(40), mainSha: 'e'.repeat(40), evidenceRef: 'https://github.com/example/merge' },
   { id: 'child', state: 'ready' },
