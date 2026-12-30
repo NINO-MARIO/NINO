@@ -49,7 +49,7 @@ The Function source and focused Node 24 test/bundle workflow are in this PR. **I
 
 1. Preview-only schema and role isolation are verified.
 2. Function source passes exact-head tests and bundle build; deploy only after explicit preview deployment approval.
-3. Implement client-side encryption, key recovery, conflict handling, tombstones, and consent UI.
+3. Integrate the existing client-side encryption helper into an explicitly consented sync flow; design key recovery, conflict handling, tombstones, and consent UI.
 4. Test offline behavior and ensure sync failures never block local reads/writes.
 5. Review privacy/security and run exact-head CI.
 6. Only then consider production deployment as a separately reviewed operation.
