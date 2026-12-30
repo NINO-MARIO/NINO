@@ -22,7 +22,7 @@
   - The emulator/ADB post-tap snapshot issue remains unresolved; this APK CI success is not Flux-Sim evidence.
 - Outstanding operational work, ordered by impact:
   1. Verify/fix the actual ChatGPT/GIDEON four-view status response integration for `BUG-STATUS-001`; repository SVG renderer tests alone do not prove chat-host rendering.
-  2. Run Flux-Sim on this exact source SHA and obtain the required post-tap UI snapshot before considering `BUG-ANDROID-001) resolved.
+  2. Run Flux-Sim on this exact source SHA and obtain the required post-tap UI snapshot before considering `BUG-ANDROID-001` resolved.
   3. Refresh generated `house/CODEMAP.md` using `node tools/gen-codemap.js --write`; do not hand-edit it.
   4. Refresh generated `NOW.md` using `node tools/make-now.js`; do not hand-edit it.
   5. Refresh generated `house/state.json` using `node house/build.js --write`; do not hand-edit it.
