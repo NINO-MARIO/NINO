@@ -225,8 +225,10 @@ def split_records(records: List[Dict[str, Any]], seed: str, eval_ratio: float) -
             target = "eval" if value < eval_ratio else "train"
         destination = evaluation if target == "eval" else train
         destination.extend(records[i] for i in indices)
-    if not train or not evaluation:
-        all_records = train + evaluation
+    if not train and evaluation:
+        raise ValueError("all records are explicitly held out; no training records remain")
+    if not evaluation and train:
+        all_records = list(train)
         ordered = sorted(components, key=lambda root: sha256((seed + "|" + root).encode()).hexdigest())
         if len(ordered) < 2:
             raise ValueError("cannot create independent train/eval sets")
