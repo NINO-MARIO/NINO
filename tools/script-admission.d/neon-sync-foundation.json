@@ -9,7 +9,7 @@
       "rationale": "The sync endpoint must verify identity, bind every request to one authenticated owner, and enforce bounded encrypted-record reads and writes before any production integration is considered.",
       "reuse_check": "Reuses the existing Neon preview schema, forced RLS policy, restricted nino_sync_api role, and standard Node runtime; no LLM provider, API key, paid dependency, or second application runtime.",
       "tests": [
-        "tools/test/web.test.js"
+        "functions/neon-sync/test/neon-sync.test.mjs"
       ]
     },
     {
@@ -19,7 +19,7 @@
       "rationale": "The server API must reject forged identity, malformed envelopes, oversized request streams and transaction setup failures before user-scoped data can be read or changed.",
       "reuse_check": "Uses Node built-in test, crypto, Request and Response APIs with injected mock pools; no database credentials, external network, paid dependency or LLM key is required.",
       "tests": [
-        "tools/test/web.test.js"
+        "functions/neon-sync/test/neon-sync.test.mjs"
       ]
     },
     {
@@ -29,6 +29,7 @@
       "rationale": "Cloud storage must receive ciphertext only, while NINO's existing offline memory remains local and usable without a paid model or LLM API key.",
       "reuse_check": "Uses browser-native Web Crypto, the existing chat.html script graph and service-worker script discovery; no external package, network call or key persistence.",
       "tests": [
+        "tools/test/neon-sync-crypto.test.js",
         "tools/test/web.test.js"
       ]
     },
@@ -39,7 +40,7 @@
       "rationale": "Encryption must fail closed for short passphrases, invalid identity, wrong record metadata and tampered ciphertext before sync is enabled.",
       "reuse_check": "Uses Node built-in node:test and webcrypto APIs; the existing web regression entrypoint runs this suite without a network or LLM API key.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/neon-sync-crypto.test.js"
       ]
     },
     {
@@ -49,7 +50,17 @@
       "rationale": "The full test entrypoint must retain coverage for local encryption, record metadata binding and tamper rejection as the sync foundation evolves.",
       "reuse_check": "Adds one existing Node test command to the current full verification sequence; no new browser dependency or test framework is introduced.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/neon-sync-crypto.test.js"
+      ]
+    },
+    {
+      "path": "tools/ci-gate.sh",
+      "change": "M",
+      "purpose": "Run client-side Neon encryption regressions in the non-browser CI gate.",
+      "rationale": "The device encryption helper must remain covered by the normal blocking CI gate, not only by a manually invoked test.",
+      "reuse_check": "Adds the existing Node regression test to the established gate; no new runtime or dependency.",
+      "tests": [
+        "tools/test/neon-sync-crypto.test.js"
       ]
     }
   ]
