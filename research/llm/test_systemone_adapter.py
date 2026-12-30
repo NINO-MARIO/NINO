@@ -69,7 +69,7 @@ class SystemOneAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "overlaps dataset"):
                 adapter.ensure_disjoint_paths(output, data, "dataset")
             with self.assertRaisesRegex(ValueError, "overlaps model"):
-                adapter.ensure_disjoint_paths(output, model, "model")
+                adapter.ensure_disjoint_paths(model / "runs", model, "model")
 
     def test_outputs_cannot_be_written_inside_either_repository(self):
         with tempfile.TemporaryDirectory() as temp:
