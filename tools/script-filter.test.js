@@ -185,5 +185,39 @@ fs.rmSync(root,{recursive:true,force:true});
 console.log('script-filter tests passed');
 require('./test/registry-shards.test.js');
 
+// NINO Audit Intelligence: report validation remains offline and evidence-bound.
+const audit = require('./audit-intelligence');
+const auditSha = 'a'.repeat(40), auditHead = 'b'.repeat(40);
+const auditReport = {
+  schema_version: 1, audit_id: 'audit-test', created_at: '2026-12-30T16:00:00Z',
+  target: { repository: 'NINO-MARIO/NINO', base_sha: auditSha, head_sha: auditHead },
+  scope: 'Synthetic feature-verification fixture',
+  evidence: [{ evidence_id: 'E-1', kind: 'unit-test', source: 'synthetic',
+    revision_sha: auditHead, locator: 'fixture assertion', observed_at: '2026-12-30T16:01:00Z',
+    summary: 'Synthetic fixture output was observed.' }],
+  cases: [{ case_id: 'C-1', topic_id: 'ai-features', requirement: 'The adapter returns the configured result.',
+    method: 'Run an isolated synthetic fixture.', expected: 'Configured result returned.',
+    actual: 'Configured result returned.', status: 'PASS', evidence_ids: ['E-1'] }],
+  findings: []
+};
+assert.deepStrictEqual(audit.validateReport(auditReport), []);
+assert.strictEqual(audit.CATALOG.length, 26);
+const auditNoEvidence = JSON.parse(JSON.stringify(auditReport));
+auditNoEvidence.cases[0].evidence_ids = [];
+assert(audit.validateReport(auditNoEvidence).some(x => x.includes('requires evidence_ids')));
+const auditStale = JSON.parse(JSON.stringify(auditReport));
+auditStale.evidence[0].revision_sha = auditSha;
+assert(audit.validateReport(auditStale).some(x => x.includes('must bind to target.head_sha')));
+const auditFail = JSON.parse(JSON.stringify(auditReport));
+auditFail.cases[0].status = 'FAIL';
+assert(audit.validateReport(auditFail).some(x => x.includes('requires at least one finding')));
+const auditBlocked = JSON.parse(JSON.stringify(auditReport));
+auditBlocked.cases[0].status = 'BLOCKED';
+assert(audit.validateReport(auditBlocked).some(x => x.includes('requires reason')));
+const auditSecret = JSON.parse(JSON.stringify(auditReport));
+auditSecret.evidence[0].summary = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
+assert(audit.validateReport(auditSecret).some(x => x.includes('appears to contain a secret')));
+
+
 const repoIntelligenceTest=spawnSync(process.execPath,[path.join(__dirname,'test/repo-intelligence-collector.test.js')],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
 assert.strictEqual(repoIntelligenceTest.status,0,'repository intelligence collector regression tests must pass through the trusted Script Filter test entrypoint: '+(repoIntelligenceTest.stderr||repoIntelligenceTest.stdout||''));
