@@ -417,4 +417,58 @@ adb devices >/dev/null || { echo "ADB diagnostics did not resume after timeout r
 nino_adb_guard_cleanup
 unset ANDROID_SERIAL NINO_ADB_FAKE_LOG
 
+
+# The Android runner may not export ANDROID_SERIAL. Select a single emulator
+# from its ADB inventory (including an offline row so it can be reattached).
+cat > "$TMP/adb-one-emulator" <<'SH'
+#!/usr/bin/env bash
+[ "$1" = "devices" ] || { echo "unexpected fake ADB command: $*" >&2; exit 2; }
+printf 'List of devices attached\nemulator-5554 offline\n'
+SH
+chmod +x "$TMP/adb-one-emulator"
+NINO_ADB_BIN="$TMP/adb-one-emulator"
+unset ANDROID_SERIAL
+nino_adb_guard_init
+nino_adb_select_serial
+[ "$ANDROID_SERIAL" = "emulator-5554" ] || { echo "single emulator serial was not selected"; exit 1; }
+nino_adb_guard_cleanup
+
+# Never guess when more than one emulator is visible.
+cat > "$TMP/adb-multiple-emulators" <<'SH'
+#!/usr/bin/env bash
+[ "$1" = "devices" ] || { echo "unexpected fake ADB command: $*" >&2; exit 2; }
+printf 'List of devices attached\nemulator-5554 device\nemulator-5556 offline\n'
+SH
+chmod +x "$TMP/adb-multiple-emulators"
+NINO_ADB_BIN="$TMP/adb-multiple-emulators"
+unset ANDROID_SERIAL
+nino_adb_guard_init
+if nino_adb_select_serial; then echo "ambiguous emulator inventory unexpectedly selected a target"; exit 1; fi
+[ -z "${ANDROID_SERIAL:-}" ] || { echo "ambiguous inventory populated ANDROID_SERIAL"; exit 1; }
+nino_adb_guard_cleanup
+
+# An explicitly selected emulator is preserved without consulting the inventory.
+cat > "$TMP/adb-explicit-emulator" <<'SH'
+#!/usr/bin/env bash
+echo "unexpected inventory call" >&2
+exit 9
+SH
+chmod +x "$TMP/adb-explicit-emulator"
+NINO_ADB_BIN="$TMP/adb-explicit-emulator"
+ANDROID_SERIAL=emulator-5560
+export ANDROID_SERIAL
+nino_adb_guard_init
+nino_adb_select_serial
+[ "$ANDROID_SERIAL" = "emulator-5560" ] || { echo "explicit emulator serial was not preserved"; exit 1; }
+nino_adb_guard_cleanup
+unset ANDROID_SERIAL
+
+# Keep the real Flux-Sim entrypoint wired to serial discovery after boot readiness.
+WAIT_LINE=$(grep -n 'if ! nino_adb_wait_for_device;' "$ROOT/tools/ci/sim-test.sh" | cut -d: -f1)
+SELECT_LINE=$(grep -n 'if ! nino_adb_select_serial;' "$ROOT/tools/ci/sim-test.sh" | cut -d: -f1)
+[ -n "$WAIT_LINE" ] && [ -n "$SELECT_LINE" ] && [ "$SELECT_LINE" -gt "$WAIT_LINE" ] || {
+  echo "Flux-Sim entrypoint does not select its emulator after boot readiness"
+  exit 1
+}
+
 echo "Flux-Sim ADB guard tests: PASS"

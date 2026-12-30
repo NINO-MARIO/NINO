@@ -38,6 +38,18 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/ci/sim-test.sh",
+      "change": "M",
+      "purpose": "Run the Flux-Sim Android UI scenario only after boot readiness and bind recovery to one verified emulator serial before any post-tap UI snapshot checks.",
+      "rationale": "API 34/35 failure logs showed the emulator runner left ANDROID_SERIAL unset; ADB recovery therefore could not target the reattached emulator. Select exactly one emulator from adb devices, preserve explicit selection, and fail closed when inventory is missing or ambiguous. State-changing taps remain never-replayed and post-tap snapshots remain required.",
+      "reuse_check": "Reuses the existing ADB guard, Android emulator runner, SIM_OUT diagnostics and existing fake-ADB regression suite; no new dependencies or emulator framework.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ],
   "policy_base_ref": "main"
