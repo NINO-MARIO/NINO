@@ -18,7 +18,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
-from decision_dataset import UPSTREAM_COMMIT, verify_manifest
+try:
+    from .decision_dataset import UPSTREAM_COMMIT, verify_manifest
+except ImportError:  # direct script execution
+    from decision_dataset import UPSTREAM_COMMIT, verify_manifest
 
 UPSTREAM_REPO = "https://github.com/iapp-technology/openthai-systemone"
 MODEL_ID = "iapp/OpenThai-SystemOne"
@@ -65,6 +68,9 @@ def validate_upstream(root: Path) -> str:
         raise ValueError("upstream-root must be a git checkout of OpenThai-SystemOne")
     result = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], check=True, capture_output=True, text=True)
     commit = result.stdout.strip()
+    remote = subprocess.run(["git", "-C", str(root), "remote", "get-url", "origin"], check=True, capture_output=True, text=True).stdout.strip().lower()
+    if "github.com/iapp-technology/openthai-systemone" not in remote:
+        raise ValueError(f"unexpected upstream origin: {remote}")
     if commit != UPSTREAM_COMMIT:
         raise ValueError(f"upstream checkout must be pinned to {UPSTREAM_COMMIT}, got {commit}")
     missing = [name for name in REQUIRED_UPSTREAM_FILES if not (root / name).is_file()]
@@ -130,7 +136,14 @@ def prepare(args) -> int:
         raise ValueError("max_steps must be 1..12000")
     if args.seq_len < 512 or args.seq_len > 8192:
         raise ValueError("seq_len must be 512..8192")
+    if args.calib_steps < 1 or args.calib_steps > 400:
+        raise ValueError("calib_steps must be 1..400")
+    if args.micro_batch < 1 or args.grad_accum < 1:
+        raise ValueError("micro_batch and grad_accum must be positive")
 
+    run_root = upstream / "runs" / "mim" / run_id
+    if run_root.exists():
+        raise FileExistsError(f"run_id already exists: {run_root}")
     data_dir = upstream / "data" / "decision"
     data_dir.mkdir(parents=True, exist_ok=True)
     train_file = data_dir / f"mim-{run_id}.train.jsonl"
@@ -140,7 +153,6 @@ def prepare(args) -> int:
     shutil.copy2(dataset_dir / "decision.train.jsonl", train_file)
     shutil.copy2(dataset_dir / "decision.eval.jsonl", eval_file)
 
-    run_root = upstream / "runs" / "mim" / run_id
     run_root.mkdir(parents=True, exist_ok=False)
     sft_dir, calib_dir = run_root / "sft", run_root / "calib"
     common_data = {"train_globs": [train_file.relative_to(upstream).as_posix()], "weights": {"__default__": 1.0}}
