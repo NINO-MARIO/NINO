@@ -106,3 +106,10 @@ The exact Thai commands **`รายงานความคืบหน้า`*
 - A connected plugin, credential, existing service, provider manifest (including `render.yaml`), tool capability, AI-generated plan, or prior deployment is not authorization. Never provision, configure, deploy, modify, or delete external infrastructure based only on those signals.
 - General instructions such as “continue”, “fix NINO”, or permission to edit/merge repository code do not authorize Render or other provider mutations. Verify the exact user authorization before calling a mutating provider tool; otherwise continue repository-only or ask.
 - Existing external resources are read-only inventory by default. Do not delete or change them without action-specific authorization.
+
+
+## NINO Command Center architecture — mandatory for Home/app-platform work
+- Before any task involving Home, Android Launcher entries, app routing/lifecycle, shared resource management, Rust Core Runtime, or Blood/WASM integration, read [docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md](docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md).
+- Preserve the owner's intent: Home is NINO's Command Center/base station, not merely an app picker or theme. It is the platform control plane while Android OS remains the lifecycle/permission authority.
+- Treat the Mermaid architecture diagram as the durable target design, not proof of implementation. Inspect existing code and measure performance before selecting a Rust/Blood rewrite or migration.
+- Preserve one NINO installation with multiple app experiences; launcher entries do not imply separate APKs/packages/processes. Keep app execution independent from Home UI and enforce bounded capability/failure-isolation boundaries.
