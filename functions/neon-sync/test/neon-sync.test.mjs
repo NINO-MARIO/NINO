@@ -115,7 +115,7 @@ test("bounds streamed request bodies before parsing or opening Postgres", async 
   });
   const request = new Request("https://fn.test/v1/items", {
     method: "POST",
-    headers: { authorization: "Bearer " + token(), "content-type": "application/json" },
+    headers: { authorization: "Bearer " + token(), "content-type": "application/json; charset=utf-8" },
     body: stream,
     duplex: "half"
   });
