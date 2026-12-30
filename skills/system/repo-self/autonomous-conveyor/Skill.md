@@ -140,8 +140,8 @@ Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting 
 - **Dependency staging is temporary, not a permanent PR base.** Record prerequisite edges in the DAG; the authoritative PR base remains live `main`. If a short-lived integration workspace must consume an unmerged prerequisite, do not leave a long-lived child PR pinned to that branch. Once the prerequisite lands, reconcile the child against the new live `main`, rebuild/rebase without force-push, and rerun all evidence. If safe migration cannot be proven, keep that lane waiting rather than preserving a retired ancestor.
 - **Integration branch** when multiple prerequisites exist; identify and verify a real common base before creating it. Never guess.
 - **Parallel** independent work when paths do not overlap. **Serialize** writes when paths are identical or one path is a directory ancestor of another.
-- Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/base SHAs, GitHub compare merge-base equal to the requested target base, verified
-  dependencies, and an explicit empty path-conflict list. The result is advisory only; it does not move a ref.
+- Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/current/target base SHAs and both ancestry proofs: GitHub compare merge-base(current base, target base) must equal current base, and compare merge-base(target base, source head) must equal target base. Also require verified
+  dependencies and an explicit empty path-conflict list. The result is advisory only; it does not move a ref.
 - Any retarget/rebase invalidates prior checks and review assumptions. Re-fetch the PR, recompute its diff, rerun all required checks and Merge Guard on the new exact
   base/head, and inspect reviews again.
 - Missing dependency or cycle blocks only the affected lane. Continue independent work, but never bypass a shared-path reservation.
