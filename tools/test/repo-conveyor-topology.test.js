@@ -195,7 +195,7 @@ assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, p
 assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [{ workId: 'task-invalid-pr-locator', pullRequestNumber: 0, baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 }] }), /positive integer/);
 assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [
   { workId: 'duplicate-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
-  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+  { workId: 'duplicate-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
 ]}), /duplicate workId/);
 
 console.log('repo-conveyor-topology: topology, migration, collision and lane assertions passed');
