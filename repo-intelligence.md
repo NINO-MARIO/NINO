@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-30T07:11:37.235Z
+- Observed UTC: 2026-12-30T07:12:10.258Z
 - Main SHA: a74251bd8cc77162549be5adc6573d751a75fe86
 - Main consistency: **Verified** (initial a74251bd8cc77162549be5adc6573d751a75fe86; rechecked a74251bd8cc77162549be5adc6573d751a75fe86)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 394 |
+| main_checks | **Verified** | 398 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 296 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -34,7 +34,7 @@
 ## Open pull requests
 
 - **#541 feat(mim): add pinned SystemOne decision training adapter** — main → work/mim-systemone-decision-training-2026-12-30; head 9be48757094095ec8640cd82bf067724a0cd1319; ancestry diverged (33 ahead / 160 behind); exact-head checks **Partial** (25); reviews 0. https://github.com/NINO-MARIO/NINO/pull/541
-- **#542 feat(mim): consolidate SystemOne decision training and compact-model policy** — main → docs/mim-research-foundations-2026-12-30; head 0d5e14fd07fb5f2a887634f2933651179383ad92; ancestry ahead (8 ahead / 0 behind); exact-head checks **In progress** (22); reviews 0. https://github.com/NINO-MARIO/NINO/pull/542
+- **#542 feat(mim): consolidate SystemOne decision training and compact-model policy** — main → docs/mim-research-foundations-2026-12-30; head 0d5e14fd07fb5f2a887634f2933651179383ad92; ancestry ahead (8 ahead / 0 behind); exact-head checks **In progress** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/542
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
@@ -50,8 +50,13 @@
 
 ## Recent workflow job details
 
-- Run #52700803900 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: in_progress/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
-- Run #52700765427 NINO Realtime Status Bot [a74251b]: in_progress/pending
+- Run #52700876624 NINO Realtime Status Bot [a74251b]: pending/pending
+- Run #52700876338 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: in_progress/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #52700867258 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled
+- Run #52700860749 NINO Realtime Status Bot [a74251b]: in_progress/pending
+- Run #52700854855 NINO Realtime Status Bot [a74251b]: completed/cancelled
+- Run #52700803900 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
+- Run #52700765427 NINO Realtime Status Bot [a74251b]: completed/success
 - Run #52700730407 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
 - Run #52700724864 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #52700718957 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
@@ -65,11 +70,6 @@
 - Run #52700688984 NINO Realtime Status Bot [a74251b]: completed/cancelled
 - Run #52700686036 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #52700684974 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled
-- Run #52700678944 NINO Realtime Status Bot [a74251b]: completed/cancelled
-- Run #52700678848 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52700678510 NINO Realtime Status Bot [a74251b]: completed/cancelled
-- Run #52700672893 NINO Realtime Status Bot [a74251b]: completed/cancelled
-- Run #52700663283 บ้านของ Claude: แจ้งเตือนสถานะรีโป [a74251b]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
 - Artifact nino-live-status-52700441996-1; 205554 bytes; expired=false; digest sha256:00b6b32b8e4019e86867770a0a5fed1dab5a5ceb56f9b5c4072a4d548d80d216
 - Artifact nino-live-status-52700337991-1; 204409 bytes; expired=false; digest sha256:49253bdcbfad8c8b7524d35725cbf45c98bf182470923b99932dbe1f536173d0
 - Artifact nds-player-visual-1; 623788 bytes; expired=false; digest sha256:b12d0134d574a06a576d51f2bf2a091eab4cdfa5991f7d12023d53edae70f357
@@ -104,6 +104,10 @@
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
@@ -529,7 +533,7 @@
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T03:52:41Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 52700629882; revision 2026-12-30T07:11:04Z
+- check_run / completed; actor NINO-MARIO; resource 163099617036; revision 2026-12-30T07:11:43Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
