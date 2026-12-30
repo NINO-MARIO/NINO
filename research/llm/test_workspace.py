@@ -364,5 +364,50 @@ class WorkspaceTests(unittest.TestCase):
                 WORKSPACE.validate_llama_cpp_checkout(args)
 
 
+    def test_trainable_state_digest_proves_parameter_changes(self):
+        class FakeArray:
+            def __init__(self, raw):
+                self.raw = raw
+                self.size = len(raw)
+            def tobytes(self, order="C"):
+                return self.raw
+
+        class FakeTensor:
+            shape = (4,)
+            dtype = "uint8"
+            requires_grad = True
+            def __init__(self, raw):
+                self.raw = raw
+            def detach(self):
+                return self
+            def cpu(self):
+                return self
+            def contiguous(self):
+                return self
+            def numpy(self):
+                return FakeArray(self.raw)
+
+        class FakeModel:
+            def __init__(self, raw):
+                self.parameter = FakeTensor(raw)
+            def named_parameters(self):
+                return [("adapter.lora_B", self.parameter)]
+
+        before, count_before = WORKSPACE.trainable_state_digest(FakeModel(b"zero"))
+        after, count_after = WORKSPACE.trainable_state_digest(FakeModel(b"tuned"))
+        self.assertEqual(count_before, 4)
+        self.assertEqual(count_after, count_before)
+        self.assertNotEqual(before, after)
+
+    def test_trainable_state_digest_rejects_models_without_trainable_parameters(self):
+        class FrozenParameter:
+            requires_grad = False
+        class FrozenModel:
+            def named_parameters(self):
+                return [("base.weight", FrozenParameter())]
+        with self.assertRaisesRegex(ValueError, "no trainable parameters"):
+            WORKSPACE.trainable_state_digest(FrozenModel())
+
+
 if __name__ == "__main__":
     unittest.main()
