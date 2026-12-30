@@ -53,7 +53,7 @@ After meaningful work, NINO reviews what it learned without waiting for a separa
 For cross-session work, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md), then revalidate GitHub live; compose with github-commander. For authorized continuous work through eligible merges, also activate [Autonomous Engineering Conveyor](docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md). See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md).
 
 
-At session start, discover available tools and whether a host Terminal Agent shell exists. Before PR actions, pin live main, base/head SHAs, changed files, and exact-head checks. After merge, verify the merge SHA on main and update TASK_STATE.md/BUILD_STATE.md when affected. GitHub API access does not prove local shell availability.
+At session start, verify available tools and Terminal Agent shell. Before PR actions, pin live main/base/head, diff, and exact-head checks. After merge, verify its SHA on main and update TASK_STATE/BUILD_STATE when affected. GitHub access does not prove a local shell.
 
 The full skill catalog and generated inventory remain in NOW.md and skills/manifest.json. Do not duplicate every skill description here.
 
@@ -62,9 +62,8 @@ The full skill catalog and generated inventory remain in NOW.md and skills/manif
 
 ## Full tool capability routing
 
-- Discover current integrations, repository agents, CI tools, and runner utilities: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)**.
-- [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md) distinguishes configured, available, executed, passed, and persistent states.
+Tool discovery and capability evidence: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)** + [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md).
 
 
 ## Autonomous command authority and recovery
-For PR consolidation, base migration, conflict recovery, or reconciliation, compose `github-commander` and `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`. Keep policy, adapters, ledger, and verification separate; report unavailable runtime capabilities honestly.
+For PR consolidation/base migration, compose `github-commander` + `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`; keep policy, adapters, ledger, and verification separate.
