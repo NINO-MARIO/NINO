@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, rustReady: false, rustPromise: null, open: false, chat: null, bus: null, store: null, agentRuntime: null, workspaceStore: null, atomicCoordinator: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
+  const state = { root: null, booted: false, rustReady: false, rustPromise: null, open: false, chat: null, bus: null, store: null, agentRuntime: null, workspaceStore: null, atomicCoordinator: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, llmStreamConsumer: null, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
 
   const APPEARANCE_KEY = 'nino_mim_appearance_v1';
   const APPEARANCES = {
@@ -638,6 +638,38 @@
       const msgs = $('mim-msgs');
       if (msgs) msgs.scrollTop = msgs.scrollHeight;
     });
+
+    // Real local-LLM stream only: consume ordered runtime events, never animate a completed answer.
+    bus.on('chat.llm.stream', function (event) {
+      if (!event || typeof event !== 'object') return;
+      if (event.type === 'answer.start') {
+        clearLive();
+        if (!window.NINOAnswerStream || typeof window.NINOAnswerStream.createConsumer !== 'function') return;
+        state.llmStreamConsumer = window.NINOAnswerStream.createConsumer(function (snapshot) {
+          if (snapshot.state === 'invalid' || snapshot.state === 'error' || snapshot.state === 'cancelled') {
+            if (state.live) clearLive();
+            return;
+          }
+          if (!state.live) state.live = liveBubble();
+          const textNode = state.live.querySelector('.mim-live-llm-text');
+          const label = state.live.querySelector('.mim-live-label');
+          if (textNode) {
+            textNode.hidden = false;
+            textNode.textContent = snapshot.text || '';
+          }
+          if (label) {
+            label.textContent = snapshot.state === 'complete'
+              ? 'โมเดลสร้างข้อความเสร็จแล้ว'
+              : snapshot.state === 'validated'
+                ? 'ตรวจคำตอบจากโมเดลแล้ว'
+                : 'กำลังสร้างคำตอบจากโมเดลจริง';
+          }
+          const msgs = $('mim-msgs');
+          if (msgs) msgs.scrollTop = msgs.scrollHeight;
+        });
+      }
+      if (state.llmStreamConsumer) state.llmStreamConsumer.accept(event);
+    });
     function renderChatOut(m) {
       setCloudMood('happy');
       clearTimeout(state.cloud.moodTimer);
@@ -786,13 +818,18 @@
     box.appendChild(el('span', 'mim-chip mim-chip-mim', 'มิ้ม'));
     const head = el('div', 'mim-live-head');
     head.appendChild(el('span', 'mim-live-dot'));
-    head.appendChild(el('span', '', 'กำลังคิด'));
+    const label = el('span', 'mim-live-label', 'กำลังคิด');
+    head.appendChild(label);
     const stop = el('button', 'mim-live-stop', 'หยุด');
     stop.type = 'button';
     stop.setAttribute('aria-label', 'หยุดการคิด');
     stop.addEventListener('click', function () { stop.disabled = true; state.bus.emit('chat.cancel'); });
     head.appendChild(stop);
     box.appendChild(head);
+    const llmText = el('div', 'mim-live-llm-text');
+    llmText.hidden = true;
+    llmText.setAttribute('aria-live', 'polite');
+    box.appendChild(llmText);
     box.appendChild(el('ul', 'mim-log-list mim-live-steps'));
     wrap.appendChild(box);
     msgs.appendChild(wrap);
@@ -801,6 +838,7 @@
   }
   function clearLive() {
     if (state.live) { state.live.remove(); state.live = null; }
+    state.llmStreamConsumer = null;
   }
 
   // แยกข้อความเป็นหน่วยอักขระที่แสดงผลได้ (ภาษาไทยมีตัวกำกับวรรณยุกต์ที่ต้องอยู่กับตัวหลัก)

@@ -30,6 +30,14 @@ function ev(requestId, seq, type, payload) { return { requestId, seq, type, payl
 }
 {
   const c = api.createConsumer();
+  assert(c.accept(ev('req-w', 1, 'answer.start', { source: 'local-wllama', mode: 'provisional' })));
+  assert(c.accept(ev('req-w', 2, 'answer.chunk', { text: 'streamed' })));
+  assert(c.accept(ev('req-w', 3, 'answer.replace', { text: 'streamed answer', reason: 'validated-final' })));
+  assert(c.accept(ev('req-w', 4, 'answer.complete', { finishReason: 'stop' })));
+  assert.strictEqual(c.snapshot().text, 'streamed answer', 'web GGUF stream uses the same validated event contract');
+}
+{
+  const c = api.createConsumer();
   assert(c.accept(ev('req-b', 1, 'answer.start', { source: 'local-native', mode: 'provisional' })));
   assert(c.accept(ev('req-b', 2, 'answer.chunk', { text: 'preview' })));
   assert(!c.accept(ev('req-b', 4, 'answer.replace', { text: 'final', reason: 'validated-final' })));

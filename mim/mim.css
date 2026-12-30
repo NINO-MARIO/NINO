@@ -510,6 +510,16 @@
   50% { opacity: 1; }
 }
 .mim-live-steps li { animation: mim-tok-in 180ms ease-out both; }
+.mim-live-llm-text {
+  margin-top: 4px;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--n-text, #E9E2EE);
+}
+.mim-live-llm-text[hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .mim-live-dot { animation: none; }
   .mim-live-steps li { animation: none; }

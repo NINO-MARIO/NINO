@@ -1,8 +1,7 @@
 /* NINO | โมเดลภาษาในเครื่อง (ทางสำรองเมื่อไม่มี API Key หรือไม่มีอินเทอร์เน็ต)
- * - ใช้เฉพาะแชตโค้ดและโรลเพลย์ของแอป ไม่ใช้กับมิ้มและพี่นาเดียร์ (mim/mim.js ส่ง noLocal ให้พี่นาเดียร์เสมอ)
- * - สองโมเดลให้เลือก (ตัวเล็กสุดของแต่ละตระกูล): Gemma 3 270M IT IQ2_XXS (ประมาณ 180 MB) และ Qwen2.5-0.5B-Instruct Q2_K (ประมาณ 415 MB)
- *   จาก Hugging Face ค่าเริ่มต้นคือ Gemma เลือกได้ในแท็บ LLM ยินยอมแยกตามโมเดลที่เลือก
- * - ปุ่มโหลดอยู่ใน NINO Console (>_) แท็บ LLM ผู้ใช้ต้องกดยืนยันก่อนดาวน์โหลดทุกครั้ง ยกเลิกได้ด้วยการลบโมเดล
+ * - ใช้เป็น runtime โมเดลในเครื่องของ NINO และ MiM ผ่าน adapter แยก purpose; MiM ใช้เป็น Language Brain ได้โดยไม่เรียก API
+ * - Gemma 3 270M IT QAT UD-IQ3_XXS เป็น candidate เริ่มต้นราว 185 MB; ต้องผ่าน SHA-256 ก่อนโหลดเข้า runtime และยังต้องผ่านการประเมินบทสนทนาภาษาไทย
+ * - การดาวน์โหลดครั้งแรกต้องได้รับ consent; หลังจากนั้นระบบโหลดจากแคชที่ตรวจแล้วได้อัตโนมัติ
  * - ความปลอดภัยการโหลด (ตามแนวทางที่ใช้ได้จริงบนมือถือ):
  *     1) ตั้งเครื่องหมายก่อนโหลด ถ้าแอปปิดกลางคัน รอบถัดไปจะจำว่าโหลดไม่สำเร็จ และจะไม่โหลดเองจนกว่าผู้ใช้จะกดเอง
  *     2) ถ้าดาวน์โหลดค้างโดยไม่มีความคืบหน้านานเกิน stallMs ระบบจะยกเลิกการรอและแจ้งผู้ใช้
@@ -22,10 +21,12 @@
   // ขนาดเป็นค่าประมาณจากหน้าไฟล์ของ Hugging Face (ไม่ใช่จำนวนไบต์แน่นอน)
   var MODELS = [
     {
-      id: 'gemma3_270m', name: 'Gemma 3 270M IT (IQ2_XXS)',
-      repo: 'unsloth/gemma-3-270m-it-qat-GGUF', file: 'gemma-3-270m-it-qat-UD-IQ2_XXS.gguf',
-      bytes: 180000000, license: 'Gemma Terms of Use', origin: 'google/gemma-3-270m-it',
-      note: 'โมเดลมีพารามิเตอร์ประมาณ 270 ล้าน บีบอัดเหลือ 2 บิต จึงตอบได้จำกัดมาก โดยเฉพาะภาษาไทยและงานโค้ด ใช้ตรวจว่าระบบทำงานได้ ไม่ใช่สำหรับใช้งานจริง การใช้งานอยู่ภายใต้ ai.google.dev/gemma/terms'
+      id: 'gemma3_270m', name: 'Gemma 3 270M IT QAT (IQ3_XXS)',
+      repo: 'unsloth/gemma-3-270m-it-qat-GGUF', file: 'gemma-3-270m-it-qat-UD-IQ3_XXS.gguf',
+      revision: '2381883e0c83694f8c61ade1c15072854e40208b',
+      sha256: '6e27702216951e83da3b93a795f2ba5bb15b7dda0adb40980b7218a788a360ee',
+      bytes: 185000000, license: 'Gemma Terms of Use', licenseUrl: 'https://ai.google.dev/gemma/terms', origin: 'google/gemma-3-270m-it-qat',
+      note: 'โมเดล 270M แบบ QAT 3-bit ขนาดประมาณ 185 MB; เป็น baseline ที่อยู่ในงบพื้นที่ แต่ยังต้องประเมินคุณภาพบทสนทนาภาษาไทยก่อนรับรองเป็นรุ่นหลัก'
     },
     {
       id: 'qwen25_05b', name: 'Qwen2.5 0.5B Instruct (Q2_K)',
@@ -178,14 +179,24 @@
   function abortErr() { var e = new Error('ยกเลิกการตอบแล้ว'); e.name = 'AbortError'; return e; }
   function mb(bytes) { return Math.round(bytes / 1000000); }
 
-  function consented() {
-    try { return localStorage.getItem(KEY_CONSENT) === MODEL.id; } catch (e) { return false; }
+  function consentedFor(id) {
+    try { return localStorage.getItem(KEY_CONSENT) === id; } catch (e) { return false; }
   }
+  function consented() { return consentedFor(MODEL.id); }
+  function interruptedFor(id) {
+    try {
+      var s = ss(), raw = s && s.getItem(KEY_INTERRUPTED);
+      if (!raw) return false;
+      var marker = JSON.parse(raw);
+      return !!(marker && marker.id === id);
+    } catch (e) { return false; }
+  }
+  function canAutoLoadFor(id) { return consentedFor(id) && !interruptedFor(id) && !memoryReason(); }
   function setConsent(v) {
     try { if (v) localStorage.setItem(KEY_CONSENT, MODEL.id); else localStorage.removeItem(KEY_CONSENT); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ }
   }
 
-  // โหมดการใช้โมเดล: โหมด 2 (plain) เป็นค่าเริ่มต้น โหมด 1 (mim) ต้องเลือกเองเท่านั้น
+  // โหมดการใช้โมเดล: plain เปิดใช้งานเป็นค่าเริ่มต้น; off ปิดการใช้โมเดล
   function mode() {
     try { var v = localStorage.getItem(KEY_MODE); if (MODES.indexOf(v) >= 0) return v; } catch (e) { /* ไม่มีที่เก็บ */ }
     return 'plain';
@@ -239,6 +250,9 @@
   }
   function friendly(e) {
     var t = String((e && e.message) || e || '');
+    if (/CHECKSUM_UNAVAILABLE/.test(t)) return 'อุปกรณ์นี้ไม่มี Web Crypto สำหรับตรวจ SHA-256 จึงไม่โหลดโมเดลที่ยังยืนยันความถูกต้องไม่ได้';
+    if (/CHECKSUM/.test(t)) return 'ไฟล์โมเดลไม่ผ่านการตรวจ SHA-256 ระบบลบสำเนาที่ผิดและจะไม่โหลดมาใช้งาน';
+    if (/MODEL_SIZE/.test(t)) return 'ไฟล์โมเดลมีขนาดเกินงบที่กำหนด จึงไม่โหลดเข้า MiM';
     if (/memory|OOM|allocation|RangeError|out of/i.test(t)) return 'หน่วยความจำไม่พอสำหรับโมเดลนี้';
     if (/fetch|network|Failed to|NetworkError/i.test(t)) return 'เชื่อมต่อดาวน์โหลดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่';
     return t || 'โหลดไม่สำเร็จ';
@@ -281,10 +295,12 @@
   // โหลดเองได้เฉพาะเมื่อยินยอมแล้ว ไม่มีเหตุขัดข้อง และรอบก่อนไม่ได้ค้างกลางคัน
   function canAutoLoad() { return consented() && !interrupted() && !memoryReason(); }
 
-  function armStall(myGen) {
+  function armStall(myGen, phase) {
     clearTimeout(stallTimer);
     stallTimer = setTimeout(function () {
-      var text = 'ดาวน์โหลดค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองใหม่เมื่อสัญญาณดีขึ้น';
+      var text = phase === 'loading'
+        ? 'โหลดโมเดลเข้า runtime ค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองปิดแล้วเริ่มใหม่'
+        : 'ดาวน์โหลดโมเดลค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองใหม่เมื่อสัญญาณดีขึ้น';
       stalledGen = myGen;
       fail(myGen, text);
       if (myGen === gen) cancelDownload(); // ยกเลิกงานจริง ไม่ปล่อยให้ทำต่อเบื้องหลัง
@@ -322,7 +338,7 @@
     return modPromise;
   }
   // URL เดียวกับที่ wllama ใช้ดาวน์โหลด (ใช้เป็นกุญแจหาไฟล์ในแคช)
-  function hfUrl(m) { return 'https://huggingface.co/' + m.repo + '/resolve/main/' + m.file; }
+  function hfUrl(m) { return 'https://huggingface.co/' + m.repo + '/resolve/' + (m.revision || 'main') + '/' + m.file; }
   // ลบไฟล์ของโมเดลนั้นจากแคชของ wllama (ทั้งที่โหลดเสร็จและที่ค้าง) คืนข้อความผิดพลาดหรือ null
   async function removeModelFiles(m) {
     if (!m || m.backend === 'native') return null; // ไฟล์ในแอป Android ลบจากหน้านี้ไม่ได้ (ต้องมีคำสั่งลบในแอป)
@@ -422,17 +438,44 @@
     loading = (async function () {
       var mod = await getModule();
       var Wllama = mod.Wllama;
-      if (typeof Wllama !== 'function') throw new Error('ตัวรัน wllama ไม่ถูกต้อง');
+      if (typeof Wllama !== 'function' || typeof mod.CacheManager !== 'function') throw new Error('ตัวรันหรือระบบแคช wllama ไม่ถูกต้อง');
       var w = new Wllama({ default: CDN + 'wasm/wllama.wasm' }, { parallelDownloads: 1 });
       mine.w = w;
       await pruneOrphans(mod);
-      var threads = self.crossOriginIsolated ? undefined : 1;
-      await Promise.race([w.loadModelFromHF({ repo: MODEL.repo, file: MODEL.file }, {
+      var url = hfUrl(MODEL);
+      var cache = new mod.CacheManager();
+      await Promise.race([cache.download(url, {
+        signal: mine.ac.signal,
         progressCallback: function (p) {
           if (myGen !== gen) return;
-          if (p && p.total > 0) progress = Math.min(100, Math.round(p.loaded / p.total * 100));
+          if (p && p.total > 0) progress = Math.min(99, Math.round(p.loaded / p.total * 100));
           armStall(myGen); emit();
-        },
+        }
+      }), stalledP]);
+      var cached = await cache.open(url);
+      if (!cached || cached.size <= 0 || cached.size > 200000000) {
+        await cache.delete(url);
+        throw new Error('MODEL_SIZE');
+      }
+      if (!window.crypto || !window.crypto.subtle || typeof cached.arrayBuffer !== 'function') {
+        await cache.delete(url);
+        throw new Error('CHECKSUM_UNAVAILABLE');
+      }
+      var modelBytes = await cached.arrayBuffer();
+      var digest = await window.crypto.subtle.digest('SHA-256', modelBytes);
+      modelBytes = null; cached = null;
+      var actualHash = Array.prototype.map.call(new Uint8Array(digest), function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+      if (actualHash !== MODEL.sha256) {
+        await cache.delete(url);
+        throw new Error('CHECKSUM');
+      }
+      if (myGen !== gen) throw abortErr();
+      clearTimeout(stallTimer); stallTimer = null;
+      var threads = self.crossOriginIsolated ? undefined : 1;
+      armStall(myGen, 'loading');
+      await Promise.race([w.loadModelFromUrl(url, {
         n_ctx: 2048, n_threads: threads, signal: mine.ac.signal
       }), stalledP]);
       abandon = null;
@@ -550,7 +593,8 @@
     };
   }
 
-  function streamEmitter(callback, requestId) {
+  var streamSequence = 0;
+  function streamEmitter(callback, requestId, source) {
     if (typeof callback !== 'function' || typeof requestId !== 'string' || !requestId) return null;
     var seq = 0, closed = false;
     function send(type, payload) {
@@ -559,20 +603,21 @@
       try { callback({ requestId: requestId, seq: ++seq, type: type, payload: payload }); } catch (e) { /* observer failure is isolated */ }
       if (terminal) closed = true;
     }
-    send('answer.start', { source: 'local-native', mode: 'provisional' });
+    send('answer.start', { source: source || 'local-native', mode: 'provisional' });
     return { send: send };
   }
 
   async function generateNative(a) {
     if (a.signal && a.signal.aborted) throw abortErr();
     var cap = a.longOut ? LONG_PROMPT_CHARS : NATIVE_PROMPT_CHARS;
-    var sysText = (a.systemInstruction ? a.systemInstruction + '\n\n' : '') + CODE_RULES;
+    var isMim = a.purpose === 'mim';
+    var sysText = (a.systemInstruction ? a.systemInstruction + '\n\n' : '') + (isMim ? '' : CODE_RULES);
     var raw = sysText.length + (a.contents || []).reduce(function (n, c) { return n + (c.parts || []).reduce(function (k, p) { return k + String(p.text || '').length; }, 0); }, 0);
     // longOut ไม่ตัดข้อความเงียบ ๆ: ถ้าเกินเพดานให้แจ้ง error ชัดเจนแทน
     if (a.longOut && raw > cap) throw new Error('ข้อความยาวเกินบริบทของโมเดลในเครื่อง');
     var messages = toMessages(sysText, a.contents, Math.min(a.maxPrompt || MAX_PROMPT_CHARS, cap));
     if (!messages.length) throw new Error('ไม่มีข้อความให้ตอบ');
-    var text = '', emitter = null, filter = null, validationFailed = false;
+    var text = '', emitter = null, filter = null, validationFailed = false, earlyChunks = [];
     var p = nativeCall('llm.chat', {
       messages: messages,
       maxTokens: Math.min(a.longOut ? LONG_OUT_TOKENS : MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : (a.longOut ? LONG_OUT_TOKENS : MAX_OUT_TOKENS)),
@@ -582,11 +627,16 @@
       if (typeof m.chunk !== 'string') return;
       text += m.chunk;
       if (filter) filter.push(m.chunk);
+      else earlyChunks.push(m.chunk);
     });
     emitter = streamEmitter(a.onStreamEvent, p && p.requestId);
-    if (emitter) filter = thinkStreamFilter(function (chunk) {
-      emitter.send('answer.chunk', { text: chunk });
-    });
+    if (emitter) {
+      filter = thinkStreamFilter(function (chunk) {
+        emitter.send('answer.chunk', { text: chunk });
+      });
+      earlyChunks.forEach(function (chunk) { filter.push(chunk); });
+    }
+    earlyChunks = [];
     if (a.signal) a.signal.addEventListener('abort', function () { p.cancel(); });
     var res = null;
     try {
@@ -594,7 +644,8 @@
       if (a.signal && a.signal.aborted) throw abortErr();
       recordSpeed(res, activeNativeId());
       lastUsage = null; // แอปยังไม่ส่งจำนวนโทเคนกลับมาในรูปแบบที่ยืนยันแล้ว
-      var why = checkCode(String(text).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, ''));
+      var cleanText = String(text).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
+      var why = isMim ? (cleanText.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanText);
       if (why) { validationFailed = true; throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why); }
       var out = typeof cleanResponse === 'function' ? cleanResponse(text) : String(text).trim();
       if (filter) filter.finish();
@@ -625,19 +676,80 @@
     if (!isReady()) throw new Error('โมเดลในเครื่องยังไม่พร้อม');
     if (wl && wl.native) return generateNative(a);
     if (a.signal && a.signal.aborted) throw abortErr();
-    var messages = toMessages((a.systemInstruction ? a.systemInstruction + '\n\n' : '') + CODE_RULES, a.contents, a.maxPrompt);
+    var isMim = a.purpose === 'mim';
+    var messages = toMessages((a.systemInstruction ? a.systemInstruction + '\n\n' : '') + (isMim ? '' : CODE_RULES), a.contents, a.maxPrompt);
     if (!messages.length) throw new Error('ไม่มีข้อความให้ตอบ');
+
+    // The pinned bundled wllama v3 API supports stream:true and an async iterator.
+    // Use it only when a consumer explicitly requests real generation events.
+    if (typeof a.onStreamEvent === 'function') {
+      var requestId = 'mim-wllama-' + Date.now() + '-' + (++streamSequence);
+      var emitter = streamEmitter(a.onStreamEvent, requestId, 'local-wllama');
+      var rawStreamText = '', validationFailed = false;
+      var filter = thinkStreamFilter(function (chunk) {
+        if (emitter) emitter.send('answer.chunk', { text: chunk });
+      });
+      try {
+        var streamed = await withTimeout((async function () {
+          var iterator = await wl.createChatCompletion({
+            messages: messages,
+            max_tokens: Math.min(MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : MAX_OUT_TOKENS),
+            temperature: a.temperature != null ? Number(a.temperature) : 0.7,
+            top_p: 0.9,
+            stream: true,
+            abortSignal: a.signal
+          });
+          for await (var chunk of iterator) {
+            if (a.signal && a.signal.aborted) throw abortErr();
+            var delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta
+              ? chunk.choices[0].delta.content : '';
+            if (typeof delta !== 'string' || !delta) continue;
+            rawStreamText += delta;
+            filter.push(delta);
+          }
+          if (a.signal && a.signal.aborted) throw abortErr();
+          filter.finish();
+          var cleanRaw = String(rawStreamText).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
+          var why = isMim ? (cleanRaw.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanRaw);
+          if (why) { validationFailed = true; throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why); }
+          var finalText = typeof cleanResponse === 'function' ? cleanResponse(rawStreamText) : String(rawStreamText).trim();
+          if (!finalText) { validationFailed = true; throw new Error('คำตอบว่างเปล่า'); }
+          if (emitter) {
+            emitter.send('answer.replace', { text: finalText, reason: 'validated-final' });
+            emitter.send('answer.complete', { finishReason: 'stop' });
+          }
+          return finalText;
+        })(), genTimeoutMs, abandonRunner);
+        if (a.signal && a.signal.aborted) throw abortErr();
+        lastUsage = null; // wllama stream does not provide a verified aggregate usage record here
+        if (a.onChunk && streamed) a.onChunk(streamed);
+        return streamed;
+      } catch (error) {
+        if (emitter) {
+          if ((a.signal && a.signal.aborted) || (error && (error.name === 'AbortError' || error.code === 'CANCELLED'))) {
+            emitter.send('answer.cancelled', { reason: 'cancelled' });
+          } else {
+            emitter.send('answer.error', { code: validationFailed ? 'VALIDATION_FAILED' : (error && error.timeout ? 'TIMEOUT' : 'GENERATION_FAILED'), recoverable: false });
+          }
+        }
+        if (a.signal && a.signal.aborted) throw abortErr();
+        if (error && error.timeout) throw error;
+        throw error;
+      }
+    }
+
     var res = await withTimeout(wl.createChatCompletion({
       messages: messages,
       max_tokens: Math.min(MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : MAX_OUT_TOKENS),
       temperature: a.temperature != null ? Number(a.temperature) : 0.7,
-      top_p: 0.9
+      top_p: 0.9,
+      abortSignal: a.signal
     }), genTimeoutMs, abandonRunner);
     if (a.signal && a.signal.aborted) throw abortErr();
     lastUsage = (res && res.usage) || null; // ถ้าตัวรันให้จำนวนโทเคนมา ใช้ค่านั้น
     var raw = (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
-    // ตรวจก่อนลบรั้วโค้ดของคำตอบ (cleanResponse ตัด ``` หุ้มทั้งคำตอบออก จึงต้องดูข้อความดิบที่ตัด <think> แล้ว)
-    var why = checkCode(String(raw).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, ''));
+    var cleanRaw = String(raw).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
+    var why = isMim ? (cleanRaw.trim() ? '' : 'คำตอบว่างเปล่า') : checkCode(cleanRaw);
     if (why) throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why);
     var text = typeof cleanResponse === 'function' ? cleanResponse(raw) : String(raw).trim();
     if (a.onChunk && text) a.onChunk(text);
@@ -804,6 +916,23 @@
     enabled: enabled,
     interrupted: interrupted,
     canAutoLoad: canAutoLoad,
+    canAutoLoadFor: canAutoLoadFor,
+    consentedFor: consentedFor,
+    ensureReady: function (userConfirmed) {
+      if (isReady()) return Promise.resolve(true);
+      if (userConfirmed === true) { setConsent(true); clearInterrupted(); }
+      else if (!canAutoLoad()) return Promise.resolve(false);
+      return load().then(function () { return true; });
+    },
+    cancel: function () {
+      gen++;
+      clearTimeout(stallTimer); stallTimer = null;
+      return cancelDownload().then(function () {
+        state = 'off'; wl = null; loading = null; progress = 0; lastError = '';
+        try { var store = ss(); if (store) store.setItem(KEY_INTERRUPTED, JSON.stringify({ id: MODEL.id, t: Date.now() })); } catch (e) { /* no session storage */ }
+        clearMarker(); emit(); return true;
+      });
+    },
     load: load,
     generate: generate,
     speedLog: speedLog,

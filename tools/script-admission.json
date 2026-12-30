@@ -590,10 +590,10 @@
     },
     {
       "path": "mim/engine/74-specialist-chat-bridge.js",
-      "change": "A",
-      "purpose": "Install a narrow ChatNode prototype bridge that routes exact local specialist matches into the existing chat.out response path.",
-      "rationale": "Specialist modules must be invoked by the real chat path without modifying protected legacy UI or weakening trusted script admission.",
-      "reuse_check": "Wraps the existing ChatNode.handleLive method once; reuses the existing dispatcher, reply(), and chat.out bus. No network, personal memory, or parallel chat UI.",
+      "change": "M",
+      "purpose": "Keep the existing ChatNode specialist bridge aligned with the MiM Language Brain fallback and supersede stale local generation when specialist work takes ownership.",
+      "rationale": "The existing specialist bridge now explicitly cancels the prior Language Brain turn before dispatch, preventing an older local LLM response from racing a newer Math or YES/NO result.",
+      "reuse_check": "Extends the existing ChatNode.handleLive wrapper, SpecialistDispatcher, and MiM Language Brain cancellation contract; no second chat runtime or network capability is added.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js",
         "mim/tests/loader-order-test.js"

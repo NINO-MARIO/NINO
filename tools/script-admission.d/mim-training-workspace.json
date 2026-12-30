@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "research/llm/workspace.py",
+      "change": "A",
+      "purpose": "Provide a local reproducible MiM training workspace for immutable research corpora and licensed dialogue datasets, checksum-verified splits, optional pinned-base LoRA supervised fine-tuning, held-out evaluation, and the existing NumPy research trainer.",
+      "rationale": "Training inputs, checkpoints, adapters, and logs stay outside the repository by default; deterministic split lineage, model revision pinning, assistant-only loss masking, and private-data exclusion prevent unsafe or misleading fine-tuning.",
+      "reuse_check": "Retains the existing Python standard-library workspace and NumPy trainer; the optional dialogue path imports torch, transformers, accelerate, and peft only when explicitly invoked and does not add runtime dependencies to NINO or any external service.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "research/llm/test_workspace.py",
+      "change": "A",
+      "purpose": "Test MiM training workspace corpus immutability, UTF-8 validation, dataset checksum enforcement, and truthful training-run state recording.",
+      "rationale": "Dataset integrity and checkpoint lineage are core correctness and privacy boundaries; regressions must fail before a training workspace is treated as reliable.",
+      "reuse_check": "Uses Python standard-library unittest, tempfile, and mock, matching the existing dependency-light NumPy research toolchain; no test framework or external service is added.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/73-language-brain-bridge.js",
+      "change": "A",
+      "purpose": "Make the verified local conversational LLM the primary generator for ordinary MiM chat, with model-specific first-run consent, automatic cache provisioning, bounded recent-turn context, cancellation, and stale-turn suppression.",
+      "rationale": "MiM must be a real local conversational model rather than a knowledge router or legacy teach/spelling system; this pre-handler preserves the existing specialist bridge by becoming its ordinary-chat fallback.",
+      "reuse_check": "Reuses NINOLocalLLM, its existing wllama CacheManager, ChatNode's current handleLive/reply/bus contract, and the existing specialist bridge. It adds no second downloader, model store, network client, or external service.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/language-brain-bridge-test.js",
+      "change": "A",
+      "purpose": "Verify the new local Language Brain route, first-run model consent and decline behavior, stale-turn suppression, and preservation of the existing Math/YES-NO specialist paths.",
+      "rationale": "The new primary LLM path must be proven independently without modifying the existing specialist regression fixture or requiring an untrusted workflow change.",
+      "reuse_check": "Uses the existing isolated Node VM harness and is invoked by the already trusted MiM loader-order regression test; no new test framework or model download is introduced.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/feedback-ui-test.js",
+      "change": "M",
+      "purpose": "Update the real-browser MiM chat regression to mock the local conversational LLM and verify ordinary and unknown questions stay on the LLM-first route.",
+      "rationale": "The former browser scenario assumed the retired teach/knowledge chat route and failed before exercising the new primary LLM contract.",
+      "reuse_check": "Reuses the existing Playwright harness and browser workflow; the mock model is in-memory only and no model download, external provider, or user data is involved.",
+      "tests": [
+        "mim/tests/feedback-ui-test.js"
+      ]
+    }
+  ]
+}

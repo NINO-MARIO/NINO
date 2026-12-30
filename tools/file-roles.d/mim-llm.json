@@ -1,0 +1,11 @@
+{
+  "mim/LLM_FIRST_ARCHITECTURE_TH.md": "MiM LLM-first architecture and additive model-training/inference delivery contract; preserves legacy knowledge and specialist systems while defining the user-created offline conversational LLM as the primary Language Brain.",
+  "research/llm/workspace.py": "Local MiM dialogue training workspace: licensed immutable dataset splits, checksum-verified LoRA fine-tuning, base/held-out evaluation, and pinned merge-to-GGUF export; artifacts stay outside the repository.",
+  "research/llm/test_workspace.py": "Contract tests for MiM training workspace dataset immutability, UTF-8 validation, checksum enforcement, and truthful run-state recording.",
+  "tools/script-admission.d/mim-training-workspace.json": "Trusted-main script admission shard for MiM local research training workspace and its focused integrity tests.",
+  "tools/script-admission.d/mim-answer-stream.json": "Trusted script-admission shard for MiM validated local LLM answer streaming and its contract tests.",
+  "mim/engine/73-language-brain-bridge.js": "Primary ordinary-chat adapter that provisions and verifies the compact local GGUF model, then generates MiM responses with consent, bounded context, cancellation, and stale-turn protection.",
+  "mim/tests/language-brain-bridge-test.js": "Regression tests for the new MiM local Language Brain pre-handler: ordinary LLM routing, model consent, decline, bounded history, and stale-turn behavior.",
+  "research/llm/TEACHER_PROMPT_V1.md": "Reusable GPT teacher prompt for candidate MiM dialogue demonstrations; outputs remain unapproved until independent validation.",
+  "tools/file-roles.d/mim-llm.json": "Sharded file-role registry for MiM's LLM-first architecture, training workspace, and local streaming implementation."
+}

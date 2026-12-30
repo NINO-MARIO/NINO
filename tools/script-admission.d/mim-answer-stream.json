@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "js/answer-stream.js",
+      "change": "M",
+      "purpose": "Consume bounded, sequenced local model output events and expose only validated answer text to the MiM chat UI.",
+      "rationale": "Rejecting malformed, out-of-order, stale, and unvalidated chunks prevents corrupted output from being presented as a completed user-facing answer.",
+      "reuse_check": "Uses the existing local-native and local-wllama event contract, the MiM chat bus, and the repository's grapheme-safe renderer; it adds no network client, provider, or runtime dependency.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "tools/test/answer-stream.test.js",
+      "change": "M",
+      "purpose": "Verify the shared answer-stream event consumer and its bounded focus-chat integration contract.",
+      "rationale": "The test covers event sequencing, stale request rejection, grapheme-safe provisional output, validated replacement, and terminal error or cancellation handling.",
+      "reuse_check": "Extends the existing Node VM regression suite and is already executed by the trusted Android static-test workflow; no new test framework or runtime dependency.",
+      "tests": [
+        "tools/test/answer-stream.test.js"
+      ]
+    }
+  ]
+}

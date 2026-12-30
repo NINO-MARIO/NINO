@@ -206,6 +206,55 @@ class NinoLlm(private val ctx: Context) {
         dir.mkdirs()
         val part = File(dir, "${spec.file}.part")
         if (part.length() > spec.bytes) part.delete()
+
+        // Production APKs may carry the pinned default model in assets/models.
+        // Materialize it into app-private storage on first use because llama.cpp
+        // consumes a filesystem path, not an AssetManager stream. Keep the same
+        // size + SHA-256 gate as downloaded models and never trust packaged bytes blindly.
+        val bundledNames = try { ctx.assets.list("models")?.toSet().orEmpty() } catch (_: Exception) { emptySet() }
+        if (spec.file in bundledNames) {
+            if (dir.usableSpace < spec.bytes + SPACE_MARGIN) throw LlmError("STORAGE_LOW")
+            part.delete()
+            val digest = MessageDigest.getInstance("SHA-256")
+            var copied = 0L
+            ctx.assets.open("models/${spec.file}").use { input ->
+                FileOutputStream(part).use { output ->
+                    val buffer = ByteArray(256 * 1024)
+                    var last = -1
+                    while (true) {
+                        if (cancel.get()) {
+                            part.delete()
+                            throw LlmError("CANCELLED")
+                        }
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        copied += n
+                        if (copied > spec.bytes) {
+                            part.delete()
+                            throw LlmError("CHECKSUM")
+                        }
+                        output.write(buffer, 0, n)
+                        digest.update(buffer, 0, n)
+                        val pct = (copied * 100 / spec.bytes).toInt().coerceAtMost(99)
+                        if (pct != last) {
+                            last = pct
+                            onProgress(pct)
+                        }
+                    }
+                }
+            }
+            val bundledHash = digest.digest().joinToString("") { String.format("%02x", it.toInt() and 0xff) }
+            if (copied != spec.bytes || bundledHash != spec.sha256) {
+                part.delete()
+                throw LlmError("CHECKSUM")
+            }
+            if (!part.renameTo(target)) {
+                part.delete()
+                throw LlmError("STORAGE")
+            }
+            onProgress(100)
+            return
+        }
         var have = part.length()
         // ต้องมีที่ว่างพอสำหรับส่วนที่เหลือ และเผื่อไว้อีกนิดให้ระบบไฟล์
         if (have < spec.bytes && dir.usableSpace < (spec.bytes - have) + SPACE_MARGIN) throw LlmError("STORAGE_LOW")

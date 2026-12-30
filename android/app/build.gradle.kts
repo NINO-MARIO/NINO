@@ -39,6 +39,13 @@ android {
         buildConfig = true
     }
 
+    // GGUF is a large, already-quantized model. Keep it uncompressed in the APK
+    // so packaging does not waste CPU/time recompressing it; NinoLlm copies it
+    // from AssetManager to app-private storage and verifies its SHA-256 on first use.
+    androidResources {
+        noCompress += "gguf"
+    }
+
     signingConfigs {
         if (ksPath != null && File(ksPath).exists()) {
             create("nino") {

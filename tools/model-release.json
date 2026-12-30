@@ -11,7 +11,8 @@
       "source_file": null,
       "bytes": 1117320768,
       "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
-      "license": "apache-2.0"
+      "license": "apache-2.0",
+      "role": "pretrained_base"
     },
     {
       "id": "native:qwen3-0.6b:q8_0",
@@ -22,7 +23,8 @@
       "source_file": "Qwen3-0.6B-Q8_0.gguf",
       "bytes": 639446688,
       "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "role": "pretrained_base"
     }
   ]
 }
