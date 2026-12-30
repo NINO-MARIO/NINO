@@ -62,4 +62,16 @@ const plan = primary.slice(planStart, planEnd);
 assert.ok(plan.includes('APK=true'), 'APK must be enabled for every workflow event');
 assert.ok(!plan.includes('APK=false'), 'no workflow event may disable the mandatory APK build');
 assert.ok(plan.includes('if [ "$EVENT" = "pull_request" ]; then\n            WEB=false'), 'PR runs must skip OTA only, not APK');
-console.log('Android CI trigger planner: APK is mandatory; Android path classification remains scoped.');
+
+// A production APK must contain the pinned MiM model; the build must not silently
+// fall back to a post-install network-only model download.
+assert.ok(primary.includes('Download and verify the pinned MiM model for APK embedding'), 'APK workflow must fetch the pinned MiM model');
+assert.ok(primary.includes('native:qwen3-0.6b:q8_0'), 'APK workflow must select the catalogued default MiM model');
+assert.ok(primary.includes('model["sha256"]') && primary.includes('model["bytes"]'), 'APK workflow must verify model size and SHA-256 before packaging');
+assert.ok(primary.includes('android/app/src/main/assets/models'), 'verified model must be staged under Android assets/models');
+const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle.kts'), 'utf8');
+assert.ok(gradle.includes('noCompress += "gguf"'), 'GGUF model asset must not be recompressed by APK packaging');
+const nativeLlm = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/nino/NinoLlm.kt'), 'utf8');
+assert.ok(nativeLlm.includes('ctx.assets.open("models/${spec.file}")'), 'native runtime must materialize bundled model assets');
+assert.ok(nativeLlm.includes('bundledHash != spec.sha256'), 'native runtime must verify the bundled model before activation');
+console.log('Android CI trigger and MiM APK model-embedding contract: PASS');
