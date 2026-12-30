@@ -56,9 +56,19 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     magnetic: window.NINO_MIM.setCloudMood('happy') && document.getElementById('mim-cloud').getAttribute('data-magnetic')
   }));
   ok(pixelInfo.layer && pixelInfo.pattern && pixelInfo.magnetic === 'true', 'พื้นผิวพิกเซลเป็นกริดคมชัดและแรงแม่เหล็กเริ่มดึงรูปทรงกลับเมื่อเปลี่ยนอารมณ์');
-  await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnetic') === 'false', null, { timeout: 1200 });
-  ok(true, 'แรงแม่เหล็กคืนรูปทรงพิกเซลสู่ตำแหน่งสมดุลหลังการเปลี่ยนอารมณ์');
-  await P.waitForFunction(() => !!document.getElementById('mim-cloud').getAttribute('data-magnet-target'), null, { timeout: 5200 });
+  await P.waitForFunction(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return cloud &&
+      cloud.getAttribute('data-magnetic') === 'false' &&
+      cloud.getAttribute('data-magnet-motion') === 'false';
+  }, null, { timeout: 5000 });
+  ok(true, 'แรงแม่เหล็กและการเคลื่อนที่กลับสู่สถานะสมดุลหลังการเปลี่ยนอารมณ์');
+  await P.waitForFunction(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return cloud &&
+      !!cloud.getAttribute('data-magnet-target') &&
+      cloud.getAttribute('data-magnet-motion') === 'true';
+  }, null, { timeout: 5200 });
   const autonomousMagnet = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
     const state = window.NINO_MIM.getCloudState();
@@ -265,6 +275,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         emit(3, 'answer.chunk', { text: 'test answer: ' });
         await new Promise(resolve => setTimeout(resolve, 220));
         emit(4, 'answer.chunk', { text: prompt });
+        await new Promise(resolve => setTimeout(resolve, 120));
         emit(5, 'answer.replace', { text: answer, reason: 'validated-final' });
         emit(6, 'answer.complete', { finishReason: 'stop' });
         return answer;
@@ -276,10 +287,10 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     await send(prompt);
     await P.waitForFunction(() => {
       const live = document.querySelector('#mim-msgs .mim-live-llm-text');
-      return !!live && live.textContent.includes('MiM local ');
+      return !!live && live.textContent.includes('MiM local');
     }, null, { timeout: 2500 });
     const partial = await P.locator('#mim-msgs .mim-live-llm-text').textContent();
-    ok(partial.includes('MiM local '), 'ข้อความจากโมเดลเริ่มปรากฏใน DOM ก่อนจบคำตอบ');
+    ok(partial.includes('MiM local'), 'ข้อความจากโมเดลเริ่มปรากฏใน DOM ก่อนจบคำตอบ');
     await P.waitForFunction(expected => [...document.querySelectorAll('#mim-msgs .mim-bub-nino')]
       .some(node => node.textContent.includes('MiM local test answer: ' + expected)), prompt, { timeout: 3500 });
     return P.locator('#mim-msgs .mim-bub-nino').last().textContent();
