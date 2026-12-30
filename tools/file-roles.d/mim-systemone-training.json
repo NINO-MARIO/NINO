@@ -1,0 +1,12 @@
+{
+  "research/llm/decision_dataset.py": "Provenance-gated OpenThai-SystemOne decision dataset validator with deterministic group-disjoint train/calibration/eval splits; artifacts remain outside the repository.",
+  "research/llm/test_decision_dataset.py": "Standard-library regression tests for decision dataset provenance, schema validation and group-disjoint three-way split safety.",
+  "research/llm/ANTHROPIC_TRAINING_RESEARCH.md": "Research synthesis of public Anthropic training disclosures, OpenThai-SystemOne architecture, open-source training frameworks, and the evidence-gated MiM training sequence.",
+  "research/llm/systemone_adapter.py": "Pinned, provenance-checked adapter to the official OpenThai-SystemOne SFT/calibration/evaluation pipeline; explicit execution only and artifacts remain outside Git.",
+  "research/llm/test_systemone_adapter.py": "Standard-library tests for upstream pinning, calibration staging, base checkpoint provenance and repository output boundaries.",
+  "tools/script-admission.d/mim-systemone-training.json": "Trusted-base script admission records for the provenance-gated SystemOne dataset preparation, pinned training adapter, and focused tests.",
+  "research/llm/MIM_CONSTITUTION.md": "Original versioned MiM behavior constitution; v0.1 is a draft for owner review and is not yet authorized as training data.",
+  "research/llm/decision_thresholds.py": "Calibrate a symmetric YES/NO/UNKNOWN abstention band from separate SystemOne prediction sets; report false-YES, false-NO and coverage without selecting a default threshold.",
+  "research/llm/test_decision_thresholds.py": "Standard-library regression tests for false-YES/false-NO rates, split separation and threshold validation.",
+  "tools/file-roles.d/mim-systemone-training.json": "Sharded file-role registry for MiM SystemOne research, provenance-gated decision training and threshold calibration."
+}

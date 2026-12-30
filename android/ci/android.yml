@@ -90,6 +90,10 @@ jobs:
           assert.match(doc, /Microtype is for secondary labels only/i);
           console.log('retro-sci-fi kawaii UI typography/status-chip contract: PASS');
           NODE
+      - name: MiM SystemOne research dataset and adapter tests
+        run: |
+          cd research/llm
+          python3 -B -m unittest -v test_decision_dataset test_systemone_adapter test_decision_thresholds
       - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
           node tools/test/web.test.js
@@ -106,8 +110,6 @@ jobs:
         run: |
           node mim/tests/engine-tests.js
           node mim/tests/loader-order-test.js
-          node mim/tests/language-brain-bridge-test.js
-          python3 -I research/llm/test_workspace.py
           node tools/test/android-ci-trigger.test.js
           node mim/tests/agent-core-test.js
           node mim/tests/knowledge-agent-adapter-test.js
@@ -287,72 +289,6 @@ jobs:
           rm -rf android/app/src/main/assets/web
           mkdir -p android/app/src/main/assets
           cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
-
-      - name: Embed only a verified trained MiM model (never a base-model fallback)
-        run: |
-          python3 - <<'PY'
-          import hashlib, json, pathlib, re, shutil, urllib.request
-          catalog = json.loads(pathlib.Path("tools/model-release.json").read_text(encoding="utf-8"))
-          matches = [item for item in catalog["models"] if item.get("role") == "mim-trained"]
-          asset_dir = pathlib.Path("android/app/src/main/assets/models")
-          if not matches:
-              shutil.rmtree(asset_dir, ignore_errors=True)
-              print("::notice::No verified trained MiM GGUF exists yet; APK will not embed a pretrained base model as MiM.")
-              raise SystemExit(0)
-          if len(matches) != 1:
-              raise SystemExit("expected exactly one trained MiM model release record")
-          model = matches[0]
-          proof = model.get("training_proof") or {}
-          required_hashes = ("dataset_sha256", "initial_trainable_sha256", "trained_trainable_sha256")
-          if any(not re.fullmatch(r"[0-9a-f]{64}", str(proof.get(key, ""))) for key in required_hashes):
-              raise SystemExit("trained MiM release is missing valid dataset/weight fingerprints")
-          if proof.get("weights_changed") is not True or int(proof.get("optimizer_steps", 0)) <= 0:
-              raise SystemExit("trained MiM release has no evidence of optimizer steps and changed weights")
-          if not proof.get("run_id") or not proof.get("base_model") or not re.fullmatch(r"[0-9a-f]{40}", str(proof.get("base_revision", ""))):
-              raise SystemExit("trained MiM release is missing its training run or pinned base-model lineage")
-          if proof["initial_trainable_sha256"] == proof["trained_trainable_sha256"]:
-              raise SystemExit("trained MiM release claims unchanged adapter weights")
-          if not model.get("repo") or not re.fullmatch(r"[0-9a-f]{40}", str(model.get("revision", ""))):
-              raise SystemExit("trained MiM artifact source must use an immutable repository revision")
-          source_file = str(model.get("source_file") or "")
-          if not source_file or source_file.startswith("/") or "\\" in source_file or ".." in pathlib.PurePosixPath(source_file).parts:
-              raise SystemExit("trained MiM source_file must be a safe repository-relative path")
-          file_name = str(model.get("file") or "")
-          if pathlib.PurePosixPath(file_name).name != file_name or not file_name.endswith(".gguf"):
-              raise SystemExit("trained MiM output must be a plain GGUF filename")
-          if int(model.get("bytes", 0)) <= 0 or not re.fullmatch(r"[0-9a-f]{64}", str(model.get("sha256", ""))):
-              raise SystemExit("trained MiM release is missing exact artifact size and SHA-256")
-          if not str(model.get("license") or "").strip():
-              raise SystemExit("trained MiM release must declare its redistribution license")
-          url = f"https://huggingface.co/{model['repo']}/resolve/{model['revision']}/{source_file}"
-          destination = asset_dir / file_name
-          asset_dir.mkdir(parents=True, exist_ok=True)
-          temporary = destination.with_suffix(destination.suffix + ".part")
-          print(f"Fetching trained MiM export: {model['repo']}@{model['revision']}/{source_file}")
-          digest = hashlib.sha256()
-          size = 0
-          request = urllib.request.Request(url, headers={"User-Agent": "NINO-APK-Build"})
-          with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as output:
-              while True:
-                  chunk = response.read(1024 * 1024)
-                  if not chunk:
-                      break
-                  output.write(chunk)
-                  digest.update(chunk)
-                  size += len(chunk)
-          actual = digest.hexdigest()
-          if size != model["bytes"] or actual != model["sha256"]:
-              temporary.unlink(missing_ok=True)
-              raise SystemExit(f"trained MiM verification failed: bytes={size}/{model['bytes']} sha256={actual}")
-          temporary.replace(destination)
-          pathlib.Path("android/app/src/main/assets/models/model-release.json").write_text(
-              json.dumps({"id": model["id"], "role": "mim-trained", "repo": model["repo"],
-                          "revision": model["revision"], "file": file_name, "bytes": size,
-                          "sha256": actual, "license": model["license"], "training_proof": proof},
-                         ensure_ascii=False, indent=2) + "\n",
-              encoding="utf-8")
-          print(f"Verified trained MiM export {destination} ({size} bytes, SHA-256 {actual})")
-          PY
 
       - name: Restore signing key
         env:

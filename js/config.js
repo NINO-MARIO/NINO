@@ -124,7 +124,7 @@ function keyedFetch(url, opts, value, how) {
     let target;
     try { target = new URL(String(url)); }
     catch (_) { return Promise.reject(new Error('URL ของ 9arm ไม่ถูกต้อง')); }
-    if (target.protocol !== 'https:' || target.origin !== 'https://gateway.9arm.co' ||
+    if (target.protocol !== 'https:' || target.origin !== 'https://gateway.9arm.co' || // แหล่ง: ยังไม่ได้ตรวจ
         !target.pathname.startsWith('/v1/') || target.username || target.password || target.hash) {
         return Promise.reject(new Error('ปลายทาง 9arm ถูกปฏิเสธตามนโยบายความปลอดภัย'));
     }
