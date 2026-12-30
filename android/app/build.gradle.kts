@@ -30,6 +30,8 @@ android {
         buildConfigField("boolean", "SIM", "false")
         buildConfigField("boolean", "RUST_HTTP", "false")
         manifestPlaceholders["launcherCategory"] = "android.intent.category.LAUNCHER"
+        manifestPlaceholders["ndsLauncherCategory"] = "android.intent.category.LAUNCHER"
+        manifestPlaceholders["mimLauncherCategory"] = "android.intent.category.LAUNCHER"
         // หมวดหน้าแรก: ประกาศ HOME เพื่อให้ NINO ปรากฏเป็นตัวเลือกหน้าแรก (ผู้ใช้เลือกเองบนเครื่อง ไม่ตั้งอัตโนมัติ)
         manifestPlaceholders["homeCategory"] = "android.intent.category.HOME"
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -71,6 +73,8 @@ android {
             versionNameSuffix = "-sim"
             buildConfigField("boolean", "SIM", "true")
             manifestPlaceholders["launcherCategory"] = "android.intent.category.DEFAULT"
+            manifestPlaceholders["ndsLauncherCategory"] = "android.intent.category.DEFAULT"
+            manifestPlaceholders["mimLauncherCategory"] = "android.intent.category.DEFAULT"
             manifestPlaceholders["homeCategory"] = "android.intent.category.HOME"
         }
     }
