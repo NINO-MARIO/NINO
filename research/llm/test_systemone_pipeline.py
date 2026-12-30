@@ -102,6 +102,12 @@ class DecisionDatasetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sensitive"):
             validate_record(row)
 
+    def test_unknown_license_is_rejected(self):
+        row = record("no-license", "g1", "state")
+        row["meta"]["license"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "identifiable license"):
+            validate_record(row)
+
     def test_teacher_synthetic_requires_independent_validation(self):
         row = record("teacher-1", "g1", "state", meta_extra={"source_type": "teacher_synthetic"})
         with self.assertRaisesRegex(ValueError, "teacher_provider"):
