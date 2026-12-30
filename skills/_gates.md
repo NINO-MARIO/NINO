@@ -30,7 +30,7 @@
 
 สัญญาเชิงโครงสร้าง NINO | ต้องตรวจเงื่อนไขและขอบเขต operating contract ก่อนเปลี่ยนสถาปัตยกรรม → structural-understanding ; ต้องตรวจ/อธิบายโครงสร้างโดยไม่เปลี่ยนสถาปัตยกรรม → code-analysis
 ฐานบัญชาการจริง/สถานะปัจจุบัน/จัดลำดับรายงาน → github-ops + session-continuity ; วิศวกรรม End-to-End ที่มีหลายชั้น → structural-understanding + self-fix + verify-loop และ autonomous-conveyor เมื่อมี PR/merge
-ฐานบัญชาการ NINO | รับ AI ใหม่ → allied-ai-accession ; คำสั่งเสี่ยง/หลักฐานขาด → careful-mode ; คิว PR/คอขวด → autonomous-conveyor ; อ่าน GitHub → github-ops ; สิทธิ์/merge → github-commander ; บ้าน/UI → home-inspect ; ท้าทาย/คิดคู่ → nino-entp, gideon-mirror-entp ; สำรวจรีโป → reposcout-engine ; ซ่อมจุด → self-fix ; ยกระดับ → self-upgrade ; กู้บริบท → session-continuity ; เลือกเครื่องมือ → tool-intelligence ; workflow → workflow-quality ; สเตตัส → visual-situational-intelligence
+ฐานบัญชาการ NINO | รับ AI ใหม่ → allied-ai-accession ; คำสั่งเสี่ยง/หลักฐานขาด → careful-mode ; คิว PR/คอขวด → autonomous-conveyor ; อ่าน GitHub → github-ops ; สิทธิ์/merge → github-commander ; บ้าน/UI → home-inspect ; ท้าทายสมมติฐาน → nino-entp ; คิดคู่สะท้อนความคิด → gideon-mirror-entp ; สำรวจรีโป → reposcout-engine ; ซ่อมจุด → self-fix ; ยกระดับ → self-upgrade ; กู้บริบท → session-continuity ; เลือกเครื่องมือ → tool-intelligence ; workflow → workflow-quality ; สเตตัส → visual-situational-intelligence
 
 PR targeting main opened, synchronized, reopened, or materially edited → github-ops
 Check Runs missing, stale, incomplete, ambiguous, unexpectedly skipped, action-required, or attached to another SHA → github-ops
