@@ -23,6 +23,13 @@ For ordinary NINO engineering work, the full SHA observed at the live `refs/head
 - Before every base migration and merge decision, re-fetch live `main`; require exact SHA equality and both ancestry proofs. If the evidence is missing, stale, contradictory, or cannot prove the current HEAD as the base, mark the lane `UNKNOWN`/blocked and continue only unrelated safe work.
 - A historical ancestor may remain in Git history and may be cited for provenance, but it must never be described or used as the current `main` HEAD.
 
+## 1.2 Work identity is SHA/task-based, never PR-number-based
+
+- A work item is identified by its stable repository task/work ID and immutable Git evidence (full commit SHAs). Dependency edges reference stable work IDs, never a PR number, URL, title, branch label, or mutable display field.
+- A pull request is a delivery/transport record, not the work item's identity or prerequisite identity. Its number and URL are optional GitHub lookup/display metadata only; replacing a PR must not change the work ID or dependency graph.
+- Bind delivery records to exact base SHA, head SHA, merge SHA (when merged), and evidence. Never infer work identity from a PR number, branch name, or title.
+- PR numbers may appear in human-readable reports as convenient links, but no scheduler, topology decision, base selector, checkpoint identity, or merge proof may depend on them.
+
 
 ## 2. Required checkpoint envelope
 
