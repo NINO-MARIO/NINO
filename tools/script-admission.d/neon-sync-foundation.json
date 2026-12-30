@@ -62,6 +62,16 @@
       "tests": [
         "tools/test/neon-sync-crypto.test.js"
       ]
+    },
+    {
+      "path": "docs/schemas/neon-sync-v2-role-grants.sql",
+      "change": "A",
+      "purpose": "Grant only the sync API's required read/insert/update operations and revoke physical DELETE.",
+      "rationale": "The API represents deletion with revisioned tombstones; removing physical DELETE limits damage from future handler defects or accidental query paths.",
+      "reuse_check": "Uses the existing Neon role and grant contract; no new database role or runtime is introduced.",
+      "tests": [
+        "functions/neon-sync/test/neon-sync.test.mjs"
+      ]
     }
   ]
 }
