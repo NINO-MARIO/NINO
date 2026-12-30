@@ -1,6 +1,6 @@
 {
   "functions/neon-sync/": "Preview-only Neon sync HTTP Function source, dependency manifest and isolated tests; JWT verification, owner-scoped encrypted envelopes and optimistic revisions",
-  "docs/schemas/neon-sync-v2-role-grants.sql": "SQL grant contract for the non-login, non-BYPASSRLS Neon sync API role",
+  "docs/schemas/neon-sync-v2-role-grants.sql": "Least-privilege Neon sync API role contract: SELECT/INSERT/UPDATE only; physical DELETE revoked for tombstone-only deletion",
   ".github/workflows/neon-sync-function.yml": "Focused Node 24 tests and deploy-bundle build for the preview-only Neon sync Function",
   "tools/script-admission.d/neon-sync-foundation.json": "Moving-main script admission records for the zero-cost Neon sync API and client encryption scripts, with regression tests wired through ci-gate, verify-all and the focused Neon Sync CI lane"
 }
