@@ -252,8 +252,8 @@ function evaluateBaseMigration(input) {
 
 
 /**
- * Reconcile every active PR against the live moving main base.
- * PR identity is descriptive only: no historical PR number or fixed ancestor is policy.
+ * Reconcile delivery records against the live moving main base.
+ * Stable workId and exact SHAs are authoritative; PR numbers are lookup metadata only.
  * This is a read-only classifier; it never retargets or rewrites branches.
  */
 function reconcileMovingAncestralBase(input) {
