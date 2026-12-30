@@ -120,7 +120,6 @@
   "docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md": "Normative cross-agent policy for live-main SHA anchoring, non-self-referential checkpoint snapshots, UTC observation timestamps, complete PR inventory, and freshness/consistency gates.",
   "docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md": "MiM knowledge-first AI Agent architecture and additive roadmap for private memory, LLM Wiki, model routing, and runtime integration",
   "docs/MULTI_BRAIN_ARCHITECTURE.md": "บันทึกทิศทางสถาปัตยกรรม Multi-Brain ของ NINO: ขอบเขต MiM, บทบาทสมอง, การสตรีม, ความเป็นส่วนตัว และลำดับการพัฒนา",
-  "docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md": "Normative target architecture for NINO Home as Command Center, Android/Kotlin boundaries, Rust/Blood-WASM roles, app lifecycle, resource governance, launcher experiences and measured migration.",
   "docs/MULTI_BRAIN_AUDIT.md": "บันทึกผลตรวจสอบ Multi-Brain แบบ checkpoint: หลักฐานจาก source, การเชื่อมต่อ, test coverage, CI และช่องว่างที่ยังต้องพิสูจน์",
   "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาเหตุการณ์สตรีมคำตอบ Multi-Brain: request ID, ลำดับ event, provisional/final output และการยกเลิก",
   "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission",
@@ -750,5 +749,8 @@
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "tools/script-admission.d/mim-cloud-browser-settle.json": "Trusted script-admission record for the MiM cloud browser timing regression test.",
-  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds."
+  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds.",
+  "skills/library/keep/over-engineering/Skill.md": "Reusable guardrail skill for preventing unjustified complexity while preserving required capability, security, and evidence",
+  "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
+  "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill"
 }
