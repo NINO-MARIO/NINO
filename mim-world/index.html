@@ -13,7 +13,7 @@
 .hud{position:absolute;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--cyan);border-radius:11px;color:var(--cyan);font-size:22px;font-weight:800}.brand strong{display:block;letter-spacing:.2em}.brand small,.eyebrow,.state{font:9px ui-monospace,monospace;letter-spacing:.13em;color:var(--muted)}
 .map-title{position:absolute;left:7vw;top:34%;max-width:260px;text-shadow:0 2px 12px #000}.map-title h1{font-size:clamp(32px,7vw,54px);margin:5px 0}.map-title p{font-size:13px;color:#a8c2ce}
-#open{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:min(54vw,250px);height:min(34vh,180px);background:transparent;border:0;opacity:.01}
+#open{position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);width:auto;height:auto;opacity:1;padding:12px 18px;border:1px solid var(--cyan);border-radius:24px;background:#0b2938e8;color:var(--cyan);font:10px ui-monospace,monospace;letter-spacing:.13em;box-shadow:0 0 24px #63d9e833}
 .controls{position:absolute;bottom:env(safe-area-inset-bottom,0);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px;padding:18px 10px;color:var(--muted);font:9px ui-monospace,monospace}
 .controls button{background:#122333aa;border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:9px}
 #computer{position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;max-width:900px;margin:auto;border:1px solid #355366;border-radius:18px;background:linear-gradient(145deg,#142434f5,#08131ff7);box-shadow:0 24px 90px #000b;overflow:hidden;backdrop-filter:blur(18px)}
@@ -32,7 +32,7 @@
 <canvas id="map" aria-label="MiM 3D map"></canvas>
 <header class="hud"><div class="brand"><span class="mark">M</span><div><strong>MiM</strong><small>PERSONAL INTELLIGENCE WORLD</small></div></div><span id="world-state" class="state">WORLD READY · LOCAL</span></header>
 <section class="map-title"><span class="eyebrow">WORLD / 001</span><h1>MiM Core</h1><p>พื้นที่ทำงานส่วนตัวของโมเดลและระบบฝึก</p></section>
-<button id="open" aria-label="เปิดคอมพิวเตอร์ MiM"></button>
+<button id="open" aria-label="เปิดคอมพิวเตอร์ MiM">OPEN MiM COMPUTER</button>
 <footer class="controls"><span>DRAG TO ORBIT</span><span>PINCH / WHEEL TO ZOOM</span><button id="reset">RESET VIEW</button></footer>
 </main>
 <section id="computer" hidden>
