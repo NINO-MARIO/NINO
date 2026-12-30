@@ -324,7 +324,7 @@ jobs:
           pathlib.Path("android/app/src/main/assets/models/model-release.json").write_text(
               json.dumps({"id": model_id, "repo": model["repo"], "revision": model["revision"],
                           "file": model["file"], "bytes": size, "sha256": actual,
-                          "license": model["license"]}, ensure_ascii=False, indent=2) + "\\n",
+                          "license": model["license"]}, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8")
           print(f"Verified and embedded {destination} ({size} bytes, SHA-256 {actual})")
           PY
