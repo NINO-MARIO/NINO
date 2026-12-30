@@ -177,9 +177,7 @@ def load_jsonl(path: Path) -> tuple[list[dict], str]:
     return rows, hashlib.sha256(raw).hexdigest()
 
 
-def grouped_split(rows: list[dict], seed: int, eval_ratio: float) -> tuple[list[dict], list[dict], dict]:
-    if not 0.05 <= eval_ratio <= 0.5:
-        raise ValueError("eval_ratio must be between 0.05 and 0.5")
+def _group_components(rows: list[dict]) -> tuple[dict[str, list[int]], list[str]]:
     uf = _UnionFind()
     state_owner: dict[str, str] = {}
     group_keys = []
@@ -194,30 +192,78 @@ def grouped_split(rows: list[dict], seed: int, eval_ratio: float) -> tuple[list[
     components: dict[str, list[int]] = defaultdict(list)
     for index, group in enumerate(group_keys):
         components[uf.find(group)].append(index)
-    if len(components) < 2:
-        raise ValueError("at least two independent groups are required for a leakage-safe train/eval split")
+    return components, sorted(
+        components,
+        key=lambda root: hashlib.sha256(f"17:{root}".encode()).hexdigest(),
+    )
 
-    ranked = sorted(components, key=lambda root: hashlib.sha256(f"{seed}:{root}".encode()).hexdigest())
-    n_eval = max(1, min(len(ranked) - 1, round(len(ranked) * eval_ratio)))
-    eval_roots = set(ranked[:n_eval])
-    train_rows, eval_rows = [], []
+
+def _assign_group_splits(rows: list[dict], components: dict[str, list[int]], ranked: list[str],
+                         assignments: dict[str, str]) -> dict[str, list[dict]]:
+    result = {"train": [], "calibration": [], "eval": []}
     for root, indexes in components.items():
-        split = "eval" if root in eval_roots else "train"
+        split = assignments[root]
         for index in indexes:
             row = dict(rows[index])
             row["split"] = split
-            (eval_rows if split == "eval" else train_rows).append(row)
-    key_to_split = {}
-    for row in train_rows + eval_rows:
-        key = (row["source"], row["meta"]["group_id"])
-        split = row["split"]
-        if key in key_to_split and key_to_split[key] != split:
-            raise AssertionError("group leakage detected")
-        key_to_split[key] = split
-    train_rows.sort(key=lambda r: (r["source"], r["id"]))
-    eval_rows.sort(key=lambda r: (r["source"], r["id"]))
+            result[split].append(row)
+    for values in result.values():
+        values.sort(key=lambda r: (r["source"], r["id"]))
+    return result
+
+
+def grouped_split(rows: list[dict], seed: int, eval_ratio: float) -> tuple[list[dict], list[dict], dict]:
+    """Backward-compatible two-way split for existing callers."""
+    if not 0.05 <= eval_ratio <= 0.5:
+        raise ValueError("eval_ratio must be between 0.05 and 0.5")
+    components, _ = _group_components(rows)
+    if len(components) < 2:
+        raise ValueError("at least two independent groups are required for a leakage-safe train/eval split")
+    ranked = sorted(components, key=lambda root: hashlib.sha256(f"{seed}:{root}".encode()).hexdigest())
+    n_eval = max(1, min(len(ranked) - 1, round(len(ranked) * eval_ratio)))
+    eval_roots = set(ranked[:n_eval])
+    assignments = {root: ("eval" if root in eval_roots else "train") for root in components}
+    result = _assign_group_splits(rows, components, ranked, assignments)
     stats = {"groups": len(components), "train_groups": len(ranked) - n_eval, "eval_groups": n_eval}
-    return train_rows, eval_rows, stats
+    return result["train"], result["eval"], stats
+
+
+def grouped_split_three_way(rows: list[dict], seed: int, eval_ratio: float,
+                            calibration_ratio: float) -> tuple[list[dict], list[dict], list[dict], dict]:
+    """Create disjoint train/calibration/eval sets at connected-component granularity."""
+    if not 0.05 <= eval_ratio <= 0.5:
+        raise ValueError("eval_ratio must be between 0.05 and 0.5")
+    if not 0.05 <= calibration_ratio <= 0.5:
+        raise ValueError("calibration_ratio must be between 0.05 and 0.5")
+    if eval_ratio + calibration_ratio >= 0.9:
+        raise ValueError("eval_ratio + calibration_ratio must leave at least 10% for training")
+    components, _ = _group_components(rows)
+    ranked = sorted(components, key=lambda root: hashlib.sha256(f"{seed}:{root}".encode()).hexdigest())
+    if len(ranked) < 3:
+        raise ValueError("at least three independent groups are required for train/calibration/eval")
+    n_eval = max(1, round(len(ranked) * eval_ratio))
+    n_calibration = max(1, round(len(ranked) * calibration_ratio))
+    while n_eval + n_calibration >= len(ranked):
+        if n_eval >= n_calibration and n_eval > 1:
+            n_eval -= 1
+        elif n_calibration > 1:
+            n_calibration -= 1
+        else:
+            raise ValueError("not enough independent groups for three non-empty splits")
+    eval_roots = set(ranked[:n_eval])
+    calibration_roots = set(ranked[n_eval:n_eval + n_calibration])
+    assignments = {
+        root: ("eval" if root in eval_roots else "calibration" if root in calibration_roots else "train")
+        for root in components
+    }
+    result = _assign_group_splits(rows, components, ranked, assignments)
+    stats = {
+        "groups": len(ranked),
+        "train_groups": len(ranked) - n_eval - n_calibration,
+        "calibration_groups": n_calibration,
+        "eval_groups": n_eval,
+    }
+    return result["train"], result["calibration"], result["eval"], stats
 
 
 def _atomic_write(path: Path, rows: list[dict]) -> str:
@@ -239,18 +285,28 @@ def _atomic_write(path: Path, rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def prepare(input_path: Path, output_dir: Path, seed: int = 17, eval_ratio: float = 0.1) -> dict:
+def prepare(input_path: Path, output_dir: Path, seed: int = 17, eval_ratio: float = 0.1,
+            calibration_ratio: float = 0.1) -> dict:
     rows, input_sha = load_jsonl(input_path)
-    train_rows, eval_rows, group_stats = grouped_split(rows, seed, eval_ratio)
-    train_path, eval_path = output_dir / "decision.train.jsonl", output_dir / "decision.eval.jsonl"
+    train_rows, calibration_rows, eval_rows, group_stats = grouped_split_three_way(
+        rows, seed, eval_ratio, calibration_ratio
+    )
+    train_path = output_dir / "decision.train.jsonl"
+    calibration_path = output_dir / "decision.calibration.jsonl"
+    eval_path = output_dir / "decision.eval.jsonl"
     train_sha = _atomic_write(train_path, train_rows)
+    calibration_sha = _atomic_write(calibration_path, calibration_rows)
     eval_sha = _atomic_write(eval_path, eval_rows)
     manifest = {
         "schema": "nino-systemone-decision-dataset-v1",
         "input": {"path": input_path.name, "sha256": input_sha, "records": len(rows)},
-        "split": {"seed": seed, "eval_ratio": eval_ratio, **group_stats},
+        "split": {
+            "seed": seed, "eval_ratio": eval_ratio, "calibration_ratio": calibration_ratio,
+            **group_stats,
+        },
         "outputs": {
             "train": {"path": train_path.name, "records": len(train_rows), "sha256": train_sha},
+            "calibration": {"path": calibration_path.name, "records": len(calibration_rows), "sha256": calibration_sha},
             "eval": {"path": eval_path.name, "records": len(eval_rows), "sha256": eval_sha},
         },
         "source_counts": dict(sorted(Counter(row["source"] for row in rows).items())),
@@ -260,6 +316,7 @@ def prepare(input_path: Path, output_dir: Path, seed: int = 17, eval_ratio: floa
         "deduplication": "exact normalized-state hashes and source group ids are co-located; semantic near-duplicate detection is not performed",
         "training_status": "prepared_only_not_trained",
     }
+    output_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = output_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest
@@ -271,6 +328,7 @@ def main() -> int:
     parser.add_argument("--out", required=True, type=Path, help="output directory outside the Git repository for private/local data")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--eval-ratio", type=float, default=0.1)
+    parser.add_argument("--calibration-ratio", type=float, default=0.1)
     args = parser.parse_args()
     manifest = prepare(args.input.expanduser().resolve(), args.out.expanduser().resolve(), args.seed, args.eval_ratio)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))

@@ -73,6 +73,55 @@ class DecisionDatasetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not one of its options"):
             dd.validate_record(item, 1)
 
+    def test_three_way_split_has_disjoint_groups(self):
+        rows = [row(f"r{i}", f"g{i}", {"claim": f"claim {i}"}) for i in range(30)]
+        train, calibration, ev, stats = dd.grouped_split_three_way(rows, 17, 0.1, 0.1)
+        self.assertTrue(train and calibration and ev)
+        groups = [
+            {r["meta"]["group_id"] for r in part}
+            for part in (train, calibration, ev)
+        ]
+        self.assertFalse(groups[0] & groups[1])
+        self.assertFalse(groups[0] & groups[2])
+        self.assertFalse(groups[1] & groups[2])
+        self.assertEqual(stats["groups"], 30)
+
+    def test_three_way_split_keeps_normalized_duplicate_states_together(self):
+        rows = [
+            row("a", "a", {"claim": "same state"}),
+            row("b", "b", {"claim": "  SAME   STATE  "}),
+            row("c", "c", {"claim": "independent one"}),
+            row("d", "d", {"claim": "independent two"}),
+            row("e", "e", {"claim": "independent three"}),
+            row("f", "f", {"claim": "independent four"}),
+            row("g", "g", {"claim": "independent five"}),
+            row("h", "h", {"claim": "independent six"}),
+            row("i", "i", {"claim": "independent seven"}),
+            row("j", "j", {"claim": "independent eight"}),
+        ]
+        train, calibration, ev, _ = dd.grouped_split_three_way(rows, 4, 0.1, 0.1)
+        split_by_id = {r["id"]: r["split"] for r in train + calibration + ev}
+        self.assertEqual(split_by_id["a"], split_by_id["b"])
+
+    def test_three_way_split_requires_three_independent_groups(self):
+        rows = [row("a", "same", {"claim": "one"}), row("b", "same", {"claim": "two"})]
+        with self.assertRaisesRegex(ValueError, "at least three independent groups"):
+            dd.grouped_split_three_way(rows, 1, 0.1, 0.1)
+
+    def test_prepare_writes_calibration_split_and_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source.jsonl"
+            source.write_text("\n".join(
+                json.dumps(row(f"r{i}", f"g{i}", {"claim": f"c{i}"}), ensure_ascii=False)
+                for i in range(30)
+            ), encoding="utf-8")
+            manifest = dd.prepare(source, root / "out", seed=2, eval_ratio=0.1, calibration_ratio=0.1)
+            calib = root / "out" / "decision.calibration.jsonl"
+            self.assertTrue(calib.is_file())
+            self.assertEqual(manifest["outputs"]["calibration"]["records"], 3)
+            self.assertEqual(manifest["training_status"], "prepared_only_not_trained")
+
     def test_manifest_marks_data_as_prepared_not_trained(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

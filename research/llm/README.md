@@ -82,7 +82,7 @@ See [ANTHROPIC_TRAINING_RESEARCH.md](ANTHROPIC_TRAINING_RESEARCH.md) for the pub
 
 ## OpenThai-SystemOne decision data preparation
 
-`decision_dataset.py` validates decision records against the public OpenThai-SystemOne schema, requires row-level license/provenance/revision metadata, an approved privacy review and opaque SHA-256 group IDs; it rejects private-memory and hidden-reasoning fields, co-locates normalized duplicate states, and creates deterministic group-aware train/eval splits. Repeated states are kept in the same split to reduce exact-state leakage.
+`decision_dataset.py` validates decision records against the public OpenThai-SystemOne schema, requires row-level license/provenance/revision metadata, an approved privacy review and opaque SHA-256 group IDs; it rejects private-memory and hidden-reasoning fields, co-locates normalized duplicate states, and creates deterministic, group-aware train/calibration/eval splits. Repeated states are kept in the same split to reduce exact-state leakage.
 
 Run the standard-library tests with:
 
@@ -98,3 +98,30 @@ python research/llm/decision_dataset.py --input /path/to/approved-decision-recor
 ```
 
 The output `decision.train.jsonl` and `decision.eval.jsonl` follow the upstream `Record` schema and can be consumed by a pinned OpenThai-SystemOne training checkout. The manifest explicitly says `prepared_only_not_trained`; this utility does not download weights, invoke a teacher, or train a model.
+
+
+### OpenThai-SystemOne upstream training adapter
+
+`systemone_adapter.py` is the execution bridge to the official upstream trainer; it does not reimplement the 256-slot model or optimizer. The adapter pins upstream commit `e059961394bbb7979da932be29923b2b9fb3c615`, checks the clean checkout and official origin, verifies every dataset split against the manifest, and requires a locally materialized Apache-2.0 base checkpoint with a full model revision and per-file SHA-256 provenance manifest.
+
+Prepare three independent, group-disjoint splits:
+
+```bash
+python research/llm/decision_dataset.py --input /path/to/approved-records.jsonl --out ~/.cache/nino-research/systemone-data --seed 17 --eval-ratio 0.1 --calibration-ratio 0.1
+```
+
+The adapter expects the pinned upstream repository and verified base snapshot to be prepared locally; it never clones, installs packages, downloads weights, or uses external infrastructure. Dataset and run artifacts must remain outside both Git repositories. First run the read-only readiness check:
+
+```bash
+python research/llm/systemone_adapter.py verify --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --base-model /path/to/systemone-base --base-manifest /path/to/systemone-base-provenance.json
+```
+
+Only the explicit `run` command starts training. Start with a two-step smoke run on available hardware, then inspect the evidence file before increasing the budget:
+
+```bash
+python research/llm/systemone_adapter.py run --stage sft --checkout /path/to/openthai-systemone --dataset-dir ~/.cache/nino-research/systemone-data --base-model /path/to/systemone-base --base-manifest /path/to/systemone-base-provenance.json --output-dir ~/.cache/nino-research/systemone-sft-smoke --steps 2 --micro-batch 1 --grad-accum 1 --seq-len 1024
+```
+
+After SFT, run calibration against the separate calibration split by passing the SFT `latest` checkpoint to `--init`. The adapter stages only that calibration split into the upstream trainer's expected `split=train` format, while retaining the original calibration source and manifest hash. Evaluation continues to read only `decision.eval.jsonl`. Every completed run must contain `nino-run-evidence.json` with upstream revision, dataset/base provenance hashes, actual optimizer steps, checkpoint tree hash, trainer-state hash and weight-file hashes.
+
+The adapter deliberately does not choose a YES/NO abstention threshold. SystemOne's `noul` is a YES-probability interface; UNKNOWN policy must be calibrated and evaluated on the dedicated calibration split, then reported on the untouched eval split. No arbitrary confidence threshold is accepted as a default.
