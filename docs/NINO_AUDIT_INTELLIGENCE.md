@@ -28,6 +28,12 @@ Every audit report has:
 
 A PASS or FAIL requires direct evidence. BLOCKED and NOT_TESTED require a reason. N/A requires a scope-based reason. Each FAIL must have at least one finding. Every finding must point to a FAIL case and supporting evidence.
 
+## Coverage accounting
+
+- Quick Audit covers one changed journey, one failure/recovery path, and one adjacent regression surface; it is a spot check, never a whole-repository verdict.
+- Full Audit inventories discovered applicable features and cases first. Report evaluated applicable features / discovered applicable features, counts by priority, and remaining IDs. Use N/A only with a documented reason; an empty denominator is N/A, not 100%.
+- Topic coverage and runtime coverage are separate. A source-only case can be complete as a source review while the corresponding runtime behavior remains BLOCKED or NOT_TESTED.
+
 ## Evidence strength
 
 | Evidence class | Can establish | Cannot establish alone |
@@ -47,6 +53,8 @@ Other outcomes: `STILL_OPEN`, `REGRESSED`, `BLOCKED`, `NOT_TESTED`. A finding is
 
 ## NINO-specific coverage
 
+Preserve the current architecture's privacy invariants: MiM personal memory is private, local-only by default, and must not be placed in GitHub artifacts or generic model-training data. Do not assume a caller-supplied consent object authorizes online access; the current Brain Registry fails closed for online adapters without a trusted host/native consent authority. The Web Unit / Model Room is a control and observability surface, not additional compute. Treat Neon and other provider integrations as optional and verify their actual deployment state before auditing them as active.
+
 Audit scopes must name the actual layers present in the target revision: Android/Kotlin, Web Unit, JavaScript bridge, Rust Core, WASM/Blood, model adapters/MiM, local storage, APIs, optional provider integrations, and CI/release. Do not assume a component exists because an architecture document describes it. Do not call a provider integration active without runtime evidence.
 
 ## Commands
@@ -57,7 +65,7 @@ node tools/audit-intelligence.js --validate path/to/audit-report.json
 node tools/test/audit-intelligence.test.js
 ```
 
-The validator is deterministic, offline, read-only, and dependency-free. It validates report structure and evidence references; it does not perform the audit or authenticate external URLs.
+The validator is deterministic, offline, read-only, and dependency-free. It validates report structure and evidence references; it does not perform the audit or authenticate external URLs. Its secret-pattern check is a narrow heuristic, not a general-purpose DLP scanner; operators must still redact all evidence before recording it.
 
 ## Completion rule
 
