@@ -27,6 +27,7 @@ UPSTREAM_FILES = (
 )
 BASE_REPO_ID = "iapp/OpenThai-SystemOne"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def sha256_file(path: Path) -> str:
@@ -60,6 +61,11 @@ def require_outside_repository(path: Path, repository_root: Path, upstream_root:
     return resolved
 
 
+def verify_upstream_identity(revision: str, origin: str) -> dict:
+    identity = verify_upstream_identity(revision, origin)
+    return {"repository": UPSTREAM_URL, "revision": revision, "origin": origin}
+
+
 def verify_upstream_checkout(checkout: Path) -> dict:
     checkout = checkout.expanduser().resolve()
     if not checkout.is_dir():
@@ -88,7 +94,17 @@ def verify_upstream_checkout(checkout: Path) -> dict:
     missing = [name for name in UPSTREAM_FILES if not (checkout / name).is_file()]
     if missing:
         raise ValueError(f"pinned upstream checkout is missing required files: {missing}")
-    return {"repository": UPSTREAM_URL, "revision": revision, "origin": origin, "working_tree": "clean"}
+    return {**identity, "working_tree": "clean"}
+
+
+def _normalize_state(value: Any) -> Any:
+    if isinstance(value, str):
+        return " ".join(value.split()).casefold()
+    if isinstance(value, list):
+        return [_normalize_state(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _normalize_state(item) for key, item in value.items()}
+    return value
 
 
 def load_dataset(dataset_dir: Path) -> tuple[dict, dict[str, Path]]:
@@ -132,7 +148,7 @@ def load_dataset(dataset_dir: Path) -> tuple[dict, dict[str, Path]]:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         groups[split] = {f"{r['source']}::{r['meta']['group_id']}" for r in rows}
         states[split] = {
-            hashlib.sha256(json.dumps(r["state"], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            hashlib.sha256(json.dumps(_normalize_state(r["state"]), ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
             for r in rows
         }
     for left, right in (("train", "calibration"), ("train", "eval"), ("calibration", "eval")):
@@ -155,7 +171,7 @@ def verify_base_model(model_dir: Path, provenance_path: Path) -> dict:
         raise ValueError("base model provenance must hash config.json and model weight files")
     for name, expected in files.items():
         relative = Path(name)
-        if relative.is_absolute() or ".." in relative.parts or not isinstance(expected, str) or not HEX40.fullmatch(expected):
+        if relative.is_absolute() or ".." in relative.parts or not isinstance(expected, str) or not HEX64.fullmatch(expected):
             raise ValueError(f"invalid base model file entry: {name}")
         target = model_dir / relative
         if not target.is_file() or sha256_file(target) != expected:

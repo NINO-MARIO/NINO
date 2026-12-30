@@ -10,8 +10,12 @@ import systemone_adapter as adapter
 class SystemOneAdapterTests(unittest.TestCase):
     def test_upstream_revision_and_origin_are_pinned(self):
         self.assertEqual(len(adapter.UPSTREAM_COMMIT), 40)
+        verified = adapter.verify_upstream_identity(adapter.UPSTREAM_COMMIT, adapter.UPSTREAM_URL)
+        self.assertEqual(verified["revision"], adapter.UPSTREAM_COMMIT)
         with self.assertRaisesRegex(ValueError, "revision mismatch"):
             adapter.verify_upstream_identity("0" * 40, adapter.UPSTREAM_URL)
+        with self.assertRaisesRegex(ValueError, "unexpected upstream origin"):
+            adapter.verify_upstream_identity(adapter.UPSTREAM_COMMIT, "https://example.invalid/other.git")
 
     def test_calibration_staging_changes_only_upstream_split_marker(self):
         with tempfile.TemporaryDirectory() as temp:
