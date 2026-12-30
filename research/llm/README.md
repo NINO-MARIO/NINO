@@ -76,7 +76,10 @@
 4. รูปแบบตัวเลขที่ต่ำกว่า int8 (เช่น fp8 แบบจำลอง) และวัดผลเทียบกัน
 
 
-## Training research
+## MiM Constitution and training research
+
+See [MIM_CONSTITUTION.md](MIM_CONSTITUTION.md) for the original MiM behavior principles. Version 0.1 is a draft for owner review, not yet authorized as training data.
+
 
 See [ANTHROPIC_TRAINING_RESEARCH.md](ANTHROPIC_TRAINING_RESEARCH.md) for the public Anthropic methods review, OpenThai-SystemOne training pipeline, open-source framework comparison, and the staged MiM training plan.
 

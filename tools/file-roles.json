@@ -755,5 +755,6 @@
   "research/llm/ANTHROPIC_TRAINING_RESEARCH.md": "Research synthesis of public Anthropic training disclosures, OpenThai-SystemOne architecture, open-source training frameworks, and the evidence-gated MiM training sequence.",
   "research/llm/systemone_adapter.py": "Pinned, provenance-checked adapter to the official OpenThai-SystemOne SFT/calibration/evaluation pipeline; explicit execution only and artifacts remain outside Git.",
   "research/llm/test_systemone_adapter.py": "Standard-library tests for upstream pinning, calibration staging, base checkpoint provenance and repository output boundaries.",
-  "tools/script-admission.d/mim-systemone-training.json": "Trusted-base script-admission records for the provenance-gated SystemOne dataset preparation, pinned training adapter, and their focused tests."
+  "tools/script-admission.d/mim-systemone-training.json": "Trusted-base script-admission records for the provenance-gated SystemOne dataset preparation, pinned training adapter, and their focused tests.",
+  "research/llm/MIM_CONSTITUTION.md": "Original versioned MiM behavior constitution; v0.1 is a draft for owner review and is not yet authorized as training data."
 }

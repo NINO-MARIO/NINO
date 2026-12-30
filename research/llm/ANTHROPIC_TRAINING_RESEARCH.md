@@ -13,7 +13,7 @@ Anthropic's public materials describe a training system rather than one magic fi
 Anthropic's December 2026 Constitution v2 is published under CC0 1.0. Anthropic says the constitution has two roles: define the intended character/behavior and contribute to training. They train models to predict and understand the constitution, and use constitution-derived documents and targeted examples during training.
 
 **MiM adaptation**
-- Maintain an original, versioned MiM Constitution with reasons behind principles, examples, counterexamples, and explicit hard constraints.
+- Maintain the original, versioned MiM Constitution in [MIM_CONSTITUTION.md](MIM_CONSTITUTION.md). Version 0.1 is a draft for owner review and is not yet approved as training data.
 - Use it to author SFT examples, critique-and-revision pairs, preference rubrics, and held-out behavioral evaluations.
 - Do not treat the constitution as a replacement for factual training, capability evaluation, privacy controls, or runtime safety checks.
 - Keep every training example's provenance, rubric version, validation result, and content license.
