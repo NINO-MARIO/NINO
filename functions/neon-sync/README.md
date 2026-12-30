@@ -29,3 +29,8 @@ The preview branch has a non-login `nino_sync_api` role with CRUD grants on `pub
 ## Validation
 
 `npm install --no-package-lock --ignore-scripts --no-audit --no-fund` then `npm test`. Deployment remains separate until the client encryption/key recovery and consent design is complete and a precise preview-origin allowlist is approved.
+
+
+## Client-side encryption
+
+NINO now includes `js/neon-sync-crypto.js`, a browser Web Crypto helper using PBKDF2-HMAC-SHA-256 and AES-256-GCM. It has no network or LLM dependency and does not persist the passphrase/key. A separate user-chosen sync passphrase is required on each device; losing it means the encrypted data cannot be recovered. The helper is loaded by the chat page but not yet wired to sign-in, consent, or sync operations.
