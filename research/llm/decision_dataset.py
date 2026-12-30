@@ -57,6 +57,19 @@ def _require_text(meta: Dict[str, Any], key: str, record_id: str) -> str:
     return value.strip()
 
 
+def tri_state_question(instructions: str) -> Dict[str, Any]:
+    """Use explicit YES/NO/UNKNOWN choices; slot 255 remains the separate model abstention."""
+    return {
+        "type": "choice",
+        "instructions": instructions,
+        "criteria": {
+            "YES": "หลักฐานสนับสนุนว่าจริง",
+            "NO": "หลักฐานสนับสนุนว่าไม่จริง",
+            "UNKNOWN": "ข้อมูลไม่พอจะตัดสิน",
+        },
+    }
+
+
 def validate_record(record: Any, line_no: int = 0) -> Dict[str, Any]:
     prefix = f"line {line_no}" if line_no else "record"
     if not isinstance(record, dict):
@@ -101,8 +114,8 @@ def validate_record(record: Any, line_no: int = 0) -> Dict[str, Any]:
                 raise ValueError(f"{rid}/{qid}: choice label must match an option")
         elif qtype == "score":
             criteria = question.get("criteria")
-            if not isinstance(criteria, list) or not (2 <= len(criteria) <= 10):
-                raise ValueError(f"{rid}/{qid}: score needs 2..10 ordered levels")
+            if not isinstance(criteria, list) or not (2 <= len(criteria) <= 10) or any(not isinstance(x, str) or not x.strip() for x in criteria):
+                raise ValueError(f"{rid}/{qid}: score needs 2..10 non-empty ordered levels")
             if isinstance(label, bool) or not isinstance(label, int) or not (0 <= label < len(criteria)):
                 raise ValueError(f"{rid}/{qid}: score label must be a valid zero-based level index")
         elif qtype == "noul":
@@ -213,12 +226,13 @@ def split_records(records: List[Dict[str, Any]], seed: str, eval_ratio: float) -
         destination = evaluation if target == "eval" else train
         destination.extend(records[i] for i in indices)
     if not train or not evaluation:
+        all_records = train + evaluation
         ordered = sorted(components, key=lambda root: sha256((seed + "|" + root).encode()).hexdigest())
         if len(ordered) < 2:
             raise ValueError("cannot create independent train/eval sets")
         forced_eval = ordered[0]
-        evaluation = [r for r in train + evaluation if uf.find("group:" + r["meta"]["group_id"]) == forced_eval]
-        train = [r for r in train + evaluation if uf.find("group:" + r["meta"]["group_id"]) != forced_eval]
+        evaluation = [r for r in all_records if uf.find("group:" + r["meta"]["group_id"]) == forced_eval]
+        train = [r for r in all_records if uf.find("group:" + r["meta"]["group_id"]) != forced_eval]
     if not train or not evaluation:
         raise ValueError("split produced an empty train or eval set")
     return train, evaluation, duplicate_groups
@@ -229,12 +243,19 @@ def verify_manifest(dataset_dir: Path) -> Dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("training_status") != "prepared_only_not_trained":
         raise ValueError("dataset manifest must remain prepared_only_not_trained")
+    if manifest.get("upstream_commit") != UPSTREAM_COMMIT:
+        raise ValueError("dataset manifest targets a different upstream schema revision")
+    hashes = []
     for name in ("decision.train.jsonl", "decision.eval.jsonl"):
-        path = dataset_dir / name
-        if not path.is_file():
+        file_path = dataset_dir / name
+        if not file_path.is_file():
             raise ValueError(f"missing {name}")
-        if sha256(path.read_bytes()) != manifest.get("files", {}).get(name, {}).get("sha256"):
+        digest = sha256(file_path.read_bytes())
+        if digest != manifest.get("files", {}).get(name, {}).get("sha256"):
             raise ValueError(f"checksum mismatch: {name}")
+        hashes.append(digest)
+    if sha256("".join(hashes).encode()) != manifest.get("dataset_sha256"):
+        raise ValueError("dataset aggregate checksum mismatch")
     return manifest
 
 
