@@ -212,6 +212,7 @@ def split_records(records: List[Dict[str, Any]], seed: str, eval_ratio: float) -
     if len(components) < 2:
         raise ValueError("need at least two independent groups/states for a held-out split")
     train, evaluation, duplicate_groups = [], [], 0
+    explicit_eval_roots = set()
     for root, indices in components.items():
         declared = {records[i]["split"] for i in indices}
         if len(declared) > 1:
@@ -219,6 +220,7 @@ def split_records(records: List[Dict[str, Any]], seed: str, eval_ratio: float) -
         if len({state_hashes[i] for i in indices}) < len(indices):
             duplicate_groups += 1
         if declared == {"eval"}:
+            explicit_eval_roots.add(root)
             target = "eval"
         else:
             value = int(sha256((seed + "|" + root).encode()).hexdigest()[:12], 16) / float(16**12)
@@ -226,7 +228,17 @@ def split_records(records: List[Dict[str, Any]], seed: str, eval_ratio: float) -
         destination = evaluation if target == "eval" else train
         destination.extend({**records[i], "split": target} for i in indices)
     if not train and evaluation:
-        raise ValueError("all records are explicitly held out; no training records remain")
+        candidates = [root for root in components if root not in explicit_eval_roots]
+        if not candidates:
+            raise ValueError("all records are explicitly held out; no training records remain")
+        forced_train = sorted(candidates)[-1]
+        remaining_eval = []
+        for record in evaluation:
+            if uf.find("group:" + record["meta"]["group_id"]) == forced_train:
+                train.append({**record, "split": "train"})
+            else:
+                remaining_eval.append(record)
+        evaluation = remaining_eval
     if not evaluation and train:
         all_records = list(train)
         ordered = sorted(components, key=lambda root: sha256((seed + "|" + root).encode()).hexdigest())
