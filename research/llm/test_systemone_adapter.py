@@ -58,6 +58,61 @@ class SystemOneAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "full 40-character"):
                 adapter.verify_base_model(model, provenance)
 
+    def test_base_manifest_must_cover_every_weight_shard(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            model = root / "model"
+            model.mkdir()
+            (model / "config.json").write_text("{}", encoding="utf-8")
+            (model / "model-00001.safetensors").write_bytes(b"part1")
+            (model / "model-00002.safetensors").write_bytes(b"part2")
+            provenance = root / "provenance.json"
+            provenance.write_text(json.dumps({
+                "repo_id": adapter.BASE_REPO_ID, "revision": "a" * 40,
+                "license": "Apache-2.0",
+                "files": {
+                    "config.json": adapter.sha256_file(model / "config.json"),
+                    "model-00001.safetensors": adapter.sha256_file(model / "model-00001.safetensors"),
+                },
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "every local model weight shard"):
+                adapter.verify_base_model(model, provenance)
+
+    def test_checkpoint_evidence_is_bound_to_exact_checkpoint_tree(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = root / "calibration"
+            checkpoint = run / "latest"
+            checkpoint.mkdir(parents=True)
+            (checkpoint / "weights.safetensors").write_bytes(b"trained")
+            evidence = run / "nino-run-evidence.json"
+            evidence.write_text(json.dumps({
+                "schema": "nino-systemone-training-run-v1",
+                "status": "completed", "stage": "calibration",
+                "checkpoint_tree_sha256": adapter.sha256_tree(checkpoint),
+            }), encoding="utf-8")
+            verified, evidence_hash = adapter.verify_run_checkpoint(checkpoint, "calibration")
+            self.assertEqual(verified["stage"], "calibration")
+            self.assertEqual(len(evidence_hash), 64)
+            (checkpoint / "weights.safetensors").write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                adapter.verify_run_checkpoint(checkpoint, "calibration")
+
+    def test_checkpoint_evidence_rejects_wrong_stage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = root / "sft"
+            checkpoint = run / "latest"
+            checkpoint.mkdir(parents=True)
+            evidence = run / "nino-run-evidence.json"
+            evidence.write_text(json.dumps({
+                "schema": "nino-systemone-training-run-v1",
+                "status": "completed", "stage": "sft",
+                "checkpoint_tree_sha256": adapter.sha256_tree(checkpoint),
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "calibration run"):
+                adapter.verify_run_checkpoint(checkpoint, "calibration")
+
     def test_outputs_must_not_overlap_data_or_model_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

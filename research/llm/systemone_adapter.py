@@ -165,6 +165,10 @@ def load_dataset(dataset_dir: Path) -> tuple[dict, dict[str, Path]]:
 def verify_base_model(model_dir: Path, provenance_path: Path) -> dict:
     model_dir = model_dir.expanduser().resolve()
     provenance_path = provenance_path.expanduser().resolve()
+    if not model_dir.is_dir() or provenance_path.is_symlink():
+        raise ValueError("base model directory and provenance manifest must be regular local paths")
+    if not _inside(provenance_path, model_dir.parent):
+        raise ValueError("base model provenance path is invalid")
     provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
     if provenance.get("repo_id") != BASE_REPO_ID or provenance.get("license") != "Apache-2.0":
         raise ValueError("base model provenance must identify the official Apache-2.0 SystemOne checkpoint")
@@ -174,22 +178,46 @@ def verify_base_model(model_dir: Path, provenance_path: Path) -> dict:
     files = provenance.get("files")
     if not isinstance(files, dict) or "config.json" not in files:
         raise ValueError("base model provenance must hash config.json and model weight files")
+    declared_weights = {name for name in files if isinstance(name, str) and name.endswith((".safetensors", ".bin"))}
+    actual_weights = {
+        path.relative_to(model_dir).as_posix()
+        for path in model_dir.rglob("*")
+        if path.is_file() and path.suffix in {".safetensors", ".bin"}
+    }
+    if not actual_weights or declared_weights != actual_weights:
+        raise ValueError("base model provenance must enumerate every local model weight shard exactly")
     for name, expected in files.items():
         relative = Path(name)
         if relative.is_absolute() or ".." in relative.parts or not isinstance(expected, str) or not HEX64.fullmatch(expected):
             raise ValueError(f"invalid base model file entry: {name}")
         target = model_dir / relative
-        if not target.is_file() or sha256_file(target) != expected:
-            raise ValueError(f"base model file hash mismatch: {name}")
-    if not any(name.endswith((".safetensors", ".bin")) for name in files):
-        raise ValueError("base model provenance must include at least one model weight file")
+        if target.is_symlink() or not _inside(target, model_dir) or not target.is_file() or sha256_file(target) != expected:
+            raise ValueError(f"base model file hash mismatch or unsafe path: {name}")
     return {
         "repo_id": BASE_REPO_ID,
         "revision": revision,
         "license": "Apache-2.0",
         "manifest_sha256": sha256_file(provenance_path),
         "model_tree_sha256": sha256_tree(model_dir),
+        "weight_files": sorted(actual_weights),
     }
+
+
+def verify_run_checkpoint(checkpoint_path: Path, expected_stage: str) -> tuple[dict, str]:
+    """Verify a checkpoint against its adjacent run evidence and exact tree hash."""
+    checkpoint_path = checkpoint_path.expanduser().absolute()
+    evidence_path = checkpoint_path.parent / "nino-run-evidence.json"
+    if not evidence_path.is_file() or evidence_path.is_symlink():
+        raise ValueError("checkpoint is missing its adjacent NINO run-evidence file")
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    if evidence.get("schema") != "nino-systemone-training-run-v1" or evidence.get("status") != "completed":
+        raise ValueError("checkpoint run evidence schema or status is invalid")
+    if evidence.get("stage") != expected_stage:
+        raise ValueError(f"checkpoint must come from a completed {expected_stage} run")
+    resolved = checkpoint_path.resolve()
+    if not resolved.is_dir() or sha256_tree(resolved) != evidence.get("checkpoint_tree_sha256"):
+        raise ValueError("checkpoint tree does not match its adjacent run evidence")
+    return evidence, sha256_file(evidence_path)
 
 
 def _write_config(path: Path, *, output_dir: Path, model_path: Path,
@@ -249,7 +277,7 @@ def stage_calibration_records(source: Path, destination: Path) -> str:
 
 def _finish_run(output_dir: Path, *, stage: str, upstream: dict, dataset_manifest: Path,
                 base_model: dict, command: list[str], expected_steps: int,
-                training_input_sha256: str) -> Path:
+                training_input_sha256: str, parent_run_evidence_sha256: str | None = None) -> Path:
     log_path = output_dir / "train_log.jsonl"
     latest = output_dir / "latest"
     if not log_path.is_file() or not latest.exists():
@@ -276,12 +304,13 @@ def _finish_run(output_dir: Path, *, stage: str, upstream: dict, dataset_manifes
         "dataset_manifest_sha256": sha256_file(dataset_manifest),
         "training_input_sha256": training_input_sha256,
         "base_model": base_model,
+        "parent_run_evidence_sha256": parent_run_evidence_sha256,
         "optimizer_steps": done["steps"],
         "checkpoint": str(checkpoint),
         "checkpoint_tree_sha256": sha256_tree(checkpoint),
         "trainer_state_sha256": sha256_file(state),
         "train_log_sha256": sha256_file(log_path),
-        "weight_files": {p.name: sha256_file(p) for p in weight_files},
+        "weight_files": {p.relative_to(checkpoint).as_posix(): sha256_file(p) for p in weight_files},
         "command": command,
     }
     (output_dir / "nino-run-evidence.json").write_text(
@@ -301,6 +330,7 @@ def _run(args: argparse.Namespace) -> int:
     if args.steps < 1 or args.micro_batch < 1 or args.grad_accum < 1 or args.seq_len < 128:
         raise ValueError("steps, batch sizes and sequence length must be positive (seq_len >= 128)")
     base_model = None
+    parent_run_evidence_sha256 = None
     if args.stage == "sft":
         model_dir = require_outside_repository(args.base_model, repo_root, checkout)
         provenance_file = require_outside_repository(args.base_manifest, repo_root, checkout)
@@ -317,13 +347,10 @@ def _run(args: argparse.Namespace) -> int:
         init_model = args.init.expanduser().absolute()
         resolved_init = require_outside_repository(init_model, repo_root, checkout)
         ensure_disjoint_paths(output_dir, resolved_init, "SFT checkpoint")
-        previous = init_model.parent / "nino-run-evidence.json"
-        if not previous.is_file():
-            raise ValueError("calibration requires an SFT checkpoint with adjacent nino-run-evidence.json")
-        prior_evidence = json.loads(previous.read_text(encoding="utf-8"))
-        if prior_evidence.get("stage") != "sft" or prior_evidence.get("status") != "completed":
-            raise ValueError("calibration init is not a verified completed SFT run")
-        base_model = prior_evidence["base_model"]
+        prior_evidence, parent_run_evidence_sha256 = verify_run_checkpoint(init_model, "sft")
+        base_model = prior_evidence.get("base_model")
+        if not isinstance(base_model, dict) or base_model.get("repo_id") != BASE_REPO_ID:
+            raise ValueError("SFT evidence is missing verified base-model provenance")
         staged = adapter_dir / "calibration" / "decision.calibration.train.jsonl"
         training_input_sha256 = stage_calibration_records(splits["calibration"], staged)
         training_data = staged
@@ -349,6 +376,7 @@ def _run(args: argparse.Namespace) -> int:
         output_dir, stage=stage_name, upstream=upstream,
         dataset_manifest=dataset_dir / "manifest.json", base_model=base_model,
         command=command, expected_steps=args.steps, training_input_sha256=training_input_sha256,
+        parent_run_evidence_sha256=parent_run_evidence_sha256,
     )
     print(json.dumps({"stage": stage_name, "checkpoint": str(checkpoint), "status": "completed"}, indent=2))
     return 0
@@ -363,6 +391,9 @@ def _predict(args: argparse.Namespace) -> int:
     checkpoint = require_outside_repository(args.checkpoint, repo_root, checkout)
     if not checkpoint.exists():
         raise ValueError(f"checkpoint does not exist: {checkpoint}")
+    verify_run_checkpoint(args.checkpoint, "calibration")
+    verify_run_checkpoint(args.checkpoint, "calibration")
+    verify_run_checkpoint(args.checkpoint, "calibration")
     output_path = require_outside_repository(args.output, repo_root, checkout)
     ensure_disjoint_paths(output_path, dataset_dir, "dataset directory")
     ensure_disjoint_paths(output_path, checkpoint, "checkpoint directory")
