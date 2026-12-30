@@ -244,6 +244,7 @@ c2.ninoSys._hook();
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
 ok(/<script src="\.\/skill-lib\.js" defer><\/script>\s*<script src="\.\/js\/archive-library\.js" defer><\/script>/.test(chatArchiveOrder), 'chat loads the isolated archive runtime immediately after the protected Skill core');
+ok(/<script src="\\.\/js\/neon-sync-crypto\\.js" defer><\\/script>\\s*<script src="\\.\/app\\.js" defer><\\/script>/.test(chatArchiveOrder), 'chat loads the optional Neon crypto helper before app startup without enabling sync');
 const archiveRegistry = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/_archive.json'), 'utf8'));
 const skillManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/manifest.json'), 'utf8'));
 const homeManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'home.json'), 'utf8'));
