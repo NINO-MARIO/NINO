@@ -73,6 +73,29 @@ function reply(status, data, headers = {}) {
 function cors(origin) {
   return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "authorization, content-type", "access-control-max-age": "600", vary: "Origin" };
 }
+async function readBoundedBody(request, limit) {
+  if (!request.body || typeof request.body.getReader !== "function") return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      if (!(part.value instanceof Uint8Array)) throw new Error("Invalid request body chunk");
+      size += part.value.byteLength;
+      if (size > limit) {
+        try { await reader.cancel(); } catch {}
+        throw new RangeError("Request body too large");
+      }
+      chunks.push(part.value);
+    }
+  } finally { reader.releaseLock(); }
+  const result = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.byteLength; }
+  return result;
+}
 async function getPool(env) {
   if (!env.DATABASE_URL) throw new Error("Database unavailable");
   const [{ Pool }, neon] = await Promise.all([import("pg"), import("@neon/functions")]);
@@ -131,12 +154,15 @@ export function createHandler({ env = process.env, verifyToken, poolFactory = ()
           return reply(200, { items, nextCursor: rows.length > limit && last ? { updatedAt: last.updatedAt, recordId: last.recordId } : null }, headers);
         }
         if (request.method !== "POST") return reply(405, { error: "method_not_allowed" }, headers);
-        const declared = Number(request.headers.get("content-length") || 0);
-        if (declared > MAX_BODY) return reply(413, { error: "body_too_large" }, headers);
-        const raw = new Uint8Array(await request.arrayBuffer());
-        if (raw.byteLength > MAX_BODY) return reply(413, { error: "body_too_large" }, headers);
+        const contentType = request.headers.get("content-type") || "";
+        if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) return reply(415, { error: "content_type_required" }, headers);
+        const declared = request.headers.get("content-length");
+        if (declared !== null && (!/^\\d+$/.test(declared) || Number(declared) > MAX_BODY)) return reply(413, { error: "body_too_large" }, headers);
+        let raw;
+        try { raw = await readBoundedBody(request, MAX_BODY); }
+        catch (error) { if (error instanceof RangeError) return reply(413, { error: "body_too_large" }, headers); throw error; }
         let body;
-        try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return reply(400, { error: "invalid_json" }, headers); }
+        try { body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw)); } catch { return reply(400, { error: "invalid_json" }, headers); }
         if (url.pathname === "/v1/items") {
           const item = validateEnvelope(body);
           if (!item) return reply(400, { error: "invalid_envelope" }, headers);
