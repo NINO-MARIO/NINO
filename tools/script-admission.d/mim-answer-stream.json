@@ -4,7 +4,7 @@
   "entries": [
     {
       "path": "js/answer-stream.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Consume bounded, sequenced local model output events and expose only validated answer text to the MiM chat UI.",
       "rationale": "Rejecting malformed, out-of-order, stale, and unvalidated chunks prevents corrupted output from being presented as a completed user-facing answer.",
       "reuse_check": "Uses the existing local-native and local-wllama event contract, the MiM chat bus, and the repository's grapheme-safe renderer; it adds no network client, provider, or runtime dependency.",
