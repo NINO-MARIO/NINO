@@ -19,4 +19,11 @@ The existing Android workflow currently publishes the NINO APK only. Publishing 
 
 ## Training
 
-The reproducible Python training workspace lives in research/llm/workspace.py. It is a training-machine component, not an Android in-process trainer. Install its optional ML dependencies on an authorized machine with adequate compute, prepare a licensed and privacy-reviewed dataset, and use its run manifest and evaluation gates. No training run or trained MiM checkpoint is claimed by this foundation change.
+The bundled runtime is a MiM-local copy of the pinned wllama adapter. It requests first-run consent with model identity, source, approximate size and license, verifies the model artifact SHA-256 before activation, and emits ordered real stream events when the backend supports them.
+
+The reproducible Python workspace is research/llm/workspace.py. It is a training-machine component, not an Android in-process trainer. Its dialogue path supports:
+- prepare-dialogue --input <approved.jsonl> --name <dataset-id> --license <license> --provenance <source-description> --exclude-private-data
+- train-dialogue --dataset <prepared-dataset> --run-id <run-id> --model <model-id> --revision <40-character-commit-sha>
+- export-dialogue --run-id <run-id> --export-id <export-id> --llama-cpp <pinned-checkout> --llama-cpp-revision <40-character-commit-sha> --llama-quantize <binary>
+
+The dialogue workspace is for Language Brain SFT/LoRA. OpenThai-SystemOne 0.8B is a separate Decision Brain candidate and requires its own decision-head adapter and evaluation; do not treat the dialogue trainer as a SystemOne trainer. No training run or trained MiM checkpoint is claimed by this foundation change.
