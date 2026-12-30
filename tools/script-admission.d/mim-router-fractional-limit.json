@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "mim/engine/64-brain-router.js",
+      "change": "M",
+      "purpose": "Clamp positive fractional specialist fan-out limits to at least one brain so available MiM specialists are not silently skipped.",
+      "rationale": "The previous floor operation converted every positive maxBrains value below one into zero, causing the router to invoke no available specialist and report unavailable despite a valid capability match. Keep the existing hard maximum of four and default behavior while enforcing the positive-limit intent.",
+      "reuse_check": "Reuses the existing deterministic BrainRouter, BrainRegistry resolution, and brain-router contract test; no new routing layer, dependency, storage, or network path is added.",
+      "tests": [
+        "mim/tests/brain-router-test.js",
+        "mim/tests/multi-brain-pipeline-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/brain-router-test.js",
+      "change": "M",
+      "purpose": "Add regression coverage for positive fractional and tiny positive maxBrains values in the MiM Brain Router.",
+      "rationale": "The regression verifies that positive limits below one still invoke exactly one deterministic local specialist instead of silently returning an unavailable result.",
+      "reuse_check": "Extends the existing isolated-VM Brain Router contract suite and reuses its registered local specialists; no test framework or external service is introduced.",
+      "tests": [
+        "mim/tests/brain-router-test.js"
+      ]
+    }
+  ]
+}
