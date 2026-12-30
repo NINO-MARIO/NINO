@@ -63,12 +63,16 @@ assert.ok(plan.includes('APK=true'), 'APK must be enabled for every workflow eve
 assert.ok(!plan.includes('APK=false'), 'no workflow event may disable the mandatory APK build');
 assert.ok(plan.includes('if [ "$EVENT" = "pull_request" ]; then\n            WEB=false'), 'PR runs must skip OTA only, not APK');
 
-// A production APK must contain the pinned MiM model; the build must not silently
-// fall back to a post-install network-only model download.
-assert.ok(primary.includes('Download and verify the pinned MiM model for APK embedding'), 'APK workflow must fetch the pinned MiM model');
-assert.ok(primary.includes('native:qwen3-0.6b:q8_0'), 'APK workflow must select the catalogued default MiM model');
-assert.ok(primary.includes('model["sha256"]') && primary.includes('model["bytes"]'), 'APK workflow must verify model size and SHA-256 before packaging');
-assert.ok(primary.includes('android/app/src/main/assets/models'), 'verified model must be staged under Android assets/models');
+// APKs may embed only an actually trained MiM GGUF with verifiable training lineage.
+// A pretrained base model must never be relabelled or silently substituted as trained MiM.
+assert.ok(primary.includes('Embed only a verified trained MiM model (never a base-model fallback)'), 'APK workflow must distinguish trained MiM weights from base models');
+assert.ok(primary.includes('item.get("role") == "mim-trained"'), 'APK workflow must select only explicit trained MiM releases');
+assert.ok(primary.includes('training_proof') && primary.includes('weights_changed') && primary.includes('optimizer_steps'), 'APK workflow must require evidence that training changed weights');
+assert.ok(primary.includes('dataset_sha256') && primary.includes('initial_trainable_sha256') && primary.includes('trained_trainable_sha256'), 'APK workflow must pin dataset and before/after weight fingerprints');
+assert.ok(primary.includes('No verified trained MiM GGUF exists yet'), 'APK workflow must skip embedding rather than fall back to a pretrained base model');
+assert.ok(!primary.includes('native:qwen3-0.6b:q8_0'), 'APK workflow must not hard-code a pretrained Qwen base as trained MiM');
+assert.ok(primary.includes('model["sha256"]') && primary.includes('model["bytes"]'), 'APK workflow must verify trained model size and SHA-256 before packaging');
+assert.ok(primary.includes('android/app/src/main/assets/models'), 'verified trained model must be staged under Android assets/models');
 const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle.kts'), 'utf8');
 assert.ok(gradle.includes('noCompress += "gguf"'), 'GGUF model asset must not be recompressed by APK packaging');
 const nativeLlm = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/nino/NinoLlm.kt'), 'utf8');
