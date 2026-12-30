@@ -6,10 +6,10 @@ MiM World is a separate Android application (applicationId app.mim) with its own
 
 - The map uses a small raw-WebGL renderer with no third-party 3D engine.
 - The central computer opens Chat, Training, and Model Inspector panels.
-- Chat currently calls the local Language Brain runtime only after explicit first-run model-download consent. The Decision Brain training adapter exists, but its Android inference adapter is not yet connected.
-- Training requests and imported run manifests are real files. Opening the screen does not start a training run.
+- Ordinary chat reuses the owner-authored `73-language-brain-bridge.js`: explicit model consent, local cache, recent in-memory turns, cancellation and ordered real stream events. The Answer Validator currently enforces Thai-only output, no emoji, no unverified live-access claims and no private reasoning disclosure; it is not a factuality verifier. Math Brain and Decision Brain fail closed with UNKNOWN/abstention until their Android inference adapters are connected.
+- The app displays a copyable training-request/report JSON and imports run-manifest JSON through Android's file picker. Opening the screen does not start a training run.
 - Model inspection checks whether an imported manifest consistently claims different before/after weight hashes, positive optimizer steps, and a checkpoint hash. It does not independently verify imported file bytes. Promotion requires separate held-out acceptance, export integrity, offline reload, and device-resource evidence.
-- The app does not upload personal memory or chat history. ChatGPT can inspect an exported redacted report only after the user shares it.
+- The app does not upload personal memory or chat history. ChatGPT can inspect a copied redacted report only after the user explicitly shares it.
 
 ## Build path
 
