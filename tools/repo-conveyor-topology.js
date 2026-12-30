@@ -7,6 +7,10 @@ function fail(message) { throw new TypeError(message); }
 function fullSha(value, label) {
   if (typeof value !== 'string' || !SHA.test(value)) fail(label + ' must be a full 40-character SHA-1');
 }
+function stableWorkId(value, label) {
+  if (typeof value !== 'string' || !value.trim() || /^#?\\d+$/.test(value.trim()) || /^https?:\\/\\//i.test(value.trim())) fail((label || 'workId') + ' must be a stable work ID, not a PR number or URL');
+  return value.trim();
+}
 function cleanPath(value) {
   if (typeof value !== 'string' || !value.trim()) fail('changed paths must be non-empty strings');
   const path = value.replace(/\\/g, '/').replace(/^\.\/+/, '').replace(/\/+/g, '/');
@@ -24,12 +28,13 @@ function planRepositoryTopology(items) {
   if (!Array.isArray(items) || items.length === 0) fail('work items must be a non-empty array');
   const byId = new Map();
   for (const raw of items) {
-    if (!raw || typeof raw.id !== 'string' || !raw.id.trim()) fail('work item id is required');
+    if (!raw) fail('work item is required');
+    stableWorkId(raw.id, 'work item id');
     if (byId.has(raw.id)) fail('duplicate work item: ' + raw.id);
     if (!Array.isArray(raw.paths) || !Array.isArray(raw.dependsOn || [])) fail('paths and dependsOn must be arrays');
     const paths = [...new Set(raw.paths.map(cleanPath))].sort();
     const dependsOn = [...new Set(raw.dependsOn || [])];
-    if (dependsOn.some(id => typeof id !== 'string' || !id.trim())) fail('dependency IDs must be non-empty strings');
+    for (const dependencyId of dependsOn) stableWorkId(dependencyId, 'dependency ID');
     byId.set(raw.id, { ...raw, paths, dependsOn });
   }
 
@@ -293,7 +298,8 @@ function scheduleIndependentLanes(items, topology, options = {}) {
   if (currentMainSha != null) fullSha(currentMainSha, 'currentMainSha');
   const byId = new Map();
   for (const item of items) {
-    if (!item || typeof item.id !== 'string' || !item.id.trim()) fail('each work item needs an id');
+    if (!item) fail('each work item needs an id');
+    stableWorkId(item.id, 'work item id');
     if (byId.has(item.id)) fail('duplicate work item: ' + item.id);
     byId.set(item.id, item);
   }
