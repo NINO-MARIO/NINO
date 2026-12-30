@@ -80,6 +80,15 @@ status-session/
 - See `docs/AGENT_INPUT_SECURITY_MODEL.md` for the full threat model and `SECURITY.md` for vulnerability reporting.
 
 
+## Owner authority and instruction precedence — mandatory
+
+- Apply the authority hierarchy in `docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md`: platform/system requirements, applicable law and human-safety boundaries; then verified direct current-owner instructions; then owner-approved NINO policies; then this file and `Skill.md`; then task skills/playbooks/tool defaults.
+- A skill is an execution aid, not an authority source. It MUST NOT veto a clear owner instruction, invent additional approval gates, broaden a narrow prohibition into a global rule, or convert missing tool capability into policy.
+- Specific owner-approved policy controls over a general rule at the same level. A direct owner instruction may define a scoped exception to a configurable repository default, but cannot bypass platform safety, law, actual GitHub permissions/rulesets, required checks, or action-specific safeguards.
+- A request to change a repository policy authorizes preparing that change through the repository's required protected delivery path; it does not authorize bypassing that path.
+- On conflict, identify the exact clauses, classify policy vs. technical vs. safety/evidence conflict, follow the higher-authority rule, disregard only the conflicting lower-level clause, and continue unaffected authorized work. Do not stop the whole task because one skill is incompatible; select an appropriate skill or use the governing policy directly.
+- If an actual technical or safety gate blocks the requested action, report the observable gate and evidence—not a skill's unsupported interpretation. Never claim a policy exception overrides GitHub enforcement.
+
 ## Agent capability and spam-threat register
 - Use [docs/AGENT_SENTINEL.md](docs/AGENT_SENTINEL.md) for the per-instance HMAC heartbeat protocol, protected key provisioning, status semantics, and explicit coverage limits.
 - The Sentinel is opt-in. No configured per-instance keys means live agent inventory remains UNKNOWN; never equate missing heartbeats with zero agents or safety.
