@@ -62,6 +62,30 @@ class DecisionThresholdTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "measured calibration candidates"):
             dt.validate_threshold_in_calibration(report, 0.805)
 
+    def test_prediction_evidence_is_hash_bound_and_split_bound(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "predictions.jsonl"
+            path.write_text(json.dumps(rows()[0]) + "\n", encoding="utf-8")
+            evidence_path = path.with_suffix(path.suffix + ".evidence.json")
+            evidence_path.write_text(json.dumps({
+                "schema": "nino-systemone-prediction-evidence-v1",
+                "status": "completed",
+                "split": "calibration",
+                "predictions_sha256": dt.sha256_file(path),
+                "checkpoint_tree_sha256": "a" * 64,
+            }), encoding="utf-8")
+            evidence, _ = dt.load_prediction_evidence(path, "calibration")
+            self.assertEqual(evidence["checkpoint_tree_sha256"], "a" * 64)
+            with self.assertRaisesRegex(ValueError, "eval split"):
+                dt.load_prediction_evidence(path, "eval")
+
+    def test_calibration_and_eval_must_use_same_checkpoint(self):
+        with self.assertRaisesRegex(ValueError, "same checkpoint"):
+            dt.validate_same_checkpoint(
+                {"checkpoint_tree_sha256": "a" * 64},
+                {"checkpoint_tree_sha256": "b" * 64},
+            )
+
     def test_threshold_must_be_explicitly_bounded(self):
         with self.assertRaisesRegex(ValueError, "within"):
             dt.threshold_metrics(rows(), 0.4)

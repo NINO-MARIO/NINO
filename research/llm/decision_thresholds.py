@@ -12,6 +12,32 @@ import math
 from pathlib import Path
 
 
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_prediction_evidence(prediction_path: Path, expected_split: str) -> tuple[dict, Path]:
+    evidence_path = prediction_path.with_suffix(prediction_path.suffix + ".evidence.json")
+    if not evidence_path.is_file():
+        raise ValueError(f"prediction evidence sidecar is missing: {evidence_path}")
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    if evidence.get("schema") != "nino-systemone-prediction-evidence-v1" or evidence.get("status") != "completed":
+        raise ValueError("prediction evidence schema or status is invalid")
+    if evidence.get("split") != expected_split:
+        raise ValueError(f"prediction evidence must be for the {expected_split} split")
+    if evidence.get("predictions_sha256") != sha256_file(prediction_path):
+        raise ValueError("prediction evidence hash does not match the prediction file")
+    checkpoint_hash = evidence.get("checkpoint_tree_sha256")
+    if not isinstance(checkpoint_hash, str) or len(checkpoint_hash) != 64:
+        raise ValueError("prediction evidence is missing the checkpoint tree hash")
+    return evidence, evidence_path
+
+
+def validate_same_checkpoint(calibration_report: dict, eval_evidence: dict) -> None:
+    if calibration_report.get("checkpoint_tree_sha256") != eval_evidence.get("checkpoint_tree_sha256"):
+        raise ValueError("calibration and eval predictions must come from the same checkpoint")
+
+
 def load_predictions(path: Path) -> list[dict]:
     rows, seen = [], set()
     for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -132,7 +158,11 @@ def main() -> int:
     if args.threshold is None:
         if args.calibration_report is not None:
             parser.error("--calibration-report is only valid when --threshold is supplied")
+        prediction_evidence, evidence_path = load_prediction_evidence(input_path, "calibration")
         report = calibration_curve(rows)
+        report["checkpoint_tree_sha256"] = prediction_evidence["checkpoint_tree_sha256"]
+        report["predictions_sha256"] = sha256_file(input_path)
+        report["prediction_evidence_sha256"] = sha256_file(evidence_path)
     else:
         if args.calibration_report is None:
             parser.error("--threshold requires --calibration-report from the calibration split")
@@ -141,8 +171,13 @@ def main() -> int:
             parser.error("calibration report must stay outside the NINO Git repository")
         calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
         validate_threshold_in_calibration(calibration, args.threshold)
+        prediction_evidence, evidence_path = load_prediction_evidence(input_path, "eval")
+        validate_same_checkpoint(calibration, prediction_evidence)
         report = score_eval(rows, args.threshold)
-        report["calibration_report_sha256"] = hashlib.sha256(calibration_path.read_bytes()).hexdigest()
+        report["calibration_report_sha256"] = sha256_file(calibration_path)
+        report["checkpoint_tree_sha256"] = prediction_evidence["checkpoint_tree_sha256"]
+        report["predictions_sha256"] = sha256_file(input_path)
+        report["prediction_evidence_sha256"] = sha256_file(evidence_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "written", "mode": report["schema"], "out": str(output_path)}, ensure_ascii=False))
