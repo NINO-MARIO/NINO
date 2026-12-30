@@ -104,8 +104,10 @@ function planRepositoryTopology(items) {
     }
   }
 
-    const placements = [];
-  for (const id of order) {
+    const orderedIds = new Set(order);
+  const placementOrder = [...order, ...[...byId.keys()].filter(id => !orderedIds.has(id)).sort()];
+  const placements = [];
+  for (const id of placementOrder) {
     const item = byId.get(id);
     const parents = item.dependsOn.filter(parent => byId.has(parent));
     const itemCollisions = collisions.filter(c => c.items.includes(id));
