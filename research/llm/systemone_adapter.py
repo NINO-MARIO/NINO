@@ -243,7 +243,8 @@ def stage_calibration_records(source: Path, destination: Path) -> str:
 
 
 def _finish_run(output_dir: Path, *, stage: str, upstream: dict, dataset_manifest: Path,
-                base_model: dict, command: list[str], expected_steps: int) -> Path:
+                base_model: dict, command: list[str], expected_steps: int,
+                training_input_sha256: str) -> Path:
     log_path = output_dir / "train_log.jsonl"
     latest = output_dir / "latest"
     if not log_path.is_file() or not latest.exists():
@@ -268,6 +269,7 @@ def _finish_run(output_dir: Path, *, stage: str, upstream: dict, dataset_manifes
         "status": "completed",
         "upstream": upstream,
         "dataset_manifest_sha256": sha256_file(dataset_manifest),
+        "training_input_sha256": training_input_sha256,
         "base_model": base_model,
         "optimizer_steps": done["steps"],
         "checkpoint": str(checkpoint),
@@ -292,14 +294,19 @@ def _run(args: argparse.Namespace) -> int:
     output_dir = require_outside_repository(args.output_dir, repo_root, checkout)
     if args.steps < 1 or args.micro_batch < 1 or args.grad_accum < 1 or args.seq_len < 128:
         raise ValueError("steps, batch sizes and sequence length must be positive (seq_len >= 128)")
-    base_model = verify_base_model(args.base_model, args.base_manifest) if args.stage == "sft" else None
+    base_model = None
+    if args.stage == "sft":
+        model_dir = require_outside_repository(args.base_model, repo_root, checkout)
+        provenance_file = require_outside_repository(args.base_manifest, repo_root, checkout)
+        base_model = verify_base_model(model_dir, provenance_file)
     adapter_dir = output_dir / ".nino-systemone-adapter"
     if args.stage == "sft":
         training_data = splits["train"]
-        init_model = args.base_model.expanduser().resolve()
+        init_model = model_dir
+        training_input_sha256 = sha256_file(training_data)
         stage_name = "sft"
     else:
-        init_model = args.init.expanduser().resolve()
+        init_model = args.init.expanduser().absolute()
         previous = init_model.parent / "nino-run-evidence.json"
         if not previous.is_file():
             raise ValueError("calibration requires an SFT checkpoint with adjacent nino-run-evidence.json")
@@ -308,7 +315,7 @@ def _run(args: argparse.Namespace) -> int:
             raise ValueError("calibration init is not a verified completed SFT run")
         base_model = prior_evidence["base_model"]
         staged = adapter_dir / "calibration" / "decision.calibration.train.jsonl"
-        stage_calibration_records(splits["calibration"], staged)
+        training_input_sha256 = stage_calibration_records(splits["calibration"], staged)
         training_data = staged
         stage_name = "calibration"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -331,7 +338,7 @@ def _run(args: argparse.Namespace) -> int:
     checkpoint = _finish_run(
         output_dir, stage=stage_name, upstream=upstream,
         dataset_manifest=dataset_dir / "manifest.json", base_model=base_model,
-        command=command, expected_steps=args.steps,
+        command=command, expected_steps=args.steps, training_input_sha256=training_input_sha256,
     )
     print(json.dumps({"stage": stage_name, "checkpoint": str(checkpoint), "status": "completed"}, indent=2))
     return 0
