@@ -78,7 +78,7 @@
 
 ## OpenThai-SystemOne decision data preparation
 
-`decision_dataset.py` validates decision records against the public OpenThai-SystemOne schema, requires row-level license/provenance/revision/group metadata, rejects private-memory and hidden-reasoning fields, and creates deterministic group-aware train/eval splits. Repeated states are kept in the same split to reduce exact-state leakage.
+`decision_dataset.py` validates decision records against the public OpenThai-SystemOne schema, requires row-level license/provenance/revision metadata, an approved privacy review and opaque SHA-256 group IDs; it rejects private-memory and hidden-reasoning fields, co-locates normalized duplicate states, and creates deterministic group-aware train/eval splits. Repeated states are kept in the same split to reduce exact-state leakage.
 
 Run the standard-library tests with:
 
