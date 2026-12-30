@@ -23,6 +23,14 @@ Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for g
 - If the Dot is unavailable, paused, ineligible, or not exposed through this session's tools, report that exact state and continue safe repository-only work. Do not invent a Dot API, scrape or automate private ChatGPT app endpoints, impersonate a Dot, or silently enable a paused recurring automation.
 - OpenAI Dots and NINO's native MiM/NINO Dot Agent are different systems. Do not claim the OpenAI product is embedded in NINO or that a NINO-native agent can access OpenAI's cloud computer. Follow [NINO Dot Agent Integration](docs/NINO_DOT_AGENT_INTEGRATION.md) for the NINO-native architecture and [ChatGPT Dots interop](docs/NINO_DOT_AGENT_INTEGRATION.md#10-chatgpt-dots-cross-session-interop) for the supported boundary.
 
+## Dots and Conveyor lineage — reuse the existing system
+- Treat OpenAI Dots as a possible external execution runtime, not as a new NINO brain, memory engine, scheduler or authority principal. Keep it distinct from the NINO-native MiM/Dot Agent and the hosted repository Terminal Agent.
+- Route repository work through the existing autonomous Conveyor contracts: stable workId/task IDs, dependency DAG, topology planner, path leases, execution fence, idempotency, durable checkpoint chain and trusted delivery gates. Do not create a parallel Dots-only queue or confidence/ancestry algorithm.
+- Resolve prerequisites from verified history and live refs. PR #463 merged the Council + autonomous Conveyor consolidation at merge commit 584913261971f583ba9205617bdfe5db8f2f7e58; use the current implementations descended from that integration rather than treating the old PR number as a runtime dependency.
+- The PR #205 ancestor policy and exact-main ancestry rules remain intact. Historical ancestry is provenance, never a substitute for the freshly observed live main SHA.
+- Dots handoff is an adapter edge into the existing task lifecycle: envelope → receiver proof → acknowledgement → checkpoint/evidence → independent GitHub reconciliation. Do not equate a ChatGPT session, Dots task, NINO worker, or GitHub PR with one another.
+- A model/assistant is not literally a consciousness split across agents. Reuse of a model family or role does not imply shared process, complete memory, workspace, tools or permissions. Preserve continuity through verified identity/lineage records and durable checkpoints.
+
 ## Main-anchored checkpoint synchronization
 - Follow [docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md) for all checkpoint creation and refreshes.
 - At every session start, fetch live `refs/heads/main` and record its full SHA plus UTC observation time; fetch the complete open-PR inventory and exact current PR heads. Never treat stored SHA values as live truth.
