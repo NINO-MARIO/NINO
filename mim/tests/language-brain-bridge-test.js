@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const ROOT = path.resolve(__dirname, '..', '..');
+const streamSource = fs.readFileSync(path.join(ROOT, 'js/answer-stream.js'), 'utf8');
 const languageSource = fs.readFileSync(path.join(ROOT, 'mim/engine/73-language-brain-bridge.js'), 'utf8');
 const source = fs.readFileSync(path.join(ROOT, 'mim/engine/74-specialist-chat-bridge.js'), 'utf8');
 function harness(dispatch, localLLM, confirm) {
@@ -26,7 +27,7 @@ function harness(dispatch, localLLM, confirm) {
   ctx.globalThis = ctx; vm.createContext(ctx);
   vm.runInContext(languageSource, ctx, { filename: '73-language-brain-bridge.js' });
   vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
-  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO, streamEvents };
+  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO, AnswerStream: ctx.NINOAnswerStream, streamEvents };
 }
 function mathOutcome(text, result) {
   return { status: 'completed', result: { status: 'single_result', task: 'math.calculate', provenance: { invokedBrainIds: ['math.calculate'] }, modelRoom: { results: [{ status: 'ok', value: { result, text }, evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] }] } } };
@@ -76,6 +77,23 @@ async function main() {
   assert.strictEqual(streamed.streamEvents[1].payload.text, 'สวัส');
   assert.strictEqual(streamed.streamEvents[4].type, 'answer.complete');
   assert.strictEqual(streamed.node.replies[0].text, 'สวัสดี', 'validated final answer remains the canonical chat reply');
+  const visibleSnapshots = [];
+  const consumer = streamed.AnswerStream.createConsumer(snapshot => visibleSnapshots.push(snapshot));
+  streamed.streamEvents.forEach(event => assert.strictEqual(consumer.accept(event), true, 'ordered local stream event is accepted'));
+  assert.strictEqual(consumer.snapshot().state, 'complete', 'stream consumer reaches complete only after validated replacement');
+  assert.strictEqual(consumer.snapshot().text, 'สวัสดี', 'stream consumer exposes the validated final answer');
+  assert.ok(visibleSnapshots.some(snapshot => snapshot.state === 'provisional' && snapshot.text.length > 0),
+    'grapheme-safe provisional output becomes visible before final validation');
+  const gapConsumer = streamed.AnswerStream.createConsumer(() => {});
+  assert.strictEqual(gapConsumer.accept({
+    requestId: 'stream-gap-test', seq: 1, type: 'answer.start',
+    payload: { source: 'local-native', mode: 'provisional' }
+  }), true);
+  assert.strictEqual(gapConsumer.accept({
+    requestId: 'stream-gap-test', seq: 3, type: 'answer.chunk', payload: { text: 'out of order' }
+  }), false, 'out-of-order chunks are rejected');
+  assert.strictEqual(gapConsumer.snapshot().state, 'invalid', 'a sequence gap invalidates the stream instead of showing corrupted text');
+
 
   let confirmed = 0, ensureArg = null;
   const firstRunLLM = Object.assign({}, ordinaryLLM, {
