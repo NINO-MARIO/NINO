@@ -43,7 +43,7 @@ const crowdedResult = H.audit({ keys: () => Object.keys(crowded), read: k => cro
 const capacity = crowdedResult.issues.find(x => x.where === 'system/guardian-01' && /เกินขนาดแนะนำ/.test(x.msg));
 assert(capacity && capacity.fix.includes('guardian-02'), 'crowded shelf should recommend next volume in same series');
 
-files['skills/system/repo-self/guardian-01/notebook.md'] = 'บันทึก  ' + String.fromCharCode(10);
+files['skills/system/guardian-01/book-01/notebook.md'] = 'บันทึก  ' + String.fromCharCode(10);
 const notebookResult = H.audit(F, {});
 assert(notebookResult.issues.some(x => x.where.includes('guardian-01/notebook.md:L1')), 'notebook line warnings should include the exact file and line');
 assert(result.issues.some(x => /:L/.test(x.where)) === false, 'clean skill lines should not create line warnings');
