@@ -32,8 +32,8 @@ assert.ok(html.indexOf('mim-world/answer-validator.js') < html.indexOf('mim-worl
 assert.ok(html.indexOf('mim-world/chat-host.js') < html.indexOf('mim-world/73-language-brain-bridge.js'));
 assert.match(host, /Decision Brain/);
 assert.match(validator, /THAI_ONLY/);
-assert.doesNotMatch(html, /llm\\.generate\\(/);
-assert.match(html, /ensureReady\(true\)/);
+assert.doesNotMatch(html, /llm\.generate\(/);
+assert.match(bridge, /ensureReady\(approved\)/);
 assert.match(html, /weights_before_sha256/);
 assert.match(html, /weights_after_sha256/);
 assert.match(html, /optimizer_steps/);
