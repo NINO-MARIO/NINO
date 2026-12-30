@@ -9,7 +9,7 @@ Preview-only API for explicitly selected, client-encrypted sync envelopes. It is
 - Never accept a caller-provided owner ID.
 - Every database operation starts a transaction, switches to `nino_sync_api` (NOLOGIN, NOSUPERUSER, NOBYPASSRLS), then sets `nino.user_id` from the verified JWT subject with a transaction-local setting.
 - Use parameterized SQL and optimistic revisions. Invalid auth fails before database access.
-- Payloads are opaque ciphertext; this API does not encrypt or decrypt. Client-side AES-GCM/key recovery remains unimplemented.
+- Payloads are opaque ciphertext; this API does not encrypt or decrypt. The client-side AES-GCM helper exists and is loaded by the chat page, but it is not wired into sign-in, consent, or sync. Key recovery remains unimplemented.
 - Browser origins are denied unless an exact comma-separated origin is supplied in `NINO_ALLOWED_ORIGINS`. The preview has no browser origins configured.
 - No chat transcripts, raw LOGS, prompts, model traces, embeddings, credentials, or personal memory are uploaded.
 
