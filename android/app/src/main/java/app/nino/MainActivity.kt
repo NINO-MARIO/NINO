@@ -35,9 +35,6 @@ import java.io.File
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.content.pm.ShortcutInfoCompat
-import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.drawable.IconCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -54,6 +51,7 @@ class MainActivity : Activity(), BridgeHost {
         const val EXTRA_SKIP_INTRO = "app.nino.SKIP_INTRO"
         const val EXTRA_AGENT_MODE = "app.nino.AGENT_MODE"
         const val EXTRA_OPEN_NDS = "app.nino.OPEN_NDS"
+        const val EXTRA_OPEN_MIM = "app.nino.OPEN_MIM"
 
         /** ลิงก์ที่ชี้กลับหน้าโฮม: เว็บส่ง nino://home แล้วกิจกรรมนี้ปิดตัวลงและกลับไปหน้าโฮม */
         const val HOME_LINK = "nino://home"
@@ -80,6 +78,7 @@ class MainActivity : Activity(), BridgeHost {
     private lateinit var snaps: Snap
     private var web: WebView? = null
     private var openNdsOnNextPageLoad = false
+    private var openMimOnNextPageLoad = false
     private var nativeBridge: NativeBridge? = null
     private var chooser: ValueCallback<Array<Uri>>? = null
     private var pendingAudio: ((Uri?) -> Unit)? = null
@@ -119,50 +118,11 @@ class MainActivity : Activity(), BridgeHost {
     }
 
 
-    /**
-     * Offer a dedicated NDS icon on the Android launcher's home screen.
-     * The launcher controls the approval prompt; no icon is added without user consent.
-     */
-    private fun requestNdsHomeShortcut() {
-        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) return
-        val prefs = getSharedPreferences("nino-home-shortcuts", MODE_PRIVATE)
-        if (prefs.getBoolean("nds_pin_request_sent", false)) return
-
-        val alreadyPinned = try {
-            ShortcutManagerCompat.getShortcuts(this, ShortcutManagerCompat.FLAG_MATCH_PINNED)
-                .any { it.id == "nino-nds" }
-        } catch (_: Exception) {
-            false
-        }
-        if (alreadyPinned) {
-            prefs.edit().putBoolean("nds_pin_request_sent", true).apply()
-            return
-        }
-
-        val launchIntent = Intent(this, NdsActivity::class.java).apply {
-            action = "app.nino.OPEN_NDS"
-            putExtra(EXTRA_SKIP_INTRO, true)
-            putExtra(EXTRA_OPEN_NDS, true)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        val shortcut = ShortcutInfoCompat.Builder(this, "nino-nds")
-            .setShortLabel("NDS")
-            .setLongLabel("NINO DS")
-            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
-            .setIntent(launchIntent)
-            .build()
-
-        val requestSubmitted = try {
-            ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
-        } catch (_: Exception) {
-            false
-        }
-        if (requestSubmitted) prefs.edit().putBoolean("nds_pin_request_sent", true).apply()
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openNdsOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true
+        openMimOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_MIM, false) == true
         vault = Vault(this)
         consent = Consent(this)
         apk = ApkUpdater(this, app.log)
@@ -177,7 +137,6 @@ class MainActivity : Activity(), BridgeHost {
         setContentView(root)
         build()
         boot()
-        ui.postDelayed({ requestNdsHomeShortcut() }, 1200L)
     }
 
     /** Counts the boot attempt (auto-rollback guard), loads the UI and arms the health watchdog. */
@@ -417,6 +376,13 @@ class MainActivity : Activity(), BridgeHost {
                     openNdsOnNextPageLoad = false
                     view.evaluateJavascript(
                         "window.ninoNds && typeof window.ninoNds.open === 'function' && window.ninoNds.open()",
+                        null
+                    )
+                }
+                if (openMimOnNextPageLoad && url == "$ORIGIN/app/chat.html") {
+                    openMimOnNextPageLoad = false
+                    view.evaluateJavascript(
+                        "window.NINO_MIM && typeof window.NINO_MIM.open === 'function' && window.NINO_MIM.open()",
                         null
                     )
                 }
