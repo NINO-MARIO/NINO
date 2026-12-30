@@ -13,15 +13,14 @@
 
 ## Project intelligence routing
 
-- For creator-intent ambiguity, product/project entity confusion, or authorization scope: read [Creator Intent Protocol](docs/CREATOR_INTENT_PROTOCOL.md).
-- For parallel PRs, file ownership, dependencies and exact-head integration: read [PR Lane Governance](docs/PR_LANE_GOVERNANCE.md) and use github-commander.
-- Claude House work: [Claude House Lane](docs/CLAUDE_HOUSE_LANE.md).
-- ChatGPT GitHub/tool orchestration: [ChatGPT Tools Lane](docs/CHATGPT_TOOLS_LANE.md).
-- The lane registry is a routing contract, not proof that a provider or runtime is active.
+- Ambiguous creator intent, project entities, or authorization scope: [Creator Intent Protocol](docs/CREATOR_INTENT_PROTOCOL.md).
+- Parallel PRs, file ownership, dependencies, and exact-head integration: [PR Lane Governance](docs/PR_LANE_GOVERNANCE.md) + github-commander.
+- Claude House and ChatGPT tool orchestration: [Claude House Lane](docs/CLAUDE_HOUSE_LANE.md) and [ChatGPT Tools Lane](docs/CHATGPT_TOOLS_LANE.md).
+- Lane registry is routing only; it does not prove a provider/runtime is active.
 
 ## Universal status trigger
 
-When the user says **"รายงานความคืบหน้า"** or **"สเตตัส"** (equivalent aliases for the same command), or requests a current status dashboard, every agent MUST read and follow [GIDEON Visual Situational Intelligence](skills/system/repo-self/visual-situational-intelligence/Skill.md) and [its protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md). This shared trigger is evidence-first, read-only, SVG/XML-code based, and uses the exact `status-session/` workspace defined in `AGENTS.md`. It does not grant tools or permissions.
+The exact Thai commands **"รายงานความคืบหน้า"** and **"สเตตัส"** are equivalent read-only status triggers. Every agent MUST follow the [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). The workflow is evidence-first and SVG/XML-code based; it does not grant tools or permissions.
 
 ## Main skill families
 
@@ -34,7 +33,7 @@ When the user says **"รายงานความคืบหน้า"** or 
 | Testing | **skills/code/testing/** | Test-first and regression workflows |
 | Web/mobile UI | **skills/code/web-files/** | HTML workbench and mobile UI repair |
 | Language | **skills/lang/** | Thai text and language handling |
-| Library maintenance | **skills/library/** | Skill writing, notebook continuity, automatic skill evolution, library and pointer audits |
+| Library maintenance | **skills/library/** | Skill writing/evolution, notebooks, audits, pointers, and [conditional complexity guardrails](skills/library/keep/over-engineering/Skill.md) |
 | Android | **skills/system/android/** | Native Android work |
 | Repository operations | **skills/system/repo-self/** | GitHub operations, PR coordination, repository exploration and self-maintenance |
 | Work/comms | **skills/work/comms/** | Technical reports and stakeholder communication |
@@ -45,19 +44,16 @@ After meaningful work, NINO reviews what it learned without waiting for a separa
 
 ## Repository-operation routing
 
-- One repository/PR operation: **skills/system/repo-self/github-ops/**
-- Cross-session continuation and handoff: **skills/system/repo-self/session-continuity/**
-- Multiple PRs, branches, dependencies, exact-head checks and release coordination: **skills/system/repo-self/github-commander/**
-- Tree/source exploration and delegated repository inspection: **skills/system/repo-self/reposcout-engine/**
-- Structural investigation across modules: **skills/code/analysis/structural-understanding/**
-- Before declaring work complete: **skills/code/review/verify-loop/**
+- GitHub operations: **github-ops** for one action; **github-commander** for multiple PRs, branches, dependencies, or release coordination.
+- Cross-session handoff: **session-continuity**; tree/source exploration: **reposcout-engine**.
+- Cross-module structural investigation: **structural-understanding**; completion evidence: **verify-loop**.
 
 ## Session and PR continuity rule
 
-For a request to continue work from another chat/session, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md) before acting. It reconstructs intent from available context, then requires live GitHub revalidation; it composes with github-commander rather than replacing it. See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md). For authorized work that should continue through eligible PR merges, also activate [Autonomous Engineering Conveyor](docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md).
+For cross-session work, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md), then revalidate GitHub live; compose with github-commander. For authorized continuous work through eligible merges, also activate [Autonomous Engineering Conveyor](docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md). See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md).
 
 
-At session start, discover the tools actually available and record whether a host Terminal Agent shell exists. Before each PR action, capture current main, PR base/head SHA, changed files and exact-head checks. After a PR merges, verify the merge commit and new main SHA, record the host terminal/worktree location (or NOT_AVAILABLE), and update TASK_STATE.md and BUILD_STATE.md. Never infer local terminal state from GitHub API access.
+At session start, verify available tools and Terminal Agent shell. Before PR actions, pin live main/base/head, diff, and exact-head checks. After merge, verify its SHA on main and update TASK_STATE/BUILD_STATE when affected. GitHub access does not prove a local shell.
 
 The full skill catalog and generated inventory remain in NOW.md and skills/manifest.json. Do not duplicate every skill description here.
 
@@ -66,13 +62,8 @@ The full skill catalog and generated inventory remain in NOW.md and skills/manif
 
 ## Full tool capability routing
 
-- Discover all current session integrations, repository agents, CI tools, runner utilities and ephemeral services: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)**.
-- Complete capability matrix and workflow inventory: [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md). The catalog distinguishes configured, provisioned, available, executed, passed and persistent states.
+Tool discovery and capability evidence: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)** + [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md).
 
 
 ## Autonomous command authority and recovery
-For autonomous PR consolidation, base migration, conflict routing, idempotent recovery, or post-action reconciliation, compose `github-commander` and `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`. Keep policy resolution, mutation adapters, durable ledger and post-action verification separate. Never claim a durable or live execution capability when its required adapter is unavailable.
-
-
-## Universal NINO status command (mandatory)
-The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
+For PR consolidation/base migration, compose `github-commander` + `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`; keep policy, adapters, ledger, and verification separate.
