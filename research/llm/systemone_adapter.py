@@ -150,10 +150,15 @@ def prepare(args) -> int:
     eval_file = data_dir / f"mim-{run_id}.eval.jsonl"
     if train_file.exists() or eval_file.exists():
         raise FileExistsError("this run_id already has data files in the upstream checkout")
-    shutil.copy2(dataset_dir / "decision.train.jsonl", train_file)
-    shutil.copy2(dataset_dir / "decision.eval.jsonl", eval_file)
-
     run_root.mkdir(parents=True, exist_ok=False)
+    try:
+        shutil.copy2(dataset_dir / "decision.train.jsonl", train_file)
+        shutil.copy2(dataset_dir / "decision.eval.jsonl", eval_file)
+    except Exception:
+        train_file.unlink(missing_ok=True)
+        eval_file.unlink(missing_ok=True)
+        shutil.rmtree(run_root, ignore_errors=True)
+        raise
     sft_dir, calib_dir = run_root / "sft", run_root / "calib"
     common_data = {"train_globs": [train_file.relative_to(upstream).as_posix()], "weights": {"__default__": 1.0}}
     sft = {
