@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-30T08:57:24.931Z
+- Observed UTC: 2026-12-30T08:57:58.389Z
 - Main SHA: aeea8a6e6028bb0615a7f0f16f0ec22419b99c03
 - Main consistency: **Verified** (initial aeea8a6e6028bb0615a7f0f16f0ec22419b99c03; rechecked aeea8a6e6028bb0615a7f0f16f0ec22419b99c03)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 606 |
+| main_checks | **Verified** | 610 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 290 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -49,7 +49,9 @@
 
 ## Recent workflow job details
 
-- Run #52716324258 NINO Realtime Status Bot [aeea8a6]: in_progress/pending
+- Run #52716401391 บ้านของ Claude: แจ้งเตือนสถานะรีโป [aeea8a6]: in_progress/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #52716400317 NINO Realtime Status Bot [aeea8a6]: in_progress/pending
+- Run #52716324258 NINO Realtime Status Bot [aeea8a6]: completed/success
 - Run #52716274692 บ้านของ Claude: แจ้งเตือนสถานะรีโป [aeea8a6]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
 - Run #52716192317 บ้านของ Claude: แจ้งเตือนสถานะรีโป [aeea8a6]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
 - Run #52716182742 บ้านของ Claude: แจ้งเตือนสถานะรีโป [aeea8a6]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
@@ -67,8 +69,6 @@
 - Run #52716076107 NINO Realtime Status Bot [aeea8a6]: completed/cancelled
 - Run #52716070302 NINO Realtime Status Bot [aeea8a6]: completed/cancelled
 - Run #52716050932 บ้านของ Claude: แจ้งเตือนสถานะรีโป [aeea8a6]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52716043778 NINO Realtime Status Bot [aeea8a6]: completed/cancelled
-- Run #52716024201 NINO Realtime Status Bot [aeea8a6]: completed/cancelled
 - Artifact nds-player-visual-1; 623502 bytes; expired=false; digest sha256:8313e23555eb0509a21ea519efb4c1cf3eec2861c3f343205ec03ae9c9508b9f
 - Artifact nino-live-status-52716176450-1; 228202 bytes; expired=false; digest sha256:c7476f8b48fe94a2bbf32990406ea9f05f58cf66f508a532ccfe4d179dbe3ba8
 - Artifact nino-live-status-52716006386-1; 225410 bytes; expired=false; digest sha256:e07f861badb773d17e784effe67ad1e89764f1f47ccc259265e3545ce9591229
@@ -99,7 +99,11 @@
 - Release apk-3275 NINO APK v1.0.1 · run 3275; published 2026-12-30T07:26:30Z; assets 2
 - Release apk-3263 NINO APK v1.0.1 · run 3263; published 2026-12-30T05:44:07Z; assets 2
 - Release apk-3176 NINO APK v1.0.1 · run 3176; published 2026-12-30T03:35:21Z; assets 2
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
@@ -740,7 +744,7 @@
 - PushEvent  · NINO-MARIO · refs/heads/feat/reusable-svg-visualization-engine · 2026-12-29T12:06:03Z
 
 ## Latest event observation
-- check_run / completed; actor NINO-MARIO; resource 163150161470; revision 2026-12-30T08:55:59Z
+- workflow_run / completed; actor NINO-MARIO; resource 52715746632; revision 2026-12-30T08:57:38Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
