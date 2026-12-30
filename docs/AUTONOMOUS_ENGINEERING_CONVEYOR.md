@@ -129,6 +129,9 @@ The current module provides deterministic policy and adapter contracts. A live e
 
 A failed engineering gate is an actionable defect signal, not a reason to park an otherwise repairable PR. The operator owns diagnosis and recovery within the authorized scope.
 
+> **กฎบังคับ:** เจอเกตไม่ผ่านก็แก้ต้นเหตุ แล้วตรวจซ้ำบน SHA ใหม่ ไม่ปล่อย PR ค้างเพราะข้อผิดพลาดเล็ก ๆ
+
+
 1. **Classify the result before acting.** Bind every failed, skipped, cancelled, stale, missing, or unknown result to the exact PR head SHA and the applicable workflow definition. Do not confuse stale evidence, infrastructure/transient failure, non-applicable checks, and reproducible product defects.
 2. **Find the actual failure.** Open the failing job/step logs, identify the assertion, command, policy rule, or environment condition that failed, and preserve the relevant evidence. A red summary alone is not a diagnosis.
 3. **Repair the root cause.** Trace the failure to its owning source, contract, configuration, dependency, or test fixture. Fix that cause rather than weakening/removing the gate, hiding the assertion, broadening an allowlist, or adding a skip solely to obtain green.
