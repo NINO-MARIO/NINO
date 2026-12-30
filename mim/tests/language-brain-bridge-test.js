@@ -24,10 +24,11 @@ function harness(dispatch, localLLM, confirm) {
   }
   bus.on('chat.llm.stream', event => streamEvents.push(event));
   const ctx = { NINO: { ChatNode, SpecialistDispatcher: { dispatch: dispatch || (() => Promise.resolve({ status: 'chat' })), cancel: () => true } }, NINOLocalLLM: localLLM, confirm: confirm || (() => true), AbortController, Promise, Map, Set, Object, Array, Number, String };
-  ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext('globalThis.window = globalThis;', ctx);
   vm.runInContext(languageSource, ctx, { filename: '73-language-brain-bridge.js' });
   vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
-  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO, AnswerStream: ctx.NINOAnswerStream, streamEvents };
+  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO, AnswerStream: vm.runInContext('globalThis.NINOAnswerStream', ctx), streamEvents };
 }
 function mathOutcome(text, result) {
   return { status: 'completed', result: { status: 'single_result', task: 'math.calculate', provenance: { invokedBrainIds: ['math.calculate'] }, modelRoom: { results: [{ status: 'ok', value: { result, text }, evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] }] } } };
