@@ -23,6 +23,10 @@
 
 | `node tools/agent-capability-audit.js` | read-only inventory audit | ตรวจว่าเอเจนต์ทุกตัวมี source path จริง, source-index binding, regression target และ test path ที่มีอยู่; ปฏิเสธการติดป้าย passed/confirmed โดยไม่มี SHA และ evidence reference. ไม่ได้ตรวจ process ออนไลน์ |
 
+### Neon Sync Client Crypto (Node, no network)
+
+`node tools/test/neon-sync-crypto.test.js` verifies on-device PBKDF2-HMAC-SHA-256 key derivation, non-extractable AES-256-GCM encryption, fresh 96-bit nonces, authenticated record metadata, cross-session decryption, and rejection of wrong phrases, modified ciphertext and invalid envelopes. It requires no LLM key, network, or paid service. Losing the separate sync passphrase means encrypted cloud records cannot be recovered.
+
 ### Agent capability and threat regression (Node, no browser)
 
 `node house/test.js` now also runs the offline/mock LLM roster, model-pool and model-search tests; delegate boundary tests; proxy HMAC heartbeat, replay and allowlist tests; runtime heartbeat reporter tests; and the agent-capability-audit negative fixtures. The browser integration workflow additionally runs outbound-host, chat-context wiring and native-model roster regressions. These validate repository code paths, not live provider sessions.
