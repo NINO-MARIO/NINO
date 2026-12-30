@@ -1,0 +1,10 @@
+{
+  "android/mim-app/build.gradle.kts": "Standalone MiM Android application module with its own app identity and shared prepared web assets.",
+  "android/mim-app/src/main/AndroidManifest.xml": "Standalone MiM launcher application manifest; no NINO launcher or HOME role.",
+  "android/mim-app/src/main/java/app/mim/MainActivity.kt": "MiM standalone WebView host using WebViewAssetLoader and restrictive local-content settings.",
+  "android/mim-app/src/main/res/drawable/mim_launcher.xml": "Original MiM application launcher vector icon.",
+  "mim-world/index.html": "Standalone MiM World entry page with 3D map and central computer panels.",
+  "mim-world/README.md": "Build, runtime, training, privacy, and publication boundaries for the standalone MiM application.",
+  "research/llm/ANTHROPIC_METHODS_FOR_MIM.md": "Public Anthropic training research synthesis and evidence-gated adaptation plan for MiM.",
+  "tools/file-roles.d/mim-world.json": "Sharded file-role registry for the standalone MiM World application."
+}
