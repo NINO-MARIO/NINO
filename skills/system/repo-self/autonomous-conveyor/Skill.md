@@ -170,6 +170,10 @@ mutation. A production adapter must supply durable atomic storage, authorization
 
 The live `main` ref is the only moving ancestral base for ordinary PR integration. A historical PR number, old parent branch, or remembered merge SHA is never a permanent base selector or a policy exception.
 
+- **Exact HEAD, not merely an ancestor:** create every new work branch from the full SHA of the freshly fetched live `main` HEAD. Before a PR can be considered current, require its base ref to be `main`, its live base SHA to equal that same freshly fetched HEAD, and `merge-base(main, PR head)` to equal the current main SHA. An older main commit remaining in the ancestry does not satisfy this rule.
+- If `main` moves, mark affected branches and all prior checks/reviews/admission/Merge Guard evidence stale. Reconcile the branch onto the new main without rewriting shared history, then repeat diff review and exact-head gates. Never integrate from the former SHA.
+- Temporary prerequisite staging is not a permanent PR base. After a prerequisite is merged and verified, return the child work to the newest live main HEAD and prove ancestry again.
+
 - Do not pin a base to a historical PR identity. Resolve the current `main` ref and full SHA from GitHub at session start and immediately before every integration decision.
 - Every active PR must be reconciled against that live base after `main` moves. Use the pure `reconcileMovingAncestralBase({ previousMainSha, currentMainSha, pullRequests })` function in `tools/repo-conveyor-topology.js`; do not create a parallel classifier.
 - The input inventory must cover all open PRs and include each PR's stable descriptive identity, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
