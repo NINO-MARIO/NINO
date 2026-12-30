@@ -155,6 +155,16 @@ function planRepositoryTopology(items) {
     }
   }
   const blockedItems = [...blockedSet].sort();
+  const missingItemIds = new Set(missingDependencies.map(item => item.itemId));
+  for (const placement of placements) {
+    if (!blockedSet.has(placement.id)) continue;
+    placement.strategy = 'blocked';
+    placement.reason = cycleSet.has(placement.id)
+      ? 'dependency cycle prevents this lane from advancing'
+      : missingItemIds.has(placement.id)
+        ? 'one or more declared dependencies are missing'
+        : 'a prerequisite is blocked or depends on an unresolved prerequisite';
+  }
   return {
     ok: missingDependencies.length === 0 && cycleNodes.length === 0,
     order,
@@ -191,6 +201,9 @@ function evaluateBaseMigration(input) {
   fullSha(input.currentBaseSha, 'currentBaseSha');
   fullSha(input.targetBaseSha, 'targetBaseSha');
   if (input.mergeBaseSha != null) fullSha(input.mergeBaseSha, 'mergeBaseSha');
+  if (input.currentBaseTargetMergeBaseSha != null) {
+    fullSha(input.currentBaseTargetMergeBaseSha, 'currentBaseTargetMergeBaseSha');
+  }
 
   if (input.currentBaseSha === input.targetBaseSha) {
     return {
@@ -203,6 +216,9 @@ function evaluateBaseMigration(input) {
   }
   const blockers = [];
   if (input.dependencySatisfied !== true) blockers.push('target base dependency is not verified');
+  if (input.currentBaseTargetMergeBaseSha !== input.currentBaseSha) {
+    blockers.push('current base is not proven as an ancestor of the target base');
+  }
   if (input.mergeBaseSha !== input.targetBaseSha) blockers.push('target base is not proven as an ancestor of the source head');
   if (!Array.isArray(input.pathConflicts) || input.pathConflicts.length) blockers.push('changed-path conflicts are present or unknown');
   if (input.sourceHeadSha === input.targetBaseSha) blockers.push('source head and target base are identical; no candidate diff exists');
@@ -305,25 +321,42 @@ function reconcileMovingAncestralBase(input) {
   };
 }
 
-function scheduleIndependentLanes(items, topology) {
-  if (!topology || !Array.isArray(topology.placements)) fail('a topology plan is required');
-  const byId = new Map(items.map(item => [item.id, item]));
+function scheduleIndependentLanes(items, topology, options = {}) {
+  if (!Array.isArray(items)) fail('work items must be an array');
+  if (!topology || !Array.isArray(topology.placements) || !Array.isArray(topology.blockedItems)) {
+    fail('a complete topology plan is required');
+  }
+  if (!options || typeof options !== 'object' || Array.isArray(options)) fail('scheduler options must be an object');
+  const currentMainSha = options.currentMainSha;
+  if (currentMainSha != null) fullSha(currentMainSha, 'currentMainSha');
+  const byId = new Map();
+  for (const item of items) {
+    if (!item || typeof item.id !== 'string' || !item.id.trim()) fail('each work item needs an id');
+    if (byId.has(item.id)) fail('duplicate work item: ' + item.id);
+    byId.set(item.id, item);
+  }
   const placementById = new Map(topology.placements.map(item => [item.id, item]));
+  const blockedIds = new Set(topology.blockedItems);
   const runnable = [];
   const waiting = [];
   const blocked = [];
   for (const item of items) {
     const placement = placementById.get(item.id);
-    if (!placement || topology.blockedItems.includes(item.id) || item.state === 'blocked') {
+    if (!placement || blockedIds.has(item.id) || placement.strategy === 'blocked' || item.state === 'blocked') {
       blocked.push(item.id);
       continue;
     }
     const pendingDependencies = (placement.dependencies || []).filter(id => {
       const dependency = byId.get(id);
-      return !dependency || !['done', 'merged', 'completed'].includes(dependency.state);
+      return !dependency ||
+        dependency.state !== 'merged_and_verified' ||
+        !SHA.test(dependency.mergeSha || '') ||
+        !SHA.test(dependency.mainSha || '') ||
+        dependency.mainSha !== currentMainSha ||
+        typeof dependency.evidenceRef !== 'string' || !dependency.evidenceRef.trim();
     });
     if (item.state === 'ready' && pendingDependencies.length) {
-      waiting.push({ id: item.id, reason: 'wait for prerequisites to land on live main: ' + pendingDependencies.join(', ') });
+      waiting.push({ id: item.id, reason: 'wait for prerequisites to be merged and verified on the exact current main SHA: ' + pendingDependencies.join(', ') });
     } else if (item.state === 'ready' && placement.strategy === 'serialize') {
       waiting.push({ id: item.id, reason: 'shared-path reservation must be acquired before writing' });
     } else if (item.state === 'ready') {
