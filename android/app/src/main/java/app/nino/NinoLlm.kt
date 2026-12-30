@@ -213,6 +213,7 @@ class NinoLlm(private val ctx: Context) {
         // size + SHA-256 gate as downloaded models and never trust packaged bytes blindly.
         val bundledNames = try { ctx.assets.list("models")?.toSet().orEmpty() } catch (_: Exception) { emptySet() }
         if (spec.file in bundledNames) {
+            if (dir.usableSpace < spec.bytes + SPACE_MARGIN) throw LlmError("STORAGE_LOW")
             part.delete()
             val digest = MessageDigest.getInstance("SHA-256")
             var copied = 0L
