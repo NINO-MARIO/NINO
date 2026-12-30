@@ -81,7 +81,7 @@
   "assets/": "สื่อที่ติดมากับแอป (ฉากห้องเรียน) พร้อม scenes.json รายการฉากในตัว",
   "assets/intro/intro-first.mp4": "คลิปวิดีโอแรกของหน้าล็อบบี้ (VID_20261212095056, 640x352, 2.07 วินาที) เล่นก่อน",
   "assets/intro/intro-second.mp4": "คลิปวิดีโอที่สองของหน้าล็อบบี้ (VID_20261212094740, 720x960, 1.07 วินาที) เล่นต่อจากคลิปแรก",
-  "chat.html": "MiM chat page and ordered runtime asset graph, including the local model runtime before MiM's specialist/Language Brain bridge.",
+  "chat.html": "MiM chat page and ordered runtime asset graph, including the local model runtime before MiM's specialist/Language Brain bridge and optional Neon client crypto helper",
   "code-brain.js": "วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด",
   "css/knowledge-reader.css": "NINO Library Reader: first-party offline stylesheet for Grid, Single and Continuous reading modes, responsive reader controls and saved-progress presentation.",
   "data-trash.json": "ค่าตัวอย่างของถังขยะรูป (ค่าจริงอยู่ใน trash.js)",
@@ -750,5 +750,7 @@
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "tools/script-admission.d/mim-cloud-browser-settle.json": "Trusted script-admission record for the MiM cloud browser timing regression test.",
   "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds.",
-  "tools/file-roles.d/neon-sync-function.json": "File-role shard for the preview-only Neon sync Function, its API role grant contract and focused Node 24 CI workflow"
+  "tools/file-roles.d/neon-sync-function.json": "File-role shard for the preview-only Neon sync Function, its API role grant contract and focused Node 24 CI workflow",
+  "js/neon-sync-crypto.js": "อัลกอริทึมเข้ารหัสฝั่งอุปกรณ์สำหรับ Neon Sync: PBKDF2 และ AES-256-GCM ไม่มีเครือข่าย ไม่เก็บกุญแจ และไม่ต้องใช้ LLM API",
+  "tools/test/neon-sync-crypto.test.js": "ทดสอบการเข้ารหัส Neon Sync ฝั่งอุปกรณ์: PBKDF2, AES-GCM, nonce, metadata binding, การกู้คืนด้วย passphrase และการปฏิเสธ ciphertext ที่ถูกแก้"
 }
