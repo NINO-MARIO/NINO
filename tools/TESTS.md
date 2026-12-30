@@ -19,9 +19,14 @@
 | `node tools/check.js --strict` | 643 รายการ | โครงสร้างโปรเจกต์ ไฟล์ทุกไฟล์มีบทบาทใน file-roles.json ไฟล์ข้อมูลและ workflow ถูกต้อง |
 | `node tools/make-now.js --check` | 1 | NOW.md ตรงกับโค้ด (ถ้าไม่ตรง รัน `node tools/make-now.js`) |
 | `python3 tools/make-packs.py --check` | 1 | ไฟล์ packs ตรงกับโค้ด |
-| `bash tools/ci-gate.sh` | 32 ขั้น | ประตูที่ GitHub รันหลัง unpack: ไฟล์ที่ต้องมี, check, NOW, packs, เทสต์ node ทั้งหมด (รวมตัดพื้นหลัง GrabCut และเทสต์มิ้ม) |
+| `bash tools/ci-gate.sh` | 33 ขั้น | ประตูที่ GitHub รันหลัง unpack: ไฟล์ที่ต้องมี, check, NOW, packs, เทสต์ node ทั้งหมด (รวมตัดพื้นหลัง GrabCut และเทสต์มิ้ม) |
 
 | `node tools/agent-capability-audit.js` | read-only inventory audit | ตรวจว่าเอเจนต์ทุกตัวมี source path จริง, source-index binding, regression target และ test path ที่มีอยู่; ปฏิเสธการติดป้าย passed/confirmed โดยไม่มี SHA และ evidence reference. ไม่ได้ตรวจ process ออนไลน์ |
+
+### Neon Sync (Node, no network)
+
+- `node tools/test/neon-sync-crypto.test.js` ตรวจ PBKDF2 key derivation, non-extractable AES-256-GCM, nonce freshness, authenticated record metadata, wrong-key/tamper rejection และขอบเขตขนาดข้อมูล โดยไม่เรียกเครือข่ายหรือ LLM API
+- `functions/neon-sync/test/neon-sync.test.mjs` ตรวจ JWT/JWKS verification, owner identity, CORS, request bounds, restricted-role transaction และ optimistic revision; รันผ่าน `npm test` ใน `functions/neon-sync/` และ workflow เฉพาะของ Neon Sync
 
 ### Agent capability and threat regression (Node, no browser)
 
