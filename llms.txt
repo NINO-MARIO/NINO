@@ -4,6 +4,7 @@
 ## เริ่มอ่านที่นี่
 - [HUMAN FOUNDATION, AEGIS PROTOCOL & EMPLOYEE IDENTITY — FIRST READ REQUIRED](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) — read this first, including P0 AEGIS (NINO-AEGIS-001); establish the session employee card, initialize the Persona Profile and Role Contract, and confirm human-conduct, evidence, autonomy, anti-cult, structural-reasoning, and API-integrity boundaries before every other policy, skill, state file, or tool manifest.
 - [External Infrastructure Boundary Policy](docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md) — repository-only by default; external provider actions require explicit scoped authorization.
+- [NINO Dot Agent / ChatGPT Dots interop](docs/NINO_DOT_AGENT_INTEGRATION.md#10-chatgpt-dots-cross-session-interop) — mandatory session discovery, real capability checks, bounded handoff, privacy, and clear separation between OpenAI Dots and NINO-native MiM.
 - [NINO Command Center Architecture Policy](docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md) — mandatory owner intent and target architecture for Home, app routing/lifecycle, Rust Core Runtime, Blood/WASM, resource management, and one-installation/multiple-app-experiences.
 - [NOW.md — สถานะจริงของโปรเจกต์ (แผนที่ไฟล์ ไฟล์ป้องกัน เครื่องมือ สกิล) สร้างจากโค้ดอัตโนมัติ อ่านก่อน](NOW.md)
 - [AGENTS.md — ข้อตกลงเริ่มงานและความปลอดภัยสำหรับ AI/Agent ทุกตัว](AGENTS.md)
