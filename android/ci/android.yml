@@ -106,6 +106,7 @@ jobs:
         run: |
           node mim/tests/engine-tests.js
           node mim-world/tests/world-contract.test.js
+          python3 -m unittest research.llm.test_systemone_pipeline research.llm.test_systemone_adapter
           node mim/tests/loader-order-test.js
           node tools/test/android-ci-trigger.test.js
           node mim/tests/agent-core-test.js
