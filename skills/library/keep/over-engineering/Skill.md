@@ -1,5 +1,5 @@
 # over-engineering
-เมื่อเพิ่ม abstraction/service/dependency หรือขยายระบบ ให้ใช้รั้วนี้เลือกความซับซ้อนที่พอดีกับหลักฐานและโจทย์
+เพิ่ม abstraction/service/dependency → ใช้รั้วนี้เลือกความซับซ้อนที่พอดีกับโจทย์
 ## วิธีใช้
 1. เมื่อเริ่มออกแบบ เพิ่ม abstraction/module/service/dependency ขยายขอบเขต หรือพบ diff ซับซ้อนขึ้น → อ่าน over-engineering.md
 2. เริ่มจากผลลัพธ์ที่ผู้ใช้ต้องการ ข้อจำกัดจริง และเกณฑ์ยอมรับ
