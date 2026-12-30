@@ -245,8 +245,8 @@ def split_records(records: List[Dict[str, Any]], seed: str, eval_ratio: float) -
         if len(ordered) < 2:
             raise ValueError("cannot create independent train/eval sets")
         forced_eval = ordered[0]
-        evaluation = [r for r in all_records if uf.find("group:" + r["meta"]["group_id"]) == forced_eval]
-        train = [r for r in all_records if uf.find("group:" + r["meta"]["group_id"]) != forced_eval]
+        evaluation = [{**r, "split": "eval"} for r in all_records if uf.find("group:" + r["meta"]["group_id"]) == forced_eval]
+        train = [{**r, "split": "train"} for r in all_records if uf.find("group:" + r["meta"]["group_id"]) != forced_eval]
     if not train or not evaluation:
         raise ValueError("split produced an empty train or eval set")
     return train, evaluation, duplicate_groups
