@@ -74,3 +74,23 @@
 2. ตัวตัดคำระดับพยางค์แทนตัวอักษร (ลดลำดับยาว ให้โมเดลเห็นบริบทมากขึ้นต่อขนาด)
 3. ทรานส์ฟอร์เมอร์ชั้นเดียวที่มี attention เขียน backprop เองและตรวจด้วย gradient check เหมือนเดิม
 4. รูปแบบตัวเลขที่ต่ำกว่า int8 (เช่น fp8 แบบจำลอง) และวัดผลเทียบกัน
+
+
+## OpenThai-SystemOne decision data preparation
+
+`decision_dataset.py` validates decision records against the public OpenThai-SystemOne schema, requires row-level license/provenance/revision/group metadata, rejects private-memory and hidden-reasoning fields, and creates deterministic group-aware train/eval splits. Repeated states are kept in the same split to reduce exact-state leakage.
+
+Run the standard-library tests with:
+
+```bash
+cd research/llm
+python -m unittest -v test_decision_dataset
+```
+
+Prepare a local dataset (keep source data and generated artifacts outside the Git repository):
+
+```bash
+python research/llm/decision_dataset.py --input /path/to/approved-decision-records.jsonl --out ~/.cache/nino-research/systemone-data --seed 17 --eval-ratio 0.1
+```
+
+The output `decision.train.jsonl` and `decision.eval.jsonl` follow the upstream `Record` schema and can be consumed by a pinned OpenThai-SystemOne training checkout. The manifest explicitly says `prepared_only_not_trained`; this utility does not download weights, invoke a teacher, or train a model.
