@@ -34,6 +34,16 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _normalized_state(value: Any) -> Any:
+    if isinstance(value, str):
+        return " ".join(value.split()).casefold()
+    if isinstance(value, list):
+        return [_normalized_state(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _normalized_state(item) for key, item in value.items()}
+    return value
+
+
 def _walk_keys(value: Any):
     if isinstance(value, dict):
         for key, child in value.items():
@@ -77,6 +87,11 @@ def validate_record(row: Any, line_no: int) -> dict:
         raise ValueError(f"{prefix}: meta.source_type must be one of {sorted(SOURCE_TYPES)}")
     if meta.get("private_data_excluded") is not True:
         raise ValueError(f"{prefix}: meta.private_data_excluded must be true")
+    if meta.get("privacy_review") != "approved":
+        raise ValueError(f"{prefix}: meta.privacy_review must be approved")
+    group_id = meta["group_id"]
+    if len(group_id) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in group_id):
+        raise ValueError(f"{prefix}: meta.group_id must be an opaque SHA-256 hex digest")
     tags = {str(meta.get(k, "")).strip().lower() for k in ("topic", "domain", "category")}
     if tags.intersection(GAMBLING_TAGS):
         raise ValueError(f"{prefix}: gambling-related training records are out of scope")
@@ -170,7 +185,7 @@ def grouped_split(rows: list[dict], seed: int, eval_ratio: float) -> tuple[list[
     group_keys = []
     for row in rows:
         group = f"{row['source']}::{row['meta']['group_id']}"
-        state_hash = _sha(_canonical(row["state"]))
+        state_hash = _sha(_canonical(_normalized_state(row["state"])))
         if state_hash in state_owner:
             uf.union(group, state_owner[state_hash])
         else:
@@ -241,7 +256,8 @@ def prepare(input_path: Path, output_dir: Path, seed: int = 17, eval_ratio: floa
         "source_counts": dict(sorted(Counter(row["source"] for row in rows).items())),
         "source_types": dict(sorted(Counter(row["meta"]["source_type"] for row in rows).items())),
         "question_types": dict(sorted(Counter(q["type"] for row in rows for q in row["questions"].values()).items())),
-        "privacy": "private user memory, chat transcripts, credentials and personal files excluded by required metadata gate",
+        "privacy": "requires explicit privacy review; private user memory, chat transcripts, credentials and personal files are excluded",
+        "deduplication": "exact normalized-state hashes and source group ids are co-located; semantic near-duplicate detection is not performed",
         "training_status": "prepared_only_not_trained",
     }
     manifest_path = output_dir / "manifest.json"
