@@ -8,6 +8,7 @@ Preview-only API for explicitly selected, client-encrypted sync envelopes. It is
 - Require matching issuer and audience, valid expiry/not-before, and a UUID `sub`.
 - Never accept a caller-provided owner ID.
 - Every database operation starts a transaction, switches to `nino_sync_api` (NOLOGIN, NOSUPERUSER, NOBYPASSRLS), then sets `nino.user_id` from the verified JWT subject with a transaction-local setting.
+- The intended role contract grants only SELECT, INSERT and UPDATE on the sync table; physical DELETE is revoked because the API uses revisioned tombstones. The preview role was initially provisioned with DELETE through Neon’s `read_write` preset; apply `docs/schemas/neon-sync-v2-role-grants.sql` and verify DELETE is false before deploying any Function.
 - Use parameterized SQL and optimistic revisions. Invalid auth fails before database access.
 - Payloads are opaque ciphertext; this API does not encrypt or decrypt. The client-side AES-GCM helper exists and is loaded by the chat page, but it is not wired into sign-in, consent, or sync. Key recovery remains unimplemented.
 - Browser origins are denied unless an exact comma-separated origin is supplied in `NINO_ALLOWED_ORIGINS`. The preview has no browser origins configured.
@@ -24,7 +25,7 @@ All `/v1/items` routes require `Authorization: Bearer <Neon Auth JWT>`. Conflict
 
 ## Preview role
 
-The preview branch has a non-login `nino_sync_api` role with CRUD grants on `public.nino_sync_items`, no BYPASSRLS, and membership granted to `nino_owner` so the Function can use `SET LOCAL ROLE`. The role was provisioned and verified on the isolated preview branch. `role-grants.sql` records the grant contract. Production role creation/grants were not performed.
+The preview branch has a non-login `nino_sync_api` role with no BYPASSRLS and membership granted to `nino_owner` so the Function can use `SET LOCAL ROLE`. The role was provisioned and verified on the isolated preview branch. `role-grants.sql` records the grant contract. Production role creation/grants were not performed.
 
 ## Validation
 
