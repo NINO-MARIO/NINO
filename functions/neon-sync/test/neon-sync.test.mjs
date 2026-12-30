@@ -12,8 +12,8 @@ const now = 1800000000000;
 
 test("restricted sync role cannot physically delete records", () => {
   const grants = readFileSync(new URL("../../../docs/schemas/neon-sync-v2-role-grants.sql", import.meta.url), "utf8");
-  assert.match(grants, /GRANT SELECT, INSERT, UPDATE ON public\\.nino_sync_items TO nino_sync_api;/);
-  assert.match(grants, /REVOKE DELETE ON public\\.nino_sync_items FROM nino_sync_api;/);
+  assert.ok(grants.includes("GRANT SELECT, INSERT, UPDATE ON public.nino_sync_items TO nino_sync_api;"));
+  assert.ok(grants.includes("REVOKE DELETE ON public.nino_sync_items FROM nino_sync_api;"));
   assert.doesNotMatch(grants, /GRANT[^;]*DELETE/);
 });
 function token(claims = {}, key = pair.privateKey) {
