@@ -164,11 +164,12 @@ def load_dataset(dataset_dir: Path) -> tuple[dict, dict[str, Path]]:
 
 def verify_base_model(model_dir: Path, provenance_path: Path) -> dict:
     model_dir = model_dir.expanduser().resolve()
-    provenance_path = provenance_path.expanduser().resolve()
-    if not model_dir.is_dir() or provenance_path.is_symlink():
+    provenance_input = provenance_path.expanduser()
+    if not model_dir.is_dir() or provenance_input.is_symlink():
         raise ValueError("base model directory and provenance manifest must be regular local paths")
-    if not _inside(provenance_path, model_dir.parent):
-        raise ValueError("base model provenance path is invalid")
+    provenance_path = provenance_input.resolve()
+    if _inside(provenance_path, model_dir):
+        raise ValueError("base model provenance manifest must stay outside the model snapshot")
     provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
     if provenance.get("repo_id") != BASE_REPO_ID or provenance.get("license") != "Apache-2.0":
         raise ValueError("base model provenance must identify the official Apache-2.0 SystemOne checkpoint")
