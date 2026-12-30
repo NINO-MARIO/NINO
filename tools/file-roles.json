@@ -749,5 +749,8 @@
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "tools/script-admission.d/mim-cloud-browser-settle.json": "Trusted script-admission record for the MiM cloud browser timing regression test.",
-  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds."
+  "tools/script-admission.d/mim-router-fractional-limit.json": "Trusted script-admission record for MiM Brain Router positive fractional fan-out bounds.",
+  "skills/library/keep/over-engineering/Skill.md": "Reusable guardrail skill for preventing unjustified complexity while preserving required capability, security, and evidence",
+  "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
+  "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill"
 }
