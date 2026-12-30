@@ -8,7 +8,7 @@ MiM World is a separate Android application (applicationId app.mim) with its own
 - The central computer opens Chat, Training, and Model Inspector panels.
 - Chat calls the existing local LLM runtime only after explicit first-run model-download consent.
 - Training requests and imported run manifests are real files. Opening the screen does not start a training run.
-- Model inspection requires different before/after weight hashes, positive optimizer steps, and a checkpoint hash. Promotion additionally needs held-out evaluation, export integrity, offline reload, and device-resource evidence.
+- Model inspection checks whether an imported manifest consistently claims different before/after weight hashes, positive optimizer steps, and a checkpoint hash. It does not independently verify imported file bytes. Promotion requires separate held-out acceptance, export integrity, offline reload, and device-resource evidence.
 - The app does not upload personal memory or chat history. ChatGPT can inspect an exported redacted report only after the user shares it.
 
 ## Build path
