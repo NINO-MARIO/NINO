@@ -19,6 +19,7 @@ const plan = planRepositoryTopology([
   { id: 'same-feature-b', paths: ['src/b.js'], dependsOn: [], concernKey: 'feature-x', foldable: true },
 ]);
 assert.strictEqual(plan.ok, true);
+assert.throws(() => planRepositoryTopology([{ id: '549', paths: ['src/pr.js'], dependsOn: [] }]), /not a PR number or URL/);
 assert.deepStrictEqual(plan.order, ['core', 'docs', 'readme', 'runtime-tests', 'same-feature-a', 'same-feature-b']);
 assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').strategy, 'dependency_wait');
 assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').base, 'main');
