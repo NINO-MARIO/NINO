@@ -242,3 +242,63 @@ Recommended hosted shape:
 **Status:** design only. No hosted worker, task API, durable queue, live receiver injection, or 24/7 runtime is claimed to be deployed. The first vertical slice must prove `enqueue → lease → checkpoint → acknowledge → completed` with a harmless read-only task before granting shell-write capability.
 
 Implementation tracking: [Issue #359](https://github.com/NINO-MARIO/NINO/issues/359).
+
+
+## 10. ChatGPT Dots cross-session interop
+
+This section governs how a NINO repository operator should recognize and use the **official OpenAI Dots product** when it is genuinely available. It does not turn Dots into an NINO runtime dependency and does not claim an API or integration that the current platform does not expose.
+
+### 10.1 Product boundary and verified capabilities
+
+OpenAI Dots is a separate ChatGPT product with its own cloud computer, browser, memory, connected apps, and task threads. It can continue supported cloud work between conversations and can use a Codex cloud environment that has been created and configured for it. A connected local computer is a separate optional surface and requires the ChatGPT desktop app, explicit access, and the computer to remain online with the app open.
+
+The public product documentation describes a ChatGPT user experience; it does not provide NINO with an embeddable Android SDK, a public API for invoking a user's Dot from arbitrary application code, or permission to inspect the private ChatGPT app implementation. Therefore:
+- NINO must not embed, clone, repackage, scrape, or automate the private ChatGPT app or its logged-in UI.
+- NINO's GitHub connector, a ChatGPT conversation, and a Dot's cloud computer are separate execution surfaces. Access to one does not imply access to the others.
+- An automation card or previous Dot task history is not proof of a currently connected Dot computer or an invocable Dot in the current session.
+- Re-check current official eligibility and rollout documentation when needed. Never bypass age, plan, region, workspace, administrator, or account eligibility requirements.
+
+Official references:
+- [Getting started with your dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)
+- [Connect computers and apps to your dot](https://learn.chatgpt.com/docs/dots/computers-and-apps)
+- [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments)
+
+### 10.2 Mandatory per-session discovery
+
+At the beginning of each NINO engineering session:
+1. Inspect the current session's actual tool registry and connected environments for a supported Dot or Dot-task handoff.
+2. If a Dot/automation lookup is exposed, inspect the relevant existing NINO task read-only. Record whether it is active, paused, completed, or unavailable; do not infer computer connectivity from task status.
+3. If a supported harmless read-only Dot interaction exists, use it to confirm that the current session can reach the intended Dot. Otherwise classify the invocation capability as `NOT_AVAILABLE` or `UNKNOWN`.
+4. Record a compact capability observation: `observed_at`, `surface`, `dot_reference` (non-secret), `status`, `read_only_probe`, and `limitations`. Never store access tokens, private account identifiers, or private Dot memory in the repository.
+5. Repeat discovery after a session change or material tool/connection change. Do not carry a previous session's `AVAILABLE` status forward.
+
+Canonical states:
+- `AVAILABLE`: the current session has a supported invocation surface and a harmless read-only probe succeeded.
+- `PAUSED`: the identified Dot/task exists but is explicitly paused; no work may be claimed as running.
+- `NOT_AVAILABLE`: no supported invocation surface or required connection is exposed in this session.
+- `UNKNOWN`: evidence is incomplete or contradictory.
+
+### 10.3 Bounded NINO handoff
+
+When the current session can actually invoke the user's Dot and the owner wants it used for NINO:
+- Prefer the existing Dot and its ongoing task/thread; do not create a duplicate Dot, duplicate automation, or competing long-lived memory store.
+- Send a minimal task envelope with a stable task identity, repository URL, freshly fetched `main` SHA, objective, non-goals, allowed path scope, permitted operation classes, cancellation condition, and required evidence.
+- Default delegated work to read-only research, source inspection, and draft/test work in an isolated candidate environment. Candidate writes, GitHub mutations, merges, external side effects, and provider operations remain subject to NINO's existing authorization and delivery policies.
+- Do not send MiM private memory, personal notes, raw chat transcripts, model traces, credentials, tokens, signing material, or unrelated user data. Only an explicitly selected, necessary, non-sensitive task excerpt may be handed off through a supported consent boundary.
+- Require the Dot result to return the same task identity, exact base/head SHA, changed paths, diff/reference, commands and checks actually run, skipped checks, evidence links, unresolved risks, and final state.
+- Verify the result independently against live GitHub. Reconcile duplicate/replayed actions before retrying; a timeout or missing acknowledgement is `UNKNOWN`, not permission to repeat a side effect.
+
+### 10.4 Continuity and memory
+
+- Treat the Dot's own memory and task threads as a separate continuity source, not as a universal memory shared automatically with every ChatGPT chat or NINO installation.
+- At session resume, search available context for the existing Dot task and use it only if the current session can open it and verify its identity. If it cannot be reached, preserve the handoff in NINO's approved repository continuity records without pretending that the Dot received it.
+- Repository records may contain project decisions, task IDs, public source references, exact SHAs, and redacted evidence. They must not become a mirror of private Dot memory or MiM's local personal knowledge.
+- A completed Dot task does not mean NINO's repository task is complete. The NINO operator remains responsible for reconciling, testing, and reporting the actual repository outcome.
+
+### 10.5 Current-session and runtime honesty
+
+The capability is session-dependent. If no Dot invocation tool is exposed, the operator must say so and continue with available GitHub/repository tools. Do not claim that the operator can “call Dots at all times,” that Dots is always online, or that a previous Dot task is attached to the current chat. A saved instruction to check for Dots improves discovery; it does not create product access.
+
+The separate NINO-native MiM/Dot Agent remains the app's own architecture. It may eventually provide persistent local tasks and approved hosted execution, but it must not impersonate OpenAI Dots or rely on undocumented OpenAI endpoints.
+
+**Status of this section:** operational contract and documented interop boundary. It is not evidence of a live Dot connection, an API integration, a deployed NINO worker, or runtime execution.
