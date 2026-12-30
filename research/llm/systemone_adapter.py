@@ -197,7 +197,7 @@ def prepare(args) -> int:
         "commands": {
             "train": [sys.executable, "scripts/04_decision_train.py", "--config", str(sft_config), "--init", str(base_dir), "--max-steps", str(args.max_steps), "--output-dir", str(sft_dir)],
             "calibrate": [sys.executable, "scripts/04_decision_train.py", "--config", str(calib_config), "--init", str(sft_dir / "latest"), "--max-steps", str(calib_steps), "--output-dir", str(calib_dir)],
-            "evaluate": [sys.executable, "scripts/06_eval.py", "--model", str(calib_dir / "latest"), "--data", str(data_dir), "--out", str(eval_path)],
+            "evaluate": [sys.executable, "scripts/06_eval.py", "--model", str(calib_dir / "latest"), "--data", str(data_dir), "--out", str(eval_path), "--batch-size", "1"],
         },
         "training_status": "prepared_only_not_trained",
         "evaluation_status": "not_run",
@@ -238,7 +238,7 @@ def _run_command(request_path: Path, stage: str, execute: bool, allow_cpu: bool 
     if not execute:
         print(json.dumps({"execute": False, "stage": stage, "command": command}, indent=2))
         return 0
-    device = _device_name(allow_cpu) if stage in {"train", "calibrate"} else "evaluation"
+    device = _device_name(allow_cpu)
     log_path = run_root / f"{stage}.stdout.log"
     error_path = run_root / f"{stage}.stderr.log"
     with log_path.open("w", encoding="utf-8") as stdout, error_path.open("w", encoding="utf-8") as stderr:
