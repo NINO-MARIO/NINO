@@ -371,7 +371,7 @@ def _predict(args: argparse.Namespace) -> int:
         from openthai_systemone.types import parse_question
         client = SystemOneClient(str(checkpoint))
         count = 0
-        with output_path.open("w", encoding="utf-8", newline="\\n") as stream:
+        with output_path.open("w", encoding="utf-8", newline="\n") as stream:
             for line_no, line in enumerate(splits[args.split].read_text(encoding="utf-8").splitlines(), 1):
                 if not line.strip():
                     continue
@@ -395,7 +395,7 @@ def _predict(args: argparse.Namespace) -> int:
                         "id": row["id"], "source": row["source"], "lang": row["lang"],
                         "qid": qid, "split": args.split, "gold": gold, "p_yes": probability,
                     }
-                    stream.write(json.dumps(prediction, ensure_ascii=False, sort_keys=True) + "\\n")
+                    stream.write(json.dumps(prediction, ensure_ascii=False, sort_keys=True) + "\n")
                     count += 1
         if count == 0:
             raise ValueError("no labeled noul questions were found in the requested split")
@@ -415,7 +415,7 @@ def _predict(args: argparse.Namespace) -> int:
         "output_path": str(output_path),
     }
     evidence_path = output_path.with_suffix(output_path.suffix + ".evidence.json")
-    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "completed", "predictions": count, "output": str(output_path), "evidence": str(evidence_path)}, indent=2))
     return 0
 
