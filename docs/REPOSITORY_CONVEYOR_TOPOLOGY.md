@@ -13,7 +13,7 @@ The planner is deterministic and advisory. It does not create branches, move ref
 
 ### Stable work identity — PR numbers are locators only
 
-- Every planner node uses a stable workId; dependsOn contains only other workId values. Never use a PR number as a node ID or dependency key.
+- Every planner node's `id` field carries its stable workId; `dependsOn` contains only other workId values. Numeric PR-number IDs and URL IDs are rejected. Never use a PR number as a node ID or dependency key.
 - A PR number/URL is optional delivery metadata used only to retrieve the current GitHub object. It is not a work identity, dependency edge, ancestry proof, or permanent reference.
 - Bind delivery objects to exact baseSha, headSha, mergeSha (when merged), and evidence. Replacing a PR preserves the same workId and dependency edges.
 - Human reports may show PR numbers as convenient links, but algorithms must make the same decision from stable work IDs and SHA/evidence inputs if PR numbers change.
