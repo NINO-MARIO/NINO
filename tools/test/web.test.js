@@ -668,8 +668,11 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
       fs.rmSync(dir, { recursive: true, force: true });
       return { code: r.status, out: r.stdout };
     }
+    const diagnostics = out => out.split(/\r?\n/).filter(line =>
+      /✗|NOW\.md|แมนิเฟสต์ไม่ตรง|ไม่มีบทบาท|สารบัญสกิล|CODEMAP|file-roles|protected/.test(line)
+    ).join('\n');
     const base = trial(null);
-    ok(base.code === 0, 'ต้นฉบับผ่านด่านแบบ --strict' + (base.code ? '\n' + base.out.slice(-6000) : ''));
+    ok(base.code === 0, 'ต้นฉบับผ่านด่านแบบ --strict' + (base.code ? '\n' + diagnostics(base.out) : ''));
     let r = trial(edit => edit('github-agent.js', s => s.replace('android\\/signing\\/', 'x\\/')));
     ok(r.code === 1 && /หลุดจาก PROT/.test(r.out), 'ถอด android/signing ออกจากไฟล์ป้องกัน → ด่านล้ม');
     r = trial(edit => edit('github-agent.js', s => s.replace("askUser('NINO ขอ commit", "noop('NINO ขอ commit")));
@@ -689,7 +692,8 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     r = trial(edit => edit('NOW.md', s => s + 'แก้มือ\n'));
     ok(r.code === 1 && /NOW\.md ไม่ตรงกับโค้ด/.test(r.out), 'แก้ NOW.md ด้วยมือ → ด่านแบบ --strict ล้ม');
     r = trial(edit => edit('NOW.md', s => s + 'แก้มือ\n'), []);
-    ok(r.code === 0 && /เก่ากว่าโค้ด/.test(r.out), 'แบบปกติ (CI) NOW.md เก่าแค่เตือน ไม่ทำให้ pipeline ล้ม');
+    ok(r.code === 0 && /เก่ากว่าโค้ด/.test(r.out),
+      'แบบปกติ (CI) NOW.md เก่าแค่เตือน ไม่ทำให้ pipeline ล้ม' + (r.code ? '\n' + diagnostics(r.out) : ''));
     r = trial((edit, dir) => fs.rmSync(path.join(dir, 'skills', 'code', 'debug', 'debug-mantra', 'notebook.md')));
     ok(r.code === 1 && /notebook\.md/.test(r.out), 'เล่มสกิลไม่มีสมุดจดคู่ → ด่านล้ม');
   }
