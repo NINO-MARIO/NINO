@@ -11,9 +11,16 @@ The conveyor must understand repository topology, not merely score evidence. It 
 
 The planner is deterministic and advisory. It does not create branches, move refs, rebase, merge, or rewrite history. GitHub remains the source of truth for branch ancestry, PR state, review state, and checks.
 
+### Stable work identity — PR numbers are locators only
+
+- Every planner node uses a stable workId; dependsOn contains only other workId values. Never use a PR number as a node ID or dependency key.
+- A PR number/URL is optional delivery metadata used only to retrieve the current GitHub object. It is not a work identity, dependency edge, ancestry proof, or permanent reference.
+- Bind delivery objects to exact baseSha, headSha, mergeSha (when merged), and evidence. Replacing a PR preserves the same workId and dependency edges.
+- Human reports may show PR numbers as convenient links, but algorithms must make the same decision from stable work IDs and SHA/evidence inputs if PR numbers change.
+
 ## 2. Separate cooperating mechanisms
 
-1. **Task decomposition and concern grouping** — assign stable task IDs, concern keys, expected paths, and explicit dependencies.
+1. **Task decomposition and concern grouping** — assign stable work IDs (never PR numbers), concern keys, expected paths, and explicit dependencies.
 2. **Topology planner** — compute parent-first order, missing edges, cycles, shared-path collisions, and branch placement.
 3. **Path reservation** — serialize writes to identical or ancestor/descendant paths; do not serialize unrelated paths.
 4. **Dependency resolver** — use live PR base/head relationships and verified merge ancestry; missing or cyclic prerequisites stay unknown/blocked.
