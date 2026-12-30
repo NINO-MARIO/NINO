@@ -35,11 +35,11 @@ import java.io.File
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import androidx.webkit.WebViewAssetLoader
-import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
 class MainActivity : Activity(), BridgeHost {
@@ -54,6 +54,7 @@ class MainActivity : Activity(), BridgeHost {
         const val EXTRA_SKIP_INTRO = "app.nino.SKIP_INTRO"
         const val EXTRA_AGENT_MODE = "app.nino.AGENT_MODE"
         const val EXTRA_OPEN_NDS = "app.nino.OPEN_NDS"
+        const val EXTRA_OPEN_MIM = "app.nino.OPEN_MIM"
 
         /** ลิงก์ที่ชี้กลับหน้าโฮม: เว็บส่ง nino://home แล้วกิจกรรมนี้ปิดตัวลงและกลับไปหน้าโฮม */
         const val HOME_LINK = "nino://home"
@@ -80,6 +81,7 @@ class MainActivity : Activity(), BridgeHost {
     private lateinit var snaps: Snap
     private var web: WebView? = null
     private var openNdsOnNextPageLoad = false
+    private var openMimOnNextPageLoad = false
     private var nativeBridge: NativeBridge? = null
     private var chooser: ValueCallback<Array<Uri>>? = null
     private var pendingAudio: ((Uri?) -> Unit)? = null
@@ -117,6 +119,7 @@ class MainActivity : Activity(), BridgeHost {
             reloadWeb()
         }
     }
+
 
 
     /**
@@ -163,6 +166,7 @@ class MainActivity : Activity(), BridgeHost {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openNdsOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true
+        openMimOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_MIM, false) == true
         vault = Vault(this)
         consent = Consent(this)
         apk = ApkUpdater(this, app.log)
@@ -417,6 +421,13 @@ class MainActivity : Activity(), BridgeHost {
                     openNdsOnNextPageLoad = false
                     view.evaluateJavascript(
                         "window.ninoNds && typeof window.ninoNds.open === 'function' && window.ninoNds.open()",
+                        null
+                    )
+                }
+                if (openMimOnNextPageLoad && url == "$ORIGIN/app/chat.html") {
+                    openMimOnNextPageLoad = false
+                    view.evaluateJavascript(
+                        "window.NINO_MIM && typeof window.NINO_MIM.open === 'function' && window.NINO_MIM.open()",
                         null
                     )
                 }
