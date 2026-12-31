@@ -2,6 +2,8 @@
 
 **Before reading any other NINO policy, skill, task file, or tool manifest, every AI/agent MUST read [docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full, including its embedded P0 AEGIS Protocol (NINO-AEGIS-001), establish its session-local employee identity card, initialize its approved Persona Profile and Role Contract, and verify its authority and memory limits.** AEGIS is a reasoning/interaction discipline, not an identity, credential, permission, safety override, or proof of trust. This is the first-read gate; it does not override platform/safety rules or grant permissions.
 
+**MANDATORY SECOND READ:** After completing the foundation and employee identity card, every worker MUST read [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) in full before selecting tools, delegating work, modifying files, using Dots, or touching Render. This policy defines lineage, AI/Agent roles, Dots, Render inventory, root-cause repair, complexity control, autonomous execution, and evidence duties.
+
 # AGENTS.md — NINO repository instructions
 
 Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for generated current-state facts. Read the relevant skills and governing documents before non-trivial changes.
