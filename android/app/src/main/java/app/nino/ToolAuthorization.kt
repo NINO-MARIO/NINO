@@ -42,7 +42,10 @@ internal class ToolAuthorization(
     private val sessionId = UUID.randomUUID().toString()
     private val grants = ConcurrentHashMap<String, StoredGrant>()
 
-    fun policy(toolName: String): Policy? = POLICIES[toolName]
+    fun policy(toolName: String): Policy? {
+        if (!TOOL_NAME.matches(toolName)) return null
+        return POLICIES[toolName] ?: UNCLASSIFIED_POLICY
+    }
     fun allPolicies(): Map<String, Policy> = POLICIES
 
     fun issue(toolName: String, requestId: String, args: Any?): Grant {
@@ -202,6 +205,11 @@ internal class ToolAuthorization(
 
         private fun p(tier: String, category: String, approval: Boolean, mutates: Boolean, network: Boolean, description: String, blocked: Boolean = false) =
             Policy(tier, category, approval, mutates, network, description, blocked)
+
+        private val UNCLASSIFIED_POLICY = p(
+            "T3", "unclassified", true, true, true,
+            "เครื่องมือนี้ยังไม่มี Native policy จึงจัดเป็น T3 และต้องอนุมัติทุกครั้ง"
+        )
 
         private val POLICIES = mapOf(
             "gh_tree" to p("T0", "local-read", false, false, false, "อ่านโครงสร้างรีโป"),
