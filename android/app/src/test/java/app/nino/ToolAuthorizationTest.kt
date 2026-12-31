@@ -30,6 +30,18 @@ class ToolAuthorizationTest {
     }
 
     @Test
+    fun futureToolNamesDefaultToNativeT3Approval() {
+        val auth = subject()
+        val policy = auth.policy("future_tool_v2")
+        assertNotNull(policy)
+        assertEquals("T3", policy!!.riskTier)
+        assertEquals("unclassified", policy.category)
+        assertTrue(policy.approvalRequired)
+        assertTrue(policy.mutatesState)
+        assertTrue(policy.networkAccess)
+    }
+
+    @Test
     fun grantIsBoundToToolRequestAndCanonicalArgumentsAndCanBeConsumedOnce() {
         val auth = subject()
         val args = linkedMapOf<String, Any?>(
