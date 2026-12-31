@@ -49,7 +49,7 @@
       "rationale": "The full test entrypoint must retain coverage for local encryption, record metadata binding and tamper rejection as the sync foundation evolves.",
       "reuse_check": "Adds one existing Node test command to the current full verification sequence; no new browser dependency or test framework is introduced.",
       "tests": [
-        "tools/test/neon-sync-crypto.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
