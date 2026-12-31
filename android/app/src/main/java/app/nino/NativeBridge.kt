@@ -145,6 +145,7 @@ class NativeBridge(
     private val llmCancels = BridgeLlmCancellationRegistry()
     private val requestRegistry = BridgeRequestRegistry()
     private val toolAuthorization = ToolAuthorization()
+    private val toolConsentLock = Any()
     private val disposed = AtomicBoolean(false)
 
     @Volatile
@@ -269,7 +270,9 @@ class NativeBridge(
                         "เปลี่ยนแปลงข้อมูลหรือสถานะ: ${if (policy.mutatesState) "ใช่" else "ไม่"}",
                         "สิทธิ์นี้ใช้ได้ครั้งเดียวและหมดอายุภายใน 30 วินาที"
                     ).joinToString("\n")
-                    val decision = consent.ask("อนุญาตให้ NINO ใช้เครื่องมือนี้?", body, false)
+                    val decision = synchronized(toolConsentLock) {
+                        consent.ask("อนุญาตให้ NINO ใช้เครื่องมือนี้?", body, false)
+                    }
                     if (decision != Consent.ONCE) {
                         app.log.log(RingLog.W, "tool-gate", "denied $toolName request=$requestId")
                         throw BridgeError("ผู้ใช้ปฏิเสธการใช้เครื่องมือ", "tool_denied")
