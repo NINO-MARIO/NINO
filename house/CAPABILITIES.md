@@ -235,3 +235,22 @@ Use explicit transitions: `created → discovered → accepted → running → c
 
 This section defines the shared contract and session-start procedure. It does not itself deploy a worker, create a task API, connect ChatGPT/Claude to a terminal, provision PostgreSQL, or make a persistent process. The existing `tools/terminal-agent-workspace.sh` creates Git worktrees and runs trusted candidate checks; its own header correctly states that worktrees are not OS sandboxes. The current NINO-native Dot Agent document remains a design proposal until an end-to-end receiver test proves otherwise.
 
+### J. Reuse the existing NINO task and delivery contracts
+
+Do not create a second task schema, queue, conversation bus, coordinator, or operation ledger for provider adapters. The current repository-native transport is:
+
+- `.nino/tasks/<task_id>.json` validated by `docs/schemas/nino-task-envelope-v1.schema.json` and `tools/task-envelope.js`;
+- `.github/workflows/nino-task-envelope-intake.yml` validates task files with trusted code from the exact PR base and read-only GitHub permissions;
+- v1 is intentionally read-only: `scope.write_paths` must be empty and capabilities are limited to `repository.read` and `checks.read`. `intent` is routing metadata, never authority;
+- `house/conversation-bus.js` validates message/delivery envelopes but is not a network receiver or live-session injector;
+- `house/delivery-store.js` is a local append-only hash-chained ledger, not shared durable storage across ephemeral runners;
+- `house/coordination-model.js` and `house/coordinator.js` validate and analyze task/agent snapshots; they do not claim tasks, create live leases, dispatch workers, or execute tools.
+
+**Adapter mapping:** map the common task contract onto the existing v1 fields wherever possible: `task_id`, `base_sha`, `objective`, `acceptance_criteria`, `scope.read_paths`, `scope.write_paths=[]`, `scope.capabilities`, `dependencies`, `deadline`, `attempt_limit`, and `privacy_class`. Bind the current provider/session/runtime identity and observed capability proof in a separate redacted invocation receipt; do not expand the public task file with secrets or treat a claimed session ID as authentication.
+
+Do not introduce task-envelope v2 or write/shell capabilities until a real receiver is implemented and tested for authentication, exact-base validation, idempotency, expiry, cancellation, restart recovery, cross-session isolation, and audit evidence. Preserve v1 compatibility. Intake success means only that a read-only task file passed validation; it does not mean the task was fetched, injected into a model, executed, or completed.
+
+The first runtime slice should reuse the existing task intake and delivery lifecycle, and prove the complete read-only chain with matching identifiers:
+`posted → fetched → injected_into_trusted_worker → acknowledged → completed`.
+Here, `injected_into_trusted_worker` is deliberately not a claim of injection into ChatGPT or Claude. Provider session handoff remains unavailable until a supported adapter handshake is actually exposed and succeeds.
+
