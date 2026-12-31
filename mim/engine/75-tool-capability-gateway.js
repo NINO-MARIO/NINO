@@ -108,6 +108,10 @@
     }
     const riskRank = { T0: 0, T1: 1, T2: 2, T3: 3 };
     const nativeAtLeastAsStrict = grant &&
+      Object.prototype.hasOwnProperty.call(riskRank, grant.riskTier) &&
+      typeof grant.approvalRequired === 'boolean' &&
+      typeof grant.mutatesState === 'boolean' &&
+      typeof grant.networkAccess === 'boolean' &&
       riskRank[grant.riskTier] >= riskRank[policy.riskTier] &&
       (!policy.approvalRequired || grant.approvalRequired === true) &&
       (!policy.mutatesState || grant.mutatesState === true) &&
