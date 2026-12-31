@@ -112,6 +112,7 @@
       typeof grant.approvalRequired === 'boolean' &&
       typeof grant.mutatesState === 'boolean' &&
       typeof grant.networkAccess === 'boolean' &&
+      (grant.category === 'unclassified' || grant.category === policy.category) &&
       riskRank[grant.riskTier] >= riskRank[policy.riskTier] &&
       (!policy.approvalRequired || grant.approvalRequired === true) &&
       (!policy.mutatesState || grant.mutatesState === true) &&
