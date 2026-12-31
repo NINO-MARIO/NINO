@@ -2,7 +2,6 @@ package app.nino
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -131,6 +130,6 @@ class ToolAuthorizationTest {
         val grant = auth.issue("gh_tree", "request-010", mapOf("depth" to 2))
         assertFalse(grant.approvalRequired)
         assertEquals("T0", grant.riskTier)
-        assertNotEquals("", grant.argsDigest)
+        assertTrue(grant.argsDigest.isNotEmpty())
     }
 }
