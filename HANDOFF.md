@@ -3,6 +3,8 @@
 
 > **MANDATORY SECOND READ:** After the Human Foundation, every AI/agent must read [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) in full before using this handoff or performing work.
 
+> **MANDATORY THIRD READ:** Every AI/agent must read [NINO Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) before selecting, composing, creating, editing, or routing Skills.
+
 > สำหรับ ChatGPT/Agent รอบใหม่: เริ่มจาก `docs/NINO_OPERATOR_START_HERE.md` ก่อน แล้วใช้ไฟล์นี้เป็นกติกาปฏิบัติการและคลังบันทึกประวัติ ไม่ต้องอ่าน log เก่าทั้งหมดทุกครั้ง
 
 ## สถานะและลำดับความสำคัญ
