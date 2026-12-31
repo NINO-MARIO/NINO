@@ -1,6 +1,7 @@
 {
   "docs/NINO_AUDIT_INTELLIGENCE.md": "NINO read-only audit workflow, revision-bound evidence ledger, finding lifecycle, and operational boundaries.",
   "docs/NINO_AUDIT_PROMPT_CROSSWALK.md": "Crosswalk adapting 26 topic audits and three workflow prompts from the MIT-licensed source to NINO's verified layers.",
+  "docs/prompts/NINO_3D_COMMAND_CENTER_DISCOVERY_PROMPT.md": "Evidence-first full-system discovery prompt and Godot 3D Command Center architecture blueprint for mobile-first NINO operations.",
   "tools/audit-intelligence.js": "Offline read-only validator for revision-bound NINO audit reports, evidence references, finding/root-cause links, and re-audit invariants.",
   "tools/file-roles.d/nino-audit-intelligence.json": "Sharded file-role registry entries for NINO Audit Intelligence.",
   "tools/script-admission.d/nino-audit-intelligence.json": "Trusted Script Admission for the offline read-only NINO audit report validator."
