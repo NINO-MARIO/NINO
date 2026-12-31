@@ -3,6 +3,10 @@
 **Status:** Research-backed design proposal; runtime implementation is not yet complete.  
 **Base observed:** `main` at `693b1bc2d3e5ddceb96d9f5cfc5c69aa297638b2` (2026-12-21).
 
+## 0. Mandatory employee context
+
+Before implementing or operating either OpenAI Dots interop or the NINO-native Dot Agent, read [NINO Employee Operating Policy](EMPLOYEE_OPERATING_POLICY.md). It defines the distinction between model, assistant, agent, session and worker; Dots capability discovery; provenance; privacy; and the Render/runtime boundaries.
+
 ## 1. Product intent
 
 Build a NINO-native personal task agent inspired by the useful interaction pattern of OpenAI dots: a persistent responsibility, continuity between conversations, progress tracking, proactive follow-up, background work, and asking the owner for decisions or approvals when needed.
