@@ -1,6 +1,8 @@
 # HANDOFF — ส่งต่อให้ AI/Agent รอบถัดไป
 > **MANDATORY FIRST READ:** Before following this handoff or any operational instruction, every AI/agent must read [Human Foundation & Employee Identity Policy](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full and establish its session-local employee card, Persona Profile, and Role Contract.
 
+> **MANDATORY SECOND READ:** After the Human Foundation, every AI/agent must read [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) in full before using this handoff or performing work.
+
 > สำหรับ ChatGPT/Agent รอบใหม่: เริ่มจาก `docs/NINO_OPERATOR_START_HERE.md` ก่อน แล้วใช้ไฟล์นี้เป็นกติกาปฏิบัติการและคลังบันทึกประวัติ ไม่ต้องอ่าน log เก่าทั้งหมดทุกครั้ง
 
 ## สถานะและลำดับความสำคัญ
