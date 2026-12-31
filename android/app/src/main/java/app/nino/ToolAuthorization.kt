@@ -115,8 +115,8 @@ internal class ToolAuthorization(
         null -> null
         is String -> value.replace(Regex("[\\r\\n\\u0000-\\u001f]"), " ").take(100)
         is Number, is Boolean -> value.toString().take(40)
-        is Collection<*> -> "(\${value.size} รายการ)"
-        is Map<*, *> -> "(\${value.size} ฟิลด์)"
+        is Collection<*> -> "(" + value.size + " รายการ)"
+        is Map<*, *> -> "(" + value.size + " ฟิลด์)"
         else -> null
     }
 
