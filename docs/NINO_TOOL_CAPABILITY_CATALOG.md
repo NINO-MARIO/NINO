@@ -124,15 +124,16 @@ Use `tool-intelligence` for capability discovery, `workflow-quality` for GitHub 
 - The adapter provides transactional idempotency claims, fingerprint conflict detection, row-lock serialization, revision-checked completion/failure and a deduplicated post-action recheck queue.
 - It requires a caller-provisioned PostgreSQL database and a trusted runtime-provided pool. No database, secret, persistent worker or production connection is provisioned by this repository change.
 
-## 8. Enforced app-side Tool Brain gateway
+## 8. Native Trusted Tool Gateway
 
-**Candidate implementation:** `feat/unified-tool-capability-gateway-2026-12-31` (not merged at this checkpoint).
+**Candidate implementation:** `feat/unified-tool-capability-gateway-2026-12-31` / PR #559 (draft; not merged at this checkpoint).
 
-- `mim/engine/67-tool-brain.js` remains a proposal-only risk catalog; it does not execute tools or grant authority.
-- `mim/engine/75-tool-capability-gateway.js` invokes that catalog through the existing Brain Registry and enforces its decision before the legacy orchestrator dispatches any tool.
-- `js/orchestrator-tools.js` now fails closed if the gateway is missing, the policy cannot be evaluated, a tool is not catalogued, or the catalog denies it.
-- T0/T1 tools with valid low-risk metadata proceed without an approval prompt. T2/T3 tools require a visible host confirmation for each invocation. If the confirmation UI is unavailable or declined, dispatch is denied.
-- Tool arguments are not copied into the approval prompt. Unknown tools remain blocked until their risk metadata is added and tested.
-- The gateway is a preflight/authorization layer only. Existing orchestrator and host dispatchers remain the executors; no duplicate GitHub or provider client was introduced.
-- Regression coverage: `mim/tests/tool-capability-gateway-test.js`, invoked by the existing `mim/tests/engine-tests.js` CI entry point. The loader order is checked against `chat.html`.
-- This does not embed ChatGPT-side GitHub, Browser, Render, Neon, Files, Skills, or Dots integrations into the APK. Those require supported NINO-side adapters and credentials/permissions; a ChatGPT connector is not an app runtime API.
+- `mim/engine/67-tool-brain.js` remains a proposal-only risk catalog. It does not execute tools or grant authority.
+- `android/app/src/main/java/app/nino/ToolAuthorization.kt` is the host-owned policy mirror and one-time grant store. Its 68 tool names and risk flags are regression-checked against the Tool Brain catalog.
+- NativeBridge API 11 adds `tool.authorize`, `tool.consume`, and `tool.revoke`. T2/T3 actions require Android `Consent.ask(..., offerSession = false)`; JavaScript `confirm()` is never treated as authorization.
+- Grants are opaque, session-local, one-time, expire after 30 seconds, and bind the exact tool name, request ID, and canonical SHA-256 digest of the argument object. Mismatched or replayed requests are rejected.
+- `mim/engine/75-tool-capability-gateway.js` cross-checks the JS Tool Brain decision against the native policy and consumes the native grant before execution.
+- `js/tool-gateway-runtime.js` installs after the existing tool wrappers. It gates the final `dispatchTool` entry point and the public `ninoGH.run` entry point, covering Code Mode, Knowledge Tools, native tool wrappers, nested `multi`, and Roleplay's direct GitHub route.
+- Existing executors remain the executors; the gateway does not introduce duplicate GitHub clients or shell runners. Unknown or blocked tools fail closed. Tool arguments and secret values are not copied into the native approval summary.
+- Regression coverage includes Kotlin grant lifecycle tests and JS policy-parity / dispatch-path tests. CI must pass on the exact PR head before merge.
+- ChatGPT-side GitHub, Browser, Render, Neon, Files, Skills, Automations, and Dots integrations are not APK runtime APIs. They need separate supported NINO adapters and explicit credential/permission design; they must not be copied with ChatGPT session credentials.
