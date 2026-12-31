@@ -243,7 +243,7 @@ async function main() {
   assert.ok(nativeBridge.includes('"tool.authorize"') && nativeBridge.includes('"tool.consume"'));
   assert.ok(nativeBridge.includes('consent.ask("อนุญาตให้ NINO ใช้เครื่องมือนี้?", body, false)'));
   assert.ok(nativeBridge.includes('toolAuthorization.consume(token, toolName, requestId, args)'));
-  assert.ok(nativeBridge.includes('consent.ask("ให้ NINO รันคำสั่งนี้?", shown, false)'),
+  assert.ok(nativeBridge.includes('consent.ask("ให้ NINO รันคำสั่งนี้?", cmd, false)'),
     'terminal execution retains a one-time native command consent');
   const nativeJs = fs.readFileSync(path.join(ROOT, 'js/native-bridge.js'), 'utf8');
   assert.ok(nativeJs.includes('bridge:11'));
