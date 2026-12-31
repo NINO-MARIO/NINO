@@ -104,6 +104,7 @@ async function main() {
   const toolBrainSource = fs.readFileSync(path.join(ROOT, 'mim/engine/67-tool-brain.js'), 'utf8');
   const catalog = new Map();
   const catalogRe = /^\s*([a-z][a-z0-9_]*): meta\('(T[0-3])', '([^']+)', (true|false), (true|false), (true|false),/gm;
+  let match;
   while ((match = catalogRe.exec(toolBrainSource))) {
     catalog.set(match[1], {
       riskTier: match[2], category: match[3], approvalRequired: match[4] === 'true',
