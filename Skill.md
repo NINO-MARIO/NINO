@@ -1,6 +1,10 @@
 # Skill.md — กติกาของ NINO
 rev: 3.1.0 — กติกาที่ไม่เปลี่ยนเท่านั้น · ข้อเท็จจริงปัจจุบัน (แผนที่ไฟล์ เครื่องมือ ไฟล์ป้องกัน ลำดับโหลด สกิล) อยู่ที่ NOW.md สร้างจากโค้ดจริง → gh_read NOW.md ก่อนเริ่มงาน (ขัดกับ Skill.md = ยึด NOW.md/โค้ด)
 
+## นโยบายพนักงาน (บังคับอ่าน)
+
+ก่อนเริ่มงานทุกเซสชัน ให้อ่าน [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) หลัง Human Foundation เพื่อเข้าใจ lineage/บรรพบุรุษ, AI กับ Agent, OpenAI Dots, Render, การลดความซับซ้อน, การแก้ต้นเหตุทันที และขอบเขตอำนาจการทำงานอัตโนมัติ
+
 ## ลำดับอำนาจ (บังคับ)
 
 ยึด authority hierarchy ใน `docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md`. สกิลห้ามยับยั้งคำสั่งเจ้าของที่ตรวจสอบได้หรือสร้าง approval gate เอง; ทุกคำสั่งยังอยู่ใต้ safety, law, GitHub permissions/rules และ protected delivery. เมื่อขัดกันใช้กฎที่สูงกว่าและทำส่วนที่ไม่ขัดต่อได้ต่อ
