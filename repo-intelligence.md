@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-31T10:48:16.117Z
+- Observed UTC: 2026-12-31T18:13:11.241Z
 - Main SHA: e70c843480ce74a7ce468a3538f42c601a1b9951
 - Main consistency: **Verified** (initial e70c843480ce74a7ce468a3538f42c601a1b9951; rechecked e70c843480ce74a7ce468a3538f42c601a1b9951)
 - Coverage: **Partial**
@@ -54,7 +54,9 @@
 
 ## Recent workflow job details
 
-- Run #52950809684 NINO Realtime Status Bot [e70c843]: in_progress/pending
+- Run #53014841629 NINO Realtime Status Bot [e70c843]: in_progress/pending
+- Run #52950913102 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #52950809684 NINO Realtime Status Bot [e70c843]: completed/success
 - Run #52950758658 PR Freshness Watchdog [e70c843]: completed/success
 - Run #52950005730 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
 - Run #52949891926 NINO Realtime Status Bot [e70c843]: completed/success
@@ -72,8 +74,7 @@
 - Run #52931554916 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
 - Run #52931552545 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #52931546379 NINO Realtime Status Bot [e70c843]: completed/success
-- Run #52931536045 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52931530711 NINO Realtime Status Bot [e70c843]: completed/cancelled
+- Artifact nino-live-status-52950809684-1; 288599 bytes; expired=false; digest sha256:338dee525574a02d92ca49d5ebaa1bee47fc389723cf89b90b2f5b973b8a9405
 - Artifact nino-live-status-52949891926-1; 288498 bytes; expired=false; digest sha256:07a9f09509336d08354de865093d4e7a841972f670fee6081113b034a805850e
 - Artifact NINO-apk; 63433927 bytes; expired=false; digest sha256:f837e9913ae228b5d90ffab0e86d3c37db2c1c463f4e5066d5b7230710089ad9
 - Artifact nino-live-status-52934430809-1; 288426 bytes; expired=false; digest sha256:7e86d9d39b010ede2fee71e102b67bd3b13d1f749c11fd4ddead5e0b51e31c5e
@@ -93,7 +94,6 @@
 - Artifact nds-player-visual-1; 623502 bytes; expired=false; digest sha256:f00b14f7688c4377688ec1c435e9ad67a263c02ca0da4f9ddade771204ab10a3
 - Artifact nino-live-status-52929650171-1; 292041 bytes; expired=false; digest sha256:ed9e5a32fcbe26683eabdda25a1d045d5c9b56330029087834ec1befdb64aa74
 - Artifact nds-player-visual-1; 623497 bytes; expired=false; digest sha256:bbee5bff400aee9683917b341767e3c7d028a75a0f0f36e04142761bd904a035
-- Artifact nino-live-status-52931806938-1; 287922 bytes; expired=false; digest sha256:42e063c4c0ab8968b63f53b2b777034df568748e9530c07d7638db9ec31e7a39
 - Release web-ef74c2a NINO web v1.0.1 · run 3277; published 2026-12-30T07:42:56Z; assets 3
 - Release web-e70c843 NINO web v1.0.1 · run 3357; published 2026-12-30T17:29:07Z; assets 3
 - Release web-badaef5 NINO web v1.0.1 · run 3324; published 2026-12-30T11:23:50Z; assets 3
@@ -105,6 +105,10 @@
 - Release web-6395e38 NINO web v1.0.1 · run 3337; published 2026-12-30T11:39:49Z; assets 3
 - Release web-11b8b57 NINO web v1.0.1 · run 3176; published 2026-12-30T03:31:37Z; assets 3
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
+- Main check NINO Realtime Status Bot: completed / success
 - Main check PR base freshness and drift scan: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
@@ -1100,43 +1104,39 @@
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check Terminal Agent browser integration: completed / skipped
-- Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check NINO Realtime Status Bot: completed / success
-- Main check house: completed / skipped
 
 ## Recent repository event ledger
 - Event history: **Partial** · 300 redacted records (GitHub Events API window; no comment bodies or raw issue text).
-- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-30T03:34:53Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/mim-llm-first-training-workspace-2026-12-30 · 2026-12-30T03:34:36Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T00:50:54Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:13:28Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:12:57Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:11:18Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T00:35:34Z
-- PushEvent  · NINO-MARIO · refs/heads/policy/owner-authority-precedence-2026-12-30 · 2026-12-31T00:27:26Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/mim-research-foundations-2026-12-30 · 2026-12-30T06:56:49Z
-- PushEvent  · NINO-MARIO · refs/heads/policy/owner-authority-precedence-2026-12-30 · 2026-12-31T00:17:02Z
-- PushEvent  · NINO-MARIO · refs/heads/policy/owner-authority-precedence-2026-12-30 · 2026-12-31T00:13:59Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T12:15:20Z
-- DeleteEvent  · github-actions[bot] · web-f38e31a · 2026-12-30T12:12:34Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/neon-sync-foundation-mainline-2026-12-30 · 2026-12-30T12:11:17Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T12:07:44Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T00:01:20Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/chatgpt-dots-session-interop-2026-12-31 · 2026-12-30T23:59:52Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/chatgpt-dots-session-interop-2026-12-31 · 2026-12-30T23:59:44Z
-- DeleteEvent  · github-actions[bot] · apk-3064 · 2026-12-30T12:01:21Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T23:52:28Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T11:48:48Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T11:44:34Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T11:35:07Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/over-engineering-guardrails-mainline-2026-12-30 · 2026-12-30T11:30:00Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T12:16:02Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/over-engineering-guardrails-mainline-2026-12-30 · 2026-12-30T11:29:27Z
-- PullRequestEvent closed · NINO-MARIO · 558 · 2026-12-31T08:11:57Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T12:14:15Z
-- PushEvent  · NINO-MARIO · refs/heads/docs/over-engineering-guardrails-mainline-2026-12-30 · 2026-12-30T11:26:20Z
-- PullRequestEvent closed · NINO-MARIO · 561 · 2026-12-31T08:11:51Z
+- PushEvent  · NINO-MARIO · refs/heads/nino/nino-core/neon-sync-foundation-2026-12-30 · 2026-12-30T08:33:48Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T11:31:21Z
+- PushEvent  · NINO-MARIO · refs/heads/main · 2026-12-30T07:18:23Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2026-12-31T03:10:04Z
+- PushEvent  · NINO-MARIO · refs/heads/docs/over-engineering-guardrails-mainline-2026-12-30 · 2026-12-30T11:29:30Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T03:07:43Z
+- PushEvent  · NINO-MARIO · refs/heads/feature/nino-audit-intelligence-2026-12-30 · 2026-12-30T16:38:21Z
+- PushEvent  · NINO-MARIO · refs/heads/feature/nino-audit-intelligence-2026-12-30 · 2026-12-30T16:38:00Z
+- PushEvent  · NINO-MARIO · refs/heads/feature/nino-audit-intelligence-2026-12-30 · 2026-12-30T16:37:58Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T03:01:34Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T02:59:36Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:01:56Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2026-12-31T02:58:13Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T02:56:24Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T06:59:12Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-31T02:55:32Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T06:57:28Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T06:58:38Z
+- PushEvent  · NINO-MARIO · refs/heads/docs/neon-sync-foundation-mainline-2026-12-30 · 2026-12-30T16:20:48Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T11:08:59Z
+- PushEvent  · NINO-MARIO · refs/heads/feature/nino-audit-intelligence-2026-12-30 · 2026-12-30T16:38:08Z
+- PushEvent  · NINO-MARIO · refs/heads/feature/nino-audit-intelligence-2026-12-30 · 2026-12-30T16:37:55Z
+- PushEvent  · NINO-MARIO · refs/heads/main · 2026-12-30T16:13:20Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T11:00:59Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:56:19Z
+- PushEvent  · NINO-MARIO · refs/heads/fix/conveyor-ancestry-skip-safety-2026-12-30 · 2026-12-30T11:00:07Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2026-12-31T02:33:24Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T07:53:40Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2026-12-31T02:32:22Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2026-12-31T02:32:15Z
 
 ## Latest event observation
 - workflow_run / completed; actor NINO-MARIO; resource 52950758658; revision 2026-12-31T10:47:49Z
