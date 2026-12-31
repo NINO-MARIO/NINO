@@ -164,10 +164,20 @@ async function main() {
   const runtime = fs.readFileSync(path.join(ROOT, 'js/tool-gateway-runtime.js'), 'utf8');
   const runtimeCalls = [];
   const ghCalls = [];
+  const systemCalls = [];
+  const knowledgeCalls = [];
+  ctx.ninoSys = {
+    dispatch: async function (call) { systemCalls.push(call.name); return { ok: true }; }
+  };
+  ctx.ninoKnowledgeTools = {
+    handleAsync: async function (name, args) { knowledgeCalls.push(name); return { ok: true }; }
+  };
   ctx.dispatchTool = async function (call) {
     runtimeCalls.push(call.name);
     if (call.name === 'multi') return ctx.dispatchTool({ name: 'gh_read', args: { path: 'child.js' } });
     if (call.name.indexOf('gh_') === 0) return ctx.ninoGH.run(call.name, call.args);
+    if (/^(app_status|app_versions|app_build|app_rollback|app_logs|app_diag|term_exec|godview_snap|godview_compare|godview_dom|godview_list)$/.test(call.name)) return ctx.ninoSys.dispatch(call);
+    if (/^knowledge_(read|write|search)$/.test(call.name)) return ctx.ninoKnowledgeTools.handleAsync(call.name, call.args);
     return { ok: true };
   };
   ctx.ninoGH = {
@@ -177,7 +187,21 @@ async function main() {
   assert.strictEqual(ctx.NINO.ToolCapabilityGateway.runtimeInstalled, true);
 
   const knowledge = await ctx.dispatchTool({ name: 'knowledge_write', args: { book: 'notes', text: 'private text' } });
-  assert.strictEqual(knowledge.ok, true, 'final dispatcher wrapper gates Knowledge Tools');
+  assert.strictEqual(knowledge.ok, true, 'Knowledge Tools public handler is gated');
+  const directKnowledge = await ctx.ninoKnowledgeTools.handleAsync('knowledge_search', { query: 'Thai' });
+  assert.strictEqual(directKnowledge.ok, true, 'direct Knowledge Tools handler is also gated');
+
+  const systemRead = await ctx.dispatchTool({ name: 'app_diag', args: {} });
+  assert.strictEqual(systemRead.ok, true, 'native-system tool dispatch is gated');
+  const directSystemWrite = await ctx.ninoSys.dispatch({ name: 'app_build', args: { message: 'test build' } });
+  assert.strictEqual(directSystemWrite.ok, true, 'direct native-system dispatcher is gated');
+
+  const beforeTerminal = nativeCalls.filter(x => x.op === 'tool.authorize').length;
+  const terminal = await ctx.ninoSys.dispatch({ name: 'term_exec', args: { cmd: 'echo test' } });
+  assert.strictEqual(terminal.ok, true, 'terminal path remains guarded by its atomic native consent');
+  assert.strictEqual(nativeCalls.filter(x => x.op === 'tool.authorize').length, beforeTerminal,
+    'terminal does not receive a duplicate generic prompt; NativeBridge owns its one-time consent');
+
   const ghEdit = await ctx.dispatchTool({ name: 'gh_edit', args: { path: 'src/b.js' } });
   assert.strictEqual(ghEdit.ok, true, 'GitHub dispatcher path is gated at ninoGH.run');
   const directGh = await ctx.ninoGH.run('gh_delete', { path: 'src/old.js' });
@@ -185,8 +209,14 @@ async function main() {
   const multi = await ctx.dispatchTool({ name: 'multi', args: { calls: [] } });
   assert.strictEqual(multi.ok, true, 'multi tool is gated and nested tool calls pass through the final wrapper');
   assert.ok(runtimeCalls.includes('knowledge_write'));
+  assert.ok(runtimeCalls.includes('app_diag'));
   assert.ok(runtimeCalls.includes('multi'));
   assert.ok(runtimeCalls.includes('gh_read'));
+  assert.ok(knowledgeCalls.includes('knowledge_write'));
+  assert.ok(knowledgeCalls.includes('knowledge_search'));
+  assert.ok(systemCalls.includes('app_diag'));
+  assert.ok(systemCalls.includes('app_build'));
+  assert.ok(systemCalls.includes('term_exec'));
   assert.ok(ghCalls.some(x => x.name === 'gh_edit'));
   assert.ok(ghCalls.some(x => x.name === 'gh_delete'));
   assert.ok(ghCalls.some(x => x.name === 'gh_read'));
@@ -213,8 +243,20 @@ async function main() {
   assert.ok(nativeBridge.includes('"tool.authorize"') && nativeBridge.includes('"tool.consume"'));
   assert.ok(nativeBridge.includes('consent.ask("อนุญาตให้ NINO ใช้เครื่องมือนี้?", body, false)'));
   assert.ok(nativeBridge.includes('toolAuthorization.consume(token, toolName, requestId, args)'));
+  assert.ok(nativeBridge.includes('consent.ask("ให้ NINO รันคำสั่งนี้?", shown, false)'),
+    'terminal execution retains a one-time native command consent');
   const nativeJs = fs.readFileSync(path.join(ROOT, 'js/native-bridge.js'), 'utf8');
   assert.ok(nativeJs.includes('bridge:11'));
+  const baseDispatcher = fs.readFileSync(path.join(ROOT, 'js/orchestrator-tools.js'), 'utf8');
+  const githubAgent = fs.readFileSync(path.join(ROOT, 'github-agent.js'), 'utf8');
+  const ninoSys = fs.readFileSync(path.join(ROOT, 'js/nino-sys.js'), 'utf8');
+  const codeFast = fs.readFileSync(path.join(ROOT, 'js/code-fast.js'), 'utf8');
+  const knowledgeTools = fs.readFileSync(path.join(ROOT, 'js/knowledge-tools.js'), 'utf8');
+  assert.ok(baseDispatcher.includes('runtimeInstalled !== true'), 'base dispatcher fails closed');
+  assert.ok(githubAgent.includes('runtimeInstalled!==true'), 'direct GitHub executor fails closed');
+  assert.ok(ninoSys.includes('window.ninoSys.dispatch(call)'), 'native tools use wrapped public dispatcher');
+  assert.ok(codeFast.includes('TOOL_GATEWAY_UNAVAILABLE'), 'Code Mode wrapper fails closed');
+  assert.ok(knowledgeTools.includes('window.ninoKnowledgeTools.handleAsync'), 'Knowledge Tools use wrapped public handler');
 
   console.log('Native Trusted Tool Gateway: policy parity, host consent, one-time grants, fail-closed routing, and wrapper coverage passed.');
 }
