@@ -60,6 +60,14 @@ function _runJsSandboxed(code, timeoutMs) {
 async function dispatchTool(call) {
     const a = call.args || {};
     try {
+        if (!window.NINO || !window.NINO.ToolCapabilityGateway ||
+            typeof window.NINO.ToolCapabilityGateway.authorize !== 'function') {
+            return { ok: false, result: null, error: 'TOOL_GATEWAY_UNAVAILABLE' };
+        }
+        const authorization = await window.NINO.ToolCapabilityGateway.authorize(call);
+        if (!authorization || authorization.ok !== true) {
+            return { ok: false, result: null, error: 'TOOL_POLICY_BLOCKED: ' + String(authorization && authorization.errorCode || 'UNKNOWN') };
+        }
         if (COMMON_TOOLS.test(String(call.name || '')))
             return await dispatchCommon(call);
         if (String(call.name || '').indexOf('gh_') === 0)
