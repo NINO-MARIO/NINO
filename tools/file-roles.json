@@ -423,6 +423,7 @@
   "mim/tests/spell-test.js": "เทสต์ node ของตัวสะกดคำ: ระยะการแก้ไข คำที่รู้จักไม่ถูกแก้ ไม่เดาเมื่อเสมอ recall บนคำผิดสังเคราะห์ และแก้ผิดต้องเป็นศูนย์",
   "mim/tests/spiking-test.js": "เทสต์สมองสไปก์: ตัดสินได้ เรียนจากรางวัลและโทษ และไม่แตะคำตอบ",
   "mim/tests/suggest-engine-test.js": "เทสต์สมองของแถบคำแนะนำ โดยไม่มี DOM",
+  "mim/tests/tool-capability-gateway-test.js": "Offline tests for Tool Brain risk policy, owner approval, fail-closed dispatch wiring, and chat loader order.",
   "mim/tests/task-classifier-test.js": "สัญญาทดสอบ Task Classifier ป้องกัน false-positive และคง ordinary chat",
   "mim/tests/transformer-big-test.js": "เทสต์โมเดลใหญ่และส่วนผสมกับ Python: ความน่าจะเป็น ส่วนผสม bits/char และเวลาตอบ",
   "mim/tests/transformer-mix-test.js": "เทสต์ node: Transformer และส่วนผสมตรงกับ Python จาก fixtures/transformer-expected.json, ดัชนีอักษรตรงกัน, ไม่มีอิโมจิ, ไม่มีน้ำหนักแล้วไม่พัง, เวลาทำงาน",
