@@ -31,6 +31,17 @@
       "tests": [
         "mim/tests/engine-tests.js"
       ]
+    },
+    {
+      "path": "js/nino-sys.js",
+      "change": "M",
+      "purpose": "Route native-system tool dispatch through the shared capability gateway while preserving the original dispatcher for non-native tools.",
+      "rationale": "The native-system wrapper must fail closed without the trusted gateway, avoid hijacking foreign tool calls, and keep native-only browser explanations truthful.",
+      "reuse_check": "Reuses the existing ninoSys dispatcher, native bridge consent path, shared ToolCapabilityGateway runtime and tools/test/web.test.js plus mim/tests/engine-tests.js regression coverage; no duplicate system dispatcher is introduced.",
+      "tests": [
+        "tools/test/web.test.js",
+        "mim/tests/engine-tests.js"
+      ]
     }
   ]
 }
