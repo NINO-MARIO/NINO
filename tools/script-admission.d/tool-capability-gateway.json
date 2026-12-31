@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "js/code-fast.js",
+      "change": "M",
+      "purpose": "Apply bounded text editing operations through the existing NINO Code Fast UI tool surface.",
+      "rationale": "The native tool gateway changes how Code Fast is authorized and dispatched; preserve the existing edit behavior while ensuring the gateway contract is exercised in the trusted regression suite.",
+      "reuse_check": "Reuses the existing Code Fast implementation, native bridge authorization contract, and mim/tests/engine-tests.js entrypoint; no second dispatcher, queue, or permission registry is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    }
+  ]
+}
