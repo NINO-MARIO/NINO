@@ -800,14 +800,11 @@ class NativeBridge(
             app.log.log(RingLog.W, "term", "blocked command ($why): $cmd")
             throw BridgeError("คำสั่งนี้ถูกบล็อกเพื่อความปลอดภัย: $why", "blocked")
         }
-        if (!execAlways) {
-            val shown = if (cmd.length > 600) cmd.substring(0, 600) + "…" else cmd
-            val r = consent.ask("ให้ NINO รันคำสั่งนี้?", shown, true)
-            if (r == Consent.DENY) {
-                app.log.log(RingLog.W, "term", "exec denied by user: $cmd")
-                throw BridgeError("ผู้ใช้ปฏิเสธการรันคำสั่ง", "denied")
-            }
-            if (r == Consent.SESSION) execAlways = true
+        val shown = if (cmd.length > 600) cmd.substring(0, 600) + "…" else cmd
+        val r = consent.ask("ให้ NINO รันคำสั่งนี้?", shown, false)
+        if (r != Consent.ONCE) {
+            app.log.log(RingLog.W, "term", "exec denied by user: $cmd")
+            throw BridgeError("ผู้ใช้ปฏิเสธการรันคำสั่ง", "denied")
         }
         app.log.log(RingLog.I, "term", "exec: $cmd")
         app.log.incr("term.exec")
