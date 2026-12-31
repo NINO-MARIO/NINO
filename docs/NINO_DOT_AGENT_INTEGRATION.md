@@ -5,7 +5,7 @@
 
 ## 0. Mandatory employee context
 
-Before implementing or operating either OpenAI Dots interop or the NINO-native Dot Agent, read [NINO Employee Operating Policy](EMPLOYEE_OPERATING_POLICY.md). It defines the distinction between model, assistant, agent, session and worker; Dots capability discovery; provenance; privacy; and the Render/runtime boundaries.
+Before implementing or operating either OpenAI Dots interop or the NINO-native Dot Agent, read [NINO Employee Operating Policy](EMPLOYEE_OPERATING_POLICY.md). It defines the distinction between model, assistant, agent, session and worker; Dots capability discovery; provenance; privacy; and the Render/runtime boundaries. Also read [NINO Agent & Skill Architecture Policy](AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) before designing or composing the Agent's reusable Skills; Skills are modular instructions, not agents, models, permissions, or persistent workers.
 
 ## 1. Product intent
 
