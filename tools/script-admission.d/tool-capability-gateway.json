@@ -11,6 +11,16 @@
       "tests": [
         "mim/tests/engine-tests.js"
       ]
+    },
+    {
+      "path": "tools/test/term-agent-github.test.js",
+      "change": "M",
+      "purpose": "Exercise the Terminal Agent GitHub read-only workflow through the trusted tool-gateway wrapper and deterministic API fixtures.",
+      "rationale": "The browser integration must verify that GitHub reads traverse the gateway boundary while preserving exact-head snapshots, bounded reads, secret redaction, and GET-only behavior.",
+      "reuse_check": "Reuses the existing Playwright harness, deterministic GitHub API route fixtures, and separate native gateway contract/Kotlin tests; the browser fixture simulates only a successful grant and does not change production authorization.",
+      "tests": [
+        "tools/test/term-agent-github.test.js"
+      ]
     }
   ]
 }

@@ -758,5 +758,6 @@
   "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
   "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
-  "tools/script-admission.d/tool-capability-gateway.json": "Trusted-base script admission record for the native tool capability gateway and its existing CI regression entrypoint."
+  "tools/script-admission.d/tool-capability-gateway.json": "Trusted-base script admission record for the native tool capability gateway and its existing CI regression entrypoint.",
+  "tools/test/web.test.js": "Trusted web-layer regression suite for bridge, dispatch, routing, trust-boundary and sync integration contracts."
 }
