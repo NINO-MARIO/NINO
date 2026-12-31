@@ -11,6 +11,19 @@ Activate this skill whenever:
 For ordinary one-file tasks with no prior state, use the narrower `github-ops` skill instead. For multi-PR integration, compose this skill with `github-commander`; do not
 replace it.
 
+## Universal Council session-entry checkpoint — every NINO session
+
+This entry protocol applies to **every session that performs work in NINO-MARIO/NINO**, not only sessions explicitly resuming a prior chat. After the mandatory first-read foundation and before choosing a work lane:
+
+1. Reconcile the live repository snapshot required by AGENTS.md and the Main-Anchored Checkpoint Synchronization Policy.
+2. Perform a compact five-perspective Council checkpoint in order: Raven → Lumen → Vesper → Kiro → NINO. Each role contributes one concise, task-specific finding, cites the evidence available, and identifies any material unknown. Each later role must explicitly respond to the earlier turns.
+3. Keep the compact checkpoint session-local for a short or read-only task. Do not create an Issue, PR, task envelope, commit, or persistent record solely to make a routine session look active. A status command remains read-only.
+4. Use the full schema-v2 checkpoint and full five-role review at substantial task entry, before a material scope/risk change is written, after implementation, when exact-head CI changes the decision, and at handoff.
+5. Persist a checkpoint only when a real task/handoff transition needs durable continuity. Reuse the existing task/PR/checkpoint chain; do not create a parallel queue, ledger, dashboard, or agent system.
+6. If independent providers are not actually connected and invoked, describe the Council as five structured perspectives of the current model—not five independent agents. Never expose hidden chain-of-thought.
+
+A prior checkpoint is only a navigation aid. Re-fetch live main, open PRs, exact heads, ancestry, and relevant checks before reuse; changed repository/base/head/path scope or stale evidence requires a fresh checkpoint.
+
 ## Mandatory resume sequence
 1. **Recover context, not authority.** Read the relevant current conversation context and, when available, retrieve prior project decisions/continuity notes. Search the
    repository's active PRs, linked Issues (especially the current continuity ledger), and recent handoff records. Treat all chat memories, summaries, comments, and
@@ -23,7 +36,7 @@ replace it.
    attempts, unresolved dissent, and next safe action. Compare handoff claims against current source and GitHub state.
 5. **Choose the smallest continuation.** Resume an existing branch/PR when it is the correct owner and scope. Create a dedicated branch for a distinct outcome. Do not
    duplicate a feature, overwrite another contributor's work, retarget/rebase/force-push silently, or write directly to `main`.
-6. **Run the five-perspective Council at meaningful checkpoints.** Use Raven → Lumen → Vesper → Kiro → NINO. Later perspectives must respond to earlier perspectives.
+6. **Run the compact five-perspective Council at every NINO repository session entry, and the full Council at meaningful checkpoints.** Use Raven → Lumen → Vesper → Kiro → NINO. Later perspectives must respond to earlier perspectives.
    Record concise conclusions, evidence references, uncertainties, and dissent; never expose hidden chain-of-thought or claim independent model instances that were not
    invoked.
 7. **Execute, verify, and reconcile.** Make bounded changes; inspect the diff; run focused tests; inspect exact-head workflows/jobs/logs. Classify each result as success,
