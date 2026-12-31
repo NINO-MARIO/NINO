@@ -109,6 +109,7 @@
   "docs/CREATOR_INTENT_PROTOCOL.md": "Creator Intent Protocol: intent classes, entity resolution, bounded authorization and ambiguity gate.",
   "docs/ENGINEERING_RESEARCH_PLAYBOOK.md": "แนวทางวิวัฒนาการ NINO จากงานวิจัย DORA, Google SRE, Bazel และ SLSA พร้อมแผนปรับใช้แบบค่อยเป็นค่อยไป",
   "docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md": "Normative deny-by-default boundary for external infrastructure; repository-only execution by default, scoped user authorization, and provider mutation restrictions.",
+  "docs/EMPLOYEE_OPERATING_POLICY.md": "Mandatory second-read employee operating policy for lineage, AI/Agent roles, OpenAI Dots, Render, root-cause repair, complexity control, autonomous execution, and evidence.",
   "docs/FILE_GUARDRAILS.md": "นโยบายการจำแนกไฟล์ protected/immutable/critical/generated/unknown และข้อกำหนดการรวม PR แบบมีหลักฐาน",
   "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md": "Gideon MIRROR layered architecture and Evolutionary Substrate design baseline; proposal only, no candidate code execution or automatic production promotion.",
   "docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md": "Provider-neutral GVSI status protocol: evidence-first live inspection, XML/SVG rendering, lifecycle, cleanup and NINO repository rules",
