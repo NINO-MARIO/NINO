@@ -1,6 +1,6 @@
 # NINO
 
-แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ [Human Foundation & Employee Identity](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) ก่อน ตามด้วย [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) แล้วจึงอ่าน [HANDOFF.md](HANDOFF.md)
+แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ [Human Foundation & Employee Identity](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) ก่อน ตามด้วย [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) และ [NINO Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) แล้วจึงอ่าน [HANDOFF.md](HANDOFF.md)
 
 ## AI entrypoint, Doraemon และคำสั่ง “สเตตัส”
 
