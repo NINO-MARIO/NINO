@@ -1,6 +1,7 @@
 package app.nino
 
 import java.math.BigDecimal
+import java.net.URI
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.UUID
@@ -90,14 +91,15 @@ internal class ToolAuthorization(
 
     fun scopeSummary(args: Any?): String {
         val map = args as? Map<*, *> ?: return "ขอบเขต: ไม่ระบุ"
-        val visibleKeys = listOf("repo", "owner", "branch", "path", "from", "to", "book", "page", "model", "title", "id", "tag", "method")
+        val visibleKeys = listOf("repo", "owner", "branch", "path", "from", "to", "book", "page", "model", "provider", "title", "id", "tag", "method", "url")
         val parts = mutableListOf<String>()
         for (key in visibleKeys) {
             val value = map[key] ?: continue
-            val safe = safeScalar(value) ?: continue
+            val safe = if (key == "url" && value is String) safeUrl(value) else safeScalar(value)
+            if (safe == null) continue
             parts += "$key=$safe"
         }
-        val hiddenKeys = listOf("content", "body", "text", "value", "code", "cmd", "ops", "calls", "rows", "paths", "headers")
+        val hiddenKeys = listOf("content", "body", "text", "value", "code", "cmd", "query", "ops", "calls", "rows", "paths", "headers")
         for (key in hiddenKeys) {
             val value = map[key] ?: continue
             val count = when (value) {
@@ -109,6 +111,16 @@ internal class ToolAuthorization(
             parts += "$key=(ซ่อนเนื้อหา, $count หน่วย)"
         }
         return if (parts.isEmpty()) "ขอบเขต: เครื่องมือและอาร์กิวเมนต์ที่ระบุ" else "ขอบเขต: " + parts.joinToString(" · ").take(500)
+    }
+
+    private fun safeUrl(value: String): String {
+        return try {
+            val uri = URI(value)
+            val host = uri.host ?: return "(URL ไม่ถูกต้อง)"
+            (host + (uri.path ?: "")).take(160)
+        } catch (_: Exception) {
+            "(URL ไม่ถูกต้อง)"
+        }
     }
 
     private fun safeScalar(value: Any?): String? = when (value) {
