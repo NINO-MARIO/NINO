@@ -21,6 +21,16 @@
       "tests": [
         "tools/test/term-agent-github.test.js"
       ]
+    },
+    {
+      "path": "js/knowledge-tools.js",
+      "change": "M",
+      "purpose": "Route NINO Knowledge Tools through the same trusted capability gateway as the other tool lanes.",
+      "rationale": "Knowledge reads and writes must not bypass the common authorization, one-time grant, audit, and fail-closed contract when invoked directly or through the model dispatcher.",
+      "reuse_check": "Reuses the existing Knowledge Tools handler, Brain Registry proposal-only policy, NativeBridge ToolAuthorization, and mim/tests/engine-tests.js gateway regression entrypoint; no parallel permission registry or executor is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
     }
   ]
 }
