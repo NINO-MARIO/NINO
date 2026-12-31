@@ -123,3 +123,16 @@ Use `tool-intelligence` for capability discovery, `workflow-quality` for GitHub 
 - Deterministic tests: `tools/test/autonomous-operation-ledger-postgres.test.js`.
 - The adapter provides transactional idempotency claims, fingerprint conflict detection, row-lock serialization, revision-checked completion/failure and a deduplicated post-action recheck queue.
 - It requires a caller-provisioned PostgreSQL database and a trusted runtime-provided pool. No database, secret, persistent worker or production connection is provisioned by this repository change.
+
+## 8. Enforced app-side Tool Brain gateway
+
+**Candidate implementation:** `feat/unified-tool-capability-gateway-2026-12-31` (not merged at this checkpoint).
+
+- `mim/engine/67-tool-brain.js` remains a proposal-only risk catalog; it does not execute tools or grant authority.
+- `mim/engine/75-tool-capability-gateway.js` invokes that catalog through the existing Brain Registry and enforces its decision before the legacy orchestrator dispatches any tool.
+- `js/orchestrator-tools.js` now fails closed if the gateway is missing, the policy cannot be evaluated, a tool is not catalogued, or the catalog denies it.
+- T0/T1 tools with valid low-risk metadata proceed without an approval prompt. T2/T3 tools require a visible host confirmation for each invocation. If the confirmation UI is unavailable or declined, dispatch is denied.
+- Tool arguments are not copied into the approval prompt. Unknown tools remain blocked until their risk metadata is added and tested.
+- The gateway is a preflight/authorization layer only. Existing orchestrator and host dispatchers remain the executors; no duplicate GitHub or provider client was introduced.
+- Regression coverage: `mim/tests/tool-capability-gateway-test.js`, invoked by the existing `mim/tests/engine-tests.js` CI entry point. The loader order is checked against `chat.html`.
+- This does not embed ChatGPT-side GitHub, Browser, Render, Neon, Files, Skills, or Dots integrations into the APK. Those require supported NINO-side adapters and credentials/permissions; a ChatGPT connector is not an app runtime API.
