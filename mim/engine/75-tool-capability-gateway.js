@@ -63,7 +63,7 @@
       assessment = await registry.invoke('tool.brain', {
         requestId: requestId,
         task: 'tool.plan',
-        input: { toolName: toolName },
+        input: { toolName: toolName, args: args },
         contextRefs: [],
         constraints: { deadlineMs: 500 },
         policy: { network: 'local-only' }
