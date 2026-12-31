@@ -106,11 +106,13 @@
     } catch (_) {
       return denied('NATIVE_TOOL_AUTHORIZATION_FAILED', { toolName: toolName });
     }
-    if (!grant || typeof grant.token !== 'string' ||
-        grant.riskTier !== policy.riskTier ||
-        grant.approvalRequired !== policy.approvalRequired ||
-        grant.mutatesState !== policy.mutatesState ||
-        grant.networkAccess !== policy.networkAccess) {
+    const riskRank = { T0: 0, T1: 1, T2: 2, T3: 3 };
+    const nativeAtLeastAsStrict = grant &&
+      riskRank[grant.riskTier] >= riskRank[policy.riskTier] &&
+      (!policy.approvalRequired || grant.approvalRequired === true) &&
+      (!policy.mutatesState || grant.mutatesState === true) &&
+      (!policy.networkAccess || grant.networkAccess === true);
+    if (!grant || typeof grant.token !== 'string' || !nativeAtLeastAsStrict) {
       await revoke(native.bridge, grant && grant.token);
       return denied('NATIVE_TOOL_POLICY_MISMATCH', { toolName: toolName });
     }
