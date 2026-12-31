@@ -69,8 +69,7 @@
       "rationale": "The gate must invoke tests that exist and cover current runtime behavior; stale test filenames otherwise make the repository-wide admission gate fail before useful checks run.",
       "reuse_check": "Retains the existing shell gate, Node test loop, Python unittest runner, and unpack-zip workflow; no new test framework or alternate gate is introduced.",
       "tests": [
-        "tools/test/web.test.js",
-        "tools/test/neon-sync-crypto.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
