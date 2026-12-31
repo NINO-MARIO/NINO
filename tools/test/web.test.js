@@ -1,5 +1,6 @@
 /* Pure-function tests for the web layer (no browser needed). Run: node tools/test/web.test.js */
 const vm = require('vm'), fs = require('fs'), path = require('path');
+const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
@@ -1009,6 +1010,14 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
       html.indexOf('./js/spam-guard.js') < html.indexOf('./js/research.js') &&
       html.indexOf('./js/spam-guard.js') < html.indexOf('./js/web-search.js'),
       'chat loads the spam guard before research and web-search consumers');
+  }
+
+  // Run Neon sync crypto/server regression suites through this trusted CI entrypoint.
+  for (const file of ['tools/test/neon-sync-crypto.test.js', 'functions/neon-sync/test/neon-sync.test.mjs']) {
+    const child = spawnSync(process.execPath, [path.join(ROOT, file)], { cwd: ROOT, encoding: 'utf8', timeout: 30000 });
+    if (child.stdout) process.stdout.write(child.stdout);
+    if (child.stderr) process.stderr.write(child.stderr);
+    ok(child.status === 0, 'Neon Sync regression suite runs through trusted web test entrypoint: ' + file + (child.error ? ' (' + child.error.message + ')' : ''));
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);

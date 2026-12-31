@@ -9,7 +9,7 @@
       "rationale": "The sync endpoint must verify identity, bind every request to one authenticated owner, and enforce bounded encrypted-record reads and writes before any production integration is considered.",
       "reuse_check": "Reuses the existing Neon preview schema, forced RLS policy, restricted nino_sync_api role, and standard Node runtime; no LLM provider, API key, paid dependency, or second application runtime.",
       "tests": [
-        "functions/neon-sync/test/neon-sync.test.mjs"
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -19,7 +19,7 @@
       "rationale": "The server API must reject forged identity, malformed envelopes, oversized request streams and transaction setup failures before user-scoped data can be read or changed.",
       "reuse_check": "Uses Node built-in test, crypto, Request and Response APIs with injected mock pools; no database credentials, external network, paid dependency or LLM key is required.",
       "tests": [
-        "functions/neon-sync/test/neon-sync.test.mjs"
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -40,7 +40,7 @@
       "rationale": "Encryption must fail closed for short passphrases, invalid identity, wrong record metadata and tampered ciphertext before sync is enabled.",
       "reuse_check": "Uses Node built-in node:test and webcrypto APIs; the existing web regression entrypoint runs this suite without a network or LLM API key.",
       "tests": [
-        "tools/test/neon-sync-crypto.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
