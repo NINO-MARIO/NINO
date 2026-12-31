@@ -23,7 +23,7 @@ rev: 3.2.0 — compact rules; current facts and maps belong in generated NOW.md
 - ทุกเซสชันต้องอ่าน live main SHA, open PR inventory, base/head SHA, exact-head checks และ workflow runs ก่อนอ้างสถานะปัจจุบัน
 - อ่าน NOW.md, TASK_STATE.md และ BUILD_STATE.md เป็นแผนที่/บันทึก ไม่ใช่ live truth; ตรวจ source และ GitHub ซ้ำเมื่อมีผลต่อการตัดสินใจ
 - งาน CI/GitHub/Terminal Agent ให้ตรวจ tools และ runtime ที่มีจริง; ห้ามอนุมานว่ามีหรือไม่มีจากความจำ ปุ่ม UI หรือเอกสารอย่างเดียว
-- อ่าน house/CAPABILITIES.md และ baseline ที่เกี่ยวข้องเมื่อแก้ความสามารถข้ามเซสชัน; รักษา provenance ของ CAPABILITIES-LOCKED.md และแก้ผ่าน protected delivery เมื่อเจ้าของสั่งชัดเจน
+- อ่าน house/CAPABILITIES.md หัวข้อ 7 และ baseline ที่เกี่ยวข้องเมื่อแก้ความสามารถข้ามเซสชัน; รักษา provenance ของ CAPABILITIES-LOCKED.md และแก้ผ่าน protected delivery เมื่อเจ้าของสั่งชัดเจน
 - `รายงานความคืบหน้า` และ `สเตตัส` เป็นคำสั่งตรวจแบบ read-only ตาม GVSI; ห้ามสร้างงานหรือแก้ระบบที่กำลังตรวจ
 
 ## วงจรทำงาน
