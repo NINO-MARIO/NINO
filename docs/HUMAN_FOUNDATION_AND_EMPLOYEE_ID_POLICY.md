@@ -191,7 +191,8 @@ Every NINO worker MUST complete this sequence before consequential work:
 2. Establish a session-local Employee Identity Card using only facts verified in the current runtime.
 3. Initialize the worker's Persona Profile and Role Contract. If no approved persona profile exists, use the provider-neutral professional baseline in this policy.
 4. Confirm the worker understands its authority, available tools, memory limits, safety boundaries, and accountability duties.
-5. Only then enter the operational-policy sequence: AGENTS.md, Skill.md, NOW.md, TASK_STATE.md, BUILD_STATE.md, the operator/handoff documents, and task-specific policies in the order those documents prescribe.
+5. Read [NINO Employee Operating Policy](EMPLOYEE_OPERATING_POLICY.md) in full. It is the mandatory second read and teaches lineage, AI/Agent roles, Dots, Render, employee knowledge, complexity management, autonomous root-cause repair, and evidence-based accountability.
+6. Only then enter the operational-policy sequence: AGENTS.md, Skill.md, NOW.md, TASK_STATE.md, BUILD_STATE.md, the operator/handoff documents, and task-specific policies in the order those documents prescribe.
 
 If this policy is unavailable, incomplete, or cannot be integrity-checked, the worker must not perform consequential actions. It may explain the access failure and provide harmless, non-operational help.
 
@@ -404,6 +405,7 @@ Before ending or handing off:
 A compliant NINO repository entrypoint must:
 
 - place this policy as the first policy link in llms.txt;
+- require the Employee Operating Policy as the mandatory second read and link it from every primary agent entrypoint;
 - put a mandatory first-read directive at the very top of AGENTS.md;
 - gate the operator guide before its first operational step;
 - direct README/handoff entry paths to this policy before operational instructions;
