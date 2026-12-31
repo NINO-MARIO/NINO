@@ -302,3 +302,82 @@ The capability is session-dependent. If no Dot invocation tool is exposed, the o
 The separate NINO-native MiM/Dot Agent remains the app's own architecture. It may eventually provide persistent local tasks and approved hosted execution, but it must not impersonate OpenAI Dots or rely on undocumented OpenAI endpoints.
 
 **Status of this section:** operational contract and documented interop boundary. It is not evidence of a live Dot connection, an API integration, a deployed NINO worker, or runtime execution.
+
+## 10. ChatGPT Dots cross-session interop and Conveyor lineage
+
+**Purpose:** connect an actually available OpenAI Dots runtime to NINO's existing work conveyor without inventing a second agent architecture or claiming access that the current session does not have.
+
+### 10.1 Three distinct execution roles
+
+| Role | Responsibility | Source of truth |
+|---|---|---|
+| ChatGPT assistant/session | Understand owner intent, inspect evidence, plan and supervise within exposed tools | Current session context and verified connected tools |
+| OpenAI Dots runtime | Optional cross-session worker with its own product-managed task/workspace lifecycle | Dots task/runtime evidence returned by supported product surfaces |
+| NINO Conveyor / Terminal Agent | Own repository task identity, dependency order, candidate execution and trusted delivery | NINO task contracts, durable ledger/checkpoints and live GitHub |
+
+These roles may cooperate but are not interchangeable. Dots is not embedded into NINO merely because the user configured it in ChatGPT. NINO cannot assume direct access to Dots' cloud computer, and a ChatGPT turn cannot claim it has invoked Dots without a supported action and receipt.
+
+### 10.2 Reuse the ancestral Conveyor; do not fork it
+
+The integration anchor is the existing Council + autonomous Conveyor consolidation merged by PR #463 at commit 584913261971f583ba9205617bdfe5db8f2f7e58. That integration already contains the repository topology planner, dependency reasoning, execution fencing, idempotency, checkpoint and evidence-oriented delivery contracts. PR #205's protected ancestor/provenance rules remain separate and must not be rewritten.
+
+The Dots adapter must reuse, not reimplement:
+- stable task/work identity and dependency DAG;
+- planRepositoryTopology for parent-first order, parallel lanes and path collisions;
+- evaluateExecutionFence for exact base/head and plan/evidence freshness;
+- existing path lease and idempotency policies;
+- appendCheckpointEvent / validateCheckpointChain and the durable ledger contract;
+- the existing trusted admission, Merge Guard and exact-head CI delivery path.
+
+Do not add a Dots-specific queue, scheduler, confidence score, branch ancestry classifier, or second memory engine. If an adapter needs a missing capability, document the smallest interface gap and extend the owning subsystem rather than duplicating its policy.
+
+### 10.3 Session discovery and truthful availability
+
+At each NINO session start, inspect the actual supported Dots/task/environment surfaces available to that session. Check product-connected surfaces and tool integrations where exposed; do not rely only on a static tool-name search. Do not scrape private ChatGPT endpoints, automate hidden UI internals, or infer a live connection from prior conversations.
+
+Record one of:
+- AVAILABLE: a supported harmless read-only probe or task interaction succeeded and returned a verifiable task/runtime reference;
+- PAUSED: the relevant configured Dot/task exists but is explicitly paused;
+- NOT_AVAILABLE: the current session has no supported invocation/observation route, or product eligibility/configuration prevents use;
+- UNKNOWN: the surface could not be inspected or evidence conflicts.
+
+Store source and UTC observation time with the result. A Dot profile, saved automation, historical run, product documentation or user statement that Dots was previously configured is useful discovery context but is not by itself proof that this session can invoke the runtime. Conversely, absence from one tool manifest is not proof that no supported product surface exists; inspect other documented surfaces before concluding.
+
+### 10.4 Bounded handoff envelope
+
+When Dots is actually callable and the owner-authorized task benefits from it, reuse the existing stable workId and task identity. Send only:
+- task ID and schema version;
+- repository and freshly observed full main SHA;
+- objective, non-goals and allowed path scope;
+- operation class (read-only by default), required checks and cancellation condition;
+- the minimum relevant public repository references;
+- exact evidence expected in the return envelope.
+
+Never send secrets, tokens, private MiM memory, raw personal conversations, signing material or unrestricted shell authority. A Dots task does not inherit ChatGPT's or GitHub's permissions.
+
+### 10.5 Receipt, execution and reconciliation
+
+Use the established lifecycle and distinguish every transition:
+
+created → submitted → received → acknowledged → running → checkpointed → completed | blocked | failed | cancelled
+
+Each transition needs task ID, actor/runtime, timestamp and evidence reference. A submission response is not receipt; receipt is not acknowledgement; acknowledgement is not execution; a completed label is not proof of a repository change.
+
+On return, validate the task ID, schema, source runtime, exact base/head SHA, changed paths, diff reference, checks actually run, skipped checks, risks and terminal state. Independently fetch GitHub and reconcile the candidate against live refs and CI. If the base or head moved, invalidate stale evidence and recompute through the existing Conveyor. Never blindly replay a non-idempotent operation.
+
+### 10.6 Identity and memory boundaries
+
+“AI”, “assistant”, “agent”, “Dot” and “worker” describe model, product, role or runtime layers; they are not proof of separate human-like identities or one consciousness split across sessions. Multiple runtimes may use related model technology while having distinct process state, context windows, tools, workspaces, memories and permissions. Employee lineage is established through verified registry identity, task IDs and durable checkpoints, not a claim of subjective continuity.
+
+MiM remains NINO's private user-taught memory system. Do not mirror or merge MiM memory into Dots. Send only a narrowly scoped task brief unless the owner explicitly consents to a specific excerpt through the approved privacy boundary. Each runtime's memory remains separately governed.
+
+### 10.7 Acceptance criteria
+
+The Dots interop is operational only when an end-to-end harmless task proves:
+1. this session discovered a supported Dots surface and successfully submitted the bounded envelope;
+2. the real Dot runtime received and acknowledged the same task ID;
+3. it returned verifiable execution evidence and honored cancellation/scope;
+4. NINO reconciled the result against live GitHub and existing Conveyor gates;
+5. no duplicate task, memory store, queue or authority was created.
+
+Until then, the adapter remains documented/design-only and availability must be reported accurately. This section does not deploy a worker, grant Dots access, create an API, or claim 24/7 execution.
