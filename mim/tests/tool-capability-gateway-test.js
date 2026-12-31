@@ -194,10 +194,10 @@ async function main() {
   const html = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
   const order = [
     './js/native-bridge.js',
-    './mim/engine/67-tool-brain.js',
-    './mim/engine/75-tool-capability-gateway.js',
     './js/nino-sys.js',
     './js/code-fast.js',
+    './mim/engine/67-tool-brain.js',
+    './mim/engine/75-tool-capability-gateway.js',
     './js/knowledge-tools.js',
     './js/tool-gateway-runtime.js'
   ].map(x => html.indexOf(x));
