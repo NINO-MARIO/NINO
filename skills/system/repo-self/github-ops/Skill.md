@@ -19,13 +19,14 @@ execution exists only where a live automation/workflow proves it.
 ## Session bootstrap
 
 1. Read `docs/NINO_OPERATOR_START_HERE.md`, this skill, and this folder's `notebook.md`.
-2. Discover the tools and execution surfaces actually available in the current session. Distinguish GitHub API, GitHub Actions, NINO in-app `gh_*`, Android `term.exec`,
-   and a real host Terminal Agent workspace. Never assume another session's shell, browser, credentials, device, or workflow-dispatch capability.
-3. Fetch the live `main` SHA, open PRs, branch refs, PR base/head SHA, changed paths, workflow runs, Check Runs, reviews, review threads, and relevant rulesets. Treat old
+2. Read `house/CAPABILITIES-LOCKED.md` in full and `house/CAPABILITIES.md` section 7. Run the **Universal Terminal Agent bootstrap** there for every NINO repository session, not only when resuming a prior task.
+3. Discover the tools and execution surfaces actually available in the current session. Distinguish GitHub API, GitHub Actions, NINO in-app `gh_*`, Android `term.exec`,
+   and a real host Terminal Agent workspace. Classify configured/provisioned/available/executed/passed/persistent separately. Never assume another session's shell, browser, credentials, device, or workflow-dispatch capability.
+4. Fetch the live `main` SHA, open PRs, branch refs, PR base/head SHA, changed paths, workflow runs, Check Runs, reviews, review threads, and relevant rulesets. Treat old
    chat summaries and historical SHAs as navigation hints only.
-4. For multi-PR work compose `github-commander`; for ongoing dependency-aware implementation/merge/post-merge verification compose `autonomous-conveyor`; for workflow
+5. For multi-PR work compose `github-commander`; for ongoing dependency-aware implementation/merge/post-merge verification compose `autonomous-conveyor`; for workflow
    changes compose `workflow-quality`; use `verify-loop` before any completion or promotion claim.
-5. Continue independent safe work when one PR is blocked. Group work by objective, path ownership, and dependency, not fixed PR numbers.
+6. Continue independent safe work when one PR is blocked. Group work by objective, path ownership, and dependency, not fixed PR numbers.
 
 ## Base-camp reality check — mandatory in every repository session
 Before any mutation or status claim, establish where the operator is actually standing. Re-fetch live evidence; memory, a prior report, branch naming, or a successful tool facade is not proof.
