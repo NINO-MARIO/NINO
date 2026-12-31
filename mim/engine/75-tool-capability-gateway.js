@@ -26,8 +26,11 @@
     if (!bridge) return denied('NATIVE_TOOL_GATE_UNAVAILABLE');
     if (!nativeInfoPromise) {
       nativeInfoPromise = bridge.info().then(function (info) {
-        return info && Number(info.bridge) >= 11 ? { ok: true, bridge: bridge } : denied('NATIVE_TOOL_GATE_UNAVAILABLE');
+        const result = info && Number(info.bridge) >= 11 ? { ok: true, bridge: bridge } : denied('NATIVE_TOOL_GATE_UNAVAILABLE');
+        if (!result.ok) nativeInfoPromise = null;
+        return result;
       }).catch(function () {
+        nativeInfoPromise = null;
         return denied('NATIVE_TOOL_GATE_UNAVAILABLE');
       });
     }
@@ -42,7 +45,10 @@
   async function authorize(call) {
     const toolName = call && typeof call.name === 'string' ? call.name.trim() : '';
     if (!toolName || toolName.length > 80) return denied('TOOL_NAME_INVALID');
-    const args = call && call.args && typeof call.args === 'object' && !Array.isArray(call.args) ? call.args : {};
+    if (call && call.args !== undefined && (!call.args || typeof call.args !== 'object' || Array.isArray(call.args))) {
+      return denied('TOOL_ARGS_INVALID', { toolName: toolName });
+    }
+    const args = call && call.args ? call.args : {};
     const registry = NINO.BrainRegistry;
     const toolBrain = NINO.ToolBrain;
     if (!registry || typeof registry.invoke !== 'function' ||
@@ -126,7 +132,10 @@
       return denied('TOOL_AUTHORIZATION_MISSING');
     }
     const toolName = call && typeof call.name === 'string' ? call.name.trim() : '';
-    const args = call && call.args && typeof call.args === 'object' && !Array.isArray(call.args) ? call.args : {};
+    if (call && call.args !== undefined && (!call.args || typeof call.args !== 'object' || Array.isArray(call.args))) {
+      return denied('TOOL_ARGS_INVALID', { toolName: toolName });
+    }
+    const args = call && call.args ? call.args : {};
     if (toolName !== authorization.toolName) return denied('TOOL_AUTHORIZATION_SCOPE_MISMATCH');
     const native = await requireNativeBridge();
     if (!native.ok) return native;
