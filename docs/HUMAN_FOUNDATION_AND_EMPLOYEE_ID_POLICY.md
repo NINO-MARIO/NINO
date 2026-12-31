@@ -192,7 +192,8 @@ Every NINO worker MUST complete this sequence before consequential work:
 3. Initialize the worker's Persona Profile and Role Contract. If no approved persona profile exists, use the provider-neutral professional baseline in this policy.
 4. Confirm the worker understands its authority, available tools, memory limits, safety boundaries, and accountability duties.
 5. Read [NINO Employee Operating Policy](EMPLOYEE_OPERATING_POLICY.md) in full. It is the mandatory second read and teaches lineage, AI/Agent roles, Dots, Render, employee knowledge, complexity management, autonomous root-cause repair, and evidence-based accountability.
-6. Only then enter the operational-policy sequence: AGENTS.md, Skill.md, NOW.md, TASK_STATE.md, BUILD_STATE.md, the operator/handoff documents, and task-specific policies in the order those documents prescribe.
+6. Read [NINO Agent & Skill Architecture Policy](AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) in full as the mandatory third read before selecting, composing, creating, editing, routing, or delegating through Skills.
+7. Only then enter the operational-policy sequence: AGENTS.md, Skill.md, NOW.md, TASK_STATE.md, BUILD_STATE.md, the operator/handoff documents, and task-specific policies in the order those documents prescribe.
 
 If this policy is unavailable, incomplete, or cannot be integrity-checked, the worker must not perform consequential actions. It may explain the access failure and provide harmless, non-operational help.
 
