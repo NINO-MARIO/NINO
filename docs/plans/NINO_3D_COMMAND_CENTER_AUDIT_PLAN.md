@@ -512,16 +512,16 @@ Performance targets to measure (not achieved results):
 
 | ID | Severity | Finding | Next proof / action |
 |---|---|---|---|
-| NINO3D-001 | High | No Godot project in inspected tree | Confirm latest tree; create only after approval |
+| NINO3D-001 | High | Full recursive tree confirms no Godot project or Godot scene assets on the inspected main SHA | Keep implementation unstarted until the compatibility and architecture gates pass |
 | NINO3D-002 | Medium | Existing Home 3D is CSS-based | Trace Home lifecycle and renderer boundary |
 | NINO3D-003 | High | Status feed coverage reported 12/20 | Inspect producer schema and missing domains |
-| NINO3D-004 | Critical | Agent runtime reported UNKNOWN | Prove authenticated heartbeat and active task |
-| NINO3D-005 | High | House live consumer lifecycle unverified | Trace fetched → injected → acknowledged → completed |
+| NINO3D-004 | Critical | Runtime source and CI tests exist, but no deployed worker or authenticated live heartbeat is proven | Verify a real worker deployment, authenticated heartbeat, and active task before showing RUNNING |
+| NINO3D-005 | High | House coordinator is read-only; bus lifecycle contracts exist, but no live consumer completing the lifecycle is evidenced | Prove fetched → injected → acknowledged → completed from a real consumer |
 | NINO3D-006 | Medium | Dots unavailable in inspected session | Recheck supported Dots surface; no invented API |
 | NINO3D-007 | High | Godot Web/CSP/WebView compatibility untested | Run bounded compatibility spike |
 | NINO3D-008 | Medium | Asset provenance/licensing incomplete | Audit asset origin and licenses |
-| NINO3D-009 | Medium | Neon runtime integration unverified | Trace actual callers and data flow |
-| NINO3D-010 | High | Deep audit incomplete (15 root dirs) | Inspect remaining directories and dependencies |
+| NINO3D-009 | Medium | Neon project is a preview-only encrypted-sync workstream, not a proven Runtime or Command Center backend | Keep it out of the 3D control path unless an authorized, tested caller is later demonstrated |
+| NINO3D-010 | High | Directory-level inventory of 16 remaining root directories is complete; code-level review remains selective, not exhaustive | Continue targeted source/dependency review for security, callers, assets, and device integration |
 
 Severity is provisional and should be recalibrated against impact, exploitability, and actual exposure during the deep audit.
 
@@ -598,3 +598,60 @@ The preceding audit reported these activities:
 | Tests executed by auditor | 0 |
 
 This plan was added separately to the existing Audit Intelligence work lane. Adding this document does not mean the audit is complete, the Blueprint is approved, or implementation has begun.
+
+---
+
+## 20. Follow-up evidence update — 2026-12-31
+
+This section supersedes the earlier supplied snapshot wherever newer live evidence below differs. It does not approve implementation or change the read-only scope.
+
+### 20.1 Repository and PR evidence
+
+- Live main: e70c843480ce74a7ce468a3538f42c601a1b9951.
+- Recursive Git tree: **3,025 entries, not truncated**.
+- The 16 remaining root directories were enumerated at tree level: .agents, .nino, ai, assets, css, datasets, games, icons, legacy, local-ai, packs, patches, plans, research, services, and third_party. This completes the directory inventory, **not** an exhaustive source audit of every file in those trees.
+- Five open PRs were verified: #554–#558. Existing plan carrier PR [#557](https://github.com/NINO-MARIO/NINO/pull/557) remains OPEN, not merged; head 581b1a217e3a044933f3154832e9247d8db3b646, base e70c843480ce74a7ce468a3538f42c601a1b9951, 27 commits ahead / 0 behind. This update stays on the same PR and same plan file.
+
+### 20.2 Runtime: source and tests are real; live deployment is not proven
+
+- Main contains a persistent Node Runtime implementation: runtime/agent/worker.js, http-adapter.js, runtime-agent.js, heartbeat-reporter.js, client.js, Dockerfile, Compose configuration, systemd unit, journal, and security providers.
+- .github/workflows/runtime-agent.yml runs syntax checks, Runtime regression tests, Docker image build, and a container health smoke test. It has **no deployment step**.
+- house/test.js invokes Runtime security, agent/server/client, worker, heartbeat, worker-pool, GitHub observer, deployment, command-handler, repair-supervisor, and browser-session tests. The exact PR #557 head's **NINO Repository Intelligence Tests** run completed successfully; its workflow runs node house/test.js. This proves CI tests ran at that revision, not that a worker is deployed.
+- Current Render inventory: 8 services (6 static sites, 2 web services), **no Background Worker**, no Render Workflow, and no Render Postgres or Key Value instance. The nino-browser-api web service belongs to the separate NINO-Browser repository; it is not the NINO persistent Runtime worker.
+- Therefore: **RUNTIME SOURCE = VERIFIED; CI TEST PATH = VERIFIED; DEPLOYED WORKER = NOT VERIFIED; LIVE AGENT = UNKNOWN.** No source file, successful test, Docker image, or web service should be presented as a live Agent.
+
+### 20.3 House and Android execution boundaries
+
+- house/coordinator.js explicitly has no filesystem, network, session hooks, capability grants, or task execution. It validates and plans from supplied snapshots.
+- house/conversation-bus.js defines delivery states through posted → fetched → hook_output_emitted → injected → seen → acknowledged → completed; house/delivery-store.js is a local append-only delivery ledger. No authenticated live consumer completing the whole lifecycle was evidenced in this audit.
+- Android Shell.java starts process-backed /system/bin/sh sessions inside the app process. The UI asks before opening a real terminal and applies command filters, but this is not the Node Runtime, not a Docker sandbox, and not a remote persistent worker. The 3D scene must not expose this shell or infer worker presence from an Android terminal session.
+
+### 20.4 3D and visual asset evidence
+
+- The recursive tree contains no project.godot, .tscn, .tres, .glb, .gltf, .blend, .fbx, or generic .obj scene assets.
+- Existing Android Home is a **CSS 3D** four-wall room: .scene uses perspective, .room uses transform-style: preserve-3d, and wall transforms rotate around the Y axis. Existing character assets are 2D sprite/direction and walk/run/sit sets.
+- tools/nds-rust/src/gpu3d.rs and render3d.rs implement the Nintendo DS emulator's specialized 3D pipeline; they are not a reusable Godot scene project or a general Command Center renderer.
+- assets/ is primarily PNG/WebP/MP4/SVG scene media; games/ is a large web-game tree dominated by raster assets; third_party/wllama includes a WASM runtime. These do not establish a Godot project.
+- The existing Home remains the preferred integration host; the 3D layer should be presentation-only and consume the existing evidence feed rather than create another status producer.
+
+### 20.5 Neon, local AI, and gateway boundaries
+
+- Live Neon inventory shows project nino-production in aws-ap-southeast-1, with branches main and nino-neon-sync-pr-2026-12-30; both listed compute endpoints are idle/suspended.
+- Open PR #554 is a draft for **opt-in encrypted memory sync**. Its own scope states that the Function source is not deployed and the client encryption helper is loaded but not called by the app; no user memory was uploaded. This is not a Command Center or Runtime backend.
+- No database query was run: inspecting a suspended branch's schema through the available read-only database inspection would wake its compute. No Neon resource was changed.
+- services/nino-team-gateway/README.md says the Remote MCP gateway is design-only with no executable server or public endpoint. local-ai/ is a browser-side adapter for a user-supplied OpenAI-compatible endpoint, not a hosted NINO Agent Runtime.
+- No Dots-specific tool surfaced in this session's connected tool catalog. This is a session capability observation, not proof that the user's product account lacks Dots.
+
+### 20.6 Status feed and coverage
+
+- The latest fetched nino-live-status/repo-intelligence.json in this audit reports Main SHA e70c843..., **Partial coverage (12/20 domains)**, and agent_runtime=Unknown because the Agent Sentinel status endpoint and operator credential are not configured.
+- Its observation timestamp is 2026-12-31T01:17:44.652Z. Treat it as a historical observation once outside its freshness window; do not label it live merely because its branch exists.
+- The exact PR #557 Repository Intelligence workflow run inspected in this session completed successfully, but only its own covered test suite is verified. Missing protection, Dependabot, and secret-scanning evidence remain Unknown where the feed reports API 403.
+
+### 20.7 Updated decision
+
+**Blueprint remains DRAFT — IMPLEMENTATION NOT STARTED.**
+
+The audit has improved the evidence boundary: Runtime source and CI are proven, but deployed worker and live Agent remain Unknown; House has contracts but no proven live consumer; Neon is an unrelated preview-only sync branch; and Godot is absent from the current source tree. The remaining implementation gate is a bounded Godot Web export + exact NINO CSP + Android WebView compatibility spike, preceded by targeted review of security boundaries, asset provenance, and existing Home lifecycle. Do not provision infrastructure, deploy a worker, wake Neon compute, add a new status service, or expose shell controls as part of this phase without the specific required authorization.
+
+**No Godot project, scene, server, workflow, issue, or new PR was created in this follow-up audit.**
