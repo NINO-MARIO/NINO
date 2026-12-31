@@ -82,15 +82,109 @@ provider fan-out, or new execution authority.
 
 ## Universal Terminal Agent bootstrap — every NINO session
 
-For every NINO-related session, execute the capability bootstrap before selecting an execution lane. This is discovery and verification, not a promise that every provider can be granted a terminal.
+This is the provider-neutral bootstrap contract for NINO work. Execute it at the beginning of every NINO repository session, including a new task that is not a resume. The repository's automatically routed `github-ops` skill is the intended entry point; a skill or repository file documents and routes discovery but cannot inject a missing tool into a provider.
 
-1. **Enumerate the current session surfaces:** list callable tools and inspect schemas for GitHub, shell/Terminal Agent, browser, Files, Dots/automation, and any supported MCP or task handoff. Record exact tool/action names and observed permissions; do not infer from prior sessions.
-2. **Classify each capability separately:** `CONFIGURED` (declared in source), `PROVISIONED` (setup completed), `AVAILABLE` (callable now), `EXECUTED` (actually invoked), `PASSED` (successful result), `PERSISTENT` (survives the session/job boundary). Also record `PAUSED`, `NOT_AVAILABLE`, `UNKNOWN`, or `ERROR` where appropriate. Never collapse these states.
-3. **Identify the execution location:** ChatGPT/Claude provider session, NINO Android app, hosted worker, GitHub Actions runner, or local workspace. GitHub API access, a Terminal UI, a workflow definition, and a worktree are not proof of an interactive shell runtime.
-4. **Bind identity and authority:** use a session-local identity and a unique task ID; attach repository, exact base SHA, permitted paths, operation classes, expiry, cancellation, and evidence requirements. A session identity is not a credential. Never copy provider credentials or secrets between lanes.
-5. **Use the narrowest adapter:** call only an adapter that is actually callable and documented for this environment. Start read-only. Candidate writes require an isolated workspace and explicit path scope; consequential GitHub mutations and external effects retain their existing gates.
-6. **Verify the handshake:** a configured adapter is not connected. Require a real read-only request and response with matching task ID, session/runtime identity, and exact repository revision before marking the lane available. For terminal execution, require captured command, working directory, exit status, bounded output, timeout/cancellation evidence, and workspace identity.
-7. **Fail closed and continue safely:** if no terminal runtime is callable, use available read-only GitHub operations or report the exact blocker. Do not simulate shell output, claim background continuation, or weaken checks to make a lane appear available.
-8. **Persist only operational continuity:** record capability state, source, observation time, task/checkpoint ID, and evidence reference in the approved project ledger. Never write private user memory, provider tokens, or conversation secrets to GitHub.
+### 1. Capability vocabulary
 
-The canonical protocol and rollout contract are in `house/CAPABILITIES.md` under **Universal Terminal Agent bootstrap**. Reuse `.nino/tasks` v1, `house/conversation-bus.js`, and existing coordination/delivery contracts; do not create a parallel task queue or claim live dispatch from a read-only intake check. Re-run discovery at every new session and after any provider/tool/runtime change.
+Report each execution surface independently:
+
+| State | Meaning |
+|---|---|
+| `CONFIGURED` | Source code, workflow or policy declares the capability. |
+| `PROVISIONED` | Its required setup/installation step is complete. |
+| `AVAILABLE` | A callable tool/runtime is exposed in this exact session and its schema/permissions are known. |
+| `EXECUTED` | It was actually invoked in this session. |
+| `PASSED` | The invocation completed with a successful, inspectable result. |
+| `PERSISTENT` | Evidence proves it survives the relevant session/job/process boundary. |
+| `PAUSED` | A known capability exists but is currently paused or suspended. |
+| `NOT_AVAILABLE` | The current environment exposes no callable capability for this lane. |
+| `UNKNOWN` | Discovery was incomplete or evidence cannot distinguish the state. |
+| `ERROR` | Discovery or invocation returned an explicit error. |
+
+These states are not interchangeable. A workflow file is CONFIGURED, not AVAILABLE. A visible Terminal button is not a shell. A GitHub connector is not a local checkout. A successful one-shot action is not PERSISTENT.
+
+### 2. Session-start discovery sequence
+
+1. Read the governing identity/policy documents, `AGENTS.md`, `Skill.md`, and the relevant operator/continuity instructions.
+2. Enumerate exact callable tools and schemas in this runtime: GitHub, shell/Terminal Agent, browser, Files, Dots/automation, and supported MCP or task-handoff surfaces. Do not infer availability from memory or another provider.
+3. Identify the execution location for each surface: ChatGPT/Claude provider session, NINO Android process, hosted worker, GitHub Actions runner, or local workspace.
+4. Verify repository identity, live `main` SHA, open PR inventory, exact PR heads, changed paths, dependencies, reviews and exact-head checks before repository work.
+5. Record a redacted capability snapshot with observation time, source, state, permissions and evidence reference. Never record credentials, tokens, private account identifiers or secrets.
+6. Choose the narrowest callable lane. Start read-only; candidate writes require an isolated workspace and explicit path scope; consequential GitHub mutations and external effects retain their existing gates.
+7. Re-discover after a provider, connector, runtime, permission, process or session change.
+
+### 3. Shared task envelope and existing NINO transport
+
+Do not create a second task schema, queue, conversation bus, coordinator or operation ledger for provider adapters. Reuse the current repository-native transport:
+
+- `.nino/tasks/<task_id>.json` validated by `docs/schemas/nino-task-envelope-v1.schema.json` and `tools/task-envelope.js`;
+- `.github/workflows/nino-task-envelope-intake.yml` validates task files with trusted code from the exact PR base and read-only GitHub permissions;
+- v1 is intentionally read-only: `scope.write_paths` must be empty and capabilities are limited to `repository.read` and `checks.read`. `intent` is routing metadata, never authority;
+- `house/conversation-bus.js` validates message, cursor, checkpoint and delivery records. Its checkpoint carries `session_id`, `consumer_id`, repository, branch, exact head SHA and cursor sequence. These are continuity identifiers, not authentication credentials;
+- the existing delivery lifecycle is `posted → fetched → hook_output_emitted → injected → seen → acknowledged → completed`. `injected` means passed into a deterministic worker function; it does not mean injected into a ChatGPT or Claude session;
+- `house/delivery-store.js` is an append-only, hash-chained ledger for one local runtime. It is not shared durable storage across ephemeral runners;
+- `house/coordination-model.js` and `house/coordinator.js` validate and analyze task/agent snapshots; they do not claim tasks, create live leases, dispatch workers, or execute tools.
+
+Map the common task contract onto existing v1 fields wherever possible: `task_id`, `base_sha`, `objective`, `acceptance_criteria`, `scope.read_paths`, `scope.write_paths=[]`, `scope.capabilities`, `dependencies`, `deadline`, `attempt_limit`, and `privacy_class`. Use existing checkpoint/delivery records for continuity evidence when their runtime is available. Do not treat a claimed provider/session identity as authentication or add secrets/private memory to task files.
+
+Do not introduce task-envelope v2 or write/shell capabilities until a real receiver is implemented and tested for authentication, exact-base validation, idempotency, expiry, cancellation, restart recovery, cross-session isolation, and audit evidence. Preserve v1 compatibility. Intake success means only that a read-only task file passed validation; it does not mean the task was fetched, injected into a model, executed, or completed.
+
+### 4. Provider/runtime adapter contract
+
+Each optional provider/runtime adapter should expose the same narrow conceptual operations:
+
+- `discover()`: return callable capabilities, location, permissions, version and evidence;
+- `handshake(envelope)`: acknowledge only after validating identity, scope, expiry and exact base revision;
+- `executeReadOnly(envelope)`: perform bounded inspection and return structured evidence;
+- `submitCandidate(envelope, patch)`: candidate-only write, only if explicitly supported and admitted;
+- `cancel(task_id)`: stop or mark cancellation with evidence;
+- `report(task_id)`: return lifecycle and evidence without exposing secrets.
+
+Adapters are optional and independently feature-detected. A ChatGPT/Claude Skill or repository document cannot install a shell tool or create a platform connection. Provider-specific connectors/MCP clients require platform support and user authorization. OpenAI Dots is a separate product surface; do not describe it as embedded in NINO.
+
+### 5. Terminal runtime proof and security boundary
+
+A lane may be called an available Terminal Agent only after a harmless read-only handshake proves:
+- a real executor and execution location;
+- isolated workspace identity and exact repository/base SHA;
+- an allowlisted operation, bounded timeout and cancellation behavior;
+- captured command/operation, exit status and bounded output;
+- no inherited provider credentials or unapproved network/write capability.
+
+A Git worktree is not an OS sandbox. Candidate code is untrusted data and must not be executed by the trusted admission path. Do not expose arbitrary model-generated shell commands to MiM or provider adapters. Prefer typed, allowlisted operations, fixed working directories, no ambient secrets, resource limits and a separate trusted promotion stage.
+
+The Native Tool Gateway is the NINO Android host-side boundary; its one-time grants are bound to that native session and must never be transferred to ChatGPT, Claude, or hosted workers. External adapters must use their own supported authentication/tool surface and independently enforce the approved NINO operation policy. Candidate-admission controls remain authoritative for repository candidate code.
+
+### 6. Lifecycle, continuity and failure handling
+
+Use the existing conversation-bus delivery states and evidence fields. Every transition must bind message/task identity, consumer/runtime identity, timestamp and evidence. Retries must be idempotent; uncertain external outcomes must be reconciled before replay. Session handoff transfers task context and evidence, never ambient credentials or implicit authority.
+
+Reject expired envelopes, unknown operation classes, mismatched repository/base, path escapes, duplicate task IDs with conflicting payloads, and any request that attempts to grant itself authority. Fail closed when the runtime, receiver, authentication, durable state or evidence is unavailable. Safe read-only work may continue through a supported lane; never simulate shell output or claim background continuation.
+
+### 7. Platform lanes and limitations
+
+| Lane | What it can prove | What it cannot imply |
+|---|---|---|
+| ChatGPT / Claude session | Tools actually exposed to that session; supported connector or MCP handshake | Repo cannot force platform-level shell availability or inject tools into every chat |
+| NINO MiM / Android | Native capabilities exposed through the app's permission boundary | Android app process is not an always-on hosted worker |
+| Hosted Terminal Agent | Authenticated task receiver, durable task state, isolated executor and exact evidence | A design document or task record is not a deployed worker |
+| GitHub Actions | Ephemeral runner execution for a specific workflow/run/SHA | Persistent shell, always-on worker or provider-session access |
+| OpenAI Dots | Only the Dot/task capabilities actually exposed and invoked in the current product session | Not an embeddable NINO API or guaranteed connection |
+
+### 8. Acceptance tests before expanding authority
+
+- Capability discovery distinguishes configured, available, executed, passed and persistent.
+- Two sessions cannot read or mutate each other's task scope without an explicit authorized handoff.
+- Expired, replayed, malformed and scope-escalating envelopes fail closed.
+- Base SHA drift, branch mismatch and path traversal are rejected.
+- A harmless read-only handshake returns matching task/session/runtime IDs and exact revision.
+- Timeout and cancellation are observable; uncertain side effects are reconciled, not blindly replayed.
+- No secrets or MiM private memory appear in task envelopes, logs or GitHub artifacts.
+- Candidate code never executes inside the trusted admission environment.
+- Provider absence degrades to a truthful NOT_AVAILABLE state while read-only supported work can continue.
+
+### 9. Current implementation boundary
+
+This skill defines discovery and adapter contracts; it does not provision a worker, create a task API, connect ChatGPT/Claude to a terminal, deploy an MCP server, provision PostgreSQL, or make a persistent process. The current task-envelope intake is read-only validation; the conversation bus and coordination model are validators/planners, not live dispatchers. The current NINO-native Dot Agent document remains a design proposal until an end-to-end receiver test proves otherwise.
+
+Re-run discovery at every new NINO session and after any provider/tool/runtime change.
