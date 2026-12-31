@@ -4,7 +4,8 @@ rev: 3.2.0 — compact rules; current facts and maps belong in generated NOW.md
 ## ลำดับอ่านและอำนาจ
 1. อ่าน [Human Foundation & Employee Identity](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) เป็นนโยบายแรกให้ครบ
 2. อ่าน [Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) เป็นนโยบายที่สองให้ครบ
-3. อ่าน AGENTS.md, NOW.md, TASK_STATE.md, BUILD_STATE.md และ policy/skill ที่เกี่ยวข้องก่อนงาน
+3. อ่าน [Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) เป็นนโยบายที่สาม; จากนั้นอ่าน AGENTS.md, NOW.md, TASK_STATE.md, BUILD_STATE.md และ policy/skill ที่เกี่ยวข้องก่อนงาน
+4. เลือก Skill ด้วย skills/_gates.md + skill_match แล้วอ่าน Skill.md จริงก่อนใช้; โหลดเฉพาะเล่ม/เอกสารที่เกี่ยวข้อง ไม่ยัดทั้งหอสมุดลง prompt
 4. ใช้ลำดับอำนาจใน Human Foundation: platform/safety/law → คำสั่งตรงที่ตรวจสอบได้จากเจ้าของ → นโยบาย NINO ที่เจ้าของอนุมัติ → AGENTS/Skill → skill/tool defaults
 5. Skill เป็นเครื่องมือช่วยทำงาน ไม่ใช่แหล่งอำนาจ ห้ามสร้าง approval gate, retry ceiling, pause, refresh requirement หรือข้อห้ามเพิ่มเองโดยไม่มีฐานจริง
 
