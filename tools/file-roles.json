@@ -380,6 +380,7 @@
   "mim/engine/73-atomic.js": "Staged MiM Atomic transaction coordinator over one Workspace record: preview, commit, abort, idempotency and stale-revision rejection; no external side effects",
   "mim/engine/74-experimental-body.js": "Bounded, inert, memory-only Experimental Body lifecycle registry; sensitive by default, no localStorage, candidate execution, network, or MiM personal-memory access.",
   "mim/engine/74-specialist-chat-bridge.js": "Adapter that connects local specialist dispatch to the existing ChatNode live-chat path and renders only validated results through chat.out.",
+  "mim/engine/75-tool-capability-gateway.js": "ด่านอนุญาตเครื่องมือ: ประเมินความเสี่ยงผ่าน Tool Brain และขออนุมัติก่อน dispatch โดยไม่เรียกเครื่องมือเอง.",
   "mim/mixlm-infer.js": "ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python",
   "mim/neuropil-map.html": "หน้าแผนที่ neuropil สมองแมลงวัน (อ่านอย่างเดียว) ออกแบบสำหรับมือถือ 390 px ค้นหาและดูค่า pre/post",
   "mim/ngramlm-infer.js": "โมเดลนับจำนวนใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น",
