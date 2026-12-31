@@ -252,7 +252,10 @@ class NativeBridge(
             "tool.authorize" -> async(send, op) {
                 val toolName = m.optString("toolName")
                 val requestId = m.optString("requestId")
-                val args = plainJson(m.optJSONObject("args") ?: JSONObject())
+                val argsObject = if (m.has("args")) m.opt("args") as? JSONObject
+                    ?: throw BridgeError("อาร์กิวเมนต์เครื่องมือต้องเป็น JSON object", "tool_args_invalid")
+                else JSONObject()
+                val args = plainJson(argsObject)
                 val policy = toolAuthorization.policy(toolName)
                     ?: throw BridgeError("เครื่องมือนี้ยังไม่มีนโยบายอนุญาต", "tool_unknown")
                 if (policy.blocked) throw BridgeError("เครื่องมือนี้ถูกปิดกั้นโดยนโยบายของ NINO", "tool_blocked")
@@ -291,7 +294,10 @@ class NativeBridge(
                 val toolName = m.optString("toolName")
                 val requestId = m.optString("requestId")
                 val token = m.optString("token")
-                val args = plainJson(m.optJSONObject("args") ?: JSONObject())
+                val argsObject = if (m.has("args")) m.opt("args") as? JSONObject
+                    ?: throw BridgeError("อาร์กิวเมนต์เครื่องมือต้องเป็น JSON object", "tool_args_invalid")
+                else JSONObject()
+                val args = plainJson(argsObject)
                 val consumed = toolAuthorization.consume(token, toolName, requestId, args)
                 if (!consumed) throw BridgeError("สิทธิ์เครื่องมือหมดอายุ ถูกใช้ไปแล้ว หรือไม่ตรงกับคำสั่ง", "tool_grant_invalid")
                 app.log.log(RingLog.I, "tool-gate", "consumed $toolName request=$requestId")
