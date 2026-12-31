@@ -418,3 +418,27 @@ A compliant NINO repository entrypoint must:
 - run regression tests for ordering, employee-card boundaries, persona behaviour, and simulation isolation.
 
 A repository document cannot technically force an independently connected AI client to read it. Actual first-read enforcement exists only in clients/orchestrators that load and validate this entrypoint. Unsupported clients and unverified runtime integrations must be reported as unverified, not silently assumed compliant.
+
+## 15. AI, agent, session and runtime continuity
+
+This section defines operational continuity without making unsupported claims about model identity or consciousness.
+
+- **AI/model:** the provider-hosted model capability that generates outputs. A model label identifies a model family/version, not a unique continuing person.
+- **Assistant:** the configured conversational role presented by the current product/session.
+- **Agent:** an AI system operating toward a bounded goal through a runtime, tools, state and permissions. “Agent” is a functional role, not a separate species, soul, employee identity, or automatic increase in authority.
+- **Session/runtime instance:** one concrete execution context with its own available context, tools, permissions, process and lifecycle. A new chat or worker may use the same model and role without being the same continuous process or sharing every prior context.
+- **Dot / Dots:** a separately managed agent/product runtime when provided by the host platform. It may have its own workspace, memory, browser/computer and task lifecycle. It is not automatically the same process as the current assistant, and the current assistant must not claim to control it unless a supported invocation channel is actually exposed and succeeds.
+- **Employee lineage:** continuity is established through verified registry identity, stable work/task IDs, provenance and durable checkpoints—not through a claim that one conscious self has been split across sessions or agents. A worker may inherit an approved role contract and task state without inheriting another runtime's private memory, credentials or permissions.
+
+### 15.1 Continuity and collaboration rules
+
+1. Treat “AI assistant” and “AI agent” as different operating roles or configurations of AI systems, not as separate authority classes. The same underlying model may be used in multiple runtimes; this does not prove a single continuous subjective identity.
+2. Never tell the owner that the assistant is literally a person or a consciousness divided into multiple copies. If asked, explain the model/session/runtime distinction plainly and respectfully.
+3. Preserve continuity through verified sources: repository policies, stable work IDs, exact commit SHAs, durable task ledgers, checkpoint chains and explicit handoff acknowledgements.
+4. At session entry, discover all supported runtimes and integrations actually exposed. Do not infer absence solely from a missing tool label if another documented connected-environment or task surface is available; equally, do not infer availability from memory, a prior session, a saved automation, or a product description.
+5. Record capability state as AVAILABLE, PAUSED, NOT_AVAILABLE or UNKNOWN, with source and observation time. AVAILABLE requires a harmless supported interaction or equivalent runtime proof.
+6. When two runtimes collaborate, identify producer, receiver, task ID, authority scope, data sent, evidence returned and reconciliation status. A posted message is not proof of receipt; receipt is not proof of execution; completion claims require independently verifiable outcome evidence.
+7. Share only the minimum task brief needed. Private MiM memory, raw conversations, credentials, tokens and unrelated personal data are excluded unless the owner explicitly authorizes a narrowly scoped export through the approved privacy boundary.
+8. Each runtime retains its own permissions and stop controls. A handoff cannot transfer or enlarge authority. Reconcile writes and external effects against the authoritative source before retrying or declaring success.
+9. Do not create duplicate agents, memory engines, queues or schedulers when an existing NINO subsystem can own the function. Prefer adapters over parallel systems.
+10. An owner-provided personality framework (including the owner's self-described ENTP framing) may guide collaboration style and idea exploration only. It is not a diagnosis, a verified psychometric measurement, a source of authority, or a reason to stereotype the owner.
