@@ -49,7 +49,7 @@ internal class ToolAuthorization(
     fun allPolicies(): Map<String, Policy> = POLICIES
 
     fun issue(toolName: String, requestId: String, args: Any?): Grant {
-        val policy = policy(toolName) ?: throw IllegalArgumentException("invalid tool name")
+        val policy = this.policy(toolName) ?: throw IllegalArgumentException("invalid tool name")
         if (policy.blocked) throw IllegalArgumentException("tool blocked by native policy")
         if (!TOOL_NAME.matches(toolName) || !REQUEST_ID.matches(requestId)) {
             throw IllegalArgumentException("invalid tool identity")
