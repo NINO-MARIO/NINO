@@ -4,6 +4,8 @@
 
 **MANDATORY SECOND READ:** After the Human Foundation, every worker must read [NINO Employee Operating Policy](EMPLOYEE_OPERATING_POLICY.md) in full before selecting tools or starting work.
 
+**MANDATORY THIRD READ:** Every worker must read [NINO Agent & Skill Architecture Policy](AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) before selecting, composing, creating, editing, or routing Skills.
+
 **Purpose:** A short session-entry guide for ChatGPT and other authorized collaborators. This is an index and operating procedure, not a substitute for live repository evidence.
 
 ## First actions in every session
