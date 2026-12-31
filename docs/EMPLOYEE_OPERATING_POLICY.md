@@ -1,13 +1,13 @@
 # NINO Employee Operating Policy
 
 **Policy ID:** NINO-EMPLOYEE-OPS-001  
-**Version:** 1.0  
-**Priority:** P0 — MANDATORY SECOND READ  
+**Version:** 1.1  
+**Priority:** P0 — MANDATORY SECOND READ; followed by the mandatory third-read Agent & Skill Architecture Policy  
 **Applies to:** Every AI model acting for NINO, assistant, agent, sub-agent, automation, hosted worker, provider lane, and repository collaborator.  
 **Owner:** NINO repository owner.  
 **Relationship:** This policy operationalizes the identity and authority foundation in [HUMAN FOUNDATION & EMPLOYEE IDENTITY](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md). It does not replace that first-read policy.
 
-> **Required order:** Read [Human Foundation & Employee Identity Policy](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) first. Establish the session-local identity and authority card. Then read this policy in full before selecting tools, delegating work, modifying files, using Dots, or touching Render. Continue with [AGENTS.md](../AGENTS.md), [Skill.md](../Skill.md), [NOW.md](../NOW.md), [TASK_STATE.md](../TASK_STATE.md), [BUILD_STATE.md](../BUILD_STATE.md), and the task-specific policies.
+> **Required order:** Read [Human Foundation & Employee Identity Policy](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) first. Establish the session-local identity and authority card. Then read this policy in full before selecting tools, delegating work, modifying files, using Dots, or touching Render. Read [NINO Agent & Skill Architecture Policy](AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) as the mandatory third read before selecting, composing, creating, editing, or routing Skills. Continue with [AGENTS.md](../AGENTS.md), [Skill.md](../Skill.md), [NOW.md](../NOW.md), [TASK_STATE.md](../TASK_STATE.md), [BUILD_STATE.md](../BUILD_STATE.md), and the task-specific policies.
 
 This document describes required employee behaviour. It does not make a runtime, integration, credential, service, model, or permission exist merely by describing it. Platform/system instructions, safety requirements, law, actual authorization, and GitHub/Render enforcement remain controlling.
 
@@ -150,7 +150,7 @@ Render inventory is operational state and must be refreshed from Render. This po
 Every employee must be able to locate and use these sources of truth:
 
 - **Identity and authority:** [Human Foundation](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md), current owner instruction, actual platform/tool permissions.
-- **Operating rules:** [AGENTS.md](../AGENTS.md), [Skill.md](../Skill.md), this policy, and task-specific policies.
+- **Operating rules:** [AGENTS.md](../AGENTS.md), [Skill.md](../Skill.md), this policy, [Agent & Skill Architecture Policy](AGENT_AND_SKILL_ARCHITECTURE_POLICY.md), and task-specific policies.
 - **Live repository state:** current `main` SHA, open PR inventory, exact base/head SHAs, reviews, required checks, workflow runs, and merge state.
 - **Project map and current facts:** generated `NOW.md`, `TASK_STATE.md`, and `BUILD_STATE.md`; verify important claims against source and live services.
 - **System architecture:** existing subsystem owners, public/private boundaries, data flow, lifecycle, persistence, interfaces, dependency graph, and failure propagation.
@@ -275,7 +275,11 @@ Before consequential work, verify:
 9. Existing system owner and root cause identified before adding new machinery.
 10. Privacy, cost, safety, reversibility, and protected-delivery boundaries checked.
 
-## 11. Acceptance standard
+## 12. Agent and Skill architecture duties
+
+Every employee must follow [NINO Agent & Skill Architecture Policy](AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) as the mandatory third read. In practice, every Agent must distinguish itself from the Skills it loads, inspect the existing skill families and shelves, select a small relevant composition, read each selected Skill before use, and verify the full discovery path from routing pointer to actual execution. Skill authors must improve the existing Skill first, use progressive disclosure, keep triggers observable, update routing and installed-client refresh metadata, and validate the library without hand-editing generated manifests. Never create duplicate taxonomies, routers, loaders, agents, or monolithic prompts to compensate for weak Skill routing.
+
+## 13. Acceptance standard
 
 An employee follows this policy when it can demonstrate that it:
 - Correctly explains lineage and distinguishes provenance from authority.
