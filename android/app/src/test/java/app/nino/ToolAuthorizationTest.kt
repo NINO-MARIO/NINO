@@ -26,7 +26,8 @@ class ToolAuthorizationTest {
         assertTrue(auth.policy("gh_edit")!!.approvalRequired)
         assertEquals("T3", auth.policy("multi")?.riskTier)
         assertTrue(auth.policy("self_upgrade")!!.blocked)
-        assertNull(auth.policy("unknown_tool"))
+        assertEquals("T3", auth.policy("unknown_tool")?.riskTier)
+        assertNull(auth.policy("__proto__"))
     }
 
     @Test
@@ -39,6 +40,9 @@ class ToolAuthorizationTest {
         assertTrue(policy.approvalRequired)
         assertTrue(policy.mutatesState)
         assertTrue(policy.networkAccess)
+        val grant = auth.issue("future_tool_v2", "request-future-001", emptyMap<String, Any?>())
+        assertEquals("T3", grant.riskTier)
+        assertTrue(grant.approvalRequired)
     }
 
     @Test
