@@ -203,7 +203,7 @@ A lane may be called an available Terminal Agent only after a harmless read-only
 - captured command/operation, exit status and bounded output;
 - no inherited provider credentials or unapproved network/write capability.
 
-A Git worktree is not an OS sandbox. Candidate code is untrusted data and must not be executed by the trusted admission path. Do not expose arbitrary model-generated shell commands to MiM or provider adapters. Prefer typed, allowlisted operations, fixed working directories, no ambient secrets, resource limits and a separate trusted promotion stage. Existing Native Tool Gateway and candidate-admission controls remain authoritative; this protocol does not bypass them.
+A Git worktree is not an OS sandbox. Candidate code is untrusted data and must not be executed by the trusted admission path. Do not expose arbitrary model-generated shell commands to MiM or provider adapters. Prefer typed, allowlisted operations, fixed working directories, no ambient secrets, resource limits and a separate trusted promotion stage. The Native Tool Gateway is the NINO Android host-side boundary; its one-time grants are bound to that native session and must never be transferred to ChatGPT, Claude, or hosted workers. External adapters must use their own supported authentication/tool surface and independently enforce the approved NINO operation policy. Candidate-admission controls remain authoritative for repository candidate code; this protocol does not bypass either boundary.
 
 ### F. Lifecycle and continuity
 
