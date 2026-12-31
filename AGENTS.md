@@ -4,6 +4,8 @@
 
 **MANDATORY SECOND READ:** After completing the foundation and employee identity card, every worker MUST read [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) in full before selecting tools, delegating work, modifying files, using Dots, or touching Render. This policy defines lineage, AI/Agent roles, Dots, Render inventory, root-cause repair, complexity control, autonomous execution, and evidence duties.
 
+**MANDATORY THIRD READ:** Every AI/agent MUST read [NINO Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) in full before selecting, composing, creating, editing, routing, or delegating through Skills. It defines Agent-vs-Skill responsibilities, modular design, category/shelf selection, progressive disclosure, skill routing, and validation.
+
 # AGENTS.md — NINO repository instructions
 
 Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for generated current-state facts. Read the relevant skills and governing documents before non-trivial changes.
