@@ -42,6 +42,16 @@
         "tools/test/web.test.js",
         "mim/tests/engine-tests.js"
       ]
+    },
+    {
+      "path": "js/orchestrator-tools.js",
+      "change": "M",
+      "purpose": "Route model-visible and orchestrated tools through the unified trusted capability gateway without duplicating tool execution.",
+      "rationale": "All NINO tool lanes must share the same identity, capability and one-time grant boundary; the orchestrator must preserve foreign dispatch while rejecting untrusted native execution.",
+      "reuse_check": "Reuses the existing orchestrator dispatcher, Tool Brain metadata, NativeBridge ToolAuthorization and mim/tests/engine-tests.js gateway regression suite; no new queue or parallel dispatcher is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
     }
   ]
 }
