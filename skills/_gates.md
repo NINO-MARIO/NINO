@@ -13,7 +13,8 @@
 งานยาว | แบ่งงานใหญ่เป็นเฟสและวัดเป็น % → plan-and-budget ; ก่อนทุกก้าวเมื่อเริ่มวนหรือบริบทตึง → qwenchance ; จะเพิ่ม/ย้ายบล็อกในพรอมต์ระบบหรือสลับโมเดลกลางงาน → prompt-cache ; จบเฟสหรืออยู่รอยต่อของงานแล้วบริบทตึง → compact-at-boundary
 หยุดวน | ระบบหยุดแล้วเพราะวนซ้ำ → anti-loop ; ลองเรื่องเดิมครบ 2 ครั้งแล้วยังไม่หาย (ก่อนระบบหยุด) → qwenchance
 ความซับซ้อน | เพิ่ม abstraction/service/dependency → over-engineering ; diff เกินโจทย์ → over-engineering
-หอสมุด (library/keep) | ยกระดับ → skill-evolution ; โครงสร้างผิด → library-audit ; จดบทเรียน → notebook-keeping ; ตรวจความซับซ้อน → over-engineering ; pointer ผิด → pointer-audit ; ไม่มีเล่มตรง → skill-writer
+ออกแบบ Agent/Skill | ออกแบบ Agent workflow, แบ่ง Skill เป็นโมดูล/หมวด/ชั้น, วาง progressive disclosure หรือแก้การเลือก Skill → อ่าน docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md + skill-writer ; ตรวจว่า Agent เลือก/โหลด Skill ถูกจริง → pointer-audit + library-audit
+หอสมุด (library/keep) | ยกระดับ → skill-evolution ; โครงสร้างผิด → library-audit ; จดบทเรียน → notebook-keeping ; ตรวจความซับซ้อน → over-engineering ; pointer ผิด → pointer-audit ; ไม่มีเล่มตรง → skill-writer ; สร้าง Skill ใหม่หรือจัดหมวด Skill เดิม → skill-writer แล้วตรวจ library-audit/pointer-audit
 เล่าเรื่องงาน | รายงานเทคนิค/อธิบายโครงสร้างหรือสถานะให้ผู้สร้างหรือผู้ดูแล → visual-technical-report ; ต้องบันทึกวิศวกรรมให้ทีม → post-mortem ; ต้องรายงานให้ผู้บริหารหรือ PM → management-talk
 วิเคราะห์ก่อนสร้าง | อ่านโครงโค้ดที่มี → code-analysis ; ระบบหลายโมดูล/บั๊กข้ามจุด/ต้องหา invariant และสาเหตุเชิงโครงสร้าง → structural-understanding ; จะเขียนฟังก์ชัน/ไฟล์ใหม่ → reuse-first ; เลือกทางที่ต่างกันมากหรือถามว่าทำไม → decision-record
 ตรวจก่อนปล่อย | ไล่เส้นทางโค้ดแบบคนนอกก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; จะบอกว่าเสร็จ → verify-loop
