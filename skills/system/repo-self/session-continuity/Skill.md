@@ -79,3 +79,18 @@ Report:
 
 This skill is an operating procedure for authorized collaborators. It does not create persistent model memory, a background agent, a new GitHub credential, automatic
 provider fan-out, or new execution authority.
+
+## Universal Terminal Agent bootstrap — every NINO session
+
+For every NINO-related session, execute the capability bootstrap before selecting an execution lane. This is discovery and verification, not a promise that every provider can be granted a terminal.
+
+1. **Enumerate the current session surfaces:** list callable tools and inspect schemas for GitHub, shell/Terminal Agent, browser, Files, Dots/automation, and any supported MCP or task handoff. Record exact tool/action names and observed permissions; do not infer from prior sessions.
+2. **Classify each capability separately:** `CONFIGURED` (declared in source), `PROVISIONED` (setup completed), `AVAILABLE` (callable now), `EXECUTED` (actually invoked), `PASSED` (successful result), `PERSISTENT` (survives the session/job boundary). Also record `PAUSED`, `NOT_AVAILABLE`, `UNKNOWN`, or `ERROR` where appropriate. Never collapse these states.
+3. **Identify the execution location:** ChatGPT/Claude provider session, NINO Android app, hosted worker, GitHub Actions runner, or local workspace. GitHub API access, a Terminal UI, a workflow definition, and a worktree are not proof of an interactive shell runtime.
+4. **Bind identity and authority:** use a session-local identity and a unique task ID; attach repository, exact base SHA, permitted paths, operation classes, expiry, cancellation, and evidence requirements. A session identity is not a credential. Never copy provider credentials or secrets between lanes.
+5. **Use the narrowest adapter:** call only an adapter that is actually callable and documented for this environment. Start read-only. Candidate writes require an isolated workspace and explicit path scope; consequential GitHub mutations and external effects retain their existing gates.
+6. **Verify the handshake:** a configured adapter is not connected. Require a real read-only request and response with matching task ID, session/runtime identity, and exact repository revision before marking the lane available. For terminal execution, require captured command, working directory, exit status, bounded output, timeout/cancellation evidence, and workspace identity.
+7. **Fail closed and continue safely:** if no terminal runtime is callable, use available read-only GitHub operations or report the exact blocker. Do not simulate shell output, claim background continuation, or weaken checks to make a lane appear available.
+8. **Persist only operational continuity:** record capability state, source, observation time, task/checkpoint ID, and evidence reference in the approved project ledger. Never write private user memory, provider tokens, or conversation secrets to GitHub.
+
+The canonical protocol and rollout contract are in `house/CAPABILITIES.md` under **Universal Terminal Agent bootstrap**. Re-run discovery at every new session and after any provider/tool/runtime change.
