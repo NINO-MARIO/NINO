@@ -19,6 +19,7 @@ rev: 3.2.0 — compact rules; current facts and maps belong in generated NOW.md
 - android/signing/ เป็น protected path; ปฏิบัติตาม guard และ owner confirmation ที่กำหนด ห้ามลดระดับ protection เอง
 
 ## ความต่อเนื่องและการตรวจสถานะ
+- เมื่อเริ่มเซสชันใหม่ หรือรับงานที่เกี่ยวกับ CI ให้ทำ Main-Anchored Council Checkpoint แบบย่อ (Raven → Lumen → Vesper → Kiro → NINO) หลังอ่าน policy/live state และก่อนเลือก lane หรือ write action; ใช้หลักฐานจริงและไม่อ้างว่าเป็นโมเดลอิสระห้าตัว
 - ทุกเซสชันต้องอ่าน live main SHA, open PR inventory, base/head SHA, exact-head checks และ workflow runs ก่อนอ้างสถานะปัจจุบัน
 - อ่าน NOW.md, TASK_STATE.md และ BUILD_STATE.md เป็นแผนที่/บันทึก ไม่ใช่ live truth; ตรวจ source และ GitHub ซ้ำเมื่อมีผลต่อการตัดสินใจ
 - งาน CI/GitHub/Terminal Agent ให้ตรวจ tools และ runtime ที่มีจริง; ห้ามอนุมานว่ามีหรือไม่มีจากความจำ ปุ่ม UI หรือเอกสารอย่างเดียว
