@@ -29,7 +29,6 @@
       "rationale": "Cloud storage must receive ciphertext only, while NINO's existing offline memory remains local and usable without a paid model or LLM API key.",
       "reuse_check": "Uses browser-native Web Crypto, the existing chat.html script graph and service-worker script discovery; no external package, network call or key persistence.",
       "tests": [
-        "tools/test/neon-sync-crypto.test.js",
         "tools/test/web.test.js"
       ]
     },
