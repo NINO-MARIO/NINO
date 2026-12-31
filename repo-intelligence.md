@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-31T08:16:21.360Z
+- Observed UTC: 2026-12-31T08:17:22.844Z
 - Main SHA: e70c843480ce74a7ce468a3538f42c601a1b9951
 - Main consistency: **Verified** (initial e70c843480ce74a7ce468a3538f42c601a1b9951; rechecked e70c843480ce74a7ce468a3538f42c601a1b9951)
 - Coverage: **Partial**
@@ -33,12 +33,12 @@
 
 ## Open pull requests
 
+- **#556 docs(policy): establish employee authority and operating policy** — main → policy/owner-authority-precedence-2026-12-30; head 290058bdcdecd9c3bfead5b32f56e3acc74d73b0; ancestry ahead (43 ahead / 0 behind); exact-head checks **In progress** (17); reviews 0. https://github.com/NINO-MARIO/NINO/pull/556
+- **#559 feat(security): add native trusted tool gateway for all NINO tool lanes** — main → feat/unified-tool-capability-gateway-2026-12-31; head d589e64e560796b5aba9da6cca825c852ab4b437; ancestry ahead (53 ahead / 0 behind); exact-head checks **In progress** (20); reviews 0. https://github.com/NINO-MARIO/NINO/pull/559
+- **#554 docs(neon): establish opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head e7a239a381902395d2529d029dbdd19df671a9f8; ancestry ahead (36 ahead / 0 behind); exact-head checks **Failed** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 - **#560 docs(agent): add universal Council and terminal capability bootstrap** — main → feat/universal-terminal-agent-bootstrap-2026-12-31; head 4050ebd88b5256336baee9bf65079e980b9d391f; ancestry ahead (12 ahead / 0 behind); exact-head checks **In progress** (15); reviews 0. https://github.com/NINO-MARIO/NINO/pull/560
-- **#554 docs(neon): establish opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head e7a239a381902395d2529d029dbdd19df671a9f8; ancestry ahead (36 ahead / 0 behind); exact-head checks **Failed** (23); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
-- **#556 docs(policy): establish employee authority and operating policy** — main → policy/owner-authority-precedence-2026-12-30; head b43e836ad2fea055ca817caec2e51c216224e835; ancestry ahead (42 ahead / 0 behind); exact-head checks **Failed** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/556
 - **#557 feat(audit): add NINO Audit Intelligence evidence ledger** — main → feature/nino-audit-intelligence-2026-12-30; head ff96ab1697503a542eebc8fcd6d13a04218ec0c1; ancestry ahead (28 ahead / 0 behind); exact-head checks **Partial** (15); reviews 0. https://github.com/NINO-MARIO/NINO/pull/557
 - **#558 docs(agent): connect ChatGPT Dots to NINO identity and conveyor** — main → docs/chatgpt-dots-session-interop-2026-12-31; head 8ab6ae25aafc607fa8ac68572b0c472612c38647; ancestry ahead (6 ahead / 0 behind); exact-head checks **Partial** (16); reviews 0. https://github.com/NINO-MARIO/NINO/pull/558
-- **#559 feat(security): add native trusted tool gateway for all NINO tool lanes** — main → feat/unified-tool-capability-gateway-2026-12-31; head 95212d62ee3bc2b874b124e7884dcceaaa0430ee; ancestry ahead (52 ahead / 0 behind); exact-head checks **Failed** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/559
 - **#555 docs(policy): define protocol delivery and stalled PR consolidation** — main → docs/protocol-only-and-pr-consolidation-policy; head 0ea3833aae2e724a1b4909300627b019059ece5e; ancestry ahead (1 ahead / 0 behind); exact-head checks **Partial** (14); reviews 0. https://github.com/NINO-MARIO/NINO/pull/555
 
 ## Issues and delivery
@@ -55,31 +55,32 @@
 
 ## Recent workflow job details
 
-- Run #52929832335 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: queued/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52929826524 NINO Realtime Status Bot [e70c843]: pending/pending
-- Run #52929823664 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52929817713 NINO Realtime Status Bot [e70c843]: completed/cancelled
-- Run #52929816765 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52929809524 NINO Realtime Status Bot [e70c843]: completed/cancelled
-- Run #52929799171 NINO Realtime Status Bot [e70c843]: completed/cancelled
-- Run #52929785931 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #52929783981 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52929780994 NINO Repository Intelligence Tests [e7a239a]: in_progress/pending
-- Run #52929780979 Autonomous Command Authority [e7a239a]: queued/pending
-- Run #52929780909 NINO Android APK [e7a239a]: queued/pending
-- Run #52929780902 Script Filter Regression [e7a239a]: queued/pending
-- Run #52929780880 Status Observability Ledger CI [e7a239a]: queued/pending
-- Run #52929780871 NINO Neon Sync Function Tests [e7a239a]: queued/pending
-- Run #52929780859 NINO Required CodeQL [e7a239a]: queued/pending
-- Run #52929780855 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e7a239a]: queued/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
-- Run #52929780848 NINO Browser, Security and Service Lab [e7a239a]: queued/pending
-- Run #52929780842 NINO GitHub Workflow Quality [e7a239a]: in_progress/pending
-- Run #52929780383 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #52929990382 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: queued/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
+- Run #52929990332 บ้านของ Claude: แจ้งเตือนสถานะรีโป [290058b]: queued/pending
+- Run #52929990302 Autonomous Command Authority [290058b]: queued/pending
+- Run #52929990282 Status Observability Ledger CI [290058b]: queued/pending
+- Run #52929990264 NINO Required CodeQL [290058b]: queued/pending
+- Run #52929990262 NINO Browser, Security and Service Lab [290058b]: queued/pending
+- Run #52929990259 NINO Android APK [290058b]: queued/pending
+- Run #52929990251 NINO Repository Intelligence Tests [290058b]: queued/pending
+- Run #52929990238 Script Filter Regression [290058b]: queued/pending
+- Run #52929986981 Trusted PR Script Water Treatment [290058b]: queued/pending
+- Run #52929986978 NINO Realtime Status Bot [290058b]: pending/pending
+- Run #52929986930 PR Freshness Watchdog [290058b]: queued/pending
+- Run #52929986919 บ้านของ Claude: แจ้งเตือนสถานะรีโป [290058b]: queued/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #52929985340 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: queued/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
+- Run #52929984515 NINO Realtime Status Bot [290058b]: completed/cancelled
+- Run #52929980797 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #52929979637 NINO Realtime Status Bot [e70c843]: completed/cancelled
+- Run #52929973873 NINO Realtime Status Bot [e70c843]: completed/cancelled
+- Run #52929959761 บ้านของ Claude: แจ้งเตือนสถานะรีโป [e70c843]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #52929952933 NINO Realtime Status Bot [e70c843]: completed/cancelled
 - Artifact nino-live-status-52929285077-1; 295618 bytes; expired=false; digest sha256:38598070e912373e2ce64c665fe9fed9ebf8a4af0e6c59ebf3592f4ce7338575
 - Artifact nino-live-status-52929650171-1; 292041 bytes; expired=false; digest sha256:ed9e5a32fcbe26683eabdda25a1d045d5c9b56330029087834ec1befdb64aa74
 - Artifact nino-rust-http-cargo-lock; 10244 bytes; expired=false; digest sha256:6a63e4d088c6b725d0cf91494d2b2f9441235e554ec1a3bc0650f730ae8a1565
 - Artifact nds-player-visual-1; 623505 bytes; expired=false; digest sha256:fd7499f2c17433f82d8508a688658120fe34a15bc697eda36aff2596b4296e41
 - Artifact nino-live-status-52928843937-1; 296188 bytes; expired=false; digest sha256:97e45c4f54dabf078ca02dcd95ddcd4a53290c6ae364fd7e8aec5c6dc272ffc0
+- Artifact nino-live-status-52929777681-1; 292316 bytes; expired=false; digest sha256:99cd299c31c64da065710009285a987b30c86bcf9f1db51b47a70943fe8f7cff
 - Artifact nino-live-status-52929465626-1; 295844 bytes; expired=false; digest sha256:ddd6ce8e44a998f252ac613ab47af007a78eb3e7ac39056c950c5b58f9f4c209
 - Artifact nino-live-status-52929166480-1; 296236 bytes; expired=false; digest sha256:7c51872126f2718edb5b83f67cecb7173157ee5d577ad42c503196180b70852a
 - Artifact nino-live-status-52928985245-1; 295963 bytes; expired=false; digest sha256:c2789f72e3b31f2915838dc9588b0f47e51a6667a4f63d18fa3608ba18c4ff69
@@ -87,14 +88,13 @@
 - Artifact nds-player-visual-1; 623071 bytes; expired=false; digest sha256:8f9994f9eaadbba078de4e3180da845254b7d86ec39baa05a70499724469d666
 - Artifact nino-live-status-52927935308-1; 295703 bytes; expired=false; digest sha256:85aa25106283f1acfeb1a8d06a4108b6fe3f63f6175b565e54d0d1dced0d8c78
 - Artifact nds-player-visual-1; 623505 bytes; expired=false; digest sha256:a5c2c08760cce9f2fa557da21379120aff5d9d281a41264f19c2b0ed1758f057
+- Artifact nds-player-visual-1; 623864 bytes; expired=false; digest sha256:731f38dabaa3db4eefd36a61c609abdd9fe1f3f65e43fe28ab63adee4af9375c
 - Artifact nino-live-status-52928020421-1; 296113 bytes; expired=false; digest sha256:564e499f67ba29d853d01b84d4382e8fae79d24ebc7e0c54acdd3edccd20129f
 - Artifact nino-live-status-52929423558-1; 295386 bytes; expired=false; digest sha256:91dcb97ce9868eedd2c036d9f6c2a66fd50497da62bff49f5cb66ce0cf5402ed
 - Artifact nds-player-visual-1; 623071 bytes; expired=false; digest sha256:113dd674de2473304e4f55b0351e522a46664c8c2698927c67cd2c550384af25
+- Artifact nino-rust-http-cargo-lock; 10244 bytes; expired=false; digest sha256:ec659524c06c0071d4a268e670524ec0e22cde2ade1726407c5dbc83f9f25969
 - Artifact nino-live-status-52928466058-1; 295934 bytes; expired=false; digest sha256:0b4d48938d83b47cf0bbaa32603de03f433d91b86555a2111712dcb0c2aa48f2
 - Artifact nino-live-status-52928798236-1; 295735 bytes; expired=false; digest sha256:fdf757bc1774face24b951082eda11f25aaa23cf4c71f934b148fd9985476e0b
-- Artifact nino-rust-http-cargo-lock; 10244 bytes; expired=false; digest sha256:bfe41474afbd9b05a1d0acf2a060d433c7e3f04b4049e9f525e2e98aa19bbca7
-- Artifact nino-live-status-52928942923-1; 296432 bytes; expired=false; digest sha256:fa7f18e26b0d3967163fd8836d720d951c02d802328404f347afb9801e8ef735
-- Artifact NINO-apk; 63419676 bytes; expired=false; digest sha256:84c7e7693b8c134067128ae38763291133ed9ad73fd1423bd4f5c612ccb0805c
 - Release web-ef74c2a NINO web v1.0.1 · run 3277; published 2026-12-30T07:42:56Z; assets 3
 - Release web-e70c843 NINO web v1.0.1 · run 3357; published 2026-12-30T17:29:07Z; assets 3
 - Release web-badaef5 NINO web v1.0.1 · run 3324; published 2026-12-30T11:23:50Z; assets 3
@@ -106,10 +106,44 @@
 - Release web-6395e38 NINO web v1.0.1 · run 3337; published 2026-12-30T11:39:49Z; assets 3
 - Release web-11b8b57 NINO web v1.0.1 · run 3176; published 2026-12-30T03:31:37Z; assets 3
 - Main check house: completed / skipped
-- Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: queued / pending
 - Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
@@ -272,6 +306,9 @@
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check NINO Realtime Status Bot: completed / success
+- Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check Terminal Agent browser integration: completed / skipped
@@ -367,6 +404,7 @@
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
@@ -465,6 +503,8 @@
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check NINO Realtime Status Bot: completed / success
@@ -1065,46 +1105,6 @@
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check NINO Realtime Status Bot: completed / success
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check house: completed / skipped
-- Main check Terminal Agent browser integration: completed / skipped
-- Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
-- Main check Terminal Agent browser integration: completed / skipped
 
 ## Recent repository event ledger
 - Event history: **Partial** · 300 redacted records (GitHub Events API window; no comment bodies or raw issue text).
@@ -1140,7 +1140,7 @@
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-30T05:06:51Z
 
 ## Latest event observation
-- pull_request_target / synchronize; actor NINO-MARIO; resource 554; revision 2026-12-31T08:15:47Z
+- workflow_run / completed; actor NINO-MARIO; resource 52929780994; revision 2026-12-31T08:16:35Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
