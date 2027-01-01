@@ -26,10 +26,15 @@ function createRepairSupervisor(options = {}) {
       try {
         report.recovered_expired_leases = await store.recoverExpired();
         if (report.recovered_expired_leases) emit('runtime.repair.leases_recovered');
-        const snapshot = await store.snapshot();
-        const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
-        for (const task of snapshot.tasks) if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
-        report.queue = counts;
+        if (typeof store.stats === 'function') {
+          const stats = await store.stats();
+          report.queue = { queued: stats.queued, running: stats.running, completed: stats.completed, failed: stats.failed };
+        } else {
+          const snapshot = await store.snapshot();
+          const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
+          for (const task of snapshot.tasks) if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
+          report.queue = counts;
+        }
         if (agent.status().state === 'offline') {
           const now = clock();
           restartTimes = restartTimes.filter(at => now - at < restartWindowMs);
