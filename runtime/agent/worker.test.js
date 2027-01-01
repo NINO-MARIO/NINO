@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { createRuntimeHttpServer } = require('./http-adapter');
 
 const workerPath = path.join(__dirname, 'worker.js');
@@ -193,7 +193,13 @@ async function run() {
     assert.equal(recovered.status, 200);
     assert.equal((await recovered.json()).task.state, 'completed');
     await testAggregateMetricsRoute();
-    console.log('persistent runtime worker process and HTTP metrics: startup, auth, task execution, restart persistence, file snapshot fallback and bounded aggregate metrics passed');
+    if (process.env.NINO_RUNTIME_TEST_DATABASE_URL) {
+      const integration = spawnSync(process.execPath, [path.join(__dirname, 'postgres-store.integration.test.js')], {
+        cwd: path.resolve(__dirname, '../..'), env: process.env, encoding: 'utf8', timeout: 30000,
+      });
+      assert.equal(integration.status, 0, 'PostgreSQL integration wrapper failed: ' + (integration.stdout || '') + (integration.stderr || ''));
+    }
+    console.log('persistent runtime worker process and HTTP metrics: startup, auth, task execution, restart persistence, file snapshot fallback, bounded aggregate metrics and optional PostgreSQL integration passed');
   } finally {
     if (child) await stopWorker(child).catch(() => {});
     fs.rmSync(root, { recursive: true, force: true });
