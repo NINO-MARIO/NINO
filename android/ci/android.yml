@@ -62,6 +62,12 @@ jobs:
           node tools/make-now.js
           python3 tools/make-manifests.py
           node tools/gen-codemap.js --write
+      - name: Preserve generated CODEMAP for candidate reconciliation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-generated-codemap-${{ github.sha }}
+          path: house/CODEMAP.md
+          retention-days: 3
       - name: Test APK compatibility and fail-closed signing gates
         run: |
           bash tools/test/apk-compat.test.sh
