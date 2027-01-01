@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "runtime/agent/postgres-store.integration.test.js",
+      "change": "A",
+      "purpose": "Exercise the PostgreSQL queue migration and concurrent task lifecycle against a disposable local PostgreSQL service.",
+      "rationale": "Mock-pool tests cannot prove real SQL migration, locking, fencing, retry, recovery, and aggregate query behavior; the integration test must run only against the guarded ephemeral CI database.",
+      "reuse_check": "Uses the existing Runtime worker test as the trusted workflow entrypoint and runs only when NINO_RUNTIME_TEST_DATABASE_URL is supplied; the test rejects non-loopback hosts or any database name other than nino_runtime_test and never contacts Neon or production infrastructure.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    }
+  ]
+}
