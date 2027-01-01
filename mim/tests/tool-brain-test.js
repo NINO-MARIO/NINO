@@ -190,6 +190,11 @@ async function main() {
     assert.strictEqual(result.value.networkAccess, true, name + ' reads GitHub remotely and must disclose network access');
   }
 
+  const stage = await assess('gh_push', { path: 'README.md' });
+  assert.strictEqual(stage.value.category, 'local-write', 'gh_push changes local staging only');
+  assert.strictEqual(stage.value.networkAccess, true, 'gh_push reads the remote GitHub base before staging');
+  assert.strictEqual(stage.value.approvalRequired, true, 'gh_push remains owner-approved');
+
   const mkdir = await assess('gh_mkdir', { path: 'new-folder' });
   assert.strictEqual(mkdir.value.decision, 'require_owner_approval');
   assert.strictEqual(mkdir.value.riskTier, 'T2');
