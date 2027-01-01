@@ -756,5 +756,11 @@
   "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
   "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
-  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation."
+  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation.",
+  ".agents/plugins/": "Codex local marketplace metadata for NINO's skill-only plugin; no external tools or authentication.",
+  "plugins/": "NINO-owned Codex plugin bundles; source remains the canonical NINO policy and skill library.",
+  "plugins/nino/.codex-plugin/plugin.json": "Codex plugin manifest for NINO's local, skill-only repository engineering adapter.",
+  "plugins/nino/README.md": "Scope, installation boundary, and source-of-truth notes for the NINO Codex plugin.",
+  "plugins/nino/skills/nino-repository-engineering/SKILL.md": "Codex-discoverable routing adapter into NINO's canonical policies and existing skill library.",
+  "tools/test/codex-plugin-contract.test.js": "Offline regression test for NINO Codex marketplace discovery, plugin manifest, skill routing, and no-tool/no-secret boundaries."
 }
