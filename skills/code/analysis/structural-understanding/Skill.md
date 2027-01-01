@@ -29,3 +29,8 @@
 - Separate static estimates, measured observations, derived values and causal hypotheses. Record exact SHA/artifact identity, workload, device/runtime, metric, sampling conditions, coverage and limitations.
 - Compare equivalent baseline/candidate runs and preserve behavior with regression tests. Do not trade correctness, security, offline behavior or UI responsiveness for a synthetic score.
 - Use existing NINO/CI evidence paths first; no automatic profiler installation, new MCP server, external service or speculative scheduler/concurrency changes.
+## Resource telemetry and platform boundaries
+- Distinguish agent-capacity accounting in `house/agent-resource-model.js` from device/OS telemetry; they are different resource domains and must not share invented measurements.
+- For a future Android/Linux Resource Manager, `sysinfo` is a candidate Rust source (MIT; Android/Linux support; Rust 1.95+). Keep one `System` instance and refresh only required fields; treat readings as advisory, validate process visibility and overhead on supported devices, and keep Android/Kotlin authoritative for lifecycle and permissions.
+- Do not add a telemetry dependency or monitoring daemon until a dedicated owner module, NDK/ARM64 build, permission/visibility checks, baseline measurements, and failure-isolation tests exist. WASM must receive only explicitly granted host metrics, never ambient OS access.
+
