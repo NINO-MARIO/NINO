@@ -168,6 +168,8 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   const shell = fs.readFileSync(path.join(__dirname, '../merge-guard.sh'), 'utf8');
   assert.ok(shell.includes('--paginate --slurp'));
   assert.ok(shell.includes('merge_base_commit.sha'));
+  assert.ok(shell.includes('branches/main'), 'the guard must fetch the live main ref, not trust a cached PR base SHA');
+  assert.ok(!shell.includes('.base.sha'), 'the PR embedded base SHA may be stale after main advances');
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
   assert.ok(!shell.includes('--mergeable='), 'preserve the trusted ancestor shell interface; live mergeability is reconciled from the PR resource');
@@ -204,7 +206,9 @@ function runMergeGuardCliFixture(options) {
     draft: 'false',
     changed_files: files.length,
     base: 'main',
-    base_sha: 'a'.repeat(40),
+    base_sha: 'c'.repeat(40), // Deliberately stale PR snapshot; live main is authoritative.
+    live_main_sha: 'a'.repeat(40),
+    main_moves: options.mainMoves === true,
     head_sha: 'b'.repeat(40),
     ahead_by: 14,
     behind_by: 0,
@@ -221,10 +225,18 @@ function runMergeGuardCliFixture(options) {
 const fs = require('fs');
 const f = JSON.parse(fs.readFileSync(process.env.NINO_MERGE_GUARD_FIXTURE, 'utf8'));
 const args = process.argv.slice(2).join(' ');
-if (args.includes('/pulls/507/files')) {
+if (args.includes('/branches/main')) {
+  const countPath = process.env.NINO_MERGE_GUARD_FIXTURE + '.main-reads';
+  let count = 0;
+  try { count = Number(fs.readFileSync(countPath, 'utf8')) || 0; } catch (_) {}
+  count += 1;
+  fs.writeFileSync(countPath, String(count));
+  const sha = f.main_moves && count > 1 ? 'c'.repeat(40) : f.live_main_sha;
+  process.stdout.write(sha + '\n');
+} else if (args.includes('/pulls/507/files')) {
   process.stdout.write(f.files.join('\n') + '\n');
 } else if (args.includes('/pulls/507')) {
-  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.base_sha, f.head_sha].join('\t') + '\n');
+  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.head_sha].join('\t') + '\n');
 } else if (args.includes('/compare/')) {
   process.stdout.write([String(f.ahead_by), String(f.behind_by), f.merge_base_sha].join('\t') + '\n');
 } else if (args.includes('/check-runs')) {
@@ -256,7 +268,19 @@ check('merge-guard CLI requires the production APK and NDS matrix, not emulator 
   assert.strictEqual(result.error, undefined, String(result.error || ''));
   assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
   assert.ok((result.stdout || '').includes('PASS required checks'));
-  assert.ok((result.stdout || '').includes('PR metadata, current-base ancestry and every exact-head check-run stayed unchanged'));
+  assert.ok((result.stdout || '').includes('PR metadata, live-main ancestry and every exact-head check-run stayed unchanged'));
+});
+
+check('merge-guard CLI rejects a stale embedded PR base SHA when live main is proven', () => {
+  const result = runMergeGuardCliFixture();
+  assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
+  assert.ok((result.stdout || '').includes('live-main ancestry'));
+});
+
+check('merge-guard CLI rejects live main movement during review', () => {
+  const result = runMergeGuardCliFixture({ mainMoves: true });
+  assert.notStrictEqual(result.status, 0);
+  assert.ok(((result.stdout || '') + (result.stderr || '')).includes('live main changed during review'));
 });
 
 check('merge-guard CLI rejects incomplete exact-head check-run pagination', () => {
