@@ -19,7 +19,7 @@ read_main() {
   gh api "repos/$REPO/branches/main" --jq '.commit.sha'
 }
 read_compare() {
-  gh api "repos/$REPO/compare/$BASE_SHA...$SHA" --jq '[.ahead_by|tostring, .behind_by|tostring, .merge_base_commit.sha] | @tsv'
+  gh api "repos/$REPO/compare/$BASE...$SHA" --jq '[.ahead_by|tostring, .behind_by|tostring, .merge_base_commit.sha] | @tsv'
 }
 read_checks() {
   gh api --paginate --slurp "repos/$REPO/commits/$SHA/check-runs?per_page=100" |
