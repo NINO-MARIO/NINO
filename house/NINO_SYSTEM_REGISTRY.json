@@ -24041,7 +24041,8 @@
         "category": "code",
         "path": "skills/code/review/verify-loop/Skill.md",
         "blob_sha": "95efcc2333a49cb4ae7784c198062b8bd2c7b2a3",
-        "summary": "ก่อนบอกว่าเสร็จ: ตรวจเป็นลำดับ ไวยากรณ์ → ชื่อซ้ำ → ด่าน → เทสต์ → diff"
+        "summary": "ก่อนบอกว่าเสร็จ: ตรวจเป็นลำดับ ไวยากรณ์ → ชื่อซ้ำ → ด่าน → เทสต์ → diff",
+        "current_blob_sha": "eb8e343e0208ac567fe054e5adca699ed9f0e79e"
       },
       {
         "id": "tdd-loop",
