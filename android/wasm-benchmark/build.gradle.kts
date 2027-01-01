@@ -1,0 +1,62 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+val nativeLibs = layout.buildDirectory.dir("generated/wasmi-jniLibs/main")
+val nativeCrate = layout.projectDirectory.dir("native-wasmi").asFile
+
+android {
+    namespace = "app.nino.wasmbenchmark"
+    compileSdk = 35
+    ndkVersion = "27.2.12479018"
+
+    defaultConfig {
+        applicationId = "app.nino.wasmbenchmark"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk { abiFilters += listOf("arm64-v8a") }
+        buildConfigField(
+            "String",
+            "SOURCE_SHA",
+            "\"\${System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("^[0-9a-f]{40}$")) } ?: "local"}\""
+        )
+    }
+
+    buildFeatures { buildConfig = true }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    implementation("com.dylibso.chicory:runtime:1.7.5")
+}
+
+android.sourceSets.getByName("main").jniLibs.srcDir(nativeLibs)
+
+val buildWasmiBenchmark by tasks.registering(Exec::class) {
+    inputs.files(fileTree(nativeCrate) { exclude("target/**") })
+    outputs.dir(nativeLibs)
+    doFirst {
+        check(nativeCrate.resolve("Cargo.toml").isFile) { "Wasmi benchmark crate is missing" }
+        nativeLibs.get().asFile.mkdirs()
+    }
+    commandLine(
+        "cargo", "ndk", "-t", "arm64-v8a",
+        "-o", nativeLibs.get().asFile.absolutePath,
+        "build", "--release",
+        "--manifest-path", nativeCrate.resolve("Cargo.toml").absolutePath
+    )
+}
+
+tasks.matching {
+    it.name == "mergeDebugJniLibFolders" || it.name == "mergeDebugNativeLibs"
+}.configureEach {
+    dependsOn(buildWasmiBenchmark)
+}
