@@ -5,12 +5,14 @@ on:
     paths:
       - 'runtime/agent/**'
       - 'docs/RUNTIME_CLOUD_BROWSER.md'
+      - 'docs/NINO_DOT_AGENT_INTEGRATION.md'
       - '.github/workflows/runtime-agent.yml'
   push:
     branches: [main]
     paths:
       - 'runtime/agent/**'
       - 'docs/RUNTIME_CLOUD_BROWSER.md'
+      - 'docs/NINO_DOT_AGENT_INTEGRATION.md'
       - '.github/workflows/runtime-agent.yml'
 
 permissions:
