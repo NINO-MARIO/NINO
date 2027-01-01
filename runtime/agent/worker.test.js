@@ -103,7 +103,15 @@ async function testAggregateMetricsRoute() {
   }
 }
 
+function runPostgresStoreUnitTests() {
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'postgres-store.test.js')], {
+    cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 30000,
+  });
+  assert.equal(result.status, 0, 'PostgreSQL store unit tests failed: ' + (result.stdout || '') + (result.stderr || ''));
+}
+
 async function run() {
+  runPostgresStoreUnitTests();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-runtime-worker-'));
   const statePath = path.join(root, 'state.json');
   const port = await freePort();
