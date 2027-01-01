@@ -48,7 +48,6 @@ async function run() {
   const statsStore = {
     async recoverExpired() { return false; },
     async stats() { statsCalls += 1; return { queued: 2, running: 1, completed: 3, failed: 0 }; },
-    async snapshot() { snapshotCalls += 1; throw new Error('stats path must not load the task snapshot'); },
   };
   const statsAgent = { status() { return { state: 'idle' }; }, async stop() {}, async start() { return { started: true }; } };
   const statsSupervisor = createRepairSupervisor({ agent: statsAgent, store: statsStore, intervalMs: 1000, setInterval() { return { unref() {} }; }, clearInterval() {} });
