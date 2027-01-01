@@ -10,8 +10,8 @@ const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 const fixtureHex = read("android/wasm-benchmark/src/main/assets/fixture.hex").replace(/\s+/g, "");
 assert.match(fixtureHex, /^(?:[0-9a-f]{2})+$/i, "fixture must be even-length hexadecimal");
 const fixture = Buffer.from(fixtureHex, "hex");
-const module = new WebAssembly.Module(fixture);
-const instance = new WebAssembly.Instance(module, {});
+const wasmModule = new WebAssembly.Module(fixture);
+const instance = new WebAssembly.Instance(wasmModule, {});
 assert.equal(instance.exports.add(20, 22), 42, "shared fixture add export must return 42");
 assert.equal(instance.exports.memory.buffer.byteLength, 65_536, "fixture must allocate one initial memory page");
 
@@ -25,21 +25,22 @@ const benchmarkGradle = read("android/wasm-benchmark/build.gradle.kts");
 assert.match(benchmarkGradle, /applicationId\s*=\s*"app\.nino\.wasmbenchmark"/);
 assert.match(benchmarkGradle, /com\.dylibso\.chicory:runtime:1\.7\.5/);
 assert.match(benchmarkGradle, /cargo",\s*"ndk"/);
-const manifest = read("android/wasm-benchmark/src/main/AndroidManifest.xml");
-assert.doesNotMatch(manifest, /android\.permission\.INTERNET/);
-
-const kotlin = read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt");
-const rust = read("android/wasm-benchmark/native-wasmi/src/lib.rs");
-assert.match(kotlin, /ByteBufferMemory/);
-assert.match(kotlin, /sha256/);
-assert.match(kotlin, /ACTION_CREATE_DOCUMENT/);
-assert.match(kotlin, /NOT_RUN/);
-assert.doesNotMatch(kotlin, /com\\.dylibso\\.chicory|WasmiBridge/, "orchestrator must not load either engine");
 const manifestText = read("android/wasm-benchmark/src/main/AndroidManifest.xml");
-assert.match(manifestText, /android:name="\\.ChicoryBenchmarkActivity"[\\s\\S]*?android:process=":chicory"/);
-assert.match(manifestText, /android:name="\\.WasmiBenchmarkActivity"[\\s\\S]*?android:process=":wasmi"/);
-assert.match(read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt"), /ByteBufferMemory/);
-assert.match(read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt"), /WasmiBridge/);
+assert.doesNotMatch(manifestText, /android\.permission\.INTERNET/);
+assert.match(manifestText, /android:name="\.ChicoryBenchmarkActivity"[\s\S]*?android:process=":chicory"/);
+assert.match(manifestText, /android:name="\.WasmiBenchmarkActivity"[\s\S]*?android:process=":wasmi"/);
+
+const orchestrator = read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt");
+const chicoryActivity = read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt");
+const wasmiActivity = read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt");
+const rust = read("android/wasm-benchmark/native-wasmi/src/lib.rs");
+assert.match(orchestrator, /sha256/);
+assert.match(orchestrator, /ACTION_CREATE_DOCUMENT/);
+assert.match(orchestrator, /NOT_RUN/);
+assert.doesNotMatch(orchestrator, /com\.dylibso\.chicory|WasmiBridge/,
+  "orchestrator must not load either engine");
+assert.match(chicoryActivity, /ByteBufferMemory/);
+assert.match(wasmiActivity, /WasmiBridge/);
 assert.match(rust, /wasmi/);
 assert.match(rust, /Module::new/);
 assert.match(rust, /Linker/);
