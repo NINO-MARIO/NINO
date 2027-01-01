@@ -77,7 +77,8 @@
 
 ### Persistent Runtime PostgreSQL store
 
-- `node runtime/agent/postgres-store.test.js` ตรวจ schema-version gate, bounded task input, idempotent enqueue, atomic `SKIP LOCKED` claim contract, database-time lease renewal, fencing-token rejection, conditional completion/failure, payload-free queue metrics และ pool lifecycle. ใช้ mock pool; ไม่ได้เชื่อมฐานข้อมูลจริงหรือ apply migration.
+- `node runtime/agent/postgres-store.test.js` ตรวจ schema-version gate, bounded task input, idempotent enqueue, atomic `SKIP LOCKED` claim contract, database-time lease renewal, fencing-token rejection, conditional completion/failure, payload-free queue metrics และ pool lifecycle ด้วย mock pool.
+- `node runtime/agent/postgres-store.integration.test.js` ใช้ฐานข้อมูล PostgreSQL ชั่วคราวใน GitHub Actions เพื่อทดสอบ migration จริง, concurrent claims, stale fencing, retries, expired-lease recovery, aggregate stats และ pool reopen. สคริปต์ปฏิเสธฐานข้อมูลที่ไม่ใช่ loopback ชื่อ `nino_runtime_test`; ไม่แตะ Neon หรือฐานข้อมูลภายนอก.
 
 ## 7. เกณฑ์ว่างานเสร็จ (ใช้กับทุกงาน)
 
