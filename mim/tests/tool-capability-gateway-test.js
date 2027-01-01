@@ -121,7 +121,11 @@ async function main() {
     assert.strictEqual(native.approvalRequired, policy.approvalRequired, name + ' approval matches');
     assert.strictEqual(native.mutatesState, policy.mutatesState, name + ' mutation flag matches');
     assert.strictEqual(native.networkAccess, policy.networkAccess, name + ' network flag matches');
-    if (name.startsWith('gh_')) assert.strictEqual(policy.networkAccess, true, name + ' GitHub API operation must disclose network access');
+    if (name.startsWith('gh_')) {
+      const localOnly = new Set(['gh_diff', 'gh_status', 'gh_discard', 'gh_push']);
+      assert.strictEqual(policy.networkAccess, !localOnly.has(name), name + ' must disclose its actual network boundary');
+    }
+    if (name === 'gh_push') assert.strictEqual(policy.category, 'local-write', 'gh_push only stages local NINO files');
   }
   assert.strictEqual(policies.get('self_upgrade').blocked, true, 'self-upgrade remains host-blocked');
 
