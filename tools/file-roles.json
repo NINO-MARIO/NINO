@@ -761,6 +761,5 @@
   "plugins/": "NINO-owned Codex plugin bundles; source remains the canonical NINO policy and skill library.",
   "plugins/nino/.codex-plugin/plugin.json": "Codex plugin manifest for NINO's local, skill-only repository engineering adapter.",
   "plugins/nino/README.md": "Scope, installation boundary, and source-of-truth notes for the NINO Codex plugin.",
-  "plugins/nino/skills/nino-repository-engineering/SKILL.md": "Codex-discoverable routing adapter into NINO's canonical policies and existing skill library.",
-  "tools/test/codex-plugin-contract.test.js": "Offline regression test for NINO Codex marketplace discovery, plugin manifest, skill routing, and no-tool/no-secret boundaries."
+  "plugins/nino/skills/nino-repository-engineering/SKILL.md": "Codex-discoverable routing adapter into NINO's canonical policies and existing skill library."
 }
