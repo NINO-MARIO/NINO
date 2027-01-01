@@ -41,6 +41,7 @@ assert.doesNotMatch(orchestrator, /com\.dylibso\.chicory|WasmiBridge/,
   "orchestrator must not load either engine");
 assert.match(chicoryActivity, /ByteBufferMemory/);
 assert.match(wasmiActivity, /WasmiBridge/);
+assert.doesNotMatch(wasmiActivity, /ChicoryBenchmarkActivity/, "Wasmi process must not load Chicory classes");
 assert.match(rust, /wasmi/);
 assert.match(rust, /Module::new/);
 assert.match(rust, /Linker/);
@@ -64,6 +65,7 @@ for (const name of [
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBridge.kt",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/BenchmarkContract.kt",
   "android/wasm-benchmark/native-wasmi/Cargo.toml",
   "android/wasm-benchmark/native-wasmi/src/lib.rs",
   "tools/test/wasm-benchmark.test.js",
