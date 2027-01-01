@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
+const { createPostgresStore } = require('./postgres-store');
 const { createAuditLog } = require('./audit-log');
 const { createRuntimeHttpServer } = require('./http-adapter');
 const { createRepairSupervisor } = require('./repair-supervisor');
@@ -132,7 +133,49 @@ if (process.env.NINO_RUNTIME_ENABLE_COMMANDS === 'true') {
   taskTimeoutMs = sandboxTimeoutMs;
 }
 
-const store = createFileStore({ statePath });
+const storeMode = process.env.NINO_RUNTIME_STORE || 'file';
+let store;
+if (storeMode === 'file') {
+  store = createFileStore({ statePath });
+} else if (storeMode === 'postgres') {
+  const databaseUrl = process.env.NINO_RUNTIME_DATABASE_URL || '';
+  if (!databaseUrl) throw new Error('NINO_RUNTIME_DATABASE_URL is required when NINO_RUNTIME_STORE=postgres');
+  let parsedDatabaseUrl;
+  try {
+    parsedDatabaseUrl = new URL(databaseUrl);
+    if (!['postgres:', 'postgresql:'].includes(parsedDatabaseUrl.protocol) || !parsedDatabaseUrl.hostname ||
+        !parsedDatabaseUrl.username || !parsedDatabaseUrl.password) throw new Error('invalid database URL');
+  } catch (_) {
+    throw new Error('NINO_RUNTIME_DATABASE_URL must be a valid PostgreSQL connection URL');
+  }
+  const localDatabaseHosts = new Set(['localhost', '127.0.0.1', '::1']);
+  const sslMode = String(parsedDatabaseUrl.searchParams.get('sslmode') || '').toLowerCase();
+  const sslFlag = String(parsedDatabaseUrl.searchParams.get('ssl') || '').toLowerCase();
+  if (!localDatabaseHosts.has(parsedDatabaseUrl.hostname) &&
+      !['require', 'verify-ca', 'verify-full'].includes(sslMode) && sslFlag !== 'true') {
+    throw new Error('remote PostgreSQL connections must explicitly require TLS (sslmode=require or stronger)');
+  }
+  const poolMax = Number(process.env.NINO_RUNTIME_DB_POOL_MAX || 4);
+  if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 20) {
+    throw new Error('NINO_RUNTIME_DB_POOL_MAX must be between 1 and 20');
+  }
+  let Pool;
+  try { ({ Pool } = require('pg')); }
+  catch (_) { throw new Error('PostgreSQL mode requires the pinned pg runtime dependency; rebuild the Runtime image or install pg@8.16.3'); }
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    max: poolMax,
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 30000,
+    application_name: 'nino-runtime',
+  });
+  pool.on('error', error => {
+    process.stderr.write('NINO PostgreSQL pool error code=' + String(error && error.code || 'UNKNOWN').slice(0, 40) + '\n');
+  });
+  store = createPostgresStore({ pool, ownsPool: true });
+} else {
+  throw new Error('NINO_RUNTIME_STORE must be file or postgres');
+}
 const agent = createRuntimeAgent({
   store,
   agentId: process.env.NINO_RUNTIME_AGENT_ID || 'nino-runtime-core',
@@ -164,6 +207,7 @@ async function shutdown(signal) {
   if (browserSessions) await browserSessions.closeAll();
   await repairSupervisor.stop();
   await agent.stop();
+  if (typeof store.destroy === 'function') await store.destroy();
   await auditLog.close();
 }
 process.once('SIGINT', () => shutdown('SIGINT').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
@@ -204,6 +248,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
   if (server.listening) await new Promise(resolve => server.close(() => resolve()));
   if (heartbeatReporter) await heartbeatReporter.stop().catch(() => {});
   await agent.stop().catch(() => {});
+  if (typeof store.destroy === 'function') await store.destroy().catch(() => {});
   await auditLog.close().catch(() => {});
   process.exitCode = 1;
 });
