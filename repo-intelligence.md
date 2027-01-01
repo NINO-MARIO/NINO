@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-01T20:51:21.805Z
+- Observed UTC: 2027-01-01T20:52:12.071Z
 - Main SHA: f623990dbd97126d360b03cd481951ac86b52aa2
 - Main consistency: **Verified** (initial f623990dbd97126d360b03cd481951ac86b52aa2; rechecked f623990dbd97126d360b03cd481951ac86b52aa2)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 581 |
+| main_checks | **Verified** | 584 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 290 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -54,6 +54,15 @@
 
 ## Recent workflow job details
 
+- Run #53197965518 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: pending/pending
+- Run #53197960015 NINO Realtime Status Bot [f623990]: pending/pending
+- Run #53197956059 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
+- Run #53197953291 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
+- Run #53197951514 NINO Realtime Status Bot [f623990]: completed/cancelled
+- Run #53197948360 NINO Realtime Status Bot [f623990]: completed/cancelled
+- Run #53197943081 NINO Realtime Status Bot [f623990]: completed/cancelled
+- Run #53197935857 NINO Realtime Status Bot [f623990]: in_progress/pending
+- Run #53197919858 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
 - Run #53197859346 NINO Android APK [646d866]: completed/action_required
 - Run #53197859172 NINO GitHub Workflow Quality [646d866]: completed/action_required
 - Run #53197859060 Status Observability Ledger CI [646d866]: completed/action_required
@@ -63,17 +72,8 @@
 - Run #53197859001 Script Filter Regression [646d866]: completed/action_required
 - Run #53197859000 บ้านของ Claude: แจ้งเตือนสถานะรีโป [646d866]: completed/action_required
 - Run #53197858970 NINO Browser, Security and Service Lab [646d866]: completed/action_required
-- Run #53197844408 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: pending/pending
+- Run #53197844408 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
 - Run #53197821848 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
-- Run #53197820516 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
-- Run #53197816420 NINO Realtime Status Bot [f623990]: in_progress/pending
-- Run #53197815523 NINO Realtime Status Bot [f623990]: completed/cancelled
-- Run #53197809225 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
-- Run #53197806019 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
-- Run #53197803771 NINO Realtime Status Bot [f623990]: completed/cancelled
-- Run #53197800893 NINO Realtime Status Bot [f623990]: completed/cancelled
-- Run #53197797723 บ้านของ Claude: แจ้งเตือนสถานะรีโป [f623990]: completed/cancelled
-- Run #53197792678 NINO Realtime Status Bot [f623990]: completed/cancelled
 - Artifact nino-trusted-admission-a3ce6991b09e9a6bd0d005600e1be4f308bf69e0; 516 bytes; expired=false; digest sha256:768dbce247c8c7f919655971e112f4b78878e216cb317999822a936d58aa648d
 - Artifact nino-trusted-admission-96f3b324c0bbac1b528024c939d9de4213323dc2; 517 bytes; expired=false; digest sha256:8e114c9d8eb4cf953768c13c28e26ae3adb78b68ae187e835e78cc5c5cda44e6
 - Artifact nino-live-status-53197334461-1; 228433 bytes; expired=false; digest sha256:0fd5fbe7fc1929b3687a2e14f731f7dad51fc6b603bea97a611b251e300eda96
@@ -81,10 +81,12 @@
 - Artifact nino-live-status-53197206243-1; 215326 bytes; expired=false; digest sha256:b37da68888eee49124aea64078da5b03659a5a9d526aeda0bfb541db4f63f7e5
 - Artifact nino-trusted-admission-245db5ac694d7a93f44facaed4b5fa5c35c6ddd8; 517 bytes; expired=false; digest sha256:101bb9400fd69a25ba621fe4ea9ec96791d37e6de9417606813b6e93fbc63806
 - Artifact nino-live-status-53197488323-1; 242483 bytes; expired=false; digest sha256:88cb6edcf669a046a015ac1f93fdbd0d812e6a043644d87e566078ac067892de
+- Artifact nino-live-status-53197816420-1; 242941 bytes; expired=false; digest sha256:db4efde1ab1d5ae9bd465a02c93661c26d88c08f133b77b4fa89f985d15076b3
 - Artifact nino-live-status-53197011121-1; 211339 bytes; expired=false; digest sha256:fb47eeb10519216bd1c84e48df41e19bd72d16d983dd76fbacea3baf1aac182e
 - Artifact nino-live-status-53196511625-1; 204497 bytes; expired=false; digest sha256:a3138d60aa78c4cdc74b796fc9710eeb7984686b3b477eb852a27f65906c7eb0
 - Artifact nino-live-status-53196763892-1; 209666 bytes; expired=false; digest sha256:0ba21b1acd7c179b264fe13c9a1df153277add0bd563a9db88edff9c93d9105a
 - Artifact nino-live-status-53196435080-1; 198994 bytes; expired=false; digest sha256:ca027490de437b8f3e6025d39dfcc26efd938b7d7681a485c67dc365191e9fa7
+- Artifact nino-trusted-admission-257b9f3cc67e03568af4221817bb80225f25c6c5; 657 bytes; expired=false; digest sha256:012c236440211cecbc37ba1f9d2c4f9aa619d6729c33bbed15f00f25c1104e5d
 - Artifact nino-trusted-admission-ce6954defab29b522d9dd82f6f01588ae503cb25; 517 bytes; expired=false; digest sha256:2dbbedfb751b1c685d6208f06d1c3dd35212d3c8875807320741d1b0d7819b15
 - Artifact nino-trusted-admission-f642d38132d54e145608ea77a6d2812f0795646a; 517 bytes; expired=false; digest sha256:b3aa41d9f42f43b2550a10db2c932c76d2beff40bbc660921dc3feb4c21e9e8f
 - Artifact nino-live-status-53196082662-1; 183514 bytes; expired=false; digest sha256:0c37d45c693123228b66faec0f369abfbf9ed28798c9bba188b261ff9ad41392
@@ -92,8 +94,6 @@
 - Artifact nino-trusted-admission-07023c4ae6473966683ea1fbb69ef8d055daac45; 518 bytes; expired=false; digest sha256:058a95894f3c2b97394b5fff0cf92440dac47cb54b2ff2cf798245dcd278248c
 - Artifact nino-live-status-53196699802-1; 208569 bytes; expired=false; digest sha256:0504525dbd630dcf7a0c1f436e08654706f71a1ba517905868513a7ede44655d
 - Artifact nino-live-status-53197643341-1; 246633 bytes; expired=false; digest sha256:8e670e0fe2499700b50b7d4ae4619ca32efeaa6199fa0d5327cec338b8d7d0fb
-- Artifact nds-player-visual-1; 623557 bytes; expired=false; digest sha256:2a9202a33e06a8116a70d50cf8a9d2b2f863153cafd69fe79bf123c73462d051
-- Artifact nino-live-status-53197716711-1; 247339 bytes; expired=false; digest sha256:9a48badea5131279a50739615a3a9b607e1dc2dc7ec6a7ae2e797cf49414c3b0
 - Release web-f623990 NINO web v1.0.1 · run 3552; published 2027-01-01T20:06:07Z; assets 3
 - Release web-d8cb3c5 NINO web v1.0.1 · run 3548; published 2027-01-01T19:25:36Z; assets 3
 - Release web-c79d7f3 NINO web v1.0.1 · run 3485; published 2027-01-01T02:57:13Z; assets 3
@@ -104,11 +104,14 @@
 - Release apk-3529 NINO APK v1.0.1 · run 3529; published 2027-01-01T07:20:51Z; assets 2
 - Release apk-3513 NINO APK v1.0.1 · run 3513; published 2027-01-01T04:20:39Z; assets 2
 - Release apk-3485 NINO APK v1.0.1 · run 3485; published 2027-01-01T03:01:33Z; assets 2
-- Main check trusted-regression: in_progress / pending
-- Main check trusted-static-admission: in_progress / pending
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check trusted-evidence: completed / failure
+- Main check trusted-evidence: completed / failure
+- Main check trusted-regression: completed / failure
 - Main check trusted-static-admission: completed / failure
-- Main check trusted-regression: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
+- Main check trusted-static-admission: completed / failure
+- Main check trusted-regression: completed / failure
 - Main check trusted-evidence: completed / failure
 - Main check trusted-evidence: completed / failure
 - Main check NINO Realtime Status Bot: completed / success
@@ -720,7 +723,7 @@
 - PushEvent  · NINO-MARIO · refs/heads/docs/neon-sync-foundation-mainline-2026-12-30 · 2026-12-31T08:19:16Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 53197476954; revision 2027-01-01T20:50:44Z
+- workflow_run / completed; actor NINO-MARIO; resource 53197716821; revision 2027-01-01T20:51:44Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
