@@ -33,7 +33,7 @@
       const originalGhRun = gh.run;
       const guardedGhRun = async function (name, args) {
         const call = { name: String(name || ''), args: cloneJson(args) };
-        return authorizeAndRun(call, originalGhRun, this);
+        return authorizeAndRun(call, function () { return originalGhRun.apply(this, [name, args]); }, this);
       };
       guardedGhRun[marker] = true;
       gh.run = guardedGhRun;
@@ -72,7 +72,7 @@
       const originalKnowledgeHandler = knowledge.handleAsync;
       const guardedKnowledgeHandler = async function (name, args) {
         const call = { name: String(name || ''), args: cloneJson(args) };
-        return authorizeAndRun(call, originalKnowledgeHandler, this);
+        return authorizeAndRun(call, function () { return originalKnowledgeHandler.apply(this, [name, args]); }, this);
       };
       guardedKnowledgeHandler[marker] = true;
       knowledge.handleAsync = guardedKnowledgeHandler;
