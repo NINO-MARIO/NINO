@@ -39,6 +39,7 @@ run "ประตูกันเทสต์เบราว์เซอร์อ
 run "บันทึกความพลาด L3: อักขระแปลกปลอมในค่า JSON (lint-thai-json)" node tools/lessons/lint-thai-json.js
 run "บันทึกความพลาด L4: URL ผู้ให้บริการต้องมีแหล่งหรือป้าย (lint-provider-source)" node tools/lessons/lint-provider-source.js
 run "MiM SystemOne decision dataset, adapter, and threshold tests" bash -c 'cd research/llm && python3 -B -m unittest -v test_decision_dataset test_systemone_adapter test_decision_thresholds'
+run "Neon sync client-side encryption regression tests" node tools/test/neon-sync-crypto.test.js
 
 # เทสต์ที่ไม่ใช้เบราว์เซอร์เท่านั้น (continue, card, research ใช้ harness ของเบราว์เซอร์ จึงอยู่ใน verify-all เท่านั้น)
 for t in music-logic music-local music-playlist music-boost mood thought-filter assoc-recall cg-pick cutout-core chat-memory lib-health llm-roster llm-board llm-pool llm-search llm-background claude-proxy nino-proxy-gemini hybrid-rrf; do
