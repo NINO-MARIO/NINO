@@ -97,3 +97,50 @@
 - Dot check: automation lookup returned zero tasks; the available parent-notification action returned NOT_FOUND. No supported Dot handoff was confirmed in this session; classify OpenAI Dots as NOT_AVAILABLE, not completed.
 - No upstream code, package, binary, skill, or external service was installed or copied in this survey. Runtime integration remains unclaimed pending a bounded implementation and exact-SHA tests.
 
+## 2027-01-02 — Linux topic survey: Android/Rust resource telemetry and terminal systems
+
+- Scope: a curated review of Linux-topic projects relevant to NINO's Android platform, Rust core, Resource Manager, terminal experience, and observability. This is not an exhaustive audit of every topic repository.
+
+- **sysinfo** — [GuillaumeGomez/sysinfo](https://github.com/GuillaumeGomez/sysinfo)
+  - Upstream main: `734e349ae13f1dd7772e1dafb1f600b80b078a74`; MIT; version 0.40.5; Rust 1.95+.
+  - README and source list Android and Linux support. The library exposes CPU, memory, process, disk, network, and component information.
+  - Its guidance recommends retaining one `System` instance and refreshing only the fields needed.
+  - **Adopt the design as a future Resource Manager candidate.** Defer adding the crate until a dedicated Rust owner module, NDK/ARM64 build, Android visibility/permission checks, sampling-overhead baseline, and device tests exist.
+
+- **bottom** — [ClementTsang/bottom](https://github.com/ClementTsang/bottom)
+  - Upstream main: `b13defe7b280f608ef88c23672aec07c82edf640`; MIT; Rust 1.95+.
+  - A terminal system monitor with time-series CPU, RAM, network, disk, temperature, and GPU views; its manifest uses sysinfo 0.40.5.
+  - **Adopt visualization and metric-selection ideas only.** Do not embed its TUI/Ratatui runtime in NINO's Android UI.
+
+- **Termux** — [termux/termux-app](https://github.com/termux/termux-app)
+  - Upstream master: `e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d`; GitHub metadata reports NOASSERTION for its license.
+  - It is an Android terminal app and Linux environment. Its README documents Android background/phantom-process limits and process termination constraints on newer Android versions.
+  - **Use as a lifecycle/OS-boundary reference only.** Do not copy its app, package manager, package scripts, or introduce a parallel shell environment.
+
+- **Termux packages** — [termux/termux-packages](https://github.com/termux/termux-packages)
+  - Upstream master: `7e2ebef2afe053b892dcf844b58a3f1da25907f7`; license metadata is NOASSERTION.
+  - It is a package build system for the Termux environment.
+  - **Defer.** NINO does not need a second package manager or an unreviewed bundle of Android binaries.
+
+- **Alacritty** — [alacritty/alacritty](https://github.com/alacritty/alacritty)
+  - Upstream master: `407c3980a89f5e938d0bc3facfa2222fe0af2a79`; Apache-2.0.
+  - A desktop OpenGL terminal emulator for BSD/Linux/macOS/Windows; not an Android terminal runtime.
+  - **Reference only.** Revisit its terminal-rendering architecture only if NINO explicitly builds an embedded terminal and validates Android compatibility.
+
+- **Netdata** — [netdata/netdata](https://github.com/netdata/netdata)
+  - Upstream master: `4b7fa803d3370c5f1551cb1ca88d1b23c3af3402`; GPL-3.0.
+  - Full-stack server observability for metrics, logs, traces, topology, and many integrations.
+  - **Reference concepts only.** NINO already owns RepoScout/GVSI evidence and status surfaces; do not add a second collector, dashboard, hosted service, or GPL runtime.
+
+- **MCP System Monitor** — [hungtrungthinh/mcp-system-monitor](https://github.com/hungtrungthinh/mcp-system-monitor)
+  - Upstream Canary: `f745d1b59c6e2bef976ace308324744cc8ae7aca`; license metadata is NOASSERTION.
+  - README describes a Linux-server MCP/HTTP monitor and states that its HTTP API has no authentication by default.
+  - **Reject for NINO integration.** License is unverified, it is server-oriented, and its unauthenticated HTTP surface is not an acceptable default boundary.
+
+- **NINO fit and ownership**
+  - `docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md` defines Resource Manager as planned shared telemetry/policy; Android remains authoritative for lifecycle, scheduling, permissions, and memory management.
+  - `house/agent-resource-model.js` is read-only advisory accounting for agent/session/provider capacity, not device CPU/RAM/process telemetry.
+  - No matching device Resource Manager implementation or existing `sysinfo` dependency was found in the inspected main tree.
+  - Decision: preserve the existing agent resource model; evaluate `sysinfo` in a future isolated native module only after measurable need and exact-device validation. Do not expose system metrics to MiM private memory or ambient WASM imports.
+  - No package, binary, daemon, MCP server, third-party source, or external infrastructure was installed or copied. No runtime integration or performance improvement is claimed.
+
