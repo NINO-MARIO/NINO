@@ -12,3 +12,12 @@
 ## กฎ
 - ผูกผลทุกด่านกับ exact head SHA และตรวจ workflow jobs/steps; skipped/cancelled/unknown ไม่ใช่ pass
 - ห้ามบอกว่าเขียว ถ้าไม่ได้รันจริงในรอบนี้ · ด่านไหนรันไม่ได้ในที่ทำงานนี้ ให้ระบุว่าข้าม พร้อมเหตุผล
+
+
+## Performance and reusable-skill evaluation (Flameox/SmokingGun/HarnessGym-inspired)
+- For performance claims, compare baseline and candidate on the same exact workload, device/runtime, build mode and data. Record exact SHA/artifact hash, warm-up and sample method, metric, result spread, coverage and limitations; one noisy run is not proof.
+- Static complexity findings are hypotheses. Require runtime evidence before claiming a hotspot or improvement, and keep the semantic regression oracle separate from the performance metric.
+- For changes to reusable Skills, prompts or harness rules, use a small fixed set of representative tasks with explicit acceptance criteria. Compare prior and candidate versions in fresh contexts where possible; use deterministic/offline fixtures when available.
+- Score outcomes independently of the agent's self-report. Record task success, regression failures, relevant tool/call count, latency and context/token estimates where measurable; do not call chars/4 an exact token count.
+- Keep each evaluation receipt tied to task case, skill version, exact source SHA and observed result. Detect conflicting or stale evidence instead of overwriting it; replay only when source identity and test conditions still match.
+- Do not introduce HarnessGym, Flameox, SmokingGun or Reef runtimes, model training, a new memory store or automatic skill promotion. Use existing NINO skills, tests, notebooks and CI; propose new runtime only after a measured compatibility and cost case.
