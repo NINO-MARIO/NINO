@@ -85,6 +85,8 @@ function setCfg(c) {
     const next = Object.assign({}, c);
     const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
     const previous = getCfg();
+    if (next.openaiApiKey && next.openaiApiKey !== KEY_PH && lvl < 8)
+        throw new Error('OpenAI API key requires Android Native Vault; browser storage is disabled');
     // ตรวจเฉพาะ endpoint ที่กำลังเปลี่ยนหรือ provider ที่เพิ่งถูกเลือก เพื่อไม่ให้ URL เก่าที่ไม่ได้ใช้ขวางการตั้งค่าอื่น
     const endpointFields = ['ninearmBaseUrl', 'openaiBaseUrl'];
     for (const field of endpointFields) {
@@ -123,6 +125,8 @@ function setCfg(c) {
 function keyedFetch(url, opts, value, how) {
     if (!how || !['ninearm_key', 'openai_key'].includes(how.vault) || how.bearer !== true)
         return Promise.reject(new Error('ปลายทาง credential ไม่อยู่ในรายการที่อนุญาต'));
+    if (how.vault === 'openai_key' && value !== KEY_PH)
+        return Promise.reject(new Error('OpenAI credentials must be resolved by Android Native Vault'));
     let target;
     try { target = new URL(String(url)); }
     catch (_) { return Promise.reject(new Error('URL ของ 9arm ไม่ถูกต้อง')); }
