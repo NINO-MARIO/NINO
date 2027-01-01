@@ -10,7 +10,8 @@ function createRepairSupervisor(options = {}) {
   const maxRestarts = options.maxRestarts === undefined ? 3 : options.maxRestarts;
   const onEvent = typeof options.onEvent === 'function' ? options.onEvent : () => {};
   if (!agent || typeof agent.status !== 'function' || typeof agent.start !== 'function' || typeof agent.stop !== 'function' ||
-      !store || typeof store.recoverExpired !== 'function' || typeof store.snapshot !== 'function') {
+      !store || typeof store.recoverExpired !== 'function' ||
+      (typeof store.stats !== 'function' && typeof store.snapshot !== 'function')) {
     throw new Error('repair supervisor requires a compatible runtime agent and store');
   }
   if (!Number.isInteger(intervalMs) || intervalMs < 1000 || intervalMs > 300000 ||
@@ -26,10 +27,15 @@ function createRepairSupervisor(options = {}) {
       try {
         report.recovered_expired_leases = await store.recoverExpired();
         if (report.recovered_expired_leases) emit('runtime.repair.leases_recovered');
-        const snapshot = await store.snapshot();
-        const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
-        for (const task of snapshot.tasks) if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
-        report.queue = counts;
+        if (typeof store.stats === 'function') {
+          const stats = await store.stats();
+          report.queue = { queued: stats.queued, running: stats.running, completed: stats.completed, failed: stats.failed };
+        } else {
+          const snapshot = await store.snapshot();
+          const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
+          for (const task of snapshot.tasks) if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
+          report.queue = counts;
+        }
         if (agent.status().state === 'offline') {
           const now = clock();
           restartTimes = restartTimes.filter(at => now - at < restartWindowMs);
@@ -46,7 +52,7 @@ function createRepairSupervisor(options = {}) {
           report.restarted = true;
           emit('runtime.repair.restart_completed', { attempt: restartTimes.length });
         }
-        emit('runtime.repair.check_completed', { queue: counts, recovered_expired_leases: report.recovered_expired_leases, restarted: report.restarted });
+        emit('runtime.repair.check_completed', { queue: report.queue, recovered_expired_leases: report.recovered_expired_leases, restarted: report.restarted });
         return report;
       } catch (error) {
         report.ok = false; report.reason = safeError(error);

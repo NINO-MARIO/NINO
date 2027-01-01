@@ -78,18 +78,22 @@ function createRuntimeHttpServer(options = {}) {
         return send(res, 200, { ok: true, runtime: agent.status() });
       }
       if (req.method === 'GET' && url.pathname === '/v1/metrics') {
-        const snapshot = await store.snapshot();
-        const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
-        let oldestQueuedAt = null;
-        for (const task of snapshot.tasks) {
-          if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
-          if (task.state === 'queued' && (!oldestQueuedAt || task.created_at < oldestQueuedAt)) oldestQueuedAt = task.created_at;
+        let counts;
+        if (typeof store.stats === 'function') {
+          counts = await store.stats();
+        } else {
+          const snapshot = await store.snapshot();
+          counts = { total: snapshot.tasks.length, queued: 0, running: 0, completed: 0, failed: 0, oldest_queued_at: null };
+          for (const task of snapshot.tasks) {
+            if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
+            if (task.state === 'queued' && (!counts.oldest_queued_at || task.created_at < counts.oldest_queued_at)) counts.oldest_queued_at = task.created_at;
+          }
         }
         return send(res, 200, {
           ok: true,
           observed_at: new Date(clock()).toISOString(),
           runtime: agent.status(),
-          tasks: { total: snapshot.tasks.length, ...counts, oldest_queued_at: oldestQueuedAt },
+          tasks: counts,
         });
       }
       if (req.method === 'POST' && url.pathname === '/v1/tasks') {

@@ -1,6 +1,6 @@
 # NINO Dot Agent — Integration Design
 
-**Status:** Research-backed design proposal; runtime implementation is not yet complete.  
+**Status:** Research-backed design record; the repository now contains an executable local Runtime v1. Optional PostgreSQL multi-instance storage is being added incrementally. Hosting, Android integration, and real provider/receiver connectivity remain separately gated.  
 **Base observed:** `main` at `693b1bc2d3e5ddceb96d9f5cfc5c69aa297638b2` (2026-12-21).
 
 ## 1. Product intent
@@ -239,6 +239,8 @@ Recommended hosted shape:
 
 **Recovery contract:** persist task identity and a checkpoint before every non-idempotent action. On timeout or worker shutdown, mark an uncertain external outcome as unknown and reconcile GitHub/remote state before retrying. Use leases with fencing tokens, bounded retries, idempotency keys, cancellation, path-conflict serialization and append-only evidence. Never blindly replay a commit, PR creation, install, or release.
 
-**Status:** design only. No hosted worker, task API, durable queue, live receiver injection, or 24/7 runtime is claimed to be deployed. The first vertical slice must prove `enqueue → lease → checkpoint → acknowledge → completed` with a harmless read-only task before granting shell-write capability.
+**Implementation status (repository evidence):** `runtime/agent/` contains an executable authenticated HTTP task API, file-backed durable queue, bounded worker pool, leases/fencing, retries, restart recovery, audit LOGS, and an optional sandbox command provider that is disabled unless explicitly enabled. The file-backed store is single-process only. The PostgreSQL adapter in this change adds an opt-in shared queue with atomic row claims; its migration is checked in and it has mock-pool unit tests plus an ephemeral PostgreSQL integration test in GitHub Actions. Task checkpoints and append-only task evidence are not yet centralized in PostgreSQL; audit LOGS remain per-instance. External database provisioning and migration application are outside this change.
+
+**Deployment status:** No hosted NINO Runtime queue API/worker is deployed from this repository or verified as connected to Android/MiM. A separate Render `nino-browser-api` service exists in the NINO-Browser project, but its source was not accessible through the connected GitHub tools and it is not verified as a Runtime queue endpoint. No PostgreSQL migration has been applied, and no 24/7 execution is claimed. The HTTP API still uses a service-wide bearer token rather than per-user tenancy. Keep it private until a separate identity/authorization design is implemented. Before enabling shell-write capability, prove `enqueue → lease → checkpoint → acknowledge → completed` with a harmless read-only task through the actual hosted producer/receiver path.
 
 Implementation tracking: [Issue #359](https://github.com/NINO-MARIO/NINO/issues/359).

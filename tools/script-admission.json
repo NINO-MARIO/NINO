@@ -882,18 +882,51 @@
     },
     {
       "path": "runtime/agent/http-adapter.js",
-      "change": "A",
-      "purpose": "Authenticated bounded HTTP intake, status and metrics for the persistent worker.",
-      "rationale": "The command base needs a real authenticated task submission surface.",
-      "reuse_check": "Uses Node HTTP/crypto, loopback default and bounded JSON; no provider authority.",
+      "change": "M",
+      "purpose": "Maintain authenticated bounded HTTP intake, status and aggregate queue metrics for the persistent worker across file and PostgreSQL stores.",
+      "rationale": "The existing HTTP intake must read aggregate metrics from shared storage without loading unbounded task payload snapshots, while preserving the file-store fallback.",
+      "reuse_check": "Extends the existing Node HTTP/crypto adapter and its authenticated server regression tests; keeps loopback default, bounded JSON, and the existing service-wide authorization boundary.",
       "tests": [
-        "runtime/agent/runtime-server.test.js",
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/postgres-store.test.js",
+      "change": "A",
+      "purpose": "Verify PostgreSQL store schema-version gating, bounded inputs, idempotent enqueue, claim contracts, lease fencing, retry transitions, aggregate metrics and pool lifecycle.",
+      "rationale": "The database adapter must reject unsupported schemas and malformed or stale task operations while keeping queue diagnostics bounded and payload-free.",
+      "reuse_check": "Uses the existing Node assert suite with an injected mock pool; it opens no database connection and requires no external service.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/postgres-store.js",
+      "change": "A",
+      "purpose": "Provide an opt-in PostgreSQL task store with bounded idempotent enqueue, atomic claims, database-time leases, fencing tokens, retries, recovery and aggregate metrics.",
+      "rationale": "The existing file journal is single-process; shared task ownership across Runtime workers requires transactional database claims while preserving the file store as the default.",
+      "reuse_check": "Uses the existing Runtime store interface and pinned pg driver; migrations are explicit, remote connections require TLS, and task payloads remain operational-only rather than MiM/private memory.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/postgres-store.integration.test.js",
+      "change": "A",
+      "purpose": "Exercise the PostgreSQL queue migration and concurrent task lifecycle against a disposable local PostgreSQL service.",
+      "rationale": "Mock-pool tests cannot prove real SQL migration, locking, fencing, retry, recovery and aggregate query behavior; the integration test must run only against the guarded ephemeral CI database.",
+      "reuse_check": "Runs through the existing worker regression entrypoint only when NINO_RUNTIME_TEST_DATABASE_URL is supplied; rejects non-loopback hosts and database names other than nino_runtime_test, and never contacts Neon or production infrastructure.",
+      "tests": [
+        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     },
     {
       "path": "runtime/agent/repair-supervisor.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
       "rationale": "The persistent command-base worker needs recoverable lifecycle behavior without allowing task payloads to select code, shell commands, paths, network destinations, or destructive repairs.",
       "reuse_check": "Uses the existing Runtime agent/store APIs and Node built-ins; no new service, dependency, external write capability, task-history deletion, or repository mutation.",
@@ -903,7 +936,7 @@
     },
     {
       "path": "runtime/agent/repair-supervisor.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Verify bounded lease recovery, queue diagnostics, offline restart limits, safe shutdown and malformed dependency rejection.",
       "rationale": "Self-repair can create crash loops or corrupt task lifecycle if it is not bounded and deterministic.",
       "reuse_check": "Uses injected fake agent/store/timers and Node assert only; no network, Docker daemon, or external dependency.",
@@ -977,10 +1010,11 @@
     {
       "path": "runtime/agent/worker.test.js",
       "change": "M",
-      "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
-      "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
-      "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
+      "purpose": "Verify worker process startup, fail-closed token handling, bounded task execution, restart persistence, and authenticated HTTP metrics for both file and aggregate-only stores.",
+      "rationale": "Process-level behavior and HTTP store-adapter behavior need executable regression coverage without a hosted service or privileged credentials.",
+      "reuse_check": "Spawns only the repository worker on loopback with temporary state and uses an injected in-process metrics store; no external service or provider authority.",
       "tests": [
+        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     },

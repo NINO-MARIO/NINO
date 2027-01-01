@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
+const { createRuntimeHttpServer } = require('./http-adapter');
 
 const workerPath = path.join(__dirname, 'worker.js');
 const token = 'nino-worker-smoke-' + 'x'.repeat(40);
@@ -69,7 +70,48 @@ async function stopWorker(child) {
   });
 }
 
+async function testAggregateMetricsRoute() {
+  const expected = {
+    total: 7, queued: 2, running: 1, completed: 3, failed: 1,
+    oldest_queued_at: '2027-01-01T00:00:00.000Z',
+  };
+  let snapshotCalls = 0;
+  const store = {
+    enqueue: async () => ({ accepted: true }),
+    getTask: async () => null,
+    stats: async () => expected,
+    snapshot: async () => { snapshotCalls += 1; throw new Error('aggregate metrics must not load task snapshots'); },
+  };
+  const server = createRuntimeHttpServer({
+    store,
+    agent: { status: () => ({ state: 'idle' }) },
+    token,
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const response = await fetch('http://127.0.0.1:' + server.address().port + '/v1/metrics', {
+      headers: { authorization: 'Bearer ' + token },
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).tasks, expected);
+    assert.equal(snapshotCalls, 0, 'aggregate store metrics must not read unbounded task snapshots');
+  } finally {
+    await new Promise(resolve => server.close(() => resolve()));
+  }
+}
+
+function runPostgresStoreUnitTests() {
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'postgres-store.test.js')], {
+    cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 30000,
+  });
+  assert.equal(result.status, 0, 'PostgreSQL store unit tests failed: ' + (result.stdout || '') + (result.stderr || ''));
+}
+
 async function run() {
+  runPostgresStoreUnitTests();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-runtime-worker-'));
   const statePath = path.join(root, 'state.json');
   const port = await freePort();
@@ -133,6 +175,13 @@ async function run() {
     }
     assert.equal(task.state, 'completed');
     assert.equal(task.result.ok, true);
+    const metrics = await fetch(base + '/v1/metrics', { headers: { authorization: 'Bearer ' + token } });
+    assert.equal(metrics.status, 200);
+    const metricBody = await metrics.json();
+    assert.equal(metricBody.tasks.total, 1);
+    assert.equal(metricBody.tasks.completed, 1);
+    assert.equal(metricBody.tasks.queued, 0);
+    assert.equal(metricBody.tasks.failed, 0);
 
     await stopWorker(child);
     child = null;
@@ -151,7 +200,14 @@ async function run() {
     });
     assert.equal(recovered.status, 200);
     assert.equal((await recovered.json()).task.state, 'completed');
-    console.log('persistent runtime worker process: startup, fail-closed token, task execution, graceful stop and restart persistence passed');
+    await testAggregateMetricsRoute();
+    if (process.env.NINO_RUNTIME_TEST_DATABASE_URL) {
+      const integration = spawnSync(process.execPath, [path.join(__dirname, 'postgres-store.integration.test.js')], {
+        cwd: path.resolve(__dirname, '../..'), env: process.env, encoding: 'utf8', timeout: 30000,
+      });
+      assert.equal(integration.status, 0, 'PostgreSQL integration wrapper failed: ' + (integration.stdout || '') + (integration.stderr || ''));
+    }
+    console.log('persistent runtime worker process and HTTP metrics: startup, auth, task execution, restart persistence, file snapshot fallback, bounded aggregate metrics and optional PostgreSQL integration passed');
   } finally {
     if (child) await stopWorker(child).catch(() => {});
     fs.rmSync(root, { recursive: true, force: true });

@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY --chown=node:node runtime/agent/ /app/
 COPY --chown=node:node runtime/security/ /security/
+RUN npm install --prefix /app --no-save --package-lock=false --ignore-scripts --no-audit --no-fund pg@8.16.3
 RUN mkdir -p /data && chown node:node /data
 
 USER node
