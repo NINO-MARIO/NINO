@@ -34,11 +34,11 @@ class ToolAuthorizationTest {
         val auth = subject()
         val remote = listOf(
             "gh_tree", "gh_outline", "gh_read", "gh_grep", "gh_history",
-            "gh_multi_read", "gh_read_func", "gh_diagnose", "gh_edit",
+            "gh_multi_read", "gh_read_func", "gh_diagnose", "gh_push", "gh_edit",
             "gh_create", "gh_move", "gh_mkdir", "gh_commit", "gh_pr",
             "gh_pull", "gh_delete", "gh_restore"
         )
-        val localOnly = listOf("gh_diff", "gh_status", "gh_discard", "gh_push")
+        val localOnly = listOf("gh_diff", "gh_status", "gh_discard")
         remote.forEach { name -> assertTrue("$name must disclose network access", auth.policy(name)!!.networkAccess) }
         localOnly.forEach { name -> assertFalse("$name must not claim network access", auth.policy(name)!!.networkAccess) }
         assertEquals("local-write", auth.policy("gh_push")!!.category)
