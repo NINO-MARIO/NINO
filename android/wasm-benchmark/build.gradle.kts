@@ -46,6 +46,15 @@ val buildWasmiBenchmark by tasks.registering(Exec::class) {
     doFirst {
         check(nativeCrate.resolve("Cargo.toml").isFile) { "Wasmi benchmark crate is missing" }
         nativeLibs.get().asFile.mkdirs()
+        // Keep the native build reproducible in both Android CI and CodeQL's Gradle build.
+        val probe = ProcessBuilder("cargo", "ndk", "--version")
+            .redirectErrorStream(true)
+            .start()
+        if (probe.waitFor() != 0) {
+            exec {
+                commandLine("cargo", "install", "cargo-ndk", "--version", "4.1.2", "--locked")
+            }
+        }
     }
     commandLine(
         "cargo", "ndk", "-t", "arm64-v8a",
