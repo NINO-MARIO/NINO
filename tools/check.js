@@ -265,6 +265,8 @@ if (MN && exists('tools/file-roles.json')) {
 section('skill library structure');
 {
   const books = files.filter(f => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(f));
+  const overwriteProbe = [...'skills/_overwrite.json'.matchAll(/skills\/[a-z0-9_\-\/]+\.(?:json|js|md)(?![a-z0-9])/g)].map(m => m[0]);
+  if (overwriteProbe.includes('skills/_overwrite.js')) fail('reference parser must not treat .json as .js'); else ok();
   for (const b of books) {
     const d = path.posix.dirname(b), name = path.posix.basename(d), parts = d.split('/'), l = rd(b).split('\n');
     if (!exists(d + '/notebook.md')) fail(d + ': ไม่มี notebook.md คู่เล่ม');
@@ -274,7 +276,8 @@ section('skill library structure');
     for (const t of ['skills/' + parts[1] + '/_title.md', 'skills/' + parts[1] + '/' + parts[2] + '/_title.md']) {
       if (!exists(t)) fail(t + ' ไม่มี (ชื่อไทยของหมวด/ชั้น)'); else ok();
     }
-    const refs = [...rd(b).matchAll(/skills\/[a-z0-9_\-\/]+\.(?:js|md|json)/g)].map(m => m[0]);
+    const refPattern = /skills\/[a-z0-9_\-\/]+\.(?:json|js|md)(?![a-z0-9])/g;
+    const refs = [...rd(b).matchAll(refPattern)].map(m => m[0]);
     for (const r of refs) { if (!exists(r)) fail(b + ' อ้างไฟล์ที่ไม่มีจริง: ' + r); else ok(); }
   }
   const OW = 'skills/_overwrite.json';
