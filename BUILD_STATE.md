@@ -1,3 +1,18 @@
+# PR validation checkpoint — 2027-01-01
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; `observed_at`: `2027-01-01T08:33:05.707Z`.
+- Main application/source build remains the verified source SHA `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c` with the existing GitHub prereleases recorded below. No new main-source APK or OTA artifact was produced in this session; no physical ARM64 device install/upgrade was performed.
+- PR #556 exact head `d4f289e319492db83d725b50609415647351647a`: 23 latest named check runs succeeded; required Android APK and NDS browser/security matrix are included. Optional OTA is skipped. No post-merge artifact is claimed.
+- PR #559 exact head `415aa03608e0481ed5a590237f4a0512b1397462`: 21 latest named checks succeeded, 1 remain in progress, and 3 latest named check is skipped. Static tests and trusted admission succeeded after the provider-argument forwarding repair. NDS browser/security matrix succeeded; Android APK, nds-core Rust and Terminal Agent browser integration remain in progress. A separate later `pull_request_target` skipped Terminal Agent check-run currently outranks the active PR run under the Merge Guard timestamp algorithm. OTA web bundle is optional and skipped. No APK release/artifact is claimed for this PR head.
+- PR #560 exact head `a6ca3ac7dcf8ddd6f9aa10b2785da15a6ba0d459`: 12 latest named check runs succeeded; optional OTA is skipped. The current checkpoint update changes its head and will require a new exact-head CI cycle.
+- PR #554 is stale/diverged against live main (ahead 39, behind 2); do not reuse old build evidence for merge.
+- PR #562 is documentation-only but includes a personal letter; no publication authorization is recorded. Do not merge or publish it.
+- Merge Guard CLI was NOT RUN: host checkout/GitHub CLI are unavailable. Current PR metadata base SHA is historical `e70c843480ce74a7ce468a3538f42c601a1b9951`, while live main is `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; no guard pass or merge is claimed.
+- No external Render/Neon deployment, production database change, signing change, or paid service provisioning occurred.
+
+---
+
 # Latest verified build — 2027-01-01 (post-merge PR #557)
 
 - Repository: NINO-MARIO/NINO.
