@@ -13,7 +13,7 @@
 - บันทึกชื่อไฟล์และช่วงบรรทัดที่ตรวจจริง
 - ทำตาราง tool, schema, implementation, consumers, permission, tests
 - แยก implementation ที่ซ้ำจริงออกจาก adapter ที่จำเป็นเพื่อ compatibility
-- PR #168 ถูก merge แล้ว: reuse implementation ที่อยู่บน main ไม่ cherry-pick ซ้ำ
+- Reuse an implementation only after confirming it exists on the live `main` SHA; historical PR/Issue numbers and links are navigation metadata, never durable prerequisites.
 
 ## Unified Tool Orchestration
 - Chat, LLM, Shell/Terminal, RepoScout, Code-mode, Build/Test และ specialist brains เป็นเครื่องมือที่ประสานและส่งต่องานกันได้ผ่าน orchestrator เดียว ไม่สร้าง silo หรือ
@@ -61,9 +61,11 @@
 - ห้ามรวม PR ที่มี security boundary หรือ physical-device acceptance ต่างกันเป็นก้อนเดียวเพียงเพื่อให้ PR น้อยลง
 
 ## ก่อน push หรือเปิด PR
-- ประกาศไฟล์ร่วมใน Issue #166 ก่อนแก้ และตรวจ head ล่าสุดก่อน push ห้ามเขียนทับ commit ที่ใหม่กว่า
-- หลังแก้ `skills/` หรือ `docs/` รันลำดับสร้างไฟล์ใน docs/REPOSCOUT_SHARED_TOOLING_PLAN.md ข้อ 9 แล้วตรวจ check --strict และ ci-gate
+- ตรวจ ownership, protected-path และ file-role policy ก่อนแก้; ใช้ active authorized change lane และตรวจ branch head ล่าสุดก่อน push ห้ามเขียนทับ commit ที่ใหม่กว่า
+- ไม่ใช้ GitHub Issues เป็นระบบรับ/แบ่ง/ติดตามงาน; ยึดคำขอปัจจุบัน, source files และหลักฐานใน change lane ตาม Employee Operating Policy
+- หลังแก้ `skills/` หรือ `docs/` รันลำดับสร้างไฟล์ใน docs/REPOSCOUT_SHARED_TOOLING_PLAN.md ข้อ 9 แล้วตรวจ `check --strict` และ `ci-gate`; หาก runtime นี้รันไม่ได้ ให้ระบุ NOT RUN และรอหลักฐาน exact-head CI โดยไม่อ้างว่าผ่าน
 - ถ้า CI ล้ม ให้อ่าน log ของ run บน head นั้นก่อนแก้ ห้ามเดาสาเหตุ
+- สร้างเฉพาะ PR แบบ ready-for-review (ไม่สร้าง Draft); ถ้ายังขาด acceptance evidence ให้ทำงานต่อใน authorized branch เดิมจนตรวจพร้อม
 - ห้ามเขียนว่าผ่านก่อนมีผลจริงบน head ที่ push
 
 ## จบงาน
@@ -84,3 +86,18 @@
 ## Benchmark interpretation
 - ตัวเลข token savings จาก upstream เป็นผลทดลองเฉพาะชุดงาน/โปรไฟล์ ไม่ใช่การรับประกันผลกับ NINO; upstream ยังรายงานว่า iterative multi-agent context profile บางแบบใช้ input มากกว่า thin-native workflow
 - วัด NINO ด้วย task set ที่ตรึงไว้และ baseline เดียวกัน: total input tokens (รวม tool/schema overhead), path-set success/coverage, retrieval latency, truncation/omission, และ regression correctness. ห้าม optimize แค่ source-token count จนพลาดไฟล์สำคัญหรือทำให้ต้องเรียกซ้ำมากขึ้น
+
+## Contribution readiness (GitContribute-inspired, NINO-native)
+- ก่อนแก้ ให้ตรวจ repository guidance, relevant source/consumers, existing open PRs and commits, prior accepted implementation patterns, and the tests that define the behavior. Do not assume an issue queue is the source of work.
+- แยก confirmed problem, proposed scope, affected paths, competing/in-progress changes, acceptance criteria, required permissions, validation plan, and unresolved questions.
+- ตรวจ related work ด้วย live GitHub evidence; ระบุขอบเขตการค้นและ coverage gaps. ผลค้นหาไม่พบหรือ index ไม่ครบไม่ใช่หลักฐานว่าไม่มีงานซ้ำ.
+- เริ่ม patch เมื่อ readiness evidence พอระบุได้ว่าแก้ที่ใด, ทำไม, ใครใช้, จะทดสอบอย่างไร และอะไรยัง UNKNOWN.
+- Adopt research/readiness principles only; do not add GitContribute's SQLite corpus, issue radar, draft generator, sync daemon, CLI, or MCP runtime. NINO's current GitHub/RepoScout/Conveyor remain authoritative.
+
+## Runtime and performance evidence (Flameox + SmokingGun-inspired, NINO-native)
+- Static complexity/hotspot findings are investigation candidates, not proof of a runtime bottleneck or a causal explanation.
+- Start with an observed workload or reproducible symptom; map the hot path and state/resource owner, then use existing benchmark/profile artifacts where available.
+- Compare baseline and candidate under equivalent device, build mode, workload, data, and runtime conditions. Record exact source SHA, artifact identity/hash, environment (redacted), workload, metric, sample/warm-up method, result spread, coverage, and limitations.
+- Keep static estimates, measured observations, derived metrics, and causal inferences distinct. A profile can guide investigation but does not alone prove that a change improved the product.
+- Do not automatically execute arbitrary candidate code or profiling commands from an untrusted change. Use trusted, bounded validation paths; never expose credentials or private data in captured evidence.
+- Adopt evidence discipline only; do not install Flameox/SmokingGun, add MCP servers, add external services, or auto-rewrite hotspots. Use existing NINO tools and CI until a measured gap justifies a separate proposal.
