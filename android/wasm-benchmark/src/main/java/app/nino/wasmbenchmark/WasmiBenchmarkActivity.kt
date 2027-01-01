@@ -14,11 +14,11 @@ internal class WasmiBenchmarkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(TextView(this).apply { text = "Running Wasmi interpreter benchmark…" })
-        val wasm = intent.getByteArrayExtra(ChicoryBenchmarkActivity.EXTRA_WASM)
-        val iterations = intent.getIntExtra(ChicoryBenchmarkActivity.EXTRA_ITERATIONS, 1_000)
+        val wasm = intent.getByteArrayExtra(BenchmarkContract.EXTRA_WASM)
+        val iterations = intent.getIntExtra(BenchmarkContract.EXTRA_ITERATIONS, 1_000)
         if (wasm == null || wasm.isEmpty()) {
             setResult(RESULT_CANCELED, android.content.Intent().putExtra(
-                ChicoryBenchmarkActivity.EXTRA_ERROR, "missing_fixture"
+                BenchmarkContract.EXTRA_ERROR, "missing_fixture"
             ))
             finish()
             return
@@ -41,14 +41,14 @@ internal class WasmiBenchmarkActivity : Activity() {
 
                 runOnUiThread {
                     setResult(RESULT_OK, android.content.Intent().putExtra(
-                        ChicoryBenchmarkActivity.EXTRA_REPORT, report.toString()
+                        BenchmarkContract.EXTRA_REPORT, report.toString()
                     ))
                     finish()
                 }
             } catch (error: Throwable) {
                 runOnUiThread {
                     setResult(RESULT_CANCELED, android.content.Intent().putExtra(
-                        ChicoryBenchmarkActivity.EXTRA_ERROR,
+                        BenchmarkContract.EXTRA_ERROR,
                         error.javaClass.simpleName + ":" + (error.message ?: "unknown")
                     ))
                     finish()
