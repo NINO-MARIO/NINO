@@ -391,6 +391,20 @@ jobs:
       - name: Android local unit tests
         run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
 
+      - name: Test and build the isolated WASM runtime benchmark
+        run: |
+          cargo fmt --manifest-path android/wasm-benchmark/native-wasmi/Cargo.toml -- --check
+          cargo test --manifest-path android/wasm-benchmark/native-wasmi/Cargo.toml
+          gradle -p android :wasm-benchmark:assembleDebug --stacktrace --console=plain
+
+      - name: Upload test-only WASM benchmark APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-wasm-benchmark-apk
+          path: android/wasm-benchmark/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Build APK
         env:
           NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
