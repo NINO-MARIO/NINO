@@ -297,7 +297,7 @@ GitHub Topics are discovery indexes, not vetted dependency catalogues. This pass
 1. Added a local Codex marketplace entry at .agents/plugins/marketplace.json.
 2. Added a NINO-owned plugin manifest at plugins/nino/.codex-plugin/plugin.json.
 3. Added one Codex skill that routes into the canonical NINO policies and existing skills/ library.
-4. Added a deterministic offline contract test and included it in the existing CI gate and Android static-check workflow.
+4. Added a deterministic offline contract check inline in the existing Android static-check workflow, avoiding a new executable script that would need a separate trusted-base admission.
 5. Added file-role entries so generated repository maps can discover the new surfaces.
 
 This is a **skill-only integration**. It exposes no network tools, MCP server, ChatGPT App, credentials, shell authority, background worker, or external infrastructure. Marketplace availability does not mean the plugin is automatically installed or that Codex is running.
