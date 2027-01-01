@@ -78,8 +78,8 @@
     {
       "path": "mim/engine/67-tool-brain.js",
       "change": "M",
-      "purpose": "Keep Tool Brain risk metadata truthful for GitHub API operations and local-only staging operations.",
-      "rationale": "Consent and capability summaries must distinguish remote GitHub API calls from local diff, status, discard and staging operations so users are not misled about network access.",
+      "purpose": "Keep Tool Brain risk metadata truthful for GitHub API operations and local staging that reads a remote base.",
+      "rationale": "Consent and capability summaries must distinguish local-only diff, status and discard operations from local staging operations that first read the remote GitHub base, so network access is disclosed truthfully.",
       "reuse_check": "Reuses the existing Tool Brain catalog, native ToolAuthorization mirror and the established MiM engine regression runner; adds no second policy registry or dispatcher.",
       "tests": [
         "mim/tests/engine-tests.js"
@@ -98,8 +98,8 @@
     {
       "path": "mim/tests/tool-brain-test.js",
       "change": "M",
-      "purpose": "Assert that read-only GitHub tools disclose remote network access in Tool Brain metadata.",
-      "rationale": "The regression prevents read-only GitHub API operations from being mislabeled as local and keeps the consent-facing network disclosure aligned with actual transport.",
+      "purpose": "Assert that GitHub reads and local staging with remote base lookup disclose network access in Tool Brain metadata.",
+      "rationale": "The regression prevents GitHub API operations, including the remote base lookup used by local staging, from being mislabeled as local and keeps consent-facing network disclosure aligned with actual transport.",
       "reuse_check": "Reuses the existing evaluation-fabric runner invoked by mim/tests/engine-tests.js; no new test harness or network dependency is introduced.",
       "tests": [
         "mim/tests/engine-tests.js"
@@ -109,7 +109,7 @@
       "path": "mim/tests/tool-capability-gateway-test.js",
       "change": "A",
       "purpose": "Verify the native one-time capability gateway and semantic network-boundary metadata for all registered tools.",
-      "rationale": "Parity alone cannot detect two policy mirrors being wrong in the same way; explicit semantic assertions must distinguish remote GitHub tools from local-only staging operations.",
+      "rationale": "Parity alone cannot detect two policy mirrors being wrong in the same way; explicit semantic assertions distinguish local-only diff/status/discard from staging that reads a remote base.",
       "reuse_check": "Reuses the existing Tool Brain catalog, NativeBridge policy fixture and mim/tests/engine-tests.js runner; no new registry, permission source or test framework is added.",
       "tests": [
         "mim/tests/engine-tests.js"
