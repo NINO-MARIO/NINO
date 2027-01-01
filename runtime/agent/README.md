@@ -21,7 +21,7 @@ The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PA
 The default remains `NINO_RUNTIME_STORE=file`; it is appropriate for one process on one host with a persistent volume. To run multiple Runtime processes/hosts against one shared queue, use the optional PostgreSQL adapter:
 
 1. Install the pinned driver on a native host with `npm install --prefix runtime/agent --no-save --package-lock=false pg@8.16.3` (the Docker image includes it).
-2. Apply `runtime/agent/migrations/001_runtime_tasks.sql` once with a direct, migration-capable PostgreSQL connection. For Neon, use the **direct/unpooled** connection for this migration.
+2. Apply `runtime/agent/migrations/001_runtime_tasks.sql` once with a direct, migration-capable PostgreSQL connection (for Neon: `psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f runtime/agent/migrations/001_runtime_tasks.sql`). For Neon, use the **direct/unpooled** connection for this migration.
 3. Set `NINO_RUNTIME_STORE=postgres`, `NINO_RUNTIME_DATABASE_URL` to the application's PostgreSQL URL (use Neon’s pooled URL for normal application traffic), and `NINO_RUNTIME_DB_POOL_MAX` to a value from 1–20.
 4. Set a distinct `NINO_RUNTIME_AGENT_ID` for each concurrently running Runtime instance. Keep the API token and database URL in the host secret store or private `.env`, never in task payloads or browser storage.
 
