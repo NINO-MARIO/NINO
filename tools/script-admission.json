@@ -892,6 +892,28 @@
       ]
     },
     {
+      "path": "runtime/agent/postgres-store.js",
+      "change": "A",
+      "purpose": "Provide an opt-in PostgreSQL task store with bounded idempotent enqueue, atomic claims, database-time leases, fencing tokens, retries, recovery and aggregate metrics.",
+      "rationale": "The existing file journal is single-process; shared task ownership across Runtime workers requires transactional database claims while preserving the file store as the default.",
+      "reuse_check": "Uses the existing Runtime store interface and pinned pg driver; migrations are explicit, remote connections require TLS, and task payloads remain operational-only rather than MiM/private memory.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/postgres-store.integration.test.js",
+      "change": "A",
+      "purpose": "Exercise the PostgreSQL queue migration and concurrent task lifecycle against a disposable local PostgreSQL service.",
+      "rationale": "Mock-pool tests cannot prove real SQL migration, locking, fencing, retry, recovery and aggregate query behavior; the integration test must run only against the guarded ephemeral CI database.",
+      "reuse_check": "Runs through the existing worker regression entrypoint only when NINO_RUNTIME_TEST_DATABASE_URL is supplied; rejects non-loopback hosts and database names other than nino_runtime_test, and never contacts Neon or production infrastructure.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
       "path": "runtime/agent/repair-supervisor.js",
       "change": "A",
       "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
