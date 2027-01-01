@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "functions/neon-sync/index.mjs",
+      "change": "A",
+      "purpose": "Provide the isolated preview-only Neon sync HTTP API with strict JWT verification and owner-scoped database access.",
+      "rationale": "The sync endpoint must verify identity, bind every request to one authenticated owner, and enforce bounded encrypted-record reads and writes before any production integration is considered.",
+      "reuse_check": "Reuses the existing Neon preview schema, forced RLS policy, restricted nino_sync_api role, and standard Node runtime; no LLM provider, API key, paid dependency, or second application runtime.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "functions/neon-sync/test/neon-sync.test.mjs",
+      "change": "A",
+      "purpose": "Exercise JWT signature and claims validation, request bounds, CORS, restricted-role transaction setup, optimistic writes and rollback.",
+      "rationale": "The server API must reject forged identity, malformed envelopes, oversized request streams and transaction setup failures before user-scoped data can be read or changed.",
+      "reuse_check": "Uses Node built-in test, crypto, Request and Response APIs with injected mock pools; no database credentials, external network, paid dependency or LLM key is required.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/neon-sync-crypto.js",
+      "change": "A",
+      "purpose": "Encrypt selected sync records on the device using platform Web Crypto with PBKDF2 and AES-GCM.",
+      "rationale": "Cloud storage must receive ciphertext only, while NINO's existing offline memory remains local and usable without a paid model or LLM API key.",
+      "reuse_check": "Uses browser-native Web Crypto, the existing chat.html script graph and service-worker script discovery; no external package, network call or key persistence.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/neon-sync-crypto.test.js",
+      "change": "A",
+      "purpose": "Regression-test client PBKDF2 key derivation, AES-GCM encryption, fresh nonces and authenticated metadata.",
+      "rationale": "Encryption must fail closed for short passphrases, invalid identity, wrong record metadata and tampered ciphertext before sync is enabled.",
+      "reuse_check": "Uses Node built-in node:test and webcrypto APIs; the existing web regression entrypoint runs this suite without a network or LLM API key.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/verify-all.sh",
+      "change": "M",
+      "purpose": "Include the Neon client crypto regression in the full verification suite.",
+      "rationale": "The full test entrypoint must retain coverage for local encryption, record metadata binding and tamper rejection as the sync foundation evolves.",
+      "reuse_check": "Adds one existing Node test command to the current full verification sequence; no new browser dependency or test framework is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "docs/schemas/neon-sync-v2-role-grants.sql",
+      "change": "A",
+      "purpose": "Grant only the sync API's required read/insert/update operations and revoke physical DELETE.",
+      "rationale": "The API represents deletion with revisioned tombstones; removing physical DELETE limits damage from future handler defects or accidental query paths.",
+      "reuse_check": "Uses the existing Neon role and grant contract; no new database role or runtime is introduced.",
+      "tests": [
+        "functions/neon-sync/test/neon-sync.test.mjs"
+      ]
+    }
+  ]
+}
