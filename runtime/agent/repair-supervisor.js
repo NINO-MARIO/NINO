@@ -51,7 +51,7 @@ function createRepairSupervisor(options = {}) {
           report.restarted = true;
           emit('runtime.repair.restart_completed', { attempt: restartTimes.length });
         }
-        emit('runtime.repair.check_completed', { queue: counts, recovered_expired_leases: report.recovered_expired_leases, restarted: report.restarted });
+        emit('runtime.repair.check_completed', { queue: report.queue, recovered_expired_leases: report.recovered_expired_leases, restarted: report.restarted });
         return report;
       } catch (error) {
         report.ok = false; report.reason = safeError(error);
