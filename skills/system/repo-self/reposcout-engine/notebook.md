@@ -61,3 +61,17 @@
   evidence โดยไม่ auto-execute.
 - `house/coordinator.js` ยังคงเป็น advisory dependency/conflict analysis; worker coordination เป็นเฟสถัดไป ไม่ใช่ runtime ที่พร้อมใช้.
 - Snapshot ที่ยืนยัน: main `650be25b0994e488c50395bffb6128205f21121f`; manifest 119 paths, 39 Skill.md, 39 notebooks, 8 docs.md, 7 scripts.
+
+## 2027-01-02 — Morluto capability survey and NINO adoption decisions
+
+- NINO source snapshot: `main` = `f623990dbd97126d360b03cd481951ac86b52aa2`.
+- Scope: reviewed the profile's current "Building" projects and pinned engineering tools relevant to NINO; the profile reports 298 repositories, so this is not a claim that every repository in the account was individually audited.
+- **LeanToken** — [morluto/leantoken](https://github.com/morluto/leantoken), upstream main `5cfab83047d4dc77b1b5826016bc75edcd9b4bc4`, Apache-2.0 OR MIT, Rust 1.95+; local read-only code intelligence with bounded token budgets, exact ranges, receipts/hashes, focus coverage, and MCP. **Adopt the retrieval design** inside RepoScout/CodeFast; defer importing the runtime until device/host compatibility and measured benefit are established.
+- **GitContribute** — [morluto/gitcontribute](https://github.com/morluto/gitcontribute), upstream main `2c719afc0b0ebd34e3fcf833076bdd82c4ac6443`, MIT, Go 1.26+, SQLite and MCP/CLI. **Adopt the research sequence** (guidance → related work → code context → validation → evidence handoff); do not create its parallel local corpus or GitHub write path because NINO already owns RepoScout and Conveyor.
+- **REA** — [morluto/rea](https://github.com/morluto/rea), upstream main `ec47190da03da0f7022cb23c2f8bcf3c95c120a9`, MIT, Node.js/MCP plus optional native analysis providers. **Adopt as an optional development-time method** for NINO-owned APKs/builds/recordings; no mobile runtime embedding and no provider installation.
+- **Awesome Reverse Engineering** — [morluto/awesome-reverse-engineering](https://github.com/morluto/awesome-reverse-engineering), upstream main `b52b8114486cf03cd3331c865a6fc0ae79f86c8d`, CC0-1.0. **Reference catalogue only**; do not bundle it as an executable subsystem.
+- **Generate Social Preview** — [morluto/generate-social-preview](https://github.com/morluto/generate-social-preview), upstream main `2dd83ace5c2377f857ee50d1a58b85cd4ec716c7`; repository metadata did not declare a license at inspection. **Defer code/skill adoption**; if a preview is explicitly requested, use the high-level repository-grounded composition idea and NINO's existing SVG/assets without copying its implementation.
+- NINO overlap verified in source: `github-agent.js` / `window.ninoGH` and RepoScout skills; `js/code-fast.js` already provides outline, range reads, grep, bounded multi-call and edit tools; `js/context-manager.js` already budgets history; Conveyor owns task/PR lifecycle. Do not build a second tool engine, queue, or index.
+- Dot check: automation lookup returned zero tasks; the available parent-notification action returned NOT_FOUND. No supported Dot handoff was confirmed in this session; classify OpenAI Dots as NOT_AVAILABLE, not completed.
+- No upstream code, package, binary, skill, or external service was installed or copied in this survey. Runtime integration remains unclaimed pending a bounded implementation and exact-SHA tests.
+
