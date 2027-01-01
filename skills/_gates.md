@@ -1,5 +1,4 @@
 # ประตูตัดสินใจ — เมื่อหลายเล่มดูคล้ายกัน เลือกตามเงื่อนไขที่สังเกตได้ (เงื่อนไขแรกที่ตรงชนะ)
-สเตตัส / รายงานความคืบหน้า / รายงานสถานการณ์ปัจจุบัน | ผู้ใช้พิมพ์ "สเตตัส" หรือขอ status dashboard → visual-situational-intelligence ; ต้องตรวจข้อมูลสดและหลักฐานก่อนวาด SVG → visual-situational-intelligence
 คำสั่ง "รายงานความคืบหน้า" / "สเตตัส" / status / status dashboard / ขอรายงานสถานการณ์ปัจจุบัน → visual-situational-intelligence; ตรวจแหล่งข้อมูลสดก่อนวาด SVG, บันทึก evidence, ตรวจความปลอดภัย และลบเฉพาะไฟล์ชั่วคราวหลังยืนยันการแสดงผล; read-only เท่านั้น
 ค่าเริ่มต้นสำหรับงานไม่ trivial | ก่อนวิเคราะห์/แก้ระบบหลายส่วนหรือบั๊กข้ามโมดูล → structural-understanding ; ก่อนสรุปโครงสร้าง/สถานะเชิงเทคนิค → visual-technical-report
 หาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด หรือแก้แล้วอาการเดิมยังอยู่ → debug-mantra ; แก้จบและพิสูจน์ผ่านแล้วต้องบันทึก → post-mortem
@@ -39,5 +38,5 @@ Trusted-base PR script admission missing or failed → github-ops
 Before reporting CI status or preparing promotion → verify-loop
 
 
-การตรวจระบบจากหลักฐานแบบ REA | ตรวจแอป/เว็บ/โค้ด/อาร์ติแฟกต์ที่ได้รับอนุญาตและต้องไล่เส้นทางหลักฐาน → structural-understanding + code-analysis ; ต้องจำแนก OBSERVED/INFERRED/HYPOTHESIS/UNKNOWN พร้อม target revision, scope และ limitations → structural-understanding
-วงจรแก้โค้ดแบบ Aider | ต้องทำ code map, patch เฉพาะจุด, diff review, lint/test, ซ่อม root cause และ exact-SHA verification → reuse-first + fast-edit + scrutinize + verify-loop
+ตรวจหลักฐานแอป/อาร์ติแฟกต์ที่ได้รับอนุญาต → structural-understanding + code-analysis
+แก้โค้ดแบบ patch→diff→test→root-cause→exact-SHA → fast-edit + verify-loop
