@@ -1,4 +1,4 @@
-# สมุดจดของ code-analysis# สมุดจดของ code-analysis
+# สมุดจดของ code-analysis
 
 ## 2027-01-02 — Static hotspots vs measured performance
 
@@ -7,4 +7,3 @@
 - NINO already has `tools/repo-bottleneck-engine.js` for CI queue/job/PR/task bottlenecks and Blood/WASM infrastructure under `mim/blood-core`; neither fact proves SmokingGun's scanner or Flameox profiling is integrated.
 - Decision: adopt the evidence model and validation discipline in this Skill; defer importing either runtime until a measured NINO use case, compatibility audit, dependency/license review, and exact-SHA benchmark justify it.
 - Validation status: source/README review only. No scanner, profiler, benchmark workload, or performance change was run; no performance improvement is claimed.
-
