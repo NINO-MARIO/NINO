@@ -764,5 +764,6 @@
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt": "Standalone UI for running Chicory and Wasmi benchmark samples and exporting the evidence JSON report.",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBridge.kt": "Narrow JNI adapter to the Wasmi benchmark library; test-only and no host capability imports.",
   "android/wasm-benchmark/native-wasmi/Cargo.toml": "Pinned test-only Wasmi/JNI crate manifest for the isolated Android benchmark.",
-  "android/wasm-benchmark/native-wasmi/src/lib.rs": "Wasmi benchmark adapter with bounded fixture size/iteration count, no host imports, correctness checksum and timing samples."
+  "android/wasm-benchmark/native-wasmi/src/lib.rs": "Wasmi benchmark adapter with bounded fixture size/iteration count, no host imports, correctness checksum and timing samples.",
+  "tools/test/wasm-benchmark.test.js": "Node regression gate for the shared WASM fixture, isolated benchmark APK boundary, CI build wiring and file-role coverage."
 }
