@@ -84,7 +84,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
     if (!response.body || typeof response.body.getReader !== 'function') throw new Error('OpenAI streaming response unavailable');
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = '', output = '', usage = null, completed = false, failure = null;
+    let buffer = '', output = '', sentLength = 0, usage = null, completed = false, failure = null;
     const consume = line => {
         if (!line.startsWith('data:')) return;
         const raw = line.slice(5).trim();
@@ -94,7 +94,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
             if (event.type === 'response.output_text.delta' && typeof event.delta === 'string') {
                 output += event.delta;
                 const safe = cleanResponse(output);
-                if (safe) onChunk(safe);
+                if (safe.length > sentLength) { onChunk(safe.slice(sentLength)); sentLength = safe.length; }
             } else if (event.type === 'response.completed') {
                 completed = true;
                 usage = event.response && event.response.usage || usage;
@@ -120,6 +120,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
     if (failure) throw failure;
     if (!completed) _lastFinishReason = 'INTERRUPTED';
     const finalText = cleanResponse(output);
+    if (finalText.length > sentLength) onChunk(finalText.slice(sentLength));
     setStatus('on', 'พร้อม (' + model + ')');
     updateModelBadge(model);
     return finalText;
