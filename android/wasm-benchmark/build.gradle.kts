@@ -51,7 +51,7 @@ val buildWasmiBenchmark by tasks.registering(Exec::class) {
             .redirectErrorStream(true)
             .start()
         if (probe.waitFor() != 0) {
-            exec {
+            project.exec {
                 commandLine("cargo", "install", "cargo-ndk", "--version", "4.1.2", "--locked")
             }
         }
