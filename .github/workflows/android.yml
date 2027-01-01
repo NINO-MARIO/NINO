@@ -68,6 +68,8 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
+      - name: Isolated WASM benchmark fixture and production-boundary regression
+        run: node tools/test/wasm-benchmark.test.js
       - name: MiM D4 JSON/provider/lib-health regression gates
         run: |
           node tools/lessons/lint-thai-json.js
