@@ -1,3 +1,29 @@
+# Current operational checkpoint — 2027-01-01 (live reconciliation after Tool Gateway repair)
+
+- Repository: `NINO-MARIO/NINO`; canonical branch: `main`.
+- `snapshot_main_sha`: `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`.
+- `observed_at`: `2027-01-01T08:33:05.707Z`.
+- Live open-PR inventory: 5 PRs; numbers #562, #560, #559, #556, #554. No new PR or Issue was created in this session.
+- PR #557 remains merged into main as `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; current live main is the same SHA.
+- #556 Policy: head `d4f289e319492db83d725b50609415647351647a`; compare against current main is ahead, ahead 49, behind 0, merge-base `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; GitHub mergeable=true. Latest exact-head check-run names are success (23 successful names; NDS matrix present). This is not a merge claim.
+- #559 Tool Gateway: head `415aa03608e0481ed5a590237f4a0512b1397462`; compare against current main is ahead, ahead 81, behind 0, merge-base `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; GitHub mergeable=true. Root-cause repair committed on the existing branch: preserve the original `(name, args)` provider signature when calling GitHub and Knowledge Tools through the authorization wrapper. Exact-head latest check snapshot: 21 successful names, 1 non-completed names, 3 skipped names. Static checks, Trusted-base admission, Script Filter, JS CodeQL, House, Docker, Trivy and the complete six-check NDS matrix have succeeded. Android APK and NDS Rust core job remain in progress; Terminal Agent browser integration has an actual PR run in progress, but a later `pull_request_target` duplicate with the same name is `skipped` and the current Merge Guard's timestamp selection treats that skipped duplicate as latest. OTA is optional and skipped. Do not call #559 merge-ready.
+- #560 Council / Terminal: head `a6ca3ac7dcf8ddd6f9aa10b2785da15a6ba0d459`; compare against current main is ahead, ahead 18, behind 0, merge-base `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; latest required check names are success (12 successful names); optional OTA is skipped. The present checkpoint update will advance this PR head and trigger fresh checks.
+- #554 Neon sync: head `8c11f22910a59d6e1ccd4e89424a60432a4b7619`; compare against current main is diverged, ahead 39, behind 2, merge-base `c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6`; stale/diverged and shares `tools/file-roles.json` with #556/#559. Hold for dependency and path-collision reconciliation; no deployment or production sync was performed.
+- #562 New Year letter: open PR containing personal letter content. The existing state note says publication was not authorized; do not merge or expand public exposure without explicit publication authorization.
+- Merge Guard evidence: no host checkout or GitHub CLI is available in this runtime. The trusted `bash tools/merge-guard.sh <PR>` was NOT RUN; `mergeGuard=UNKNOWN`. Additionally, PR API base SHA fields still report the historical `e70c843480ce74a7ce468a3538f42c601a1b9951`, while live main and the compare merge-base are `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`. Current `merge-guard.sh` passes the PR's `.base.sha` into a check requiring it to equal the compare merge-base, so the inputs do not satisfy that invariant. Do not infer a pass or merge; the base-SHA source/refresh behavior needs a policy-level root-cause resolution.
+- Duplicate-check evidence: on #559, `Terminal Agent browser integration` has a skipped `pull_request_target` check-run whose `started_at` is later than the active `pull_request` run. Current `tools/merge-guard.js` selects by `started_at`, so it will select the skipped check even if the active job later succeeds. This is a separate Merge Guard/check identity defect; do not hide or ignore the skipped check.
+- Runtime capabilities: GitHub connector read/write and Actions evidence available; host checkout, host shell with GitHub CLI, and outbound network from the local container are NOT_AVAILABLE. Dots tools are NOT_AVAILABLE in this session. No Dots task, local generator, or physical-device test is claimed.
+- Main build evidence is unchanged: APK/OTA prereleases from source SHA `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c` remain the latest verified main artifacts. No new main build or physical-device installation was performed.
+- Generated `NOW.md`, CODEMAP and House state were not hand-edited; documented generators could not be run here.
+- Council checkpoint:
+  - Raven: main ancestry is live-anchored at `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; #556/#559/#560 descend from it; #554/#562 are two commits behind and diverged.
+  - Lumen: #556 and #560 exact-head required checks passed; #559's core tests and NDS matrix passed but Android/Rust/Terminal jobs remain pending and a duplicate skipped Terminal check is selected as latest.
+  - Vesper: finish #559 CI, resolve Merge Guard's live-base SHA and duplicate-check timestamp defects in their proper policy-owned scope, then process dependency order #556 → #559 → #560; reconcile #554 only after shared paths and dependencies are clear; leave #562 unmerged.
+  - Kiro: do not treat GitHub mergeable=true or green workflow summaries as a substitute for exact-head Merge Guard; no bypass, force-push, or skipped-check waiver.
+  - NINO: preserve the exact evidence and continue only when the proper trusted gate can be executed and proven.
+
+---
+
 # Current operational checkpoint — 2027-01-01 (live GitHub snapshot)
 
 - Repository: NINO-MARIO/NINO; canonical branch: main.
