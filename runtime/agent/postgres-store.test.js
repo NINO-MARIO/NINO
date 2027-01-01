@@ -38,6 +38,9 @@ async function run() {
   const badSchemaPool = mockPool(() => ({ rows: [{ version: 2 }], rowCount: 1 }));
   const badSchemaStore = createPostgresStore({ pool: badSchemaPool });
   await assert.rejects(badSchemaStore.open(), /schema version.*unsupported/);
+  const unavailablePool = mockPool(() => { const error = new Error('connection refused'); error.code = 'ECONNREFUSED'; throw error; });
+  const unavailableStore = createPostgresStore({ pool: unavailablePool });
+  await assert.rejects(unavailableStore.open(), /database error ECONNREFUSED/);
 
   const pool = mockPool((sql, params) => {
     if (sql.includes('SELECT version FROM nino_runtime.schema_version')) return { rows: [{ version: 1 }], rowCount: 1 };
