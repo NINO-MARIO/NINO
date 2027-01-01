@@ -121,6 +121,7 @@ async function main() {
     assert.strictEqual(native.approvalRequired, policy.approvalRequired, name + ' approval matches');
     assert.strictEqual(native.mutatesState, policy.mutatesState, name + ' mutation flag matches');
     assert.strictEqual(native.networkAccess, policy.networkAccess, name + ' network flag matches');
+    if (name.startsWith('gh_')) assert.strictEqual(policy.networkAccess, true, name + ' GitHub API operation must disclose network access');
   }
   assert.strictEqual(policies.get('self_upgrade').blocked, true, 'self-upgrade remains host-blocked');
 
