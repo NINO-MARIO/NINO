@@ -75,6 +75,10 @@
 - `tools/test/harness.js` เซิร์ฟเวอร์ในเครื่อง + Chromium + native-mock ใช้ร่วมกันทุกเทสต์เบราว์เซอร์
 - `tools/nds-core/detective.py` ตรวจข้อผิดพลาดในโปรเจกต์ NDS (มี --selftest ที่ใส่ข้อบกพร่องไว้แล้วต้องจับได้)
 
+### Persistent Runtime PostgreSQL store
+
+- `node runtime/agent/postgres-store.test.js` ตรวจ schema-version gate, bounded task input, idempotent enqueue, atomic `SKIP LOCKED` claim contract, database-time lease renewal, fencing-token rejection, conditional completion/failure, payload-free queue metrics และ pool lifecycle. ใช้ mock pool; ไม่ได้เชื่อมฐานข้อมูลจริงหรือ apply migration.
+
 ## 7. เกณฑ์ว่างานเสร็จ (ใช้กับทุกงาน)
 
 งานถือว่าเสร็จเมื่อผ่านสองคำสั่งนี้ตามลำดับ:
