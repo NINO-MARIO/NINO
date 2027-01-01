@@ -13,8 +13,8 @@
     gh_outline: meta('T0', 'network-read', false, false, true, 'อ่านโครงสร้างไฟล์'),
     gh_read: meta('T0', 'network-read', false, false, true, 'อ่านไฟล์'),
     gh_grep: meta('T0', 'network-read', false, false, true, 'ค้นหาข้อความในไฟล์'),
-    gh_diff: meta('T0', 'network-read', false, false, true, 'ตรวจ diff'),
-    gh_status: meta('T0', 'network-read', false, false, true, 'อ่านสถานะรีโป'),
+    gh_diff: meta('T0', 'local-read', false, false, false, 'ตรวจ diff'),
+    gh_status: meta('T0', 'local-read', false, false, false, 'อ่านสถานะรีโป'),
     gh_history: meta('T0', 'network-read', false, false, true, 'อ่านประวัติรีโป'),
     gh_multi_read: meta('T0', 'network-read', false, false, true, 'อ่านหลายช่วงจากหลายไฟล์แบบอ่านอย่างเดียว'),
     gh_read_func: meta('T0', 'network-read', false, false, true, 'อ่าน declaration ของฟังก์ชันหรือคลาส'),
@@ -62,7 +62,7 @@
     gh_move: meta('T2', 'repository-write', true, true, true, 'ย้ายไฟล์ในรีโป'),
     gh_mkdir: meta('T2', 'repository-write', true, true, true, 'สร้างโฟลเดอร์ในรีโปผ่านไฟล์ .gitkeep'),
     gh_commit: meta('T2', 'repository-write', true, true, true, 'สร้าง commit'),
-    gh_push: meta('T2', 'repository-write', true, true, true, 'ส่งการเปลี่ยนแปลงขึ้นรีโมต'),
+    gh_push: meta('T2', 'local-write', true, true, false, 'ส่งการเปลี่ยนแปลงขึ้นรีโมต'),
     gh_pr: meta('T2', 'repository-write', true, true, true, 'สร้าง Pull Request'),
     gh_pull: meta('T2', 'repository-write', true, true, true, 'ดึงการเปลี่ยนแปลงจากรีโมต'),
     web_fetch: meta('T2', 'network-read', true, false, true, 'อ่านข้อมูลจากเครือข่าย'),
@@ -90,7 +90,7 @@
     term_exec: meta('T3', 'arbitrary-shell', true, true, true, 'รันคำสั่ง Shell บนอุปกรณ์จริง'),
 
     gh_delete: meta('T3', 'destructive-write', true, true, true, 'ลบไฟล์ในรีโป'),
-    gh_discard: meta('T3', 'destructive-write', true, true, true, 'ทิ้งการเปลี่ยนแปลง'),
+    gh_discard: meta('T3', 'destructive-write', true, true, false, 'ทิ้งการเปลี่ยนแปลง'),
     gh_restore: meta('T3', 'destructive-write', true, true, true, 'คืนไฟล์จากประวัติ'),
     run_js: meta('T3', 'arbitrary-code', true, true, false, 'รันโค้ดที่ส่งเข้ามาใน sandbox'),
     self_upgrade: meta('T3', 'system-upgrade', true, true, false, 'การอัปเกรดระบบถูกปิดกั้นใน Tool Brain', true)
