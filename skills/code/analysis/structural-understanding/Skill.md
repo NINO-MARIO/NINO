@@ -13,3 +13,11 @@
 - ห้ามออกแบบใหม่เพียงเพราะไม่ชอบรูปแบบเดิม; ระบุ invariant และผลกระทบก่อน
 - แยกข้อเท็จจริง สมมติฐาน และข้อเสนอ; หากเส้นทางยังพิสูจน์ไม่ได้ให้ระบุ UNKNOWN
 - อ่าน `docs.md` สำหรับแบบจำลอง ตัวอย่าง และเกณฑ์พิสูจน์
+
+## Evidence-first investigation (REA-inspired, NINO-native)
+- สร้างแผนที่เฉพาะงานจาก `NOW.md`/generated code map, outline และจุดเข้าใช้งานจริงก่อนอ่านไฟล์จำนวนมาก; แผนที่ช่วยเลือกจุดตรวจ แต่ไม่ใช่หลักฐานว่าพฤติกรรมทำงานจริง
+- ตั้งคำถามตรวจสอบให้ชัด แล้วไล่ source → callers/callees → state/data flow → side effects → consumers; เมื่อมี artifact หรือ recording ที่ได้รับอนุญาต ให้ใช้วิธีตรวจ static/runtime ที่มีอยู่จริงและบันทึกขอบเขตการตรวจ
+- ทุกข้อค้นพบสำคัญต้องมี evidence envelope: target + exact revision/hash, observation, file/symbol/line หรือ trace reference, method/tool, scope, limitation, inference และ next validation
+- แยก OBSERVED / INFERRED / HYPOTHESIS / UNKNOWN; เก็บข้อจำกัดและส่วนที่ยังไม่ได้ตรวจไว้ด้วย ห้ามใช้คำว่า verified จากชื่อไฟล์หรือคำอธิบายเพียงอย่างเดียว
+- ใช้กับซอฟต์แวร์/อาร์ติแฟกต์ที่ผู้ใช้มีสิทธิ์ตรวจเท่านั้น; ไม่ข้ามการควบคุมการเข้าถึง ไม่ดึงข้อมูลลับ และไม่ติดตั้งเครื่องมือวิเคราะห์จากภายนอกโดยอัตโนมัติ
+- REA เป็นแหล่งอ้างอิงแนวทาง evidence-led inspection ไม่ใช่ dependency บังคับหรือข้ออ้างว่า REA runtime ถูกติดตั้งใน NINO

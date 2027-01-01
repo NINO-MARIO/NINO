@@ -37,3 +37,7 @@ PR targeting main opened, synchronized, reopened, or materially edited → githu
 Check Runs missing, stale, incomplete, ambiguous, unexpectedly skipped, action-required, or attached to another SHA → github-ops
 Trusted-base PR script admission missing or failed → github-ops
 Before reporting CI status or preparing promotion → verify-loop
+
+
+การตรวจระบบจากหลักฐานแบบ REA | ตรวจแอป/เว็บ/โค้ด/อาร์ติแฟกต์ที่ได้รับอนุญาตและต้องแสดงเส้นทางหลักฐาน → structural-understanding + code-analysis; แยก OBSERVED/INFERRED/HYPOTHESIS/UNKNOWN พร้อม target revision, scope และ limitations; ไม่ติดตั้ง REA runtime หรือเครื่องมือภายนอกโดยอัตโนมัติ
+วงจรแก้โค้ดแบบ Aider | ต้องทำ code map → targeted patch → diff review → lint/test → root-cause repair → exact-SHA verification → reuse-first + fast-edit + scrutinize + verify-loop; ใช้ NINO GitHub/Conveyor เป็น Git authority ไม่สร้าง commit/queue lane ซ้ำ
