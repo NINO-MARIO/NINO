@@ -120,3 +120,13 @@ When repository work needs better context selection or investigation, borrow the
 - Do not run downloaded code or install a third-party skill as part of discovery. Any later execution must have an explicit bounded target, approved operation, and validation plan.
 - A third-party tool is not integrated merely because it appears in a plan or skill. Claim integration only after a NINO-owned implementation and exact-revision tests prove it.
 
+
+
+## LLM runtime and model adoption
+- Start by mapping NINO's existing local path (js/local-llm.js, native Android llama.cpp bridge, wllama/WASM, model release manifest, and MiM Brain Registry); distinguish a model catalogue entry, downloaded weights, runtime load, successful generation, and tested device performance.
+- Reuse the existing llama.cpp/native and wllama adapters before considering another engine. Treat ExecuTorch and ONNX Runtime GenAI as comparison candidates only when a measured Android compatibility/performance gap exists; Candle/mistral.rs are Rust research references, not assumed Android-ready runtimes.
+- Keep MiM's private knowledge/retrieval owner separate from the Language Brain. Route generation through the existing Brain Registry and local-LLM adapter; do not add a second model registry, queue, memory store, or provider fallback.
+- Evaluate model quality with a fixed, privacy-safe Thai task set: instruction following, factuality/abstention, Thai fluency, tool/schema correctness, latency, peak RAM, storage, thermal stability, cancellation, and offline behavior. Record model revision, file SHA-256, quantization, context length, device/build, and test coverage.
+- Separate model-file size from installed runtime/bundle size and peak RAM. A model under a storage target is only a candidate until checksum, license/usage terms, real Android loading, and device benchmarks pass.
+- Borrow promptfoo/lm-evaluation-harness evaluation patterns, not their full CLI/Python stacks; do not send private MiM prompts or memory to hosted graders. Prefer NINO's existing offline tests and CI.
+- Do not copy or install external runtimes, models, skills, binaries, or dependencies during research. Promote a runtime only through a bounded comparison and exact-head regression/device evidence.
