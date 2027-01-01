@@ -62,7 +62,7 @@
     gh_move: meta('T2', 'repository-write', true, true, true, 'ย้ายไฟล์ในรีโป'),
     gh_mkdir: meta('T2', 'repository-write', true, true, true, 'สร้างโฟลเดอร์ในรีโปผ่านไฟล์ .gitkeep'),
     gh_commit: meta('T2', 'repository-write', true, true, true, 'สร้าง commit'),
-    gh_push: meta('T2', 'local-write', true, true, false, 'ส่งไฟล์จากที่เก็บของ NINO เข้า stage ในเครื่อง'),
+    gh_push: meta('T2', 'local-write', true, true, true, 'อ่านฐานจาก GitHub แล้วส่งไฟล์จากที่เก็บของ NINO เข้า stage ในเครื่อง'),
     gh_pr: meta('T2', 'repository-write', true, true, true, 'สร้าง Pull Request'),
     gh_pull: meta('T2', 'repository-write', true, true, true, 'ดึงการเปลี่ยนแปลงจากรีโมต'),
     web_fetch: meta('T2', 'network-read', true, false, true, 'อ่านข้อมูลจากเครือข่าย'),
