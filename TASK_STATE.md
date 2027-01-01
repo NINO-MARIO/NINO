@@ -1,7 +1,5 @@
 # Current operational checkpoint — 2027-01-01 (live GitHub snapshot)
 
-## Current operational checkpoint — 2027-01-01 (live GitHub snapshot)
-
 - Repository: NINO-MARIO/NINO; canonical branch: main.
 - snapshot_main_sha: 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c.
 - observed_at: 2027-01-01 UTC.
@@ -26,6 +24,8 @@
   - NINO: preserve exact SHA evidence, do not bypass admission or Merge Guard, do not create new PRs, and do not claim Dots/shell/runtime work that was not available.
 
 ---
+
+## Previous operational checkpoint — 2026-12-30 (verified after MiM/SystemOne consolidation)
 
 - Repository: `NINO-MARIO/NINO`, canonical branch `main`.
 - `snapshot_main_sha`: `adce9df418b48e1ff6795b0d810506db65cb6463`.
