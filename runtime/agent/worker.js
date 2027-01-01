@@ -143,13 +143,12 @@ if (storeMode === 'file') {
   let parsedDatabaseUrl;
   try {
     parsedDatabaseUrl = new URL(databaseUrl);
-    if (!['postgres:', 'postgresql:'].includes(parsedDatabaseUrl.protocol) || !parsedDatabaseUrl.hostname ||
-        !parsedDatabaseUrl.username || !parsedDatabaseUrl.password) throw new Error('invalid database URL');
+    if (!['postgres:', 'postgresql:'].includes(parsedDatabaseUrl.protocol) || !parsedDatabaseUrl.hostname) throw new Error('invalid database URL');
   } catch (_) {
     throw new Error('NINO_RUNTIME_DATABASE_URL must be a valid PostgreSQL connection URL');
   }
   const localDatabaseHosts = new Set(['localhost', '127.0.0.1', '::1']);
-  const databaseHost = parsedDatabaseUrl.hostname.replace(/^\\[|\\]$/g, '');
+  const databaseHost = parsedDatabaseUrl.hostname.replaceAll('[', '').replaceAll(']', '');
   const isLocalDatabase = localDatabaseHosts.has(databaseHost);
   const sslMode = String(parsedDatabaseUrl.searchParams.get('sslmode') || '').toLowerCase();
   if (!isLocalDatabase && (!parsedDatabaseUrl.username || !parsedDatabaseUrl.password)) {
