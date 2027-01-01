@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-01T03:45:15.534Z
+- Observed UTC: 2027-01-01T03:45:49.896Z
 - Main SHA: c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6
 - Main consistency: **Verified** (initial c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6; rechecked c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 324 |
+| main_checks | **Verified** | 325 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 298 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -33,7 +33,7 @@
 
 ## Open pull requests
 
-- **#563 feat(runtime): add PostgreSQL-backed shared task queue** — main → feat/runtime-postgres-queue-store; head 1f5cd90d12d486ab2e4b03f646b6028ffa9d5237; ancestry ahead (44 ahead / 0 behind); exact-head checks **Failed** (13); reviews 0. https://github.com/NINO-MARIO/NINO/pull/563
+- **#563 feat(runtime): add PostgreSQL-backed shared task queue** — main → feat/runtime-postgres-queue-store; head 1f5cd90d12d486ab2e4b03f646b6028ffa9d5237; ancestry ahead (44 ahead / 0 behind); exact-head checks **Failed** (16); reviews 0. https://github.com/NINO-MARIO/NINO/pull/563
 - **#554 feat(neon): add opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head 8c11f22910a59d6e1ccd4e89424a60432a4b7619; ancestry ahead (39 ahead / 0 behind); exact-head checks **Partial** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 - **#556 docs(policy): unify employee authority and cross-session agent entrypoints** — main → policy/owner-authority-precedence-2026-12-30; head 152c050ee47e329e9d3dbe7c6295dbf14f89c856; ancestry diverged (44 ahead / 1 behind); exact-head checks **Failed** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/556
 - **#557 feat(audit): add NINO Audit Intelligence evidence ledger** — main → feature/nino-audit-intelligence-2026-12-30; head c30e3d040b030cafd8d7fb5f4afc65bf0eaee287; ancestry ahead (29 ahead / 0 behind); exact-head checks **Partial** (14); reviews 0. https://github.com/NINO-MARIO/NINO/pull/557
@@ -55,13 +55,19 @@
 
 ## Recent workflow job details
 
-- Run #53084056077 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: pending/pending
-- Run #53084051318 NINO Realtime Status Bot [c79d7f3]: pending/pending
+- Run #53084119447 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: pending/pending
+- Run #53084114603 NINO Realtime Status Bot [c79d7f3]: pending/pending
+- Run #53084109522 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
+- Run #53084087124 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
+- Run #53084065987 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
+- Run #53084060693 NINO Realtime Status Bot [c79d7f3]: in_progress/pending
+- Run #53084056077 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
+- Run #53084051318 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084037492 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084021005 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53084016015 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53084011708 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
-- Run #53084011448 NINO Realtime Status Bot [c79d7f3]: in_progress/pending
+- Run #53084011448 NINO Realtime Status Bot [c79d7f3]: completed/success
 - Run #53084007403 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53084006979 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084003401 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
@@ -69,12 +75,6 @@
 - Run #53084000619 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53083998494 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53083996044 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
-- Run #53083985258 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
-- Run #53083980393 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
-- Run #53083975879 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
-- Run #53083974468 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
-- Run #53083970915 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
-- Run #53083970879 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Artifact nino-live-status-53083727142-1; 222996 bytes; expired=false; digest sha256:6a6a86edce8e542270f72eaa8230d0b530263ecf4f6dcbd5ae852bbd8f140b76
 - Artifact nino-live-status-53083774231-1; 223162 bytes; expired=false; digest sha256:cfd4cf797a252e3ed8f7b10631a36a92dfa153c3422decdcf379259765dc911c
 - Artifact nino-live-status-53083690596-1; 222231 bytes; expired=false; digest sha256:4758ecd0e4d00b265f652e86fc2dccf40b0a75adceec56d848849084181f82ed
@@ -84,6 +84,7 @@
 - Artifact nino-rust-http-cargo-lock; 10240 bytes; expired=false; digest sha256:0039305a51d5c4f9a8a490f759faeae2ddcfbfd21fb6d411c02c36ab2f500624
 - Artifact nino-live-status-53082212428-1; 218136 bytes; expired=false; digest sha256:1f2e2e8229958a42c0b77ef9af6d6e600a1fba21e1c37d5c8cf3174415cfa850
 - Artifact nino-live-status-53081723555-1; 211444 bytes; expired=false; digest sha256:ef16612af00f0f2f8e844ae47ed1312a477f3f35c8640fa515cf7ee8d37064ea
+- Artifact nino-live-status-53084011448-1; 221789 bytes; expired=false; digest sha256:e31ee538a033c1dc2490992b1fd4807ac89625411f5649fb0fc3482651ed41d7
 - Artifact nino-live-status-53081975912-1; 217458 bytes; expired=false; digest sha256:26d70d954bf7160ff471aa32ba631d7a58f8bb93080b826579d35f4f4fca0aa2
 - Artifact nino-live-status-53082181702-1; 217856 bytes; expired=false; digest sha256:f1a06ec28b7a92bb6faf841a7c0df0e7dfdcf9e92a11e05fb2f7d829bfd934c0
 - Artifact nino-rust-http-cargo-lock; 10240 bytes; expired=false; digest sha256:7da76acc95e969794cb3cac13498813a96d533c3bce623e9f0793973ad0c558e
@@ -94,7 +95,6 @@
 - Artifact nino-live-status-53083634328-1; 221597 bytes; expired=false; digest sha256:7680fb4fd1da6d9ac56297c910e1bdb06b9c1591b4d0f2baae624e03b7aa29ee
 - Artifact nino-live-status-53081346621-1; 201382 bytes; expired=false; digest sha256:374ec5c2e3feab666b8f5398d0686ab65a949ee59200910f1577986bdac549dc
 - Artifact nino-live-status-53081128423-1; 200867 bytes; expired=false; digest sha256:1445779e5676a84769b03056fe959e7ea9c795ef4c0b9456ad92e194ae7193b0
-- Artifact nino-live-status-53082286125-1; 218858 bytes; expired=false; digest sha256:ff2d6c22a1ebc4b4462380ba324eaa577b7bec711a8f7f29e576da3e4418e93d
 - Release web-c79d7f3 NINO web v1.0.1 · run 3485; published 2027-01-01T02:57:13Z; assets 3
 - Release apk-3485 NINO APK v1.0.1 · run 3485; published 2027-01-01T03:01:33Z; assets 2
 - Release web-ef74c2a NINO web v1.0.1 · run 3277; published 2026-12-30T07:42:56Z; assets 3
@@ -106,6 +106,7 @@
 - Release web-a74251b NINO web v1.0.1 · run 3263; published 2026-12-30T05:41:58Z; assets 3
 - Release web-769fd1e NINO web v1.0.1 · run 3351; published 2026-12-30T12:12:29Z; assets 3
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
@@ -464,7 +465,7 @@
 - PushEvent  · NINO-MARIO · refs/heads/docs/neon-sync-foundation-mainline-2026-12-30 · 2026-12-30T12:11:23Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 53083968965; revision 2027-01-01T03:44:48Z
+- workflow_run / completed; actor NINO-MARIO; resource 53083968981; revision 2027-01-01T03:45:15Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
