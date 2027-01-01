@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T23:17:01.317Z",
+  "generatedAt": "2027-01-01T20:47:27.982Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,60 +8,60 @@
   },
   "alerts": [
     {
-      "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา candidate/water-treatment-ledger-history-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "id": "runtime-agents-unknown",
+      "sev": "med",
+      "title": "ยังยืนยัน Agent ที่กำลังทำงานจริงในฐานบัญชาการไม่ได้",
+      "detail": "ไม่มี live registry/heartbeat ที่ยืนยันตัวตนและจำนวน instance; Unknown ไม่ใช่ 0 และไม่ใช่หลักฐานว่าปลอดภัย"
     },
     {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516"
+      "id": "unpushed",
+      "sev": "low",
+      "title": "สาขา candidate/codex-ecosystem-2027-01-02 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "candidate/water-treatment-ledger-history-v1",
+    "branch": "candidate/codex-ecosystem-2027-01-02",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "75dd68f",
-      "fullSha": "75dd68fe48dfa38b8703ed561af0bf35c3643eb4",
-      "date": "2026-12-21T06:16:34+07:00",
-      "subject": "Document historical admission ledger continuity"
+      "sha": "cb98614",
+      "fullSha": "cb98614136d9f3a5ad99e7b2822ad9684a80ae6e",
+      "date": "2027-01-02T03:45:56+07:00",
+      "subject": "docs(codex): extend GitHub Topics research with OpenAI ecosystem adoption"
     },
     "recent": [
       {
-        "sha": "75dd68f",
-        "date": "2026-12-21T06:16:34+07:00",
-        "subject": "Document historical admission ledger continuity"
+        "sha": "cb986141",
+        "date": "2027-01-02T03:45:56+07:00",
+        "subject": "docs(codex): extend GitHub Topics research with OpenAI ecosystem adoption"
       },
       {
-        "sha": "0bc4fc1",
-        "date": "2026-12-21T06:16:31+07:00",
-        "subject": "Scope Water Treatment ledger to the current filter change"
+        "sha": "4a746396",
+        "date": "2027-01-02T03:45:53+07:00",
+        "subject": "test(codex): run NINO plugin contract in Android static gate"
       },
       {
-        "sha": "9e96047",
-        "date": "2026-12-21T06:16:00+07:00",
-        "subject": "Test retained historical admission and retirement records"
+        "sha": "74db0ab8",
+        "date": "2027-01-02T03:45:51+07:00",
+        "subject": "test(codex): include NINO plugin contract in CI gate"
       },
       {
-        "sha": "ac00b82",
-        "date": "2026-12-21T06:15:57+07:00",
-        "subject": "Allow validated historical admission records across candidate generations"
+        "sha": "b3f47a06",
+        "date": "2027-01-02T03:45:48+07:00",
+        "subject": "chore(codex): register NINO plugin file roles"
       },
       {
-        "sha": "12243dd",
-        "date": "2026-12-21T06:15:34+07:00",
-        "subject": "Allow trusted generated metadata commit for any candidate branch"
+        "sha": "96f3b324",
+        "date": "2027-01-02T03:45:45+07:00",
+        "subject": "test(codex): validate NINO plugin contract offline"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 247,
-      "mergedPrs": 17
+      "pullRefs": 549,
+      "mergedPrs": 155
     }
   },
   "gh": {
@@ -72,129 +72,81 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 253,
-        "title": "Add safe 100-commit Terminal Agent workspace",
-        "createdAt": "2026-12-20T22:24:55Z",
-        "updatedAt": "2026-12-20T22:25:15Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/253",
+        "number": 566,
+        "title": "feat(codex): add NINO skill-only Codex plugin integration",
+        "createdAt": "2027-01-01T20:46:12Z",
+        "updatedAt": "2027-01-01T20:46:55Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/566",
         "draft": false
       },
       {
-        "number": 252,
-        "title": "[Draft] Add NINO DEATH CODE charter and README entry",
-        "createdAt": "2026-12-20T22:04:33Z",
-        "updatedAt": "2026-12-20T22:19:20Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/252",
-        "draft": true
-      },
-      {
-        "number": 251,
-        "title": "Add PR #205-preserving script water treatment gate",
-        "createdAt": "2026-12-20T20:48:39Z",
-        "updatedAt": "2026-12-20T22:11:15Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/251",
+        "number": 565,
+        "title": "feat: restore secure OpenAI Responses provider on current main",
+        "createdAt": "2027-01-01T20:37:56Z",
+        "updatedAt": "2027-01-01T20:45:01Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/565",
         "draft": false
       },
       {
-        "number": 245,
-        "title": "fix(collab): restore same-task collaboration guard",
-        "createdAt": "2026-12-20T18:04:54Z",
-        "updatedAt": "2026-12-20T18:23:42Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/245",
-        "draft": true
-      },
-      {
-        "number": 228,
-        "title": "docs(house): define Worker Coordination v1 contract",
-        "createdAt": "2026-12-20T11:56:47Z",
-        "updatedAt": "2026-12-20T12:19:53Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/228",
-        "draft": true
-      },
-      {
-        "number": 227,
-        "title": "feat(house): expose deterministic task dependency graph",
-        "createdAt": "2026-12-20T11:20:12Z",
-        "updatedAt": "2026-12-20T18:27:00Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/227",
+        "number": 562,
+        "title": "docs: preserve 2027 New Year letter to the NINO builder",
+        "createdAt": "2027-01-01T02:46:59Z",
+        "updatedAt": "2027-01-01T20:45:03Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/562",
         "draft": false
       },
       {
-        "number": 226,
-        "title": "fix(house): validate context package evidence and expiry",
-        "createdAt": "2026-12-20T11:10:22Z",
-        "updatedAt": "2026-12-20T18:26:59Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/226",
+        "number": 560,
+        "title": "docs(agent): add universal Council and terminal capability bootstrap",
+        "createdAt": "2026-12-31T07:02:38Z",
+        "updatedAt": "2027-01-01T20:45:05Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/560",
         "draft": false
       },
       {
-        "number": 225,
-        "title": "feat(skills): add evidence-backed skill candidate matching",
-        "createdAt": "2026-12-20T11:01:44Z",
-        "updatedAt": "2026-12-20T11:11:56Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/225",
-        "draft": true
-      },
-      {
-        "number": 224,
-        "title": "docs: refresh intelligence fabric status after System Map merge",
-        "createdAt": "2026-12-20T10:58:10Z",
-        "updatedAt": "2026-12-20T12:15:55Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/224",
+        "number": 559,
+        "title": "feat(security): add native trusted tool gateway for all NINO tool lanes",
+        "createdAt": "2026-12-31T02:33:50Z",
+        "updatedAt": "2027-01-01T20:45:08Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/559",
         "draft": false
       },
       {
-        "number": 220,
-        "title": "fix(ci): repair Android APK metadata summary step",
-        "createdAt": "2026-12-20T09:35:07Z",
-        "updatedAt": "2026-12-20T09:43:25Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/220",
-        "draft": true
-      },
-      {
-        "number": 213,
-        "title": "feat(house): add in-process perspective log and call-budget primitive",
-        "createdAt": "2026-12-20T08:08:01Z",
-        "updatedAt": "2026-12-20T18:25:23Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/213",
-        "draft": true
-      },
-      {
-        "number": 212,
-        "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
-        "createdAt": "2026-12-20T07:56:03Z",
-        "updatedAt": "2026-12-20T08:15:31Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/212",
-        "draft": true
+        "number": 554,
+        "title": "feat(neon): add opt-in encrypted sync foundation",
+        "createdAt": "2026-12-30T12:12:36Z",
+        "updatedAt": "2027-01-01T20:45:10Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/554",
+        "draft": false
       }
     ],
     "mainRuns": [
       {
-        "name": "Commit Trusted Generated Metadata",
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "workflow_run",
-        "conclusion": "skipped",
+        "conclusion": "cancelled",
         "status": "completed",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693611876",
-        "createdAt": "2026-12-20T23:16:45Z"
+        "headSha": "f623990",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53197389935",
+        "createdAt": "2027-01-01T20:47:10Z"
       },
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
+        "name": "NINO Realtime Status Bot",
+        "event": "check_run",
+        "conclusion": "",
+        "status": "queued",
+        "headSha": "f623990",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53197384124",
+        "createdAt": "2027-01-01T20:47:07Z"
+      },
+      {
+        "name": "Trusted Candidate Admission and Metadata",
+        "event": "workflow_run",
         "conclusion": "",
         "status": "in_progress",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516",
-        "createdAt": "2026-12-20T23:15:36Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "ce4d3bd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693432132",
-        "createdAt": "2026-12-20T23:15:04Z"
+        "headSha": "f623990",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53197304449",
+        "createdAt": "2027-01-01T20:46:26Z"
       }
     ]
   },
@@ -202,5 +154,198 @@
     "open": [],
     "done": 0
   },
-  "context": null
+  "context": null,
+  "runtimeAgents": {
+    "status": "unknown",
+    "evidenceVerified": false,
+    "source": "no-live-runtime-registry",
+    "observedAt": "2027-01-01T20:47:27.982Z",
+    "activeAgentCount": null,
+    "entries": [],
+    "reason": "This snapshot does not collect live process/provider heartbeats."
+  },
+  "issueLedger": {
+    "schema_version": 1,
+    "updated_on": "2026-12-29",
+    "definitions": {
+      "bug": "A reproducible defect with an observable incorrect result.",
+      "worm": "A latent or systemic weakness, hidden assumption, cross-component interaction, or edge case that can produce future defects."
+    },
+    "record_schema": {
+      "required": [
+        "id",
+        "type",
+        "summary",
+        "status",
+        "severity",
+        "location",
+        "evidence",
+        "revision",
+        "owner",
+        "next_step"
+      ],
+      "type": [
+        "bug",
+        "worm"
+      ],
+      "status": [
+        "open",
+        "investigating",
+        "confirmed",
+        "fix_in_progress",
+        "resolved",
+        "duplicate",
+        "wont_fix"
+      ],
+      "resolved_required": [
+        "resolved_at",
+        "revision",
+        "evidence"
+      ]
+    },
+    "active_bugs": [
+      {
+        "id": "BUG-STATUS-001",
+        "type": "bug",
+        "summary": "Status response can expose SVG source as a code block without showing the rendered dashboard preview.",
+        "status": "fix_in_progress",
+        "severity": "high",
+        "location": "Status reporting presentation; house/status-dashboard-viewer.html",
+        "evidence": [
+          {
+            "kind": "user_observation",
+            "detail": "The user reported that the status response still showed a code block instead of the expected rendered view."
+          },
+          {
+            "kind": "implementation",
+            "url": "https://github.com/NINO-MARIO/NINO/pull/508"
+          }
+        ],
+        "revision": "d619a74903120bc2396823f60afbe8534072e0a2",
+        "owner": "status-reporting",
+        "next_step": "Verify the browser preview on the final exact-head revision and integrate the viewer into the actual status response path."
+      },
+      {
+        "id": "BUG-ANDROID-001",
+        "type": "bug",
+        "summary": "Flux-Sim Android emulator jobs fail to produce the required post-tap UI snapshot after ADB transport instability.",
+        "status": "confirmed",
+        "severity": "high",
+        "location": ".github/workflows/android-sim.yml; tools/ci/lib/adb-guard.sh; tools/ci/sim-test.sh",
+        "evidence": [
+          {
+            "kind": "workflow_failure",
+            "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037"
+          },
+          {
+            "kind": "api_35_job",
+            "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037/job/160690848863"
+          },
+          {
+            "kind": "api_34_job",
+            "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037/job/160690849149"
+          },
+          {
+            "kind": "observed_errors",
+            "detail": "ADB reports device offline/error: closed; sim-out/ui-after-tap.xml is missing; snapshot guard correctly fails closed."
+          }
+        ],
+        "revision": "7ba3939646470e1137e26e385ec20fa9c52cbf58",
+        "owner": "android-emulator-ci",
+        "next_step": "Investigate emulator/ADB transport instability and snapshot sequencing; preserve fail-closed behavior until a real snapshot is obtained."
+      }
+    ],
+    "active_worms": [
+      {
+        "id": "WORM-STATUS-001",
+        "type": "worm",
+        "summary": "External AI handoffs lacked a canonical machine-readable bug/worm ledger discoverable from the repository entry point.",
+        "status": "investigating",
+        "severity": "medium",
+        "location": "llms.txt; house/BUGS-WORMS.md; house/bugs-worms.json",
+        "evidence": [
+          {
+            "kind": "repository_change",
+            "url": "https://github.com/NINO-MARIO/NINO/pull/508"
+          },
+          {
+            "kind": "revision",
+            "sha": "d619a74903120bc2396823f60afbe8534072e0a2"
+          },
+          {
+            "kind": "public_cross_client_discovery_smoke_test",
+            "sha": "8b4c8dbe6ac29d76cf26b1332c6789ead11945bd",
+            "detail": "An unauthenticated exact-SHA fetch of llms.txt, this JSON ledger, and the universal status policy succeeded; the repository entry point linked the canonical files and the machine-readable schema parsed. This proves public retrieval, not interpretation by an independent AI provider."
+          }
+        ],
+        "revision": "8b4c8dbe6ac29d76cf26b1332c6789ead11945bd",
+        "owner": "cross-agent-continuity",
+        "next_step": "Run an independently operated AI/provider handoff against the exact-SHA llms.txt entry point; verify it retrieves and correctly interprets the ledger and preserves read-only status semantics. Do not mark resolved based on HTTP retrieval alone."
+      },
+      {
+        "id": "WORM-AGENT-CAPABILITY-001",
+        "type": "worm",
+        "summary": "NINO has multiple agent/provider and tool paths, but no complete runtime-bound inventory proves effective identity, capabilities, egress, and authorization for every configured instance; the orchestrator run_js path is a Web Worker containment measure, not a hardened security sandbox.",
+        "status": "investigating",
+        "severity": "high",
+        "location": "house/security-threats.json; house/spam-indicators.json; house/regression-cases.json; js/llm-roster.js; js/delegate.js; js/orchestrator-tools.js; js/agent-online.js; js/web-search.js; House agent contracts",
+        "evidence": [
+          {
+            "kind": "static_source_review",
+            "sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+            "detail": "Static review identifies distinct roster, delegate, orchestrator, online facts, research/search, House coordinator, mini-agent, resource planner, perspective log, and persona/adapter paths. The runtime roster and provider instances are not visible to repository inspection."
+          },
+          {
+            "kind": "implementation_gap",
+            "sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+            "detail": "No runtime capability probe results or per-instance egress/authorization evidence were available in this audit."
+          },
+          {
+            "kind": "static_source_review",
+            "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+            "path": "js/orchestrator-tools.js",
+            "detail": "The run_js implementation removes selected APIs inside a Web Worker, then evaluates model-provided source with new Function. The Worker is terminated on timeout, but this is not a hardened isolation boundary or independent process/OS sandbox. No evidence of exploitation or unauthorized use was observed."
+          }
+        ],
+        "revision": "5d0d23035d86e19edd730e75fc602f1320209361",
+        "owner": "agent-security-and-provenance",
+        "next_step": "Keep live instance inventory UNKNOWN until authenticated per-instance heartbeat and provider adapters are provisioned. Separately review whether run_js should be restricted to a purpose-built interpreter or hardened isolated runtime; add adversarial boundary tests before describing it as a sandbox."
+      },
+      {
+        "id": "WORM-HOUSE-RUNTIME-OBSERVABILITY-001",
+        "type": "worm",
+        "summary": "House status can appear complete while it has no authenticated live-agent registry; the checked-in state snapshot is stale and does not enumerate active runtime instances.",
+        "status": "confirmed",
+        "severity": "high",
+        "location": "house/build.js; house/rules.js; house/state.json; house/ARCHITECTURE.md; Render runtime observability",
+        "evidence": [
+          {
+            "kind": "repository_snapshot",
+            "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+            "detail": "house/state.json generatedAt is 2026-12-20T23:17:01.317Z and contains no runtimeAgents/agent registry. house/build.js reads only latest Claude transcript usage metadata and Git/GitHub status; it does not collect process/provider heartbeats."
+          },
+          {
+            "kind": "architecture_contract",
+            "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+            "detail": "house/ARCHITECTURE.md states coordinator is a pure read-only projection and does not poll local sessions or dispatch tasks."
+          },
+          {
+            "kind": "ci_evidence",
+            "run_id": 52051260332,
+            "job_id": 160942612427,
+            "detail": "House CI passed 332 assertions; these validate code/contract behavior, not live production runtime identities."
+          },
+          {
+            "kind": "render_observation",
+            "detail": "Render workspace inventory showed nino-proxy-oregon as a model proxy, not an agent runtime. Log retrieval returned HTTP 503 and service metrics were empty, so request/actor attribution is unavailable."
+          }
+        ],
+        "revision": "5d0d23035d86e19edd730e75fc602f1320209361",
+        "owner": "house-runtime-observability",
+        "next_step": "Connect authenticated privacy-safe heartbeat collection for every real runtime instance; verify identity, capabilities, last-seen time and egress before classifying any actor."
+      }
+    ],
+    "resolved_bugs": [],
+    "resolved_worms": []
+  }
 }

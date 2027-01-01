@@ -1,9 +1,44 @@
 {
  "name": "NINO",
- "version": "1.0.0",
+ "version": "1.0.1",
  "readOnly": true,
  "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
  "files": [
+  {
+   "path": ".agents/plugins/marketplace.json",
+   "bytes": 315,
+   "sha": "3a04a82d4fe52155"
+  },
+  {
+   "path": ".agents/skills/nino-skill-evolution/SKILL.md",
+   "bytes": 1991,
+   "sha": "e2b45d39c0ce64a2"
+  },
+  {
+   "path": ".nino/reports/README.md",
+   "bytes": 1313,
+   "sha": "ff871cfc15f671fc"
+  },
+  {
+   "path": ".nino/tasks/README.md",
+   "bytes": 1108,
+   "sha": "785280a48622c161"
+  },
+  {
+   "path": "AGENTS.md",
+   "bytes": 23652,
+   "sha": "88e85c176652a2f7"
+  },
+  {
+   "path": "ARCHITECTURE.md",
+   "bytes": 3434,
+   "sha": "aaab1ac4271a6708"
+  },
+  {
+   "path": "BUILD_STATE.md",
+   "bytes": 28288,
+   "sha": "000f4f8305c6231d"
+  },
   {
    "path": "CHANGES.md",
    "bytes": 148978,
@@ -11,23 +46,28 @@
   },
   {
    "path": "DECISIONS.md",
-   "bytes": 92279,
-   "sha": "b31bcd5b4bbbc1ba"
+   "bytes": 103020,
+   "sha": "f68c02b7d6e89726"
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 183271,
-   "sha": "24fcb7c637db07f9"
+   "bytes": 188018,
+   "sha": "257abd3c560b0bdd"
   },
   {
    "path": "NOW.md",
-   "bytes": 49532,
-   "sha": "71ceac20c45c9a16"
+   "bytes": 58387,
+   "sha": "a38187086244b8ac"
+  },
+  {
+   "path": "PROJECT_MAP.md",
+   "bytes": 3763,
+   "sha": "4a19970540ba3dbb"
   },
   {
    "path": "README.md",
-   "bytes": 18999,
-   "sha": "ed378189cc81846b"
+   "bytes": 71153,
+   "sha": "9105553795b3fed9"
   },
   {
    "path": "Readme.html",
@@ -35,14 +75,29 @@
    "sha": "7de7e35a1eca7c48"
   },
   {
+   "path": "SECURITY.md",
+   "bytes": 1317,
+   "sha": "0754153e4cdc2d47"
+  },
+  {
+   "path": "SKILLS.md",
+   "bytes": 5910,
+   "sha": "a62ffb2796dc3d04"
+  },
+  {
    "path": "Skill.md",
-   "bytes": 12908,
-   "sha": "6f61573dd1f024a6"
+   "bytes": 10714,
+   "sha": "08507ee8032da55a"
+  },
+  {
+   "path": "TASK_STATE.md",
+   "bytes": 54324,
+   "sha": "7834e450f0fd35c7"
   },
   {
    "path": "app.js",
-   "bytes": 17431,
-   "sha": "5745dfbe8680a4b8"
+   "bytes": 14910,
+   "sha": "0b90313906360c95"
   },
   {
    "path": "assetlinks.json",
@@ -61,8 +116,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 50015,
-   "sha": "37b20a375ef57bc6"
+   "bytes": 46159,
+   "sha": "9f1c828a40174fee"
   },
   {
    "path": "code-brain.js",
@@ -70,9 +125,84 @@
    "sha": "35c5c1c637261d6c"
   },
   {
+   "path": "css/knowledge-reader.css",
+   "bytes": 13032,
+   "sha": "4119a554903a2039"
+  },
+  {
+   "path": "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md",
+   "bytes": 14855,
+   "sha": "78bbee8b86df4aea"
+  },
+  {
+   "path": "docs/AGENT_INPUT_SECURITY_MODEL.md",
+   "bytes": 12391,
+   "sha": "d08f99af3baec67d"
+  },
+  {
+   "path": "docs/AGENT_SENTINEL.md",
+   "bytes": 6415,
+   "sha": "fc425d856fe68fb3"
+  },
+  {
+   "path": "docs/ALLIED_AI_RECEIPT_AIRA.md",
+   "bytes": 14600,
+   "sha": "1ec2a1dfd9dc468c"
+  },
+  {
    "path": "docs/ANDROID_ARM64_CANCELLATION_TEST.md",
    "bytes": 3819,
    "sha": "3888408353146129"
+  },
+  {
+   "path": "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
+   "bytes": 7305,
+   "sha": "918f01cb24c043de"
+  },
+  {
+   "path": "docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md",
+   "bytes": 17875,
+   "sha": "f87b6db7139f620a"
+  },
+  {
+   "path": "docs/BASE_WATCHDOG.md",
+   "bytes": 6575,
+   "sha": "e1bfdd4d5185f754"
+  },
+  {
+   "path": "docs/CAPABILITY_COMPLETE_RUNTIME_SAFETY_ARCHITECTURE_TH.md",
+   "bytes": 11522,
+   "sha": "f4e5a1413a0c641b"
+  },
+  {
+   "path": "docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md",
+   "bytes": 28230,
+   "sha": "4090685669b5a654"
+  },
+  {
+   "path": "docs/CHATGPT_DECISION_RULES.md",
+   "bytes": 20433,
+   "sha": "ea6a9d832354097c"
+  },
+  {
+   "path": "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md",
+   "bytes": 24446,
+   "sha": "fd99a64d63902508"
+  },
+  {
+   "path": "docs/CHATGPT_TOOLS_LANE.md",
+   "bytes": 4049,
+   "sha": "6a8abc52fb33af3d"
+  },
+  {
+   "path": "docs/CI_EXTENDED_TOOLCHAIN.md",
+   "bytes": 9594,
+   "sha": "2f5f7a98c2a88bc8"
+  },
+  {
+   "path": "docs/CI_RESILIENCE.md",
+   "bytes": 5983,
+   "sha": "1d360f7038b46367"
   },
   {
    "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
@@ -80,14 +210,119 @@
    "sha": "0395119bfda4f829"
   },
   {
+   "path": "docs/CLAUDE_HOUSE_LANE.md",
+   "bytes": 3428,
+   "sha": "05e0eaf07f9ac6d7"
+  },
+  {
+   "path": "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md",
+   "bytes": 25726,
+   "sha": "1b4c808f337675bf"
+  },
+  {
+   "path": "docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md",
+   "bytes": 3761,
+   "sha": "998328a5a111ef0e"
+  },
+  {
+   "path": "docs/CONVEYOR_ANTI_BOTTLENECK.md",
+   "bytes": 6193,
+   "sha": "1f89e0de9d5ea04e"
+  },
+  {
+   "path": "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md",
+   "bytes": 2572,
+   "sha": "3a71fd1f89b45342"
+  },
+  {
+   "path": "docs/COUNCIL_STACK_READINESS.md",
+   "bytes": 5817,
+   "sha": "fc681244b2b77825"
+  },
+  {
+   "path": "docs/CREATOR_INTENT_PROTOCOL.md",
+   "bytes": 9062,
+   "sha": "6bef3ca79e942c51"
+  },
+  {
+   "path": "docs/EMPLOYEE_OPERATING_POLICY.md",
+   "bytes": 26121,
+   "sha": "969a225043c89c8e"
+  },
+  {
+   "path": "docs/ENGINEERING_RESEARCH_PLAYBOOK.md",
+   "bytes": 12715,
+   "sha": "9d81451ce68a355e"
+  },
+  {
+   "path": "docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md",
+   "bytes": 4531,
+   "sha": "26c1db32e5e5205f"
+  },
+  {
+   "path": "docs/FILE_GUARDRAILS.md",
+   "bytes": 7975,
+   "sha": "aaffecf0a348c755"
+  },
+  {
+   "path": "docs/FLEXIBLE_SVG_STATUS_REPORTING.md",
+   "bytes": 2828,
+   "sha": "637400567ed261bc"
+  },
+  {
+   "path": "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md",
+   "bytes": 14521,
+   "sha": "29a25075227cde3e"
+  },
+  {
+   "path": "docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md",
+   "bytes": 7813,
+   "sha": "840f1a512045cd82"
+  },
+  {
+   "path": "docs/GITHUB_STACK_EVIDENCE_RECONCILER.md",
+   "bytes": 2952,
+   "sha": "952c66fe6a03d392"
+  },
+  {
+   "path": "docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md",
+   "bytes": 36364,
+   "sha": "39f1a6edbdf937d6"
+  },
+  {
+   "path": "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md",
+   "bytes": 18423,
+   "sha": "650c73f0c34bd0f6"
+  },
+  {
+   "path": "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md",
+   "bytes": 4129,
+   "sha": "a15ad96654e4779a"
+  },
+  {
+   "path": "docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md",
+   "bytes": 43747,
+   "sha": "c45716a9a0b7e099"
+  },
+  {
+   "path": "docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md",
+   "bytes": 8456,
+   "sha": "cfbcdec35961b0c2"
+  },
+  {
+   "path": "docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md",
+   "bytes": 32758,
+   "sha": "11019dacf4c99e60"
+  },
+  {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
-   "bytes": 41296,
-   "sha": "390ef6c86f19744d"
+   "bytes": 44246,
+   "sha": "c50871b0b7fd197a"
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
-   "bytes": 104695,
-   "sha": "4704daad473b4922"
+   "bytes": 121238,
+   "sha": "a29e679433160fcf"
   },
   {
    "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
@@ -96,18 +331,133 @@
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
-   "bytes": 7144,
-   "sha": "1fbd22d080ad6842"
+   "bytes": 20999,
+   "sha": "a072f3f174338066"
+  },
+  {
+   "path": "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md",
+   "bytes": 16416,
+   "sha": "a7112655e246ef34"
+  },
+  {
+   "path": "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md",
+   "bytes": 17943,
+   "sha": "1fa14f97b378041f"
   },
   {
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
-   "bytes": 20474,
-   "sha": "5a6ec6f322b07eab"
+   "bytes": 23690,
+   "sha": "5319e910740cbe85"
+  },
+  {
+   "path": "docs/NINO_AUDIT_INTELLIGENCE.md",
+   "bytes": 6197,
+   "sha": "76121782f1bf4448"
+  },
+  {
+   "path": "docs/NINO_AUDIT_PROMPT_CROSSWALK.md",
+   "bytes": 5443,
+   "sha": "5cb056e1aaf6511e"
+  },
+  {
+   "path": "docs/NINO_AUTOMATION_EVIDENCE_LEDGER.md",
+   "bytes": 6139,
+   "sha": "ad733f1a64bf4332"
+  },
+  {
+   "path": "docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md",
+   "bytes": 11870,
+   "sha": "f2bee1d0c7ee626e"
+  },
+  {
+   "path": "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md",
+   "bytes": 20310,
+   "sha": "bc423bbeea5e3360"
+  },
+  {
+   "path": "docs/NINO_COGNITIVE_OPERATING_LAYER.md",
+   "bytes": 18586,
+   "sha": "8743e21828ba91d9"
+  },
+  {
+   "path": "docs/NINO_COMMAND_CENTER_ARCHITECTURE_POLICY.md",
+   "bytes": 21770,
+   "sha": "308cc8fb8e3bc6ab"
+  },
+  {
+   "path": "docs/NINO_DAILY_AUTONOMOUS_DEVELOPMENT.md",
+   "bytes": 23840,
+   "sha": "cfc8b0e4926ea4d0"
+  },
+  {
+   "path": "docs/NINO_DOT_AGENT_INTEGRATION.md",
+   "bytes": 34651,
+   "sha": "91d14384082dd364"
   },
   {
    "path": "docs/NINO_KNOWLEDGE_ARCHIVE.md",
    "bytes": 19610,
    "sha": "55d3f386d006fdbd"
+  },
+  {
+   "path": "docs/NINO_OPERATOR_START_HERE.md",
+   "bytes": 20788,
+   "sha": "0e817bd43e0adc33"
+  },
+  {
+   "path": "docs/NINO_PHASE0_REALITY_MAP.md",
+   "bytes": 10804,
+   "sha": "fe57d8b6e30385e8"
+  },
+  {
+   "path": "docs/NINO_PROJECT_INTELLIGENCE.md",
+   "bytes": 18202,
+   "sha": "eb312ebf07574787"
+  },
+  {
+   "path": "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md",
+   "bytes": 11148,
+   "sha": "d19e2daef9798ce2"
+  },
+  {
+   "path": "docs/NINO_TERMINAL_AGENT_REPOSITORY_TASK_POLICY.md",
+   "bytes": 28463,
+   "sha": "078265fee23ad8a3"
+  },
+  {
+   "path": "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
+   "bytes": 11963,
+   "sha": "c85976ff9f74fc6f"
+  },
+  {
+   "path": "docs/NINO_TRAINING_DATA_CHANGELOG.md",
+   "bytes": 430,
+   "sha": "95dd76348b5e8e8c"
+  },
+  {
+   "path": "docs/NINO_TRAINING_DATA_FOUNDATION.md",
+   "bytes": 13669,
+   "sha": "d21d0d7e14bf0022"
+  },
+  {
+   "path": "docs/PR205_PERMANENT_IDENTITY.md",
+   "bytes": 29135,
+   "sha": "6aae3d2124f3363e"
+  },
+  {
+   "path": "docs/PR_CONSOLIDATION_LEDGER.md",
+   "bytes": 40107,
+   "sha": "e87a8fd643a7d005"
+  },
+  {
+   "path": "docs/PR_FRESHNESS_WATCHDOG_POLICY.md",
+   "bytes": 3708,
+   "sha": "57cd8ab42055e286"
+  },
+  {
+   "path": "docs/PR_LANE_GOVERNANCE.md",
+   "bytes": 9716,
+   "sha": "f1188278a4328d07"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -116,13 +466,63 @@
   },
   {
    "path": "docs/REPOSCOUT_OPERATOR_GUIDE.md",
-   "bytes": 7608,
-   "sha": "7ea775d93e492c1c"
+   "bytes": 13273,
+   "sha": "1f9066a8495797ee"
   },
   {
    "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
-   "bytes": 16137,
-   "sha": "04b9390e25143a46"
+   "bytes": 32822,
+   "sha": "e02f8f9d3afec684"
+  },
+  {
+   "path": "docs/REPOSITORY_CONVEYOR_EXECUTION_GUARD.md",
+   "bytes": 3736,
+   "sha": "3cad184cf8c45f15"
+  },
+  {
+   "path": "docs/REPOSITORY_CONVEYOR_TOPOLOGY.md",
+   "bytes": 7881,
+   "sha": "f360fe0dd2491076"
+  },
+  {
+   "path": "docs/REPOSITORY_INTELLIGENCE.md",
+   "bytes": 10693,
+   "sha": "9f2c0cc80d96a1ed"
+  },
+  {
+   "path": "docs/REPOSITORY_SECURITY_BASELINE.md",
+   "bytes": 6812,
+   "sha": "0a4922be0507be3b"
+  },
+  {
+   "path": "docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md",
+   "bytes": 15314,
+   "sha": "ca200d28fd0ead07"
+  },
+  {
+   "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+   "bytes": 9556,
+   "sha": "580c54e988a34bf5"
+  },
+  {
+   "path": "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md",
+   "bytes": 7432,
+   "sha": "41b43e82a0c2466a"
+  },
+  {
+   "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
+   "bytes": 2557,
+   "sha": "64966de0d15cc932"
+  },
+  {
+   "path": "docs/RUNTIME_WORKER_POOL.md",
+   "bytes": 3275,
+   "sha": "3304dce11273b6bc"
+  },
+  {
+   "path": "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md",
+   "bytes": 11319,
+   "sha": "94362034d53aadda"
   },
   {
    "path": "docs/SCRIPT_WATER_TREATMENT.md",
@@ -130,9 +530,44 @@
    "sha": "c9f022866d4624b4"
   },
   {
+   "path": "docs/SELF_BOTTLENECK_ENGINE.md",
+   "bytes": 5271,
+   "sha": "1890898ddb86ea74"
+  },
+  {
+   "path": "docs/SKILL_LIBRARY_HEALTH.md",
+   "bytes": 6888,
+   "sha": "f4909f752bb2d9a4"
+  },
+  {
+   "path": "docs/SVG_VISUALIZATION_ENGINE.md",
+   "bytes": 2081,
+   "sha": "15c2c7c31b4360ab"
+  },
+  {
    "path": "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md",
-   "bytes": 5889,
-   "sha": "1b11d2d2e413d928"
+   "bytes": 6644,
+   "sha": "926054da882ae616"
+  },
+  {
+   "path": "docs/TERMINAL_AGENT_WORKSPACE.md",
+   "bytes": 2687,
+   "sha": "d94a40bce84de959"
+  },
+  {
+   "path": "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md",
+   "bytes": 12941,
+   "sha": "c0f6fb315195f10a"
+  },
+  {
+   "path": "docs/UNIVERSAL_STATUS_COMMAND_POLICY.md",
+   "bytes": 11899,
+   "sha": "0f74231abcfd1a6f"
+  },
+  {
+   "path": "docs/WORKER_COORDINATION_V1.md",
+   "bytes": 4784,
+   "sha": "457a3a3a7c859321"
   },
   {
    "path": "docs/art/door-drawing-book.html",
@@ -145,19 +580,39 @@
    "sha": "7343e357fc0519f4"
   },
   {
+   "path": "docs/plans/NINO_3D_COMMAND_CENTER_AUDIT_PLAN.md",
+   "bytes": 37859,
+   "sha": "ceb4f9f58d2fbcd0"
+  },
+  {
+   "path": "docs/prompts/NINO_3D_COMMAND_CENTER_DISCOVERY_PROMPT.md",
+   "bytes": 36957,
+   "sha": "0987f796f5e9a784"
+  },
+  {
+   "path": "docs/schemas/nino-automation-report-v1.schema.json",
+   "bytes": 3519,
+   "sha": "d2cf2b5683df7799"
+  },
+  {
+   "path": "docs/schemas/nino-task-envelope-v1.schema.json",
+   "bytes": 2238,
+   "sha": "6a1202656ff7eb5f"
+  },
+  {
    "path": "games/nds/CORE-CONTRACT.md",
-   "bytes": 6859,
-   "sha": "638073e6d7b2668f"
+   "bytes": 2802,
+   "sha": "27d204429b91c3d6"
   },
   {
    "path": "games/nds/app.js",
-   "bytes": 24795,
-   "sha": "31a9b4e00b6fcf4b"
+   "bytes": 19746,
+   "sha": "6d5ae7069b4f8ede"
   },
   {
-   "path": "games/nds/bios-hashes.json",
-   "bytes": 469,
-   "sha": "0963e6ba50bad1dd"
+   "path": "games/nds/atelier.css",
+   "bytes": 8723,
+   "sha": "280b69bded64ecda"
   },
   {
    "path": "games/nds/core-contract.js",
@@ -166,23 +621,23 @@
   },
   {
    "path": "games/nds/index.html",
-   "bytes": 8391,
-   "sha": "7f0962cf620dd14e"
+   "bytes": 9058,
+   "sha": "32c63467fe4a7c8a"
   },
   {
    "path": "games/nds/native-save.js",
-   "bytes": 2320,
-   "sha": "97121031f06e2f66"
+   "bytes": 3941,
+   "sha": "c05762af103d11cf"
   },
   {
    "path": "games/nds/player.css",
-   "bytes": 8257,
-   "sha": "354e42f4461adf8b"
+   "bytes": 33152,
+   "sha": "68aa29ed1b0697d5"
   },
   {
    "path": "games/nds/player.js",
-   "bytes": 27088,
-   "sha": "9d3a67aec26b9621"
+   "bytes": 53609,
+   "sha": "99b030c33b320574"
   },
   {
    "path": "games/outlaw/assets/boot.pack.json",
@@ -191,8 +646,8 @@
   },
   {
    "path": "games/outlaw/assets/index-BVQB7jwx.css",
-   "bytes": 23981,
-   "sha": "70265f3875d16850"
+   "bytes": 24948,
+   "sha": "1727b02918526ef4"
   },
   {
    "path": "games/outlaw/assets/manifest.json",
@@ -211,18 +666,23 @@
   },
   {
    "path": "games/zombie-warehouse/index.html",
-   "bytes": 183847,
-   "sha": "621c16ca7d66d57f"
+   "bytes": 186057,
+   "sha": "d413770aa20247af"
   },
   {
    "path": "github-agent.js",
-   "bytes": 84989,
-   "sha": "826c75f6f7046535"
+   "bytes": 90461,
+   "sha": "fbc78b607f3a8079"
   },
   {
    "path": "house/ARCHITECTURE.md",
    "bytes": 15853,
    "sha": "ae17e7a360a3c7c7"
+  },
+  {
+   "path": "house/BUGS-WORMS.md",
+   "bytes": 8800,
+   "sha": "a5c71f2b077d81ed"
   },
   {
    "path": "house/CAPABILITIES-LOCKED.md",
@@ -231,23 +691,23 @@
   },
   {
    "path": "house/CAPABILITIES.md",
-   "bytes": 23201,
-   "sha": "f7786fab6c006b46"
+   "bytes": 29806,
+   "sha": "18f57daec46fe5af"
   },
   {
    "path": "house/CHATGPT_CONTINUITY_LOG.md",
-   "bytes": 12951,
-   "sha": "25fb69aca90bf7f3"
+   "bytes": 23508,
+   "sha": "7aaa95abdc5ed0b2"
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 48078,
-   "sha": "1742dcede06422bb"
+   "bytes": 49179,
+   "sha": "e866506a45b6b7da"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
-   "bytes": 19726,
-   "sha": "6934fe94a81985b0"
+   "bytes": 26741,
+   "sha": "acbb361834580306"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -255,19 +715,34 @@
    "sha": "dca468f131e35cd4"
   },
   {
+   "path": "house/HONEY-ROOM.md",
+   "bytes": 4254,
+   "sha": "fa1aac53a8aecb01"
+  },
+  {
    "path": "house/LEARNING-CAMPUS.md",
    "bytes": 15450,
    "sha": "87b07025ffed36d9"
   },
   {
+   "path": "house/NINO-DEATH-CODE.md",
+   "bytes": 10322,
+   "sha": "02343ee40ddc8372"
+  },
+  {
+   "path": "house/NINO_SYSTEM_REGISTRY.json",
+   "bytes": 940981,
+   "sha": "4842af34fcae64d7"
+  },
+  {
    "path": "house/PR205-CAPABILITY-TEST-MAP.md",
-   "bytes": 4220,
-   "sha": "231f1d8e3831068e"
+   "bytes": 4539,
+   "sha": "3007ad8103b69fbd"
   },
   {
    "path": "house/README.md",
-   "bytes": 8804,
-   "sha": "a6b00b67ae1eb95b"
+   "bytes": 9769,
+   "sha": "658a6f0317ba178c"
   },
   {
    "path": "house/agent-resource-model.js",
@@ -275,9 +750,49 @@
    "sha": "8d5767109f73c1df"
   },
   {
+   "path": "house/bugs-worms.json",
+   "bytes": 8789,
+   "sha": "4e2c5d85fc1fd12b"
+  },
+  {
    "path": "house/build.js",
-   "bytes": 14700,
-   "sha": "3dd407b5b35b94eb"
+   "bytes": 18696,
+   "sha": "a54c9ff1a10536e1"
+  },
+  {
+   "path": "house/capability-test-map.json",
+   "bytes": 27664,
+   "sha": "08e24252cfb2495a"
+  },
+  {
+   "path": "house/clone-thinking-adapter.js",
+   "bytes": 6215,
+   "sha": "c2b18e75fa7cfae6"
+  },
+  {
+   "path": "house/clone-thinking-adapter.test.js",
+   "bytes": 9808,
+   "sha": "49fe88e716349838"
+  },
+  {
+   "path": "house/clone-thinking-bus-adapter.js",
+   "bytes": 6516,
+   "sha": "70b8f06bd0ad2018"
+  },
+  {
+   "path": "house/clone-thinking-bus-adapter.test.js",
+   "bytes": 5906,
+   "sha": "37acea005ca722a2"
+  },
+  {
+   "path": "house/clone-thinking-personas.js",
+   "bytes": 13948,
+   "sha": "1c3474a3e6ea5bff"
+  },
+  {
+   "path": "house/clone-thinking-personas.test.js",
+   "bytes": 6878,
+   "sha": "b881e9ff51c46aa7"
   },
   {
    "path": "house/connector.json",
@@ -286,23 +801,78 @@
   },
   {
    "path": "house/conversation-bus.js",
-   "bytes": 11441,
-   "sha": "0d244e41e7fe0b7a"
+   "bytes": 13013,
+   "sha": "df5db8ab5a71bc3c"
   },
   {
    "path": "house/coordination-model.js",
-   "bytes": 7870,
-   "sha": "e51a22415aa6a7ff"
+   "bytes": 12766,
+   "sha": "10b4426cb24bccef"
   },
   {
    "path": "house/coordinator.js",
-   "bytes": 7629,
-   "sha": "e02af9ce4c138f9b"
+   "bytes": 7800,
+   "sha": "74adcddcd0d51e4c"
+  },
+  {
+   "path": "house/council-visual-registry.json",
+   "bytes": 4538,
+   "sha": "c38b761b0f060634"
   },
   {
    "path": "house/delivery-store.js",
-   "bytes": 5497,
-   "sha": "96ede7a65152bb2b"
+   "bytes": 5740,
+   "sha": "8fe17898a8203473"
+  },
+  {
+   "path": "house/doraemon/DORAEMON.md",
+   "bytes": 7753,
+   "sha": "55a95e9af275447d"
+  },
+  {
+   "path": "house/doraemon/agent-registry.json",
+   "bytes": 2106,
+   "sha": "1cacfc67901be71c"
+  },
+  {
+   "path": "house/doraemon/detection-rules.json",
+   "bytes": 3350,
+   "sha": "7248258fc1cf9bbc"
+  },
+  {
+   "path": "house/doraemon/evidence/findings.json",
+   "bytes": 271,
+   "sha": "afd1d01007006014"
+  },
+  {
+   "path": "house/doraemon/quarantine-policy.json",
+   "bytes": 1102,
+   "sha": "3c03ca7b99534677"
+  },
+  {
+   "path": "house/doraemon/scan-policies.json",
+   "bytes": 2151,
+   "sha": "321ca92c76d74c58"
+  },
+  {
+   "path": "house/evidence/source-index.json",
+   "bytes": 12481,
+   "sha": "93b89fe91121370d"
+  },
+  {
+   "path": "house/evidence/validation.json",
+   "bytes": 14739,
+   "sha": "82a1e42bf2a365cc"
+  },
+  {
+   "path": "house/guest-admission-model.js",
+   "bytes": 16065,
+   "sha": "f0af2c402ab691ea"
+  },
+  {
+   "path": "house/guest-admission-model.test.js",
+   "bytes": 10372,
+   "sha": "d4f2fb6696da9a94"
   },
   {
    "path": "house/inbox.md",
@@ -311,8 +881,8 @@
   },
   {
    "path": "house/learning-campus-model.js",
-   "bytes": 18908,
-   "sha": "5aa1207d042bcf10"
+   "bytes": 19270,
+   "sha": "5c9c86ef9b7bd195"
   },
   {
    "path": "house/mini-agent-protocol.js",
@@ -320,29 +890,164 @@
    "sha": "6b261d08db2daefb"
   },
   {
+   "path": "house/perspective-log.js",
+   "bytes": 5097,
+   "sha": "6487a06c808fbb86"
+  },
+  {
+   "path": "house/perspective-log.test.js",
+   "bytes": 6129,
+   "sha": "208a46d090ff4da2"
+  },
+  {
    "path": "house/pr205-capability-test-map.json",
-   "bytes": 13646,
-   "sha": "6af1ff6a751cbe77"
+   "bytes": 27713,
+   "sha": "a7261d5725355715"
+  },
+  {
+   "path": "house/regression-cases.json",
+   "bytes": 13951,
+   "sha": "e71a0b02ad8b8ea0"
+  },
+  {
+   "path": "house/repo-intelligence-summary.js",
+   "bytes": 12290,
+   "sha": "00c8398221ff1ed2"
+  },
+  {
+   "path": "house/repo-intelligence-summary.test.js",
+   "bytes": 8424,
+   "sha": "48517ae537d8b15b"
+  },
+  {
+   "path": "house/repo-work-council-cli.js",
+   "bytes": 5986,
+   "sha": "0b8a72d40e029dde"
+  },
+  {
+   "path": "house/repo-work-council-cli.test.js",
+   "bytes": 6878,
+   "sha": "dd1ed66ab1603887"
+  },
+  {
+   "path": "house/repo-work-council-github-evidence.js",
+   "bytes": 11169,
+   "sha": "9be5645f1374251a"
+  },
+  {
+   "path": "house/repo-work-council-github-evidence.test.js",
+   "bytes": 11858,
+   "sha": "2d536e1098cba738"
+  },
+  {
+   "path": "house/repo-work-council-report.js",
+   "bytes": 13866,
+   "sha": "1d41925435eeb941"
+  },
+  {
+   "path": "house/repo-work-council-report.test.js",
+   "bytes": 9686,
+   "sha": "f32967f4b27555a9"
+  },
+  {
+   "path": "house/repo-work-council-stack-cli.js",
+   "bytes": 2110,
+   "sha": "32f1e9333ee0fcf3"
+  },
+  {
+   "path": "house/repo-work-council-stack-cli.test.js",
+   "bytes": 1641,
+   "sha": "0623137f89e3c185"
+  },
+  {
+   "path": "house/repo-work-council-stack-github.js",
+   "bytes": 16670,
+   "sha": "5cd96cce001dd5c5"
+  },
+  {
+   "path": "house/repo-work-council-stack.js",
+   "bytes": 24894,
+   "sha": "0e6643be0c38f07e"
+  },
+  {
+   "path": "house/repo-work-council-stack.test.js",
+   "bytes": 21952,
+   "sha": "f93a0c0fad9da184"
+  },
+  {
+   "path": "house/repo-work-council.js",
+   "bytes": 18463,
+   "sha": "0ce944537c08598b"
+  },
+  {
+   "path": "house/repo-work-council.test.js",
+   "bytes": 15772,
+   "sha": "a5c5d4f2adb13ec6"
   },
   {
    "path": "house/rules.js",
-   "bytes": 8324,
-   "sha": "7d1cc9831083cb89"
+   "bytes": 9110,
+   "sha": "656b6914a807c67d"
+  },
+  {
+   "path": "house/security-threats.json",
+   "bytes": 24756,
+   "sha": "a4c8b91cb5042174"
+  },
+  {
+   "path": "house/spam-indicators.json",
+   "bytes": 7261,
+   "sha": "9944b39423cd5830"
   },
   {
    "path": "house/state.json",
-   "bytes": 6822,
-   "sha": "b0a04a1692733f01"
+   "bytes": 14794,
+   "sha": "d75ceced5fbc9b83"
+  },
+  {
+   "path": "house/status-dashboard-browser.test.js",
+   "bytes": 7602,
+   "sha": "f9d62f9f29422577"
+  },
+  {
+   "path": "house/status-dashboard-svg.js",
+   "bytes": 11799,
+   "sha": "28932c9eea436f4e"
+  },
+  {
+   "path": "house/status-dashboard-svg.test.js",
+   "bytes": 3035,
+   "sha": "16f563c582b4fd95"
+  },
+  {
+   "path": "house/status-dashboard-viewer.html",
+   "bytes": 9672,
+   "sha": "0ded47137e2b6cbe"
+  },
+  {
+   "path": "house/status-dashboard-viewer.test.js",
+   "bytes": 2512,
+   "sha": "c3c509527d2c1f4b"
+  },
+  {
+   "path": "house/svg-visualization.js",
+   "bytes": 9002,
+   "sha": "d98cc1e453bc20eb"
+  },
+  {
+   "path": "house/svg-visualization.test.js",
+   "bytes": 3029,
+   "sha": "f61d879726090465"
   },
   {
    "path": "house/test.js",
-   "bytes": 62510,
-   "sha": "92cebd51af0250d5"
+   "bytes": 89183,
+   "sha": "03240ffb3f8f04c8"
   },
   {
    "path": "index.html",
-   "bytes": 1497,
-   "sha": "4e8ddbbcab05b9dc"
+   "bytes": 4369,
+   "sha": "a4eb9d1b973fe2f0"
   },
   {
    "path": "js/agent-launch.js",
@@ -356,8 +1061,8 @@
   },
   {
    "path": "js/agent-online.js",
-   "bytes": 10277,
-   "sha": "54a047200dd02a36"
+   "bytes": 10919,
+   "sha": "dc1aefed1a00baa9"
   },
   {
    "path": "js/amongai-core.js",
@@ -371,8 +1076,8 @@
   },
   {
    "path": "js/answer-stream.js",
-   "bytes": 3743,
-   "sha": "8209f5ccb71fa566"
+   "bytes": 3768,
+   "sha": "a656975d4f388e5e"
   },
   {
    "path": "js/api-guard.js",
@@ -381,8 +1086,8 @@
   },
   {
    "path": "js/archive-library.js",
-   "bytes": 33080,
-   "sha": "e001a0feeb3dbb9e"
+   "bytes": 35335,
+   "sha": "70b7fe97a86ec784"
   },
   {
    "path": "js/assoc-recall.js",
@@ -391,8 +1096,8 @@
   },
   {
    "path": "js/auto-route.js",
-   "bytes": 1367,
-   "sha": "47809344d6c31967"
+   "bytes": 1856,
+   "sha": "ecad032c1b6959eb"
   },
   {
    "path": "js/boot.js",
@@ -445,11 +1150,6 @@
    "sha": "ce08bf5127750ea1"
   },
   {
-   "path": "js/claude-api.js",
-   "bytes": 5821,
-   "sha": "8ac2d980939479fa"
-  },
-  {
    "path": "js/code-fast.js",
    "bytes": 11275,
    "sha": "ad4cca40e8dd1935"
@@ -461,8 +1161,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 12277,
-   "sha": "246b1221f1bc96b0"
+   "bytes": 12989,
+   "sha": "26f7c6a029877113"
   },
   {
    "path": "js/connector.js",
@@ -506,8 +1206,8 @@
   },
   {
    "path": "js/delegate.js",
-   "bytes": 8482,
-   "sha": "ec87dddfc688e6f6"
+   "bytes": 8702,
+   "sha": "caf21e82afc63067"
   },
   {
    "path": "js/drawer-orbit.js",
@@ -528,11 +1228,6 @@
    "path": "js/fonts.js",
    "bytes": 4894,
    "sha": "7f189b47f3e93428"
-  },
-  {
-   "path": "js/gemini-proxy.js",
-   "bytes": 14903,
-   "sha": "b529953e53a6cf96"
   },
   {
    "path": "js/godview.js",
@@ -575,6 +1270,11 @@
    "sha": "7728db8e9781b6e1"
   },
   {
+   "path": "js/knowledge-reader.js",
+   "bytes": 22015,
+   "sha": "37c130dd6628097b"
+  },
+  {
    "path": "js/knowledge-search.js",
    "bytes": 7907,
    "sha": "c82fb7dee74bc135"
@@ -601,8 +1301,8 @@
   },
   {
    "path": "js/lib-health.js",
-   "bytes": 15469,
-   "sha": "8b06cd8d6dd0ed16"
+   "bytes": 20670,
+   "sha": "92489a0890577932"
   },
   {
    "path": "js/llm-hub.js",
@@ -611,8 +1311,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 58534,
-   "sha": "a536c7b5b09b6a5b"
+   "bytes": 58085,
+   "sha": "86026f5ac014bbf9"
   },
   {
    "path": "js/llm-roster-ui.js",
@@ -626,8 +1326,8 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 57230,
-   "sha": "496abb03ce096d20"
+   "bytes": 66210,
+   "sha": "fd72cc8b251b9273"
   },
   {
    "path": "js/loop-guard.js",
@@ -646,8 +1346,8 @@
   },
   {
    "path": "js/model-picker.js",
-   "bytes": 18129,
-   "sha": "afae25cbd725338e"
+   "bytes": 18098,
+   "sha": "3b58647aabc0cdc9"
   },
   {
    "path": "js/modes-session.js",
@@ -676,8 +1376,8 @@
   },
   {
    "path": "js/native-bridge.js",
-   "bytes": 4738,
-   "sha": "944a7c845601e261"
+   "bytes": 4713,
+   "sha": "3ca92dbe1e141cb9"
   },
   {
    "path": "js/native-catalog.js",
@@ -686,8 +1386,8 @@
   },
   {
    "path": "js/nds.js",
-   "bytes": 3428,
-   "sha": "52cc9002b3c384dc"
+   "bytes": 4297,
+   "sha": "c49c5fc2098c4e10"
   },
   {
    "path": "js/nino-sys.js",
@@ -711,13 +1411,13 @@
   },
   {
    "path": "js/orchestrator-core.js",
-   "bytes": 25652,
-   "sha": "f40e654397b959da"
+   "bytes": 26646,
+   "sha": "31f4d9c4f6ac86e7"
   },
   {
    "path": "js/orchestrator-tools.js",
-   "bytes": 28675,
-   "sha": "6128ca1f7995fb05"
+   "bytes": 30331,
+   "sha": "77421c23f2640d0b"
   },
   {
    "path": "js/ota.js",
@@ -741,8 +1441,8 @@
   },
   {
    "path": "js/research.js",
-   "bytes": 13183,
-   "sha": "e278320a57c756ff"
+   "bytes": 13631,
+   "sha": "348f12bb84e35cde"
   },
   {
    "path": "js/roleplay.js",
@@ -761,8 +1461,8 @@
   },
   {
    "path": "js/shelf.js",
-   "bytes": 14171,
-   "sha": "538a978e55a7e389"
+   "bytes": 31612,
+   "sha": "a884fc657370d323"
   },
   {
    "path": "js/site-dl.js",
@@ -771,13 +1471,18 @@
   },
   {
    "path": "js/site168.js",
-   "bytes": 15136,
-   "sha": "4078f19f7aa110b6"
+   "bytes": 15210,
+   "sha": "0fc8cdace0cec873"
+  },
+  {
+   "path": "js/spam-guard.js",
+   "bytes": 7251,
+   "sha": "df7967cd6d374941"
   },
   {
    "path": "js/term.js",
-   "bytes": 59190,
-   "sha": "c277f2958f95fc0d"
+   "bytes": 61469,
+   "sha": "d26bca461b7c6b63"
   },
   {
    "path": "js/thought-filter.js",
@@ -796,8 +1501,8 @@
   },
   {
    "path": "js/ui-input.js",
-   "bytes": 13544,
-   "sha": "912ac0e7e9a94901"
+   "bytes": 13951,
+   "sha": "81cba4e8eceeffbd"
   },
   {
    "path": "js/ui-render.js",
@@ -816,13 +1521,13 @@
   },
   {
    "path": "js/web-search.js",
-   "bytes": 25986,
-   "sha": "709d0eccaf9795fe"
+   "bytes": 33911,
+   "sha": "5677418f672d84cf"
   },
   {
    "path": "js/zombie.js",
-   "bytes": 11575,
-   "sha": "465e5b31e4e5fe18"
+   "bytes": 11636,
+   "sha": "a3527b87995c753d"
   },
   {
    "path": "local-ai/bridge.js",
@@ -857,12 +1562,27 @@
   {
    "path": "manifest.json",
    "bytes": 537,
-   "sha": "67ccbf3d48a54a93"
+   "sha": "73bfe94ec62d5385"
+  },
+  {
+   "path": "mim/LLM_FIRST_ARCHITECTURE_TH.md",
+   "bytes": 14212,
+   "sha": "5c91526bcd1ecbdb"
   },
   {
    "path": "mim/MANUAL_TH.md",
-   "bytes": 116662,
-   "sha": "96c41de4117236a3"
+   "bytes": 132986,
+   "sha": "51f5435d5cf6d21f"
+  },
+  {
+   "path": "mim/MIM_CONSTITUTION.md",
+   "bytes": 10136,
+   "sha": "0a3984ee0bf2ae08"
+  },
+  {
+   "path": "mim/MIM_TRAINING_POLICY.md",
+   "bytes": 26684,
+   "sha": "58caade13315cd14"
   },
   {
    "path": "mim/RESEARCH_SOURCES_TH.md",
@@ -873,6 +1593,16 @@
    "path": "mim/TRUSTED_TOOL_GATE_AUDIT_TH.md",
    "bytes": 12854,
    "sha": "ba3602d139a74b1d"
+  },
+  {
+   "path": "mim/blood-core-loader.js",
+   "bytes": 2282,
+   "sha": "7e690f4610171ffa"
+  },
+  {
+   "path": "mim/blood-core/README.md",
+   "bytes": 1028,
+   "sha": "818fc957502d1f17"
   },
   {
    "path": "mim/charlm-infer.js",
@@ -936,8 +1666,8 @@
   },
   {
    "path": "mim/engine/02-brain-registry.js",
-   "bytes": 10678,
-   "sha": "6fac63cec7f6db9e"
+   "bytes": 13820,
+   "sha": "9f48fcba4572585d"
   },
   {
    "path": "mim/engine/05-seed.js",
@@ -986,8 +1716,8 @@
   },
   {
    "path": "mim/engine/35-lexicon.js",
-   "bytes": 11876,
-   "sha": "11f5b19bed74c8ca"
+   "bytes": 13453,
+   "sha": "c8dba39d437c057d"
   },
   {
    "path": "mim/engine/36-graph.js",
@@ -996,8 +1726,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 72208,
-   "sha": "cac932b8650244fd"
+   "bytes": 73902,
+   "sha": "24ed6e2204834496"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -1041,8 +1771,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 42108,
-   "sha": "fc1c7c678553003c"
+   "bytes": 42280,
+   "sha": "19c117e67ac456bc"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -1051,8 +1781,8 @@
   },
   {
    "path": "mim/engine/53-skills.js",
-   "bytes": 12872,
-   "sha": "f26abdd7b5b3b0f1"
+   "bytes": 13667,
+   "sha": "cdf48cc093accc36"
   },
   {
    "path": "mim/engine/54-webcand.js",
@@ -1096,18 +1826,18 @@
   },
   {
    "path": "mim/engine/61-spiking.js",
-   "bytes": 10134,
-   "sha": "98da29cf79b45d34"
+   "bytes": 12156,
+   "sha": "91c0d044c64726d9"
   },
   {
    "path": "mim/engine/63-adapters.js",
-   "bytes": 2460,
-   "sha": "da8d4538f5c79315"
+   "bytes": 6813,
+   "sha": "89c65d9832f82098"
   },
   {
    "path": "mim/engine/64-brain-router.js",
-   "bytes": 4093,
-   "sha": "eced41de8d82ca31"
+   "bytes": 4106,
+   "sha": "b53d798f28e6420c"
   },
   {
    "path": "mim/engine/65-model-room.js",
@@ -1125,14 +1855,34 @@
    "sha": "f7a80a193ddd2dfa"
   },
   {
+   "path": "mim/engine/68-primary-fallback.js",
+   "bytes": 2977,
+   "sha": "5078035952ca5c18"
+  },
+  {
+   "path": "mim/engine/69-web-unit.js",
+   "bytes": 3999,
+   "sha": "a469f4be4d79b624"
+  },
+  {
+   "path": "mim/engine/70-agent-core.js",
+   "bytes": 17537,
+   "sha": "f390afd6f0d533e5"
+  },
+  {
    "path": "mim/engine/70-yes-no-brain.js",
    "bytes": 3560,
    "sha": "e037ad81c877beec"
   },
   {
+   "path": "mim/engine/71-knowledge-agent-adapter.js",
+   "bytes": 12522,
+   "sha": "0192562e809ef1d6"
+  },
+  {
    "path": "mim/engine/71-task-classifier.js",
-   "bytes": 2876,
-   "sha": "ad073f96085a4121"
+   "bytes": 3063,
+   "sha": "083b933640b16ac6"
   },
   {
    "path": "mim/engine/72-specialist-dispatcher.js",
@@ -1140,19 +1890,39 @@
    "sha": "7724b0f5b7dd72a4"
   },
   {
+   "path": "mim/engine/72-workspace.js",
+   "bytes": 7662,
+   "sha": "cf844de718ef3e74"
+  },
+  {
+   "path": "mim/engine/73-atomic.js",
+   "bytes": 5464,
+   "sha": "f217e1e487dd9a17"
+  },
+  {
+   "path": "mim/engine/73-language-brain-bridge.js",
+   "bytes": 11434,
+   "sha": "bf089b5e62ad9800"
+  },
+  {
+   "path": "mim/engine/74-experimental-body.js",
+   "bytes": 7042,
+   "sha": "36b2bc072ec048c9"
+  },
+  {
    "path": "mim/engine/74-specialist-chat-bridge.js",
-   "bytes": 7686,
-   "sha": "0ad498a76003786f"
+   "bytes": 7827,
+   "sha": "2000bc6860079ab5"
   },
   {
    "path": "mim/mim.css",
-   "bytes": 15301,
-   "sha": "f96a2fb035ef5d0c"
+   "bytes": 25028,
+   "sha": "3f5e84941707951a"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 86226,
-   "sha": "faccb44b433e4ddd"
+   "bytes": 89080,
+   "sha": "0086091b5c2eaa80"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1180,14 +1950,29 @@
    "sha": "27bb66660d1739d8"
   },
   {
+   "path": "mim/rust-core-loader.js",
+   "bytes": 1027,
+   "sha": "de940c88be7ad96c"
+  },
+  {
    "path": "mim/tests/adapt-test.js",
    "bytes": 7534,
    "sha": "ffca437c8ca1fa9b"
   },
   {
+   "path": "mim/tests/agent-core-test.js",
+   "bytes": 10761,
+   "sha": "07c6961d0ba1e379"
+  },
+  {
    "path": "mim/tests/brain-policy-test.js",
    "bytes": 7289,
    "sha": "526d73717802e704"
+  },
+  {
+   "path": "mim/tests/brain-refs-regression-test.js",
+   "bytes": 6126,
+   "sha": "dabae3e71135a549"
   },
   {
    "path": "mim/tests/brain-refs-test.js",
@@ -1196,18 +1981,18 @@
   },
   {
    "path": "mim/tests/brain-registry-adapters-test.js",
-   "bytes": 5236,
-   "sha": "26ce813abe1decdf"
+   "bytes": 5276,
+   "sha": "3bbe4a25ecaaa41d"
   },
   {
    "path": "mim/tests/brain-registry-test.js",
-   "bytes": 10300,
-   "sha": "f1df569d7a504c6e"
+   "bytes": 13639,
+   "sha": "19da368e96b57106"
   },
   {
    "path": "mim/tests/brain-router-test.js",
-   "bytes": 5866,
-   "sha": "18c78a95572159e0"
+   "bytes": 6397,
+   "sha": "f5c5c98c001cbb66"
   },
   {
    "path": "mim/tests/breadth-test.js",
@@ -1260,6 +2045,11 @@
    "sha": "52ac2d79e2fcc2a7"
   },
   {
+   "path": "mim/tests/experimental-body.test.js",
+   "bytes": 2626,
+   "sha": "3f988d092a6170ac"
+  },
+  {
    "path": "mim/tests/feedback-log-test.js",
    "bytes": 4813,
    "sha": "9cfc481ea4dd4fa9"
@@ -1271,8 +2061,8 @@
   },
   {
    "path": "mim/tests/feedback-ui-test.js",
-   "bytes": 9360,
-   "sha": "de92f85e75543039"
+   "bytes": 7752,
+   "sha": "3077b29e83a01ab4"
   },
   {
    "path": "mim/tests/fixtures/charlm-expected.json",
@@ -1300,6 +2090,11 @@
    "sha": "33a0a76ecd46f15e"
   },
   {
+   "path": "mim/tests/fly-brain-adapter-test.js",
+   "bytes": 4696,
+   "sha": "9744a1cd880e36be"
+  },
+  {
    "path": "mim/tests/flybrain-stats-test.js",
    "bytes": 3176,
    "sha": "bebf34e836db2b28"
@@ -1315,9 +2110,19 @@
    "sha": "a1ce0322dd3fdb04"
   },
   {
+   "path": "mim/tests/knowledge-agent-adapter-test.js",
+   "bytes": 4919,
+   "sha": "64486601cd233e22"
+  },
+  {
    "path": "mim/tests/known-words-test.js",
    "bytes": 4145,
    "sha": "9404ef58e3934f5b"
+  },
+  {
+   "path": "mim/tests/language-brain-bridge-test.js",
+   "bytes": 11993,
+   "sha": "bd9b86cfae169c59"
   },
   {
    "path": "mim/tests/lazy-weights-test.js",
@@ -1336,8 +2141,13 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 5329,
-   "sha": "038147784285bd00"
+   "bytes": 14195,
+   "sha": "1ad69b1334dd0ffc"
+  },
+  {
+   "path": "mim/tests/math-brain-adapter-test.js",
+   "bytes": 3533,
+   "sha": "806629134bfd929e"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1351,8 +2161,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 22906,
-   "sha": "22876142c0057a45"
+   "bytes": 22833,
+   "sha": "9f1c2cf97f53ce42"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -1400,6 +2210,11 @@
    "sha": "05a748ecc0929bd9"
   },
   {
+   "path": "mim/tests/primary-fallback-test.js",
+   "bytes": 3972,
+   "sha": "d7089bbc7cb28e10"
+  },
+  {
    "path": "mim/tests/primary-test.js",
    "bytes": 3107,
    "sha": "3f941c9b78dad7ae"
@@ -1441,8 +2256,8 @@
   },
   {
    "path": "mim/tests/spiking-test.js",
-   "bytes": 7933,
-   "sha": "6a98fc34ac56c27b"
+   "bytes": 8896,
+   "sha": "6c5659c778641577"
   },
   {
    "path": "mim/tests/suggest-engine-test.js",
@@ -1453,6 +2268,11 @@
    "path": "mim/tests/task-classifier-test.js",
    "bytes": 2211,
    "sha": "cc58d254a8699f04"
+  },
+  {
+   "path": "mim/tests/thinker-fly-registry-test.js",
+   "bytes": 4068,
+   "sha": "f0a16c459480bf78"
   },
   {
    "path": "mim/tests/to-top-test.js",
@@ -1480,9 +2300,19 @@
    "sha": "b7bfddcb18f48620"
   },
   {
+   "path": "mim/tests/web-unit-test.js",
+   "bytes": 3342,
+   "sha": "fd055eba208c98a9"
+  },
+  {
    "path": "mim/tests/webcand-test.js",
    "bytes": 11133,
    "sha": "6e5d32a32a32531b"
+  },
+  {
+   "path": "mim/tests/workspace-atomic-test.js",
+   "bytes": 4336,
+   "sha": "c1dd9476f1a9320f"
   },
   {
    "path": "mim/tests/yes-no-brain-test.js",
@@ -1540,9 +2370,39 @@
    "sha": "6811887956490440"
   },
   {
+   "path": "plugins/nino/.codex-plugin/plugin.json",
+   "bytes": 1032,
+   "sha": "6b3276aa8f3cb136"
+  },
+  {
+   "path": "plugins/nino/README.md",
+   "bytes": 1505,
+   "sha": "7df7c166efca75e2"
+  },
+  {
+   "path": "plugins/nino/skills/nino-repository-engineering/SKILL.md",
+   "bytes": 3381,
+   "sha": "4e93e36cc37d8730"
+  },
+  {
+   "path": "research/llm/ANTHROPIC_TRAINING_RESEARCH.md",
+   "bytes": 13769,
+   "sha": "5762982ac6d5b636"
+  },
+  {
+   "path": "research/llm/MIM_CONSTITUTION.md",
+   "bytes": 7721,
+   "sha": "7406ca608f6dcbad"
+  },
+  {
    "path": "research/llm/README.md",
-   "bytes": 11462,
-   "sha": "3571a08e6d4b5af6"
+   "bytes": 19710,
+   "sha": "38aed8e245e11f32"
+  },
+  {
+   "path": "research/llm/TEACHER_PROMPT_V1.md",
+   "bytes": 3996,
+   "sha": "a719f051d2511877"
   },
   {
    "path": "revive.js",
@@ -1555,14 +2415,184 @@
    "sha": "9bbd8be021e40d57"
   },
   {
+   "path": "runtime/agent/README.md",
+   "bytes": 16003,
+   "sha": "19ec7f00b1dbcc21"
+  },
+  {
+   "path": "runtime/agent/audit-log.js",
+   "bytes": 7292,
+   "sha": "aaae8a79d5cbbde7"
+  },
+  {
+   "path": "runtime/agent/audit-log.test.js",
+   "bytes": 2207,
+   "sha": "27dbcb804c5d6a95"
+  },
+  {
+   "path": "runtime/agent/browserless-provider.js",
+   "bytes": 3824,
+   "sha": "62bcec412d27bcd9"
+  },
+  {
+   "path": "runtime/agent/browserless-session-broker.js",
+   "bytes": 9621,
+   "sha": "19f6082c4dffaefc"
+  },
+  {
+   "path": "runtime/agent/browserless-session-broker.test.js",
+   "bytes": 3328,
+   "sha": "f0f038ffcb5309ac"
+  },
+  {
+   "path": "runtime/agent/client.js",
+   "bytes": 4723,
+   "sha": "8164dc587ee8f3e1"
+  },
+  {
+   "path": "runtime/agent/cloud-browser-provider.test.js",
+   "bytes": 4263,
+   "sha": "7a6ece673a1219f4"
+  },
+  {
+   "path": "runtime/agent/command-handler.test.js",
+   "bytes": 3219,
+   "sha": "515fcaec275ae953"
+  },
+  {
+   "path": "runtime/agent/deployment.test.js",
+   "bytes": 4075,
+   "sha": "5531dc3dfdea91b9"
+  },
+  {
+   "path": "runtime/agent/github-observer.js",
+   "bytes": 5496,
+   "sha": "710337d4b5247104"
+  },
+  {
+   "path": "runtime/agent/github-observer.test.js",
+   "bytes": 2745,
+   "sha": "5ccd189afe1f02f1"
+  },
+  {
+   "path": "runtime/agent/heartbeat-config.js",
+   "bytes": 2328,
+   "sha": "04994024a080dd9d"
+  },
+  {
+   "path": "runtime/agent/heartbeat-reporter.js",
+   "bytes": 5649,
+   "sha": "8308b010615e8df0"
+  },
+  {
+   "path": "runtime/agent/heartbeat-reporter.test.js",
+   "bytes": 4673,
+   "sha": "899eba44b663a22d"
+  },
+  {
+   "path": "runtime/agent/http-adapter.js",
+   "bytes": 5752,
+   "sha": "676f022606774e4a"
+  },
+  {
+   "path": "runtime/agent/postgres-store.integration.test.js",
+   "bytes": 6170,
+   "sha": "98bdc8dd18610051"
+  },
+  {
+   "path": "runtime/agent/postgres-store.js",
+   "bytes": 13151,
+   "sha": "192b0e2ed0b9905f"
+  },
+  {
+   "path": "runtime/agent/postgres-store.test.js",
+   "bytes": 8292,
+   "sha": "12468c806085de20"
+  },
+  {
+   "path": "runtime/agent/repair-supervisor.js",
+   "bytes": 4860,
+   "sha": "ff5d2b428470023e"
+  },
+  {
+   "path": "runtime/agent/repair-supervisor.test.js",
+   "bytes": 3181,
+   "sha": "f4bb573ed5532ca0"
+  },
+  {
+   "path": "runtime/agent/runtime-agent.js",
+   "bytes": 21867,
+   "sha": "f1fcd923e7c20f94"
+  },
+  {
+   "path": "runtime/agent/runtime-agent.test.js",
+   "bytes": 8792,
+   "sha": "01337886c433cdf1"
+  },
+  {
+   "path": "runtime/agent/runtime-client.test.js",
+   "bytes": 2608,
+   "sha": "ee4ba17982b3dd22"
+  },
+  {
+   "path": "runtime/agent/runtime-server.test.js",
+   "bytes": 3649,
+   "sha": "52653916e515c46e"
+  },
+  {
+   "path": "runtime/agent/worker-pool.test.js",
+   "bytes": 3089,
+   "sha": "c6e8eb72e82e9108"
+  },
+  {
+   "path": "runtime/agent/worker.js",
+   "bytes": 12474,
+   "sha": "63dd34e034ae240b"
+  },
+  {
+   "path": "runtime/agent/worker.test.js",
+   "bytes": 9133,
+   "sha": "81fea3a5b63d5260"
+  },
+  {
+   "path": "runtime/security/command-handler.js",
+   "bytes": 2674,
+   "sha": "b4bcbe335d1a0bdd"
+  },
+  {
+   "path": "runtime/security/policy-engine.js",
+   "bytes": 5625,
+   "sha": "4aee2b2223c47012"
+  },
+  {
+   "path": "runtime/security/sandbox-provider.js",
+   "bytes": 9819,
+   "sha": "603a22f2a3de3b39"
+  },
+  {
+   "path": "runtime/security/security.test.js",
+   "bytes": 6641,
+   "sha": "14bc6f208755c5f1"
+  },
+  {
+   "path": "schemas/status-evidence.schema.json",
+   "bytes": 1039,
+   "sha": "9fe697adc9f53ec7"
+  },
+  {
+   "path": "schemas/status-model.schema.json",
+   "bytes": 1654,
+   "sha": "c8336ebea7b5d346"
+  },
+  {
    "path": "self-upgrade.js",
    "bytes": 12020,
    "sha": "9b81a992d474dfa8"
   },
   {
    "path": "service-worker.js",
-   "bytes": 4531,
-   "sha": "e5e896029ae871a2"
+   "bytes": 4694,
+   "sha": "b92a6838a14928f2"
   },
   {
    "path": "services/nino-team-gateway/README.md",
@@ -1571,13 +2601,13 @@
   },
   {
    "path": "skill-lib.js",
-   "bytes": 15078,
-   "sha": "098aab6bdeaf62e0"
+   "bytes": 17472,
+   "sha": "010e7ade5ffd6a4a"
   },
   {
    "path": "style.css",
-   "bytes": 58897,
-   "sha": "61c8a9a737acb309"
+   "bytes": 101282,
+   "sha": "8b93a7ce42c5d39d"
   },
   {
    "path": "third_party/pythainlp-words/NOTICE.md",
@@ -1606,8 +2636,8 @@
   },
   {
    "path": "version.js",
-   "bytes": 562,
-   "sha": "1dbf9ba16f360b39"
+   "bytes": 753,
+   "sha": "f4f484c849f98b2d"
   }
  ]
 }
