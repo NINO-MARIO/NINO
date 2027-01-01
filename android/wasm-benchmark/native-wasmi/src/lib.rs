@@ -68,7 +68,10 @@ fn run_benchmark(wasm: &[u8], requested_iterations: i32) -> Result<String, &'sta
     }
 
     samples.sort_unstable();
-    let p50_index = ((samples.len() as f64 * 0.50).ceil() as usize)\n        .saturating_sub(1)\n        .min(samples.len() - 1);\n    let p50 = samples[p50_index];
+    let p50_index = ((samples.len() as f64 * 0.50).ceil() as usize)
+        .saturating_sub(1)
+        .min(samples.len() - 1);
+    let p50 = samples[p50_index];
     let p95_index = ((samples.len() as f64 * 0.95).ceil() as usize)
         .saturating_sub(1)
         .min(samples.len() - 1);
