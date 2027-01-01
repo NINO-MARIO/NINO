@@ -22,7 +22,7 @@ fn run_benchmark(wasm: &[u8], requested_iterations: i32) -> Result<String, &'sta
 
     let instantiate_started = Instant::now();
     let mut store = Store::new(&engine, ());
-    let linker = <Linker<()>>::new(&engine);
+    let mut linker = <Linker<()>>::new(&engine);
     // Deliberately provide no imports: this fixture is pure computation + bounded memory.
     let instance = linker
         .instantiate_and_start(&mut store, &module)
