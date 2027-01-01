@@ -127,9 +127,9 @@ jobs:
           assert.equal(manifest.version, '1.0.0');
           assert.equal(manifest.skills, './skills/');
           const skill = fs.readFileSync(path.join(pluginRoot, 'skills/nino-repository-engineering/SKILL.md'), 'utf8');
-          const fm = skill.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---\\r?\\n/);
-          assert.ok(fm, 'Codex skill must have YAML frontmatter');
-          assert.match(fm[1], /(?:^|\\n)name:\\s*nino-repository-engineering(?:\\n|$)/);
+          assert.ok(skill.startsWith('---\\n'), 'Codex skill must have YAML frontmatter');
+          assert.ok(skill.includes('name: nino-repository-engineering'), 'Codex skill name must be declared');
+          assert.ok(skill.includes('description: Use when working in the NINO-MARIO/NINO repository'), 'Codex skill description must be declared');
           for (const p of ['AGENTS.md','docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md','docs/EMPLOYEE_OPERATING_POLICY.md','docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md','docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md','docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md','skills/_gates.md']) {
             assert.ok(fs.existsSync(p), 'missing canonical NINO source: '+p);
             assert.ok(skill.includes(p), 'Codex skill must route to '+p);
