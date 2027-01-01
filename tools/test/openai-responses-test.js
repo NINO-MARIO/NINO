@@ -48,7 +48,7 @@ function check(name, ok) { if (ok) pass++; else { fail++; console.error('FAIL ' 
     openaiBaseUrl: 'https://api.openai.com/v1', openaiModel: 'test-model'
   };
   ctx.getCfg = () => cfg;
-  ctx.KEY_PH = '••••(ตู้นิرภัย)';
+  ctx.KEY_PH = '••••(ตู้นิรภัย)';
   ctx.setStatus = () => {};
   ctx.updateModelBadge = () => {};
   ctx.onTokenUsage = () => {};
