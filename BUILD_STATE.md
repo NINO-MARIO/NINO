@@ -1,3 +1,22 @@
+# Latest verified build — 2027-01-01 (post-merge PR #557)
+
+- Repository: NINO-MARIO/NINO.
+- snapshot_main_sha and application/source SHA: 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c.
+- Workflow: NINO Android APK, run 3529 (https://github.com/NINO-MARIO/NINO/actions/runs/53105247899), event push, head SHA 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c, completed success.
+- Android APK build/validation and OTA web bundle jobs: success. This is CI build/release evidence only; no physical ARM64 device installation or upgrade was performed.
+- Android APK prerelease apk-3529 (https://github.com/NINO-MARIO/NINO/releases/tag/apk-3529), target commit 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c, prerelease=true.
+  - NINO.apk (https://github.com/NINO-MARIO/NINO/releases/download/apk-3529/NINO.apk) — 70,448,259 bytes; SHA-256 3adff8cf501e1eed0efc304b845c3defe2754bacae71057d7d147bfab2e4e427.
+  - apk.json (https://github.com/NINO-MARIO/NINO/releases/download/apk-3529/apk.json) — 514 bytes; SHA-256 ba74ab62294df4ff12c6bae3fa3577e9b8b40c6f6a4391cfab21f196bbaa7d8f.
+- OTA web prerelease web-297a55f (https://github.com/NINO-MARIO/NINO/releases/tag/web-297a55f), target commit 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c, prerelease=true.
+  - web-bundle.zip (https://github.com/NINO-MARIO/NINO/releases/download/web-297a55f/web-bundle.zip) — 35,073,540 bytes; SHA-256 7c80675c2b78ddaadfe3c912cb1ab1a457e2221cd2608b646372f9a6a20afd64.
+  - bundle.json (https://github.com/NINO-MARIO/NINO/releases/download/web-297a55f/bundle.json) — 394 bytes; SHA-256 86491962c1a7cfee0bdf53de9dee9b4f1a51e0b0721010cfd8f9100d32932d9d.
+  - bundle.json.sig (https://github.com/NINO-MARIO/NINO/releases/download/web-297a55f/bundle.json.sig) — 512 bytes; SHA-256 c9aba2b8eccaf57510388170ad36b9227404dedc0fe51901df88780a8a7ca7a2.
+- Both artifacts are GitHub prereleases, not stable releases. No Render/Neon deployment or production data change occurred.
+- Model boundary: do not claim a trained MiM model was embedded unless tools/model-release.json and the build's exact model-verification evidence prove it. Physical-device install/upgrade remains NOT PERFORMED.
+- Host shell/local checkout: NOT_AVAILABLE in this session. Build and release metadata were verified through GitHub workflow and release APIs.
+
+---
+
 # Latest verified application-source build — 2026-12-30 (PR #542 merge)
 
 - Repository: `NINO-MARIO/NINO`.
