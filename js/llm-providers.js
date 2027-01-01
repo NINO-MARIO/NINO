@@ -467,6 +467,13 @@ async function compatGenerate({ systemInstruction, contents, jsonMode = false, o
 
 async function healthCheck() {
     const cfg = getCfg();
+    if (cfg.provider === 'openai') {
+        if (!providerHasKey(cfg)) return false;
+        const result = await testOpenAI(cfg);
+        if (result.ok) { updateModelBadge(activeModelName(cfg)); setStatus('on', 'พร้อม'); return true; }
+        setStatus('err', 'OpenAI ล้มเหลว: ' + (result.error || 'ตรวจสอบไม่ได้'));
+        return false;
+    }
     if (isCompat(cfg.provider)) {
         if (!providerHasKey(cfg))
             return false;
@@ -513,6 +520,7 @@ async function listGeminiModels(apiKey) {
 // โมเดลที่ผ่านแล้วไม่ถูกเรียกซ้ำ และไม่มีการเขียนทับรายการที่บันทึกไว้
 async function ensureModelPool() {
     const cfg = getCfg();
+    if (cfg.provider === 'openai') return;
     if (isCompat(cfg.provider) || !cfg.apiKey)
         return;
     if (_bgSearchKey === cfg.apiKey)
@@ -536,6 +544,8 @@ function cleanResponse(raw) {
 
 async function geminiGenerate({ systemInstruction, contents, jsonMode = false, onChunk = null, onStreamEvent = null, onTokenUsage = null, signal = null, temperature = null, localOk = false, noLocal = false }) {
     const cfg = getCfg();
+    if (cfg.provider === 'openai')
+        return openaiGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal });
     if (isCompat(cfg.provider))
         return compatGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal, temperature });
     if (!cfg.apiKey) {
