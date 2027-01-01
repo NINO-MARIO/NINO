@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-01T03:45:49.896Z
+- Observed UTC: 2027-01-01T03:46:24.468Z
 - Main SHA: c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6
 - Main consistency: **Verified** (initial c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6; rechecked c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 325 |
+| main_checks | **Verified** | 326 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 298 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -55,12 +55,15 @@
 
 ## Recent workflow job details
 
-- Run #53084119447 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: pending/pending
-- Run #53084114603 NINO Realtime Status Bot [c79d7f3]: pending/pending
+- Run #53084149742 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: pending/pending
+- Run #53084129823 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
+- Run #53084125217 NINO Realtime Status Bot [c79d7f3]: in_progress/pending
+- Run #53084119447 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
+- Run #53084114603 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084109522 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084087124 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53084065987 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
-- Run #53084060693 NINO Realtime Status Bot [c79d7f3]: in_progress/pending
+- Run #53084060693 NINO Realtime Status Bot [c79d7f3]: completed/success
 - Run #53084056077 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53084051318 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084037492 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
@@ -72,9 +75,6 @@
 - Run #53084006979 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Run #53084003401 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
 - Run #53084002437 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
-- Run #53084000619 บ้านของ Claude: แจ้งเตือนสถานะรีโป [c79d7f3]: completed/cancelled
-- Run #53083998494 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
-- Run #53083996044 NINO Realtime Status Bot [c79d7f3]: completed/cancelled
 - Artifact nino-live-status-53083727142-1; 222996 bytes; expired=false; digest sha256:6a6a86edce8e542270f72eaa8230d0b530263ecf4f6dcbd5ae852bbd8f140b76
 - Artifact nino-live-status-53083774231-1; 223162 bytes; expired=false; digest sha256:cfd4cf797a252e3ed8f7b10631a36a92dfa153c3422decdcf379259765dc911c
 - Artifact nino-live-status-53083690596-1; 222231 bytes; expired=false; digest sha256:4758ecd0e4d00b265f652e86fc2dccf40b0a75adceec56d848849084181f82ed
@@ -106,6 +106,7 @@
 - Release web-a74251b NINO web v1.0.1 · run 3263; published 2026-12-30T05:41:58Z; assets 3
 - Release web-769fd1e NINO web v1.0.1 · run 3351; published 2026-12-30T12:12:29Z; assets 3
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
@@ -465,7 +466,7 @@
 - PushEvent  · NINO-MARIO · refs/heads/docs/neon-sync-foundation-mainline-2026-12-30 · 2026-12-30T12:11:23Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 53083968981; revision 2027-01-01T03:45:15Z
+- workflow_run / completed; actor NINO-MARIO; resource 53083969023; revision 2027-01-01T03:45:49Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
