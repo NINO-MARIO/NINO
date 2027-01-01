@@ -286,8 +286,8 @@
   },
   {
    "path": "docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md",
-   "bytes": 38813,
-   "sha": "14170e93a9a5efd4"
+   "bytes": 39688,
+   "sha": "94cb9ab95c030333"
   },
   {
    "path": "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 14821,
-   "sha": "afd29e7ca8c538b4"
+   "bytes": 14474,
+   "sha": "9973d64cd562ae9a"
   },
   {
    "path": "house/status-dashboard-browser.test.js",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T20:50:58.839Z",
+  "generatedAt": "2027-01-01T20:56:30.006Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -25,43 +25,43 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "257b9f3",
-      "fullSha": "257b9f3cc67e03568af4221817bb80225f25c6c5",
-      "date": "2027-01-02T03:49:23+07:00",
-      "subject": "docs(openai): assess Apps SDK, GPT-OSS, Whisper and Evals for NINO"
+      "sha": "dcfe49d",
+      "fullSha": "dcfe49d34cd9e512d66f797657b1ae6108f3ae67",
+      "date": "2027-01-02T03:54:16+07:00",
+      "subject": "ci(codex): keep Android CI mirror byte-identical"
     },
     "recent": [
       {
-        "sha": "257b9f3c",
-        "date": "2027-01-02T03:49:23+07:00",
-        "subject": "docs(openai): assess Apps SDK, GPT-OSS, Whisper and Evals for NINO"
+        "sha": "dcfe49d3",
+        "date": "2027-01-02T03:54:16+07:00",
+        "subject": "ci(codex): keep Android CI mirror byte-identical"
       },
       {
-        "sha": "335257ea",
-        "date": "2027-01-02T03:48:21+07:00",
-        "subject": "fix(codex): make skill frontmatter contract check portable"
+        "sha": "eaccbf27",
+        "date": "2027-01-02T03:54:12+07:00",
+        "subject": "ci(codex): retain trusted CODEMAP output for candidate reconciliation"
       },
       {
-        "sha": "ddd31b6a",
-        "date": "2027-01-02T03:47:51+07:00",
-        "subject": "chore(codex): remove standalone script requiring trusted admission"
+        "sha": "53a3fc4d",
+        "date": "2027-01-02T03:53:01+07:00",
+        "subject": "docs(ci): record root-cause repair for generated code map"
       },
       {
-        "sha": "c0134319",
-        "date": "2027-01-02T03:47:49+07:00",
-        "subject": "docs(codex): align verification record with trusted admission design"
+        "sha": "2dfbd8ce",
+        "date": "2027-01-02T03:52:55+07:00",
+        "subject": "fix(ci): promote trusted CODEMAP output with other generated metadata"
       },
       {
-        "sha": "2b975201",
-        "date": "2027-01-02T03:47:47+07:00",
-        "subject": "test(codex): validate NINO plugin inline in trusted CI workflow"
+        "sha": "4d30e7fd",
+        "date": "2027-01-02T03:52:30+07:00",
+        "subject": "fix(ci): refresh CODEMAP in trusted candidate admission"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
       "pullRefs": 549,
-      "mergedPrs": 147
+      "mergedPrs": 139
     }
   },
   "gh": {
@@ -75,7 +75,7 @@
         "number": 566,
         "title": "feat(codex): add NINO skill-only Codex plugin integration",
         "createdAt": "2027-01-01T20:46:12Z",
-        "updatedAt": "2027-01-01T20:50:15Z",
+        "updatedAt": "2027-01-01T20:55:00Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/566",
         "draft": false
       },
@@ -125,28 +125,19 @@
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "workflow_run",
         "conclusion": "",
-        "status": "pending",
+        "status": "in_progress",
         "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53197821848",
-        "createdAt": "2027-01-01T20:50:48Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53198469039",
+        "createdAt": "2027-01-01T20:56:21Z"
       },
       {
         "name": "NINO Realtime Status Bot",
         "event": "workflow_run",
-        "conclusion": "",
-        "status": "pending",
+        "conclusion": "cancelled",
+        "status": "completed",
         "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53197816420",
-        "createdAt": "2027-01-01T20:50:45Z"
-      },
-      {
-        "name": "Trusted Candidate Admission and Metadata",
-        "event": "workflow_run",
-        "conclusion": "",
-        "status": "in_progress",
-        "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53197716821",
-        "createdAt": "2027-01-01T20:49:58Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53198463792",
+        "createdAt": "2027-01-01T20:56:19Z"
       }
     ]
   },
@@ -159,7 +150,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2027-01-01T20:50:58.839Z",
+    "observedAt": "2027-01-01T20:56:30.006Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."
