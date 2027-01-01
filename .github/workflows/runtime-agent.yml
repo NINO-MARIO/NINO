@@ -66,14 +66,14 @@ jobs:
         run: docker build --pull -f runtime/agent/Dockerfile -t nino-runtime:ci .
       - name: Verify Node WebSocket and PostgreSQL driver support in the image
         run: docker run --rm --entrypoint node nino-runtime:ci -e "if (typeof WebSocket !== 'function') process.exit(1); require('pg'); console.log('Node WebSocket and PostgreSQL driver available')"
-      - name: Run real PostgreSQL integration tests
+      - name: Run trusted worker suite with real PostgreSQL integration enabled
         env:
           NINO_RUNTIME_TEST_DATABASE_URL: postgres://nino:nino_test_password@127.0.0.1:5432/nino_runtime_test?sslmode=disable
         run: |
           set -euo pipefail
           docker run --rm --network host \
             -e NINO_RUNTIME_TEST_DATABASE_URL="$NINO_RUNTIME_TEST_DATABASE_URL" \
-            --entrypoint node nino-runtime:ci /app/postgres-store.integration.test.js
+            --entrypoint node nino-runtime:ci /app/worker.test.js
       - name: Start container and verify its health endpoint
         shell: bash
         run: |
