@@ -68,3 +68,19 @@
 
 ## จบงาน
 บันทึกไฟล์ที่ตรวจ, จุดที่เปลี่ยน, ผลทดสอบจริง, สิ่งที่ยังไม่ยืนยัน และขั้นตอนถัดไปใน notebook ของสกิลนี้
+
+## Token-efficient context retrieval (LeanToken-inspired, NINO-native)
+- เป้าหมายคือส่งหลักฐานที่พอทำงานได้ ไม่ใช่ dump ทั้ง repository: เริ่มจาก gh_tree/generated CODEMAP และ gh_outline; ใช้ gh_grep เพื่อค้น candidate แบบมีขอบเขต แล้วอ่านเฉพาะ symbol/range ที่เกี่ยวข้อง
+- จัดลำดับหลักฐาน: direct implementation/entry point → callers and consumers → state/data dependencies → relevant tests → configuration/contracts. รวมผลแบบ read-only ที่เป็นอิสระได้ แต่ห้าม fan-out ซ้ำโดยไม่มี coverage gap ที่ระบุชัด
+- ทำ context capsule ต่อ task โดยผูก repository + exact ref/head SHA + task + selected paths/ranges + evidence/hash + excluded scope + truncation/coverage gaps + token-count method. หาก ref หรือ SHA เปลี่ยน ต้องตรวจหลักฐานใหม่ก่อนนำกลับมาใช้
+- ส่งต่อ evidence เดิมโดยไม่อ่านซ้ำได้เฉพาะเมื่อ repo/ref/path/range/content hash ตรงกันทั้งหมด; ห้าม reuse ข้าม branch, ข้าม SHA หรือใช้ receipt ที่ไม่ทราบ generation
+- สำหรับ PR review ให้เริ่มจาก immutable BASE..HEAD และ changed paths ที่ยืนยันแล้ว; จำกัดการอ่านใน changed paths และ consumer/test ที่เกี่ยวข้อง ไม่ใช้ broad context เป็นตัวแทน diff review
+- จำกัด context ด้วยงบที่ระบุชัด; แยก source-token budget ออกจาก metadata, MCP/JSON wrapper และ protocol overhead. ปัจจุบัน js/context-manager.js ประเมินโดยประมาณจาก chars/4 ไม่ใช่ tokenizer จริง จึงต้องเรียกผลนี้ว่า estimate จนกว่าจะมี provider/tokenizer accounting ที่ตรวจสอบได้
+- รายงาน coverage และ omissions เสมอ: ผลค้นหาไม่พบ, ถูกตัด, ไม่ได้ index หรือยังไม่ตรวจ เป็นคนละสถานะ; ห้ามแปล empty result หรือ partial coverage ว่าไม่มีโค้ด
+- ใช้ LeanToken เป็นแบบอ้างอิง retrieval architecture เท่านั้นในขั้นนี้: ไม่ติดตั้ง binary/package, ไม่เพิ่ม MCP server, ไม่สร้าง SQLite index/receipt store ซ้ำกับ RepoScout/Conveyor และไม่ส่ง source ไปบริการภายนอก
+- หากเสนอ runtime ในอนาคต ต้องพิสูจน์ความเหมาะสมกับ Android/mobile, Rust toolchain, MCP host, cache lifecycle, privacy/secret exclusions, CPU/RAM/storage และ benchmark เทียบกับ RepoScout เดิมก่อน
+- LeanToken เป็น read-only discovery/retrieval layer; Agent/NINO เดิมยังรับผิดชอบการแก้ไข, Git operations, build, tests และ verification. ประสานกับ REA evidence envelope และ Aider edit loop โดยไม่รวมสิทธิ์ read/write เข้าด้วยกัน
+
+## Benchmark interpretation
+- ตัวเลข token savings จาก upstream เป็นผลทดลองเฉพาะชุดงาน/โปรไฟล์ ไม่ใช่การรับประกันผลกับ NINO; upstream ยังรายงานว่า iterative multi-agent context profile บางแบบใช้ input มากกว่า thin-native workflow
+- วัด NINO ด้วย task set ที่ตรึงไว้และ baseline เดียวกัน: total input tokens (รวม tool/schema overhead), path-set success/coverage, retrieval latency, truncation/omission, และ regression correctness. ห้าม optimize แค่ source-token count จนพลาดไฟล์สำคัญหรือทำให้ต้องเรียกซ้ำมากขึ้น

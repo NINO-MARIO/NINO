@@ -61,3 +61,12 @@
   evidence โดยไม่ auto-execute.
 - `house/coordinator.js` ยังคงเป็น advisory dependency/conflict analysis; worker coordination เป็นเฟสถัดไป ไม่ใช่ runtime ที่พร้อมใช้.
 - Snapshot ที่ยืนยัน: main `650be25b0994e488c50395bffb6128205f21121f`; manifest 119 paths, 39 Skill.md, 39 notebooks, 8 docs.md, 7 scripts.
+
+## 2027-01-02 — LeanToken retrieval concepts assessed and adopted as workflow guidance
+- ตรวจ upstream README, usage, architecture, development guidance, Cargo manifest และ license; LeanToken เป็น Rust-based read-only code retrieval/indexing CLI + MCP server ไม่ใช่ coding agent.
+- จุดแข็งที่เหมาะกับ NINO: ranked context retrieval, Tree-sitter symbol structure, explicit source-token budgets, hash/receipt-based evidence reuse, immutable Git history review, bounded SQLite derived index, coverage/omission reporting และ compact handoff manifests.
+- หลักฐาน NINO ปัจจุบัน: github-agent.js/RepoScout มี gh_tree, gh_outline, gh_grep, narrow reads และ read-only boundaries อยู่แล้ว; js/context-manager.js ใช้ chars/4 เป็น token estimate; js/orchestrator-core.js มี context tiers/sectioning. จึงต่อยอด retrieval workflow ก่อน ไม่สร้าง engine หรือ index ซ้ำ.
+- เพิ่ม LeanToken-inspired retrieval discipline ใน reposcout-engine/Skill.md: exact repo/ref/SHA capsule, ranked narrow reads, same-hash evidence reuse only, strict changed-path PR review, explicit coverage gaps, source-token vs protocol overhead, and benchmark caveats.
+- ไม่ติดตั้ง LeanToken, ไม่เพิ่ม Cargo/npm dependency, MCP server, SQLite cache หรือ external service. ยังไม่มีการพิสูจน์ว่า runtime/host/toolchain ของ Android NINO รองรับ LeanToken.
+- Benchmark claim upstream ใช้เป็นสมมติฐานสำหรับการวัด ไม่ใช่คำรับประกัน: ต้องเทียบกับ RepoScout baseline โดยรวม tool/schema overhead, path coverage, latency, omissions และ regression correctness.
+- Status: documentation/skill guidance only; no NINO runtime behavior changed and no token-savings benchmark run.
