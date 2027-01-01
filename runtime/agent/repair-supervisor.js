@@ -10,7 +10,8 @@ function createRepairSupervisor(options = {}) {
   const maxRestarts = options.maxRestarts === undefined ? 3 : options.maxRestarts;
   const onEvent = typeof options.onEvent === 'function' ? options.onEvent : () => {};
   if (!agent || typeof agent.status !== 'function' || typeof agent.start !== 'function' || typeof agent.stop !== 'function' ||
-      !store || typeof store.recoverExpired !== 'function' || typeof store.snapshot !== 'function') {
+      !store || typeof store.recoverExpired !== 'function' ||
+      (typeof store.stats !== 'function' && typeof store.snapshot !== 'function')) {
     throw new Error('repair supervisor requires a compatible runtime agent and store');
   }
   if (!Number.isInteger(intervalMs) || intervalMs < 1000 || intervalMs > 300000 ||
