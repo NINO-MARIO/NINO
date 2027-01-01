@@ -122,7 +122,8 @@ async function run() {
   await store.open();
   await store.close();
   await store.destroy();
-  assert.equal(pool.ended, 1);
+  await store.destroy();
+  assert.equal(pool.ended, 1, 'destroy must be idempotent across overlapping shutdown signals');
   await duplicateStore.destroy();
   await staleStore.destroy();
 
