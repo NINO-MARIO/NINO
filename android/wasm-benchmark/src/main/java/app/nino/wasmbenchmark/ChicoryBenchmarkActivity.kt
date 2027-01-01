@@ -110,8 +110,6 @@ internal class ChicoryBenchmarkActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun intent() = android.content.Intent()
-
     companion object {
         private const val DEFAULT_ITERATIONS = 1_000
         private const val MAX_ITERATIONS = 100_000
