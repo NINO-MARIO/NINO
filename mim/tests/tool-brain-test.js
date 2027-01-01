@@ -187,7 +187,7 @@ async function main() {
     assert.strictEqual(result.value.decision, 'propose_read_only', name + ' is read-only');
     assert.strictEqual(result.value.riskTier, 'T0', name + ' must be T0');
     assert.strictEqual(result.value.mutatesState, false);
-    assert.strictEqual(result.value.networkAccess, false);
+    assert.strictEqual(result.value.networkAccess, true, name + ' reads GitHub remotely and must disclose network access');
   }
 
   const mkdir = await assess('gh_mkdir', { path: 'new-folder' });
