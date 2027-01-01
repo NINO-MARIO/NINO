@@ -19,10 +19,10 @@ internal class ChicoryBenchmarkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(TextView(this).apply { text = "Running Chicory interpreter benchmark…" })
-        val wasm = intent.getByteArrayExtra(EXTRA_WASM)
-        val iterations = intent.getIntExtra(EXTRA_ITERATIONS, DEFAULT_ITERATIONS)
+        val wasm = intent.getByteArrayExtra(BenchmarkContract.EXTRA_WASM)
+        val iterations = intent.getIntExtra(BenchmarkContract.EXTRA_ITERATIONS, DEFAULT_ITERATIONS)
         if (wasm == null || wasm.isEmpty()) {
-            setResult(RESULT_CANCELED, android.content.Intent().putExtra(EXTRA_ERROR, "missing_fixture"))
+            setResult(RESULT_CANCELED, android.content.Intent().putExtra(BenchmarkContract.EXTRA_ERROR, "missing_fixture"))
             finish()
             return
         }
@@ -30,13 +30,13 @@ internal class ChicoryBenchmarkActivity : Activity() {
             try {
                 val report = runBenchmark(wasm, iterations)
                 runOnUiThread {
-                    setResult(RESULT_OK, android.content.Intent().putExtra(EXTRA_REPORT, report.toString()))
+                    setResult(RESULT_OK, android.content.Intent().putExtra(BenchmarkContract.EXTRA_REPORT, report.toString()))
                     finish()
                 }
             } catch (error: Throwable) {
                 runOnUiThread {
                     setResult(RESULT_CANCELED, android.content.Intent().putExtra(
-                        EXTRA_ERROR, error.javaClass.simpleName + ":" + (error.message ?: "unknown")
+                        BenchmarkContract.EXTRA_ERROR, error.javaClass.simpleName + ":" + (error.message ?: "unknown")
                     ))
                     finish()
                 }
