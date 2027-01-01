@@ -767,5 +767,6 @@
   "android/wasm-benchmark/native-wasmi/src/lib.rs": "Wasmi benchmark adapter with bounded fixture size/iteration count, no host imports, correctness checksum and timing samples.",
   "tools/test/wasm-benchmark.test.js": "Node regression gate for the shared WASM fixture, isolated benchmark APK boundary, CI build wiring and file-role coverage.",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt": "Runs the Chicory interpreter in its own Android process and returns process-scoped benchmark measurements.",
-  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt": "Runs the Wasmi JNI interpreter in its own Android process and returns process-scoped benchmark measurements."
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt": "Runs the Wasmi JNI interpreter in its own Android process and returns process-scoped benchmark measurements.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/BenchmarkContract.kt": "Engine-neutral intent keys shared by the benchmark orchestrator and isolated runtime processes."
 }
