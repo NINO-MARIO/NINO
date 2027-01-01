@@ -54,6 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           node runtime/agent/postgres-store.test.js
+          node runtime/agent/runtime-server.test.js
           node runtime/agent/audit-log.test.js
           node runtime/agent/cloud-browser-provider.test.js
           node runtime/agent/browserless-session-broker.test.js
