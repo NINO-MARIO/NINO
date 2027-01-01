@@ -64,6 +64,7 @@ async function run() {
     const firstAttempt = await store.claimNext('worker-retry-1', 30000, ['runtime.retry-check']);
     const retried = await store.fail(firstAttempt.task_id, firstAttempt.lease.owner_id, firstAttempt.fencing_token, new Error('transient'));
     assert.equal(retried.state, 'queued');
+    await pool.query("UPDATE nino_runtime.tasks SET available_at = clock_timestamp() + INTERVAL '1 minute' WHERE task_id = $1", [firstAttempt.task_id]);
     assert.equal(await store.claimNext('worker-retry-too-early', 30000, ['runtime.retry-check']), null);
     await pool.query('UPDATE nino_runtime.tasks SET available_at = clock_timestamp() WHERE task_id = $1', [firstAttempt.task_id]);
     const secondAttempt = await store.claimNext('worker-retry-2', 30000, ['runtime.retry-check']);
