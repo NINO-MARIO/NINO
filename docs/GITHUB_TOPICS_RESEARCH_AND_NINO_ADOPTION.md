@@ -348,3 +348,13 @@ This is a **skill-only integration**. It exposes no network tools, MCP server, C
 3. **Conditional audio feature:** evaluate Whisper only as an optional speech-to-text component after Android-compatible packaging and real-device benchmarks; do not put its model in the MiM language-model budget.
 4. **Not for the current phone-first build:** GPT-OSS 20B/120B; their parameter counts and hardware requirements do not fit the current NINO mobile target.
 5. **Not an NINO runtime dependency:** Apps SDK; useful only if a separately approved ChatGPT-hosted NINO app is desired.
+
+
+### 9.9 CI root-cause repair discovered during integration
+
+The candidate admission run exposed two repository-wide drift issues unrelated to the Codex plugin itself:
+
+- The Android workflow and its checked-in mirror at android/ci/android.yml had diverged. This change restores byte-identical copies.
+- The candidate admission pipeline regenerated NOW/home/skill manifests but omitted the derived house/CODEMAP.md. Strict checks therefore rejected a stale code map. The trusted candidate and generated-metadata workflows now run the trusted code-map generator after manifest generation and include house/CODEMAP.md in the generated-output promotion allowlist.
+
+The Android workflow now regenerates manifests before CODEMAP, matching the code map generator's input dependency. This preserves the strict gate and fixes the generation order rather than suppressing the check.
