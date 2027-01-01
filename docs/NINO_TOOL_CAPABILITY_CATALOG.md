@@ -123,3 +123,17 @@ Use `tool-intelligence` for capability discovery, `workflow-quality` for GitHub 
 - Deterministic tests: `tools/test/autonomous-operation-ledger-postgres.test.js`.
 - The adapter provides transactional idempotency claims, fingerprint conflict detection, row-lock serialization, revision-checked completion/failure and a deduplicated post-action recheck queue.
 - It requires a caller-provisioned PostgreSQL database and a trusted runtime-provided pool. No database, secret, persistent worker or production connection is provisioned by this repository change.
+
+## 8. Native Trusted Tool Gateway
+
+**Candidate implementation:** `feat/unified-tool-capability-gateway-2026-12-31` / PR #559 (draft; not merged at this checkpoint).
+
+- `mim/engine/67-tool-brain.js` remains a proposal-only risk catalog. It does not execute tools or grant authority.
+- `android/app/src/main/java/app/nino/ToolAuthorization.kt` is the host-owned policy mirror and one-time grant store. Its 68 known tool names and risk flags are regression-checked against the Tool Brain catalog. A newly catalogued but not-yet-mirrored tool defaults to native T3 (approval required, mutation/network treated as possible), so adding a tool does not force an APK rebuild; adding it to the native low-risk allowlist is an optimization, not a prerequisite.
+- NativeBridge API 11 adds `tool.authorize`, `tool.consume`, and `tool.revoke`. T2/T3 actions require Android `Consent.ask(..., offerSession = false)`; JavaScript `confirm()` is never treated as authorization.
+- Grants are opaque, session-local, one-time, expire after 30 seconds, and bind the exact tool name, request ID, and canonical SHA-256 digest of the argument object. Mismatched or replayed requests are rejected.
+- `mim/engine/75-tool-capability-gateway.js` cross-checks the JS Tool Brain decision against the native policy and consumes the native grant before execution.
+- `js/tool-gateway-runtime.js` installs after the existing tool wrappers. It gates the final `dispatchTool` entry point and the public `ninoGH.run`, `ninoSys.dispatch`, and `ninoKnowledgeTools.handleAsync` entry points, covering Code Mode, Knowledge Tools, native tool wrappers, nested `multi`, and Roleplay's direct GitHub route. Terminal execution remains an atomic NativeBridge operation with one-time consent for the exact command.
+- Existing executors remain the executors; the gateway does not introduce duplicate GitHub clients or shell runners. Unknown or blocked tools fail closed. Tool arguments and secret values are not copied into the native approval summary.
+- Regression coverage includes Kotlin grant lifecycle tests and JS policy-parity / dispatch-path tests. CI must pass on the exact PR head before merge.
+- ChatGPT-side GitHub, Browser, Render, Neon, Files, Skills, Automations, and Dots integrations are not APK runtime APIs. They need separate supported NINO adapters and explicit credential/permission design; they must not be copied with ChatGPT session credentials.

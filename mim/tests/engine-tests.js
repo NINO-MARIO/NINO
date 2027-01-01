@@ -615,6 +615,7 @@ function runSubtest(name, file) {
   }
 }
 runSubtest('NINO Evaluation Fabric', 'evaluation-fabric-runner.js');
+runSubtest('Tool Capability Gateway', 'tool-capability-gateway-test.js');
 
 console.log('\nผ่าน ' + passed + ' ไม่ผ่าน ' + failed);
 process.exit(failed ? 1 : 0);

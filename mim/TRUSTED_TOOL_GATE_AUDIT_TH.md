@@ -114,3 +114,17 @@ Gate ที่จะเรียกว่า trusted ได้ ต้องม�
 ภายใต้ข้อกำหนดปัจจุบันที่ห้ามแก้ไขส่วนทำงานเดิมและ Agents ฉันจะไม่แทรก gate แบบ JavaScript-only หรือสร้าง native class ที่ไม่ได้เชื่อมต่อจริง เพราะทั้งสองแบบจะทำให้เข้าใจผิดว่าได้รับการป้องกันแล้ว.
 
 **สถานะที่ถูกต้องในตอนนี้:** Tool Brain มี catalog ครอบคลุมมากขึ้น แต่ Trusted Tool Gate กลางยังไม่มี. การทำต่อในระดับ execution ต้องมีการอนุญาตอย่างชัดเจนให้เพิ่ม integration แบบ additive ในจุดเชื่อมต่อ host/dispatcher ที่มีอยู่ โดยต้องรักษาพฤติกรรมเดิมและผ่านการทดสอบ regression.
+
+## Implementation checkpoint: Native Trusted Tool Gateway
+
+Candidate implementation is being developed on PR #559 (draft; not merged).
+
+- NativeBridge API 11 exposes host-issued `tool.authorize`, `tool.consume`, and `tool.revoke` operations.
+- Native policy mirrors all 68 Tool Brain descriptors and is checked for name, tier, category, approval, mutation, and network parity in the JS contract suite.
+- T2/T3 approvals use Android `Consent.ask` with one-time approval only; no JavaScript confirmation is accepted as authority.
+- A grant binds the tool name, request ID, canonical argument digest, bridge session, and 30-second expiry. Consumption removes the grant before validating, so invalid attempts cannot replay it.
+- The final runtime wrapper is loaded after Code Mode, native-tool, and Knowledge Tools wrappers. It gates `dispatchTool` and `ninoGH.run`, including the Roleplay direct GitHub path.
+- Newly catalogued tools absent from the native low-risk mirror default to native T3 with approval required; this avoids an APK rebuild for every new tool while never granting new tools silent low-risk access.
+- Terminal `term.exec` remains a special atomic native execution boundary: NativeBridge displays the exact command and requires one-time consent for each execution; the previous session-wide `execAlways` bypass is no longer honored.
+- The final runtime also wraps direct `ninoSys.dispatch` and `ninoKnowledgeTools.handleAsync`, while their dispatcher wrappers fail closed if the runtime gateway did not install.
+- Kotlin and JavaScript tests are added. This audit remains open until exact-head CI, native unit tests, and path-coverage tests pass; no merge or runtime-success claim is made yet.

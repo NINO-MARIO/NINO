@@ -82,9 +82,10 @@ class NativeBridge(
          * 7 = "audio.*" ops (local audio files played by PlaybackService, which keeps playing after the home key).
          *     keepAlive is now a no-op. Same rule: feature-detect >= 7.
          * 10 = foreground model downloads and catalogued model removal.
+         * 11 = host-issued, one-time tool authorization grants bound to tool name, request ID, and canonical arguments.
          */
         // 8 = http ตั้ง authHeader ได้ เนทีฟเติมคีย์จากตู้นิรภัยเอง คีย์ไม่ต้องไปถึง JS
-        const val BRIDGE_API = 10
+        const val BRIDGE_API = 11
         /** header ที่เนทีฟเติมค่าจากตู้นิรภัยได้ (นอกรายการนี้ไม่รับ) */
         val AUTH_HEADERS = setOf("x-goog-api-key")
         internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
@@ -143,6 +144,8 @@ class NativeBridge(
     // Keep LLM-owned requests separate so disposing an idle bridge never initializes the model.
     private val llmCancels = BridgeLlmCancellationRegistry()
     private val requestRegistry = BridgeRequestRegistry()
+    private val toolAuthorization = ToolAuthorization()
+    private val toolConsentLock = Any()
     private val disposed = AtomicBoolean(false)
 
     @Volatile
@@ -155,6 +158,7 @@ class NativeBridge(
     fun dispose() {
         if (!disposed.compareAndSet(false, true)) return
         requestRegistry.cancelAll()
+        toolAuthorization.clear()
         RustHttpTransport.cancelAll()
         jobs.values.forEach { connection -> try { connection.disconnect() } catch (_: Exception) {} }
         jobs.clear()
@@ -246,6 +250,63 @@ class NativeBridge(
         }
         when (op) {
             "info" -> send(done().put("info", info()))
+            "tool.authorize" -> async(send, op) {
+                val toolName = m.optString("toolName")
+                val requestId = m.optString("requestId")
+                val argsObject = if (m.has("args")) m.opt("args") as? JSONObject
+                    ?: throw BridgeError("อาร์กิวเมนต์เครื่องมือต้องเป็น JSON object", "tool_args_invalid")
+                else JSONObject()
+                val args = plainJson(argsObject)
+                val policy = toolAuthorization.policy(toolName)
+                    ?: throw BridgeError("เครื่องมือนี้ยังไม่มีนโยบายอนุญาต", "tool_unknown")
+                if (policy.blocked) throw BridgeError("เครื่องมือนี้ถูกปิดกั้นโดยนโยบายของ NINO", "tool_blocked")
+                if (policy.approvalRequired) {
+                    val body = listOf(
+                        "เครื่องมือ: $toolName",
+                        "ระดับความเสี่ยง: ${policy.riskTier} · ${policy.category}",
+                        policy.description,
+                        toolAuthorization.scopeSummary(args),
+                        "เข้าถึงเครือข่าย: ${if (policy.networkAccess) "ใช่" else "ไม่"}",
+                        "เปลี่ยนแปลงข้อมูลหรือสถานะ: ${if (policy.mutatesState) "ใช่" else "ไม่"}",
+                        "สิทธิ์นี้ใช้ได้ครั้งเดียวและหมดอายุภายใน 30 วินาที"
+                    ).joinToString("\n")
+                    val decision = synchronized(toolConsentLock) {
+                        consent.ask("อนุญาตให้ NINO ใช้เครื่องมือนี้?", body, false)
+                    }
+                    if (decision != Consent.ONCE) {
+                        app.log.log(RingLog.W, "tool-gate", "denied $toolName request=$requestId")
+                        throw BridgeError("ผู้ใช้ปฏิเสธการใช้เครื่องมือ", "tool_denied")
+                    }
+                }
+                val grant = try {
+                    toolAuthorization.issue(toolName, requestId, args)
+                } catch (e: Exception) {
+                    throw BridgeError("คำขอสิทธิ์เครื่องมือไม่ถูกต้อง", "tool_request_invalid")
+                }
+                app.log.log(RingLog.I, "tool-gate", "issued $toolName tier=${policy.riskTier} request=$requestId digest=${grant.argsDigest.take(12)} expires=${grant.expiresAt}")
+                JSONObject()
+                    .put("token", grant.token)
+                    .put("riskTier", policy.riskTier)
+                    .put("category", policy.category)
+                    .put("approvalRequired", policy.approvalRequired)
+                    .put("mutatesState", policy.mutatesState)
+                    .put("networkAccess", policy.networkAccess)
+                    .put("expiresAt", grant.expiresAt)
+            }
+            "tool.consume" -> async(send, op) {
+                val toolName = m.optString("toolName")
+                val requestId = m.optString("requestId")
+                val token = m.optString("token")
+                val argsObject = if (m.has("args")) m.opt("args") as? JSONObject
+                    ?: throw BridgeError("อาร์กิวเมนต์เครื่องมือต้องเป็น JSON object", "tool_args_invalid")
+                else JSONObject()
+                val args = plainJson(argsObject)
+                val consumed = toolAuthorization.consume(token, toolName, requestId, args)
+                if (!consumed) throw BridgeError("สิทธิ์เครื่องมือหมดอายุ ถูกใช้ไปแล้ว หรือไม่ตรงกับคำสั่ง", "tool_grant_invalid")
+                app.log.log(RingLog.I, "tool-gate", "consumed $toolName request=$requestId")
+                JSONObject().put("authorized", true)
+            }
+            "tool.revoke" -> send(done().put("revoked", toolAuthorization.revoke(m.optString("token"))))
             "vault.has" -> send(done().put("has", vault.has(m.optString("name"))))
             "vault.set" -> {
                 vault.set(m.optString("name"), m.optString("value"))
@@ -613,6 +674,21 @@ class NativeBridge(
         }
     }
 
+    private fun plainJson(v: Any?): Any? = when {
+        v == null || v === JSONObject.NULL -> null
+        v is JSONObject -> {
+            val out = linkedMapOf<String, Any?>()
+            val keys = v.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                out[key] = plainJson(v.opt(key))
+            }
+            out
+        }
+        v is JSONArray -> (0 until v.length()).map { plainJson(v.opt(it)) }
+        else -> v
+    }
+
     private fun jv(v: Any?): Any = when (v) {
         null -> JSONObject.NULL
         is Map<*, *> -> {
@@ -724,14 +800,11 @@ class NativeBridge(
             app.log.log(RingLog.W, "term", "blocked command ($why): $cmd")
             throw BridgeError("คำสั่งนี้ถูกบล็อกเพื่อความปลอดภัย: $why", "blocked")
         }
-        if (!execAlways) {
-            val shown = if (cmd.length > 600) cmd.substring(0, 600) + "…" else cmd
-            val r = consent.ask("ให้ NINO รันคำสั่งนี้?", shown, true)
-            if (r == Consent.DENY) {
-                app.log.log(RingLog.W, "term", "exec denied by user: $cmd")
-                throw BridgeError("ผู้ใช้ปฏิเสธการรันคำสั่ง", "denied")
-            }
-            if (r == Consent.SESSION) execAlways = true
+        if (cmd.length > 2_000) throw BridgeError("คำสั่งยาวเกินกว่าจะตรวจสอบได้", "cmd_too_long")
+        val decision = consent.ask("ให้ NINO รันคำสั่งนี้?", cmd, false)
+        if (decision != Consent.ONCE) {
+            app.log.log(RingLog.W, "term", "exec denied by user: $cmd")
+            throw BridgeError("ผู้ใช้ปฏิเสธการรันคำสั่ง", "denied")
         }
         app.log.log(RingLog.I, "term", "exec: $cmd")
         app.log.incr("term.exec")
