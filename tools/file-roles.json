@@ -754,5 +754,6 @@
   "skills/library/keep/over-engineering/Skill.md": "Reusable guardrail skill for preventing unjustified complexity while preserving required capability, security, and evidence",
   "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
-  "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby."
+  "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
+  "letters/2027-01-01-letter-to-the-builder-th.md": "Archived personal Thai New Year letter dated 1 January 2027; preserved as a non-executable repository document."
 }
