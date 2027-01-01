@@ -122,7 +122,7 @@ async function main() {
     assert.strictEqual(native.mutatesState, policy.mutatesState, name + ' mutation flag matches');
     assert.strictEqual(native.networkAccess, policy.networkAccess, name + ' network flag matches');
     if (name.startsWith('gh_')) {
-      const localOnly = new Set(['gh_diff', 'gh_status', 'gh_discard', 'gh_push']);
+      const localOnly = new Set(['gh_diff', 'gh_status', 'gh_discard']);
       assert.strictEqual(policy.networkAccess, !localOnly.has(name), name + ' must disclose its actual network boundary');
     }
     if (name === 'gh_push') assert.strictEqual(policy.category, 'local-write', 'gh_push only stages local NINO files');
