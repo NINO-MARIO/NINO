@@ -115,8 +115,7 @@ mod tests {
 
     fn fixture() -> Vec<u8> {
         include_str!("../../src/main/assets/fixture.hex")
-            .split_whitespace()
-            .collect::<String>()
+            .trim()
             .as_bytes()
             .chunks_exact(2)
             .map(|pair| {
