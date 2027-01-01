@@ -63,6 +63,17 @@
         "mim/tests/engine-tests.js",
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "mim/engine/75-tool-capability-gateway.js",
+      "change": "A",
+      "purpose": "Provide the shared NINO tool capability gateway that validates the caller, tool identity, scoped grant and one-time authorization before a native tool may execute.",
+      "rationale": "This new executable module is the common policy boundary for the model and application tool lanes; trusted-base admission must review it explicitly so authorization cannot be bypassed by an unregistered script.",
+      "reuse_check": "Reuses the existing NativeBridge ToolAuthorization contract and existing Brain Registry metadata; it does not create a second permission store, executor or provider path.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
