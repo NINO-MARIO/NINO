@@ -167,6 +167,44 @@ c2.ninoSys._hook();
   ok(blockedWithoutGateway.ok === false && blockedWithoutGateway.error === 'TOOL_GATEWAY_UNAVAILABLE',
     'system wrapper fails closed when the trusted gateway is unavailable');
 
+  // ---- Tool gateway runtime must not bypass authorization when providers are missing ----
+  {
+    const authorized = [], dispatched = [];
+    const fallback = load('js/tool-gateway-runtime.js', {
+      NINO: { ToolCapabilityGateway: { authorizeAndConsume: async call => { authorized.push(call.name); return { ok: true }; } } },
+      ninoGH: { run: async () => ({ ok: true, result: 'github' }) },
+      dispatchTool: async call => { dispatched.push(call.name); return { ok: true, result: 'fallback' }; }
+    });
+    await fallback.dispatchTool({ name: 'app_status', args: {} });
+    await fallback.dispatchTool({ name: 'knowledge_read', args: {} });
+    ok(authorized.includes('app_status') && authorized.includes('knowledge_read'),
+      'missing direct system/knowledge providers fall back through the global gateway');
+    ok(dispatched.length === 2, 'authorized fallback routes reach the original dispatcher');
+  }
+  {
+    const dispatched = [];
+    const noGateway = load('js/tool-gateway-runtime.js', {
+      NINO: {},
+      ninoGH: { run: async () => ({ ok: true }) },
+      dispatchTool: async call => { dispatched.push(call.name); return { ok: true }; }
+    });
+    const denied = await noGateway.dispatchTool({ name: 'skill_read', args: {} });
+    ok(denied.ok === false && /TOOL_GATEWAY_UNAVAILABLE/.test(denied.error) && dispatched.length === 0,
+      'missing capability gateway blocks global dispatch instead of leaving it unwrapped');
+  }
+  {
+    const authorized = [], dispatched = [];
+    const noGitHubProvider = load('js/tool-gateway-runtime.js', {
+      NINO: { ToolCapabilityGateway: { authorizeAndConsume: async call => { authorized.push(call.name); return { ok: true }; } } },
+      dispatchTool: async call => { dispatched.push(call.name); return { ok: true, result: 'fallback' }; }
+    });
+    await noGitHubProvider.dispatchTool({ name: 'gh_tree', args: {} });
+    ok(authorized.includes('gh_tree') && dispatched.includes('gh_tree'),
+      'missing direct GitHub provider does not bypass global authorization');
+    ok(noGitHubProvider.NINO.ToolCapabilityGateway.runtimeInstalled === false,
+      'runtime is not reported installed when the direct GitHub provider is missing');
+  }
+
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   // NDS Rust room entrypoint and player UX contract. These assertions run
   // before the suite reports its result and exits.
