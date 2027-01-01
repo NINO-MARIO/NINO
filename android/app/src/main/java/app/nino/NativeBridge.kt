@@ -104,6 +104,11 @@ class NativeBridge(
                     url.host.equals("gateway.9arm.co", true) &&
                     authHeader.isEmpty() &&
                     authQuery.isEmpty()
+                "openai_key" -> secureOrigin &&
+                    url.host.equals("api.openai.com", true) &&
+                    url.path.startsWith("/v1/") &&
+                    authHeader.isEmpty() &&
+                    authQuery.isEmpty()
                 // Unknown/future vault entries are denied until an explicit host policy is added.
                 else -> false
             }
@@ -123,6 +128,7 @@ class NativeBridge(
             "github_token" -> "GitHub Token"
             "gemini_key" -> "Gemini API key"
             "ninearm_key" -> "9arm API key"
+            "openai_key" -> "OpenAI API key"
             else -> null
         }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
