@@ -756,5 +756,13 @@
   "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
   "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
-  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation."
+  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation.",
+  "android/wasm-benchmark/README.md": "คู่มือ Benchmark WASM บน Android แบบแยกจาก NINO Production พร้อมขอบเขตและข้อจำกัดผลวัด",
+  "android/wasm-benchmark/build.gradle.kts": "Build configuration for the isolated test-only Android WASM benchmark APK; never included in :app production packaging.",
+  "android/wasm-benchmark/src/main/AndroidManifest.xml": "Manifest for the separate benchmark application; no network permission and distinct application ID.",
+  "android/wasm-benchmark/src/main/assets/fixture.hex": "Shared deterministic no-import WASM benchmark fixture encoded as hex for identical Chicory and Wasmi inputs.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt": "Standalone UI for running Chicory and Wasmi benchmark samples and exporting the evidence JSON report.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBridge.kt": "Narrow JNI adapter to the Wasmi benchmark library; test-only and no host capability imports.",
+  "android/wasm-benchmark/native-wasmi/Cargo.toml": "Pinned test-only Wasmi/JNI crate manifest for the isolated Android benchmark.",
+  "android/wasm-benchmark/native-wasmi/src/lib.rs": "Wasmi benchmark adapter with bounded fixture size/iteration count, no host imports, correctness checksum and timing samples."
 }
