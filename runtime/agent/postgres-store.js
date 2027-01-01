@@ -118,8 +118,12 @@ function createPostgresStore(options = {}) {
       let result;
       try {
         result = await pool.query('SELECT version FROM nino_runtime.schema_version WHERE singleton = TRUE');
-      } catch (_) {
-        throw new Error('NINO PostgreSQL schema is not installed; apply runtime/agent/migrations/001_runtime_tasks.sql first');
+      } catch (error) {
+        const code = String(error && error.code || 'UNKNOWN').slice(0, 40);
+        if (code === '42P01' || code === '3F000') {
+          throw new Error('NINO PostgreSQL schema is not installed; apply runtime/agent/migrations/001_runtime_tasks.sql first');
+        }
+        throw new Error('NINO PostgreSQL schema check failed (database error ' + code + ')');
       }
       if (!result.rows || result.rows.length !== 1 || Number(result.rows[0].version) !== SCHEMA_VERSION) {
         throw new Error('NINO PostgreSQL schema version is missing or unsupported; expected version 1');
