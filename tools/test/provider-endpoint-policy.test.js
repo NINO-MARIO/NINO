@@ -46,6 +46,9 @@ check('retired proxy endpoint fields are removed from runtime config', !('claude
 check('retired proxy tokens are filtered from runtime config before Vault readiness', !('claudeProxyToken' in migrated) && !('gpToken' in migrated));
 check('raw legacy settings are not rewritten before Vault readiness', beforeVaultReady.claudeProxyToken === 'old-claude-token' && beforeVaultReady.gpToken === 'old-gemini-token');
 check('current Gemini key remains untouched', migrated.apiKey === '');
+let rawOpenAIBlocked = false;
+try { run(`setCfg({ ...getCfg(), provider: 'openai', openaiApiKey: 'TEST-RAW-OPENAI-KEY' })`); } catch (_) { rawOpenAIBlocked = true; }
+check('raw OpenAI key cannot be persisted without Native Vault', rawOpenAIBlocked && localStorage.getItem('nino-config-v3') === beforeVaultReady && !localStorage.getItem('nino-config-v3').includes('TEST-RAW-OPENAI-KEY'));
 check('retired provider unlock state is removed', !localStorage.getItem('nino.claude.unlocked'));
 valid('ninearmBaseUrl', 'https://gateway.9arm.co/v1/', 'https://gateway.9arm.co/v1');
 valid('openaiBaseUrl', 'https://api.openai.com/v1/', 'https://api.openai.com/v1');
