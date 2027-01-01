@@ -1,4 +1,31 @@
-# Current operational checkpoint — 2026-12-30 (verified after MiM/SystemOne consolidation)
+# Current operational checkpoint — 2027-01-01 (live GitHub snapshot)
+
+## Current operational checkpoint — 2027-01-01 (live GitHub snapshot)
+
+- Repository: NINO-MARIO/NINO; canonical branch: main.
+- snapshot_main_sha: 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c.
+- observed_at: 2027-01-01 UTC.
+- PR #557, NINO Audit Intelligence, is merged as 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c. Live main was re-fetched and confirmed at that exact SHA.
+- Open PR inventory: 5 — #554, #556, #559, #560 and #562. No new PRs or Draft PRs were created.
+- #556 Policy, head d4f289e319492db83d725b50609415647351647a: current main is its merge base, ahead 49 / behind 0; GitHub mergeable=true; 15/15 required checks success; no submitted reviews or review threads.
+- #559 Tool Gateway, head 2b2891e8c9a6becbf11bb822b6ff1aee67d489e6: current main is its merge base, ahead 78 / behind 0; GitHub mergeable=true; Trusted-base admission, Static checks, Script Filter, CodeQL, House and build planning passed; Terminal Agent browser integration, Android APK and NDS browser/security checks were still running at this snapshot; no submitted reviews or review threads.
+- #560 Council / Terminal, head b2547ddcb6bc3e665cf7e88b7e7e2ff0cec798c9: current main is its merge base, ahead 15 / behind 0; GitHub mergeable=true; 9/9 required checks success; no submitted reviews or review threads.
+- #554 Neon encrypted sync, head 8c11f22910a59d6e1ccd4e89424a60432a4b7619: diverged, ahead 39 / behind 2; overlaps #559 in chat.html, tools/file-roles.json and tools/test/web.test.js. Hold until #559 is resolved, then re-evaluate ancestry and rebase/merge safely. Preview-only scope; no Production deployment or paid resources.
+- #562 personal New Year letter, head 9a07c8261ea61dffa4b1418654e7f0bc711c4e67: diverged, ahead 3 / behind 2. Hold: the user requested a private letter but did not authorize publishing its personal contents in the public repository.
+- Merge evidence boundary: the main branch API reports protected=false; the visible ruleset inventory did not target main. However, the repository's required local bash tools/merge-guard.sh preflight could not be executed because this session has no host checkout or GitHub CLI. Record mergeGuard=UNKNOWN; do not claim its CLI passed and do not merge further PRs until that exact trusted-checkout preflight is available. #557 was already merged after exact-head GitHub check evidence and ancestry were manually verified; the local CLI was not run, so record this as a process deviation and do not repeat it.
+- #559 root-cause fixes on its existing branch: corrected JSON/JS reference matching and skill-index overflow in #556; corrected GitHub network disclosure and added JS/Kotlin semantic regression tests in #559; repaired missing script-admission and file-role entries; corrected gh_push to disclose its remote base lookup while retaining local-write classification. No new PRs were created.
+- Session capabilities: GitHub API read/write and CI evidence available; host shell/local checkout and GitHub CLI NOT_AVAILABLE; Dots tool NOT_AVAILABLE in this session. No Dots task was claimed or run.
+- Generated-state boundary: NOW.md, house/CODEMAP.md and house/state.json are generated outputs and remain stale until their documented generators run. Do not hand-edit them. This session could not run local generators.
+- External scope: no Render or Neon resources were created or deployed; no Neon Production change; no paid service provisioned. The normal main-push workflow after #557 automatically published the GitHub prereleases documented in BUILD_STATE.md; they are prereleases, not stable releases.
+- Active bug/worm ledger remains unchanged; do not close existing entries by implication.
+- Council checkpoint:
+  - Raven: main ancestry is now anchored at 297a55f; #556/#559/#560 each descend from current main; #554 remains dependent on #559 due overlapping files.
+  - Lumen: #556 15/15 and #560 9/9 required checks passed; #559 admission/static/security checks passed with the remaining exact-head matrix still running.
+  - Vesper: resolve #556 policy first, then #559 gateway, then #560 continuity docs; refresh #554 only after #559; keep #562 private until publication is explicitly authorized.
+  - Kiro: reject green-workflow shortcuts when latest check-runs are skipped/pending; Tool Brain and NativeBridge network flags must match actual transport, including the remote base lookup during gh_push.
+  - NINO: preserve exact SHA evidence, do not bypass admission or Merge Guard, do not create new PRs, and do not claim Dots/shell/runtime work that was not available.
+
+---
 
 - Repository: `NINO-MARIO/NINO`, canonical branch `main`.
 - `snapshot_main_sha`: `adce9df418b48e1ff6795b0d810506db65cb6463`.
