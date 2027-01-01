@@ -24117,7 +24117,8 @@
         "category": "library",
         "path": "skills/library/make/skill-writer/Skill.md",
         "blob_sha": "8dc23acc57224f681392e0171bee9b0550c03cb8",
-        "summary": "สร้างหนังสือสกิลเล่มใหม่ลงชั้นที่ถูกต้อง (หมวด › ชั้น › เล่ม) พร้อมสมุดจดคู่เล่ม"
+        "summary": "สร้างหนังสือสกิลเล่มใหม่ลงชั้นที่ถูกต้อง (หมวด › ชั้น › เล่ม) พร้อมสมุดจดคู่เล่ม",
+        "current_blob_sha": "70c6838f2621b38deb86341ded076a9d7db95c40"
       },
       {
         "id": "android-native",

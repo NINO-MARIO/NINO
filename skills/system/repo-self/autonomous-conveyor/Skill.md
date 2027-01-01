@@ -12,6 +12,14 @@ Compose with:
 - `github-ops` for individual GitHub operations;
 - `verify-loop`, `security-review`, and structural skills as the changed scope requires.
 
+## Owner authority and skill conflict rule
+
+The shared authority hierarchy is defined by `docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md`. This skill is subordinate to verified direct owner instructions and owner-approved NINO policies. It must not create a broader prohibition or an extra approval gate that those higher-level sources do not require.
+
+A direct owner instruction can set or narrow the current task scope and can authorize a policy change through the protected repository path. It cannot bypass platform safety, law, active GitHub permissions/rulesets, required checks, or other real action-specific gates. If a requested operation is outside this skill's intended workflow, select the appropriate workflow rather than treating this skill's scope as a global denial.
+
+When a conflict appears, cite the exact clauses, classify the conflict, follow the higher-authority rule, preserve unaffected work, and report only a genuine technical/safety/evidence blocker. Do not ask for repeated approval where the verified owner instruction already supplies it.
+
 ## Standing operating delegation
 The repository owner has explicitly delegated routine engineering decisions and merging of eligible, low-risk repository PRs within the current task scope. Treat this as
 permission to complete the normal PR conveyor, not as permission to:
