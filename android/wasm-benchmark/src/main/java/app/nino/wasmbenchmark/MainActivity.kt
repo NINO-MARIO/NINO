@@ -85,8 +85,8 @@ class MainActivity : Activity() {
             statusView.text = "กำลังทดสอบ Chicory ใน process แยก…"
             chicoryStartedNs = System.nanoTime()
             val intent = Intent(this, ChicoryBenchmarkActivity::class.java).apply {
-                putExtra(ChicoryBenchmarkActivity.EXTRA_WASM, fixture)
-                putExtra(ChicoryBenchmarkActivity.EXTRA_ITERATIONS, ITERATIONS_PER_SAMPLE)
+                putExtra(BenchmarkContract.EXTRA_WASM, fixture)
+                putExtra(BenchmarkContract.EXTRA_ITERATIONS, ITERATIONS_PER_SAMPLE)
             }
             startActivityForResult(intent, REQUEST_CHICORY)
         } catch (error: Throwable) {
@@ -101,19 +101,19 @@ class MainActivity : Activity() {
             REQUEST_CHICORY -> {
                 chicoryRoundTripNs = System.nanoTime() - chicoryStartedNs
                 if (resultCode != RESULT_OK) {
-                    fail("Chicory ไม่สำเร็จ: " + (data?.getStringExtra(ChicoryBenchmarkActivity.EXTRA_ERROR) ?: "unknown"))
+                    fail("Chicory ไม่สำเร็จ: " + (data?.getStringExtra(BenchmarkContract.EXTRA_ERROR) ?: "unknown"))
                     return
                 }
                 try {
                     chicoryReport = JSONObject(
-                        data?.getStringExtra(ChicoryBenchmarkActivity.EXTRA_REPORT)
+                        data?.getStringExtra(BenchmarkContract.EXTRA_REPORT)
                             ?: error("Chicory report missing")
                     )
                     statusView.text = "Chicory ผ่าน checksum · กำลังทดสอบ Wasmi ใน process แยก…"
                     wasmiStartedNs = System.nanoTime()
                     val intent = Intent(this, WasmiBenchmarkActivity::class.java).apply {
-                        putExtra(ChicoryBenchmarkActivity.EXTRA_WASM, fixture)
-                        putExtra(ChicoryBenchmarkActivity.EXTRA_ITERATIONS, ITERATIONS_PER_SAMPLE)
+                        putExtra(BenchmarkContract.EXTRA_WASM, fixture)
+                        putExtra(BenchmarkContract.EXTRA_ITERATIONS, ITERATIONS_PER_SAMPLE)
                     }
                     startActivityForResult(intent, REQUEST_WASMI)
                 } catch (error: Throwable) {
@@ -123,12 +123,12 @@ class MainActivity : Activity() {
             REQUEST_WASMI -> {
                 wasmiRoundTripNs = System.nanoTime() - wasmiStartedNs
                 if (resultCode != RESULT_OK) {
-                    fail("Wasmi ไม่สำเร็จ: " + (data?.getStringExtra(ChicoryBenchmarkActivity.EXTRA_ERROR) ?: "unknown"))
+                    fail("Wasmi ไม่สำเร็จ: " + (data?.getStringExtra(BenchmarkContract.EXTRA_ERROR) ?: "unknown"))
                     return
                 }
                 try {
                     val wasmi = JSONObject(
-                        data?.getStringExtra(ChicoryBenchmarkActivity.EXTRA_REPORT)
+                        data?.getStringExtra(BenchmarkContract.EXTRA_REPORT)
                             ?: error("Wasmi report missing")
                     )
                     val report = JSONObject()
