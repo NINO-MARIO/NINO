@@ -1,4 +1,4 @@
-# สมุดจดของ research-method# สมุดจดของ research-method
+# สมุดจดของ research-method
 
 ## 2027-01-02 — Typed mathematical operations as a reference pattern
 
@@ -6,4 +6,3 @@
 - Compatibility note: its documented installation includes Python 3.12+ and a substantial Python backend stack (SymPy, NetworkX, Z3, Python-FLINT); this is not a lightweight Android dependency.
 - Decision: adapt the operation-contract and independent-verification principles for NINO research/MiM; reuse existing deterministic math capabilities first. No Jacobian code or dependencies were copied or installed.
 - Validation status: README/architecture review only; no mathematical operation was executed in this session.
-
