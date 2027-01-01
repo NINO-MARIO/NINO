@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-01T07:37:33.242Z
+- Observed UTC: 2027-01-01T07:38:07.215Z
 - Main SHA: 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c
 - Main consistency: **Verified** (initial 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c; rechecked 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 482 |
+| main_checks | **Verified** | 483 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 294 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -53,31 +53,32 @@
 
 ## Recent workflow job details
 
-- Run #53107924045 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: queued/pending
-- Run #53107920019 NINO Realtime Status Bot [297a55f]: pending/pending
-- Run #53107910752 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: pending/pending
+- Run #53107980059 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: queued/pending
+- Run #53107979870 NINO Realtime Status Bot [297a55f]: queued/pending
+- Run #53107976193 NINO Realtime Status Bot [297a55f]: pending/pending
+- Run #53107972314 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: pending/pending
+- Run #53107967695 NINO Realtime Status Bot [297a55f]: completed/cancelled
+- Run #53107965548 NINO Realtime Status Bot [297a55f]: completed/cancelled
+- Run #53107949362 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled
+- Run #53107924045 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled
+- Run #53107920019 NINO Realtime Status Bot [297a55f]: in_progress/pending
+- Run #53107910752 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled
 - Run #53107906417 NINO Realtime Status Bot [297a55f]: completed/cancelled
 - Run #53107897936 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled
 - Run #53107893605 NINO Realtime Status Bot [297a55f]: completed/cancelled
 - Run #53107891000 NINO Realtime Status Bot [297a55f]: completed/cancelled
 - Run #53107890446 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled
 - Run #53107851856 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled
-- Run #53107847811 NINO Realtime Status Bot [297a55f]: in_progress/pending
+- Run #53107847811 NINO Realtime Status Bot [297a55f]: completed/success
 - Run #53107809062 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
 - Run #53107806825 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #53107804961 NINO Realtime Status Bot [297a55f]: completed/cancelled
-- Run #53107802514 NINO Realtime Status Bot [297a55f]: completed/cancelled
-- Run #53107799165 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #53107798023 NINO Realtime Status Bot [297a55f]: completed/cancelled
-- Run #53107795772 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #53107791856 NINO Realtime Status Bot [297a55f]: completed/success
-- Run #53107791187 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #53107787823 บ้านของ Claude: แจ้งเตือนสถานะรีโป [297a55f]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
 - Artifact nino-live-status-53107727560-1; 226976 bytes; expired=false; digest sha256:0f73a96025f574b7ddc8734b5a28401dcb084dbe28e6057152894b8253c5397e
 - Artifact nino-rust-http-cargo-lock; 10240 bytes; expired=false; digest sha256:60d99d86ea7a2564614542bfef5d7a86118fa7811a9958b5edd992ad7beef1c4
 - Artifact NINO-apk; 63485153 bytes; expired=false; digest sha256:bbafdd30b29a2c96601983b55195c86fd188f20d67baa432c996e031c31e6146
 - Artifact nino-live-status-53106833427-1; 220957 bytes; expired=false; digest sha256:df13764db591b1d723eb19ae1cc9bb5551940109010873ed5efe4f37e99d66e2
 - Artifact NINO-apk; 63466253 bytes; expired=false; digest sha256:ccb229d472d4976658ea3b02de13f896fc9c87b6a8094327b632a2d2bbb1cdc5
+- Artifact nds-player-visual-1; 623071 bytes; expired=false; digest sha256:e4b50fe6a47e88dc6ee05ad025be52ea61e6cbcbf82a588e46d6aabfa5f515db
 - Artifact nino-live-status-53105640759-1; 195136 bytes; expired=false; digest sha256:af58aa53cc7cd6c3806e5a2f856ce6e8aa3ab3fbcf9afe0d269d7ba932955b52
 - Artifact nds-player-visual-1; 623864 bytes; expired=false; digest sha256:d0d0e19d975c482953b9bb98aab90374a98f03dfa89f25e44f7d976b5ca5f18a
 - Artifact NINO-apk; 63457506 bytes; expired=false; digest sha256:6e8b5b9e5db7588421dc0ef811e5782c094c8cc0d1deb6b42205ce25e9d725e5
@@ -87,12 +88,11 @@
 - Artifact nino-live-status-53106973298-1; 221166 bytes; expired=false; digest sha256:e9b9833f3b8607ebf08c9437c62317f07ea3537e6e43a7092553bb444a8db5d5
 - Artifact nino-live-status-53106274553-1; 206523 bytes; expired=false; digest sha256:dc7a8b5e6677fdeb09395217a30693b4a56688d868d3c4d2f6210f3b47cfdc3e
 - Artifact nino-live-status-53106773578-1; 220476 bytes; expired=false; digest sha256:e20af23309ae5356a83d3bd13c98f467df7dfaf4c0d182f7143c20b4ce84b76d
+- Artifact nino-live-status-53107847811-1; 231204 bytes; expired=false; digest sha256:93346c4d93bef14643cd3d1115df86a72f40fd81c3f0b307b03af90bb9391004
 - Artifact nino-live-status-53106334445-1; 207075 bytes; expired=false; digest sha256:19fb565d7e98d0994c272dfff30dba176acf73c1818f0ab6954a095e449201a5
 - Artifact nino-live-status-53105900172-1; 199045 bytes; expired=false; digest sha256:9df27a2b35c7cb7b8a9e5448e21ab63d4d143ee00b5746159373923c74d5d2b8
 - Artifact nino-rust-http-cargo-lock; 10240 bytes; expired=false; digest sha256:b5fdd6aaaa1735720d04b7fac01ee2bacce932d8ffd0b27a2c6946c65b6624a6
 - Artifact nino-live-status-53106384870-1; 207572 bytes; expired=false; digest sha256:cc605ae2ba7ec4c6c04ee6e581e1ed00efaf1f6dd9f7c1df3e6447a984665f35
-- Artifact nino-live-status-53105351627-1; 185886 bytes; expired=false; digest sha256:e060352fc27688f39264f49ffe517e4e377616d70df85f1acdb6565c56dadfbc
-- Artifact nds-player-visual-1; 623071 bytes; expired=false; digest sha256:9c69842b4b29683c47283815d6bad79e8b68e7c55425a001b0a6d5ab2489998d
 - Release web-c79d7f3 NINO web v1.0.1 · run 3485; published 2027-01-01T02:57:13Z; assets 3
 - Release web-297a55f NINO web v1.0.1 · run 3529; published 2027-01-01T07:17:26Z; assets 3
 - Release web-089ac06 NINO web v1.0.1 · run 3513; published 2027-01-01T04:16:59Z; assets 3
@@ -104,6 +104,7 @@
 - Release web-badaef5 NINO web v1.0.1 · run 3324; published 2026-12-30T11:23:50Z; assets 3
 - Release web-b5d4a3d NINO web v1.0.1 · run 3348; published 2026-12-30T11:57:59Z; assets 3
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
@@ -620,7 +621,7 @@
 - PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2027-01-01T05:42:03Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 53107754749; revision 2027-01-01T07:36:46Z
+- workflow_run / completed; actor NINO-MARIO; resource 53107752173; revision 2027-01-01T07:37:29Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
