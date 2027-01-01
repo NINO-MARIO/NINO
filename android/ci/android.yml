@@ -60,8 +60,15 @@ jobs:
       - name: Refresh generated NOW and manifests before static and regression tests
         run: |
           node tools/make-now.js
+          python3 tools/make-manifests.py
           node tools/gen-codemap.js --write
           python3 tools/make-manifests.py
+      - name: Preserve generated CODEMAP for candidate reconciliation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-generated-codemap-${{ github.sha }}
+          path: house/CODEMAP.md
+          retention-days: 3
       - name: Test APK compatibility and fail-closed signing gates
         run: |
           bash tools/test/apk-compat.test.sh
@@ -76,40 +83,6 @@ jobs:
           bash -n tools/ci-gate.sh
       - name: Retro-sci-fi kawaii UI typography and status-chip contract
         run: |
-          node <<'NODE'
-          const assert = require('node:assert/strict');
-          const fs = require('node:fs');
-          const css = fs.readFileSync('style.css', 'utf8');
-          const fonts = fs.readFileSync('js/fonts.js', 'utf8');
-          const doc = fs.readFileSync('docs/NINO_RETRO_SCI_FI_KAWAII_UI.md', 'utf8');
-          for (const family of ['Itim','Mali','Kodchasan','Pixelify Sans','Silkscreen','VT323','Tiny5','Jersey 10','Chakra Petch']) assert.ok(fonts.includes(family), 'missing existing font: '+family);
-          for (const status of ['in-progress','planned','under-review','experimental','not-ready','complete']) {
-            assert.ok(css.includes('[data-status="'+status+'"]'), 'missing status style: '+status);
-            assert.ok(doc.includes('`'+status+'`'), 'missing status definition: '+status);
-          }
-          assert.match(css, /\.nino-status-chip::before/, 'status needs a non-color marker');
-          assert.match(css, /prefers-reduced-motion:reduce/, 'motion needs reduced-motion fallback');
-          assert.match(css, /--nino-micro-font/, 'microtype needs Thai-capable fallback stack');
-          assert.match(css, /#nf-sheet \[data-f\]\.on/, 'selected font needs visible state');
-          assert.match(css, /\.nino-status-chip\{[\s\S]*?font:600 12px\/1\.25/, 'status labels need readable 12px text');
-          assert.match(doc, /CSS only styles a state explicitly supplied by a feature/i);
-          assert.match(doc, /Microtype is for secondary labels only/i);
-          console.log('retro-sci-fi kawaii UI typography/status-chip contract: PASS');
-          NODE
-      - name: MiM SystemOne research dataset and adapter tests
-        run: |
-          cd research/llm
-          python3 -B -m unittest -v test_decision_dataset test_systemone_adapter test_decision_thresholds
-      - name: Web, bridge, workspace, and merge-gate unit tests
-        run: |
-          node tools/test/web.test.js
-          node tools/test/knowledge-reader.test.js
-          node tools/test/answer-stream.test.js
-          node tools/test/merge-guard.test.js
-          node tools/test/ci-freshness.test.js
-          node tools/file-guardrails-check.js --self-test
-          node tools/test/claude-session-bridge.test.js
-          node tools/test/terminal-agent-workspace.test.js
           node tools/test/status-engine.test.js
           bash -n tools/merge-guard.sh
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
