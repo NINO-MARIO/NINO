@@ -329,3 +329,22 @@ This is a **skill-only integration**. It exposes no network tools, MCP server, C
 - Codex availability by ChatGPT plan: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
 
 **Disposition:** one Codex plugin and one skill-only adapter are implemented in source; actual Codex installation, authentication, App Server execution, and Android integration remain unverified/deferred.
+
+
+### 9.7 Other free/open OpenAI building blocks worth considering
+
+| Component | What is free/open | Practical fit for NINO |
+|---|---|---|
+| OpenAI Apps SDK | Open-source preview SDK for building apps that run inside ChatGPT; based on MCP | Not an Android embedding kit. It would expose NINO as a ChatGPT-hosted app and require an MCP backend and a reachable service. Defer because NINO's default is offline-first and external services need separate approval. |
+| GPT-OSS 20B / 120B | Open-weight Apache-2.0 language models | Not suitable for NINO's current phone-sized MiM target: 20B has about 21B parameters and 120B about 117B; the larger model targets an 80GB GPU. Keep as a future external-host research option, not a bundled dependency. |
+| Whisper | MIT-licensed speech-recognition code and model weights | Potential future offline speech-to-text lane, not a chat LLM. The upstream README lists roughly 1GB VRAM even for tiny/base and higher requirements for larger models; Android performance, model footprint, Thai accuracy, and battery use must be benchmarked before adoption. |
+| OpenAI Evals | MIT-licensed framework and benchmark registry | Reuse evaluation design patterns and carefully licensed test ideas. Running model-graded evals through OpenAI requires an API key and can incur API costs; NINO should keep deterministic local tests as the zero-cost default. |
+| OpenAI Python/TypeScript API clients | Open-source client libraries | Client packages may be free; API inference is not thereby free. Do not confuse a free SDK with free tokens or ChatGPT plan entitlements. |
+
+### 9.8 Ecosystem adoption priority
+
+1. **Already added:** NINO Codex skill-only plugin and local marketplace entry.
+2. **Best next zero-cost reuse:** map selected NINO regression tests into an offline evaluation matrix inspired by OpenAI Evals; keep the current test runner and no API dependency.
+3. **Conditional audio feature:** evaluate Whisper only as an optional speech-to-text component after Android-compatible packaging and real-device benchmarks; do not put its model in the MiM language-model budget.
+4. **Not for the current phone-first build:** GPT-OSS 20B/120B; their parameter counts and hardware requirements do not fit the current NINO mobile target.
+5. **Not an NINO runtime dependency:** Apps SDK; useful only if a separately approved ChatGPT-hosted NINO app is desired.
