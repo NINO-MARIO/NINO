@@ -85,7 +85,6 @@ function leaseLost() {
 function createPostgresStore(options = {}) {
   const pool = options.pool;
   const ownsPool = options.ownsPool === true;
-  const clock = options.clock || Date.now;
   if (!pool || typeof pool.query !== 'function') throw new Error('a PostgreSQL-compatible query pool is required');
   let opened = false;
   let closing = false;
@@ -281,11 +280,6 @@ function createPostgresStore(options = {}) {
         failed: number(row.failed || 0),
         oldest_queued_at: row.oldest_queued_at ? iso(row.oldest_queued_at) : null,
       };
-    },
-    async snapshot() {
-      requireOpen();
-      const result = await pool.query('SELECT * FROM nino_runtime.tasks ORDER BY created_at, task_id');
-      return { schema_version: SCHEMA_VERSION, updated_at: new Date(clock()).toISOString(), tasks: (result.rows || []).map(mapTask) };
     },
     recoverExpired,
   };
