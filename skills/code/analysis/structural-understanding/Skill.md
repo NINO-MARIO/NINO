@@ -21,3 +21,11 @@
 - แยก OBSERVED / INFERRED / HYPOTHESIS / UNKNOWN; เก็บข้อจำกัดและส่วนที่ยังไม่ได้ตรวจไว้ด้วย ห้ามใช้คำว่า verified จากชื่อไฟล์หรือคำอธิบายเพียงอย่างเดียว
 - ใช้กับซอฟต์แวร์/อาร์ติแฟกต์ที่ผู้ใช้มีสิทธิ์ตรวจเท่านั้น; ไม่ข้ามการควบคุมการเข้าถึง ไม่ดึงข้อมูลลับ และไม่ติดตั้งเครื่องมือวิเคราะห์จากภายนอกโดยอัตโนมัติ
 - REA เป็นแหล่งอ้างอิงแนวทาง evidence-led inspection ไม่ใช่ dependency บังคับหรือข้ออ้างว่า REA runtime ถูกติดตั้งใน NINO
+
+
+## Performance bottleneck investigation (SmokingGun/Flameox-inspired)
+- Treat static complexity and hotspot scans as candidate lists, not runtime truth. Confirm the issue with an observed workload, trace, profile, or repeatable benchmark before changing performance-sensitive code.
+- Trace the hot path through callers, state/resource ownership, allocation, I/O, scheduling and cancellation; identify the first responsible boundary rather than optimizing a downstream symptom.
+- Separate static estimates, measured observations, derived values and causal hypotheses. Record exact SHA/artifact identity, workload, device/runtime, metric, sampling conditions, coverage and limitations.
+- Compare equivalent baseline/candidate runs and preserve behavior with regression tests. Do not trade correctness, security, offline behavior or UI responsiveness for a synthetic score.
+- Use existing NINO/CI evidence paths first; no automatic profiler installation, new MCP server, external service or speculative scheduler/concurrency changes.
