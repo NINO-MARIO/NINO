@@ -85,3 +85,27 @@ If any source changes during capture, retry the affected capture. If retry is un
 ## 6. Status vocabulary
 
 Use distinct values: `Verified`, `Stale`, `Partial`, `Unknown`, `In progress`, `Queued`, `Skipped`, `Failed`, `Cancelled`, and `Not run`. Never collapse these into a single green/red summary or completion percentage.
+
+
+## 7. Universal Council checkpoint — mandatory at every NINO session
+
+Every AI/agent session that performs work in this repository MUST complete a compact five-perspective Council checkpoint after the mandatory first-read identity foundation and live-state discovery, before selecting an implementation lane or taking a write action. This applies to new sessions and resumed sessions, including short and read-only repository tasks.
+
+- **Raven:** one concise architecture/invariant/ownership observation.
+- **Lumen:** one evidence review naming verified sources, exact revisions, and material unknowns.
+- **Vesper:** the smallest safe next step, or a reason no implementation step is needed.
+- **Kiro:** one adversarial counterexample, regression risk, stale-state concern, or permission-boundary challenge.
+- **NINO:** respond to all four prior turns, reconcile evidence and dissent, then record one decision: `continue`, `blocked`, `needs_owner`, or `complete`.
+
+The compact entry checkpoint is not a requirement to run a full review round at every conversational pause. Keep it short for isolated read-only work. The full schema-v2 five-role checkpoint remains required at substantial task entry, before a material scope/risk change is written, after implementation before PR review, after exact-head CI materially changes the decision, and at session handoff.
+
+**Evidence and identity boundaries:**
+- Later turns must respond to earlier turns; a list of five unrelated labels is not a Council checkpoint.
+- Cite live repository evidence and observation time. Mark missing tools, runtime, sources, or checks as `NOT_AVAILABLE` or `UNKNOWN`; never invent a participant, heartbeat, execution, or independent provider.
+- Unless separate provider runtimes were actually connected and invoked, the five roles are structured perspectives of the current model, not five independent agents.
+- Use the existing schema-v2 contract in `house/repo-work-council.js` for durable checkpoints. It validates record structure and evidence references; it does not authenticate sources, grant authority, fetch GitHub, or replace CI/Merge Guard.
+- A compact checkpoint for a short/read-only session may remain in the current session. Persist only when a genuine task transition or handoff requires durable continuity, using the existing task/PR/checkpoint chain. Do not create an Issue, PR, task envelope, commit, queue, ledger, dashboard, or status service solely to record routine session entry.
+- A status command remains read-only and must not mutate the inspected repository. Council synthesis never grants write, merge, release, deployment, secrets, permission, or protected-path authority.
+
+The repository entry points route agents here through `AGENTS.md` and its Main-Anchored Checkpoint Synchronization section. A repository document can define this contract but cannot force an independent provider/client that does not load NINO's entrypoint to comply; report such clients as unverified.
+
