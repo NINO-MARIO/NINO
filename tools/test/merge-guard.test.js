@@ -169,6 +169,7 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(shell.includes('--paginate --slurp'));
   assert.ok(shell.includes('merge_base_commit.sha'));
   assert.ok(shell.includes('branches/main'), 'the guard must fetch the live main ref, not trust a cached PR base SHA');
+  assert.ok(shell.includes('compare/$BASE...$SHA'), 'the ancestry comparison must resolve the live main ref');
   assert.ok(!shell.includes('.base.sha'), 'the PR embedded base SHA may be stale after main advances');
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
