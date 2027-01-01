@@ -106,8 +106,7 @@ async function run() {
   const stats = await store.stats();
   assert.deepEqual(stats, { total: 2, queued: 1, running: 1, completed: 0, failed: 0, oldest_queued_at: '2027-01-01T00:00:00.000Z' });
   assert.equal(pool.calls.find(call => call.sql.includes('SELECT COUNT(*)::integer')).sql.includes('payload'), false);
-  const snapshot = await store.snapshot();
-  assert.equal(snapshot.tasks.length, 1);
+  assert.equal(typeof store.snapshot, 'undefined', 'PostgreSQL store must not expose an unbounded task snapshot');
 
   const stalePool = mockPool((sql) => {
     if (sql.includes('SELECT version FROM nino_runtime.schema_version')) return { rows: [{ version: 1 }], rowCount: 1 };
