@@ -21,7 +21,7 @@ android {
         buildConfigField(
             "String",
             "SOURCE_SHA",
-            "\"\${System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("^[0-9a-f]{40}$")) } ?: "local"}\""
+            "\"${System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("^[0-9a-f]{40}$")) } ?: "local"}\""
         )
     }
 
