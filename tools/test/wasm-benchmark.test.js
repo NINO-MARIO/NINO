@@ -33,7 +33,13 @@ const rust = read("android/wasm-benchmark/native-wasmi/src/lib.rs");
 assert.match(kotlin, /ByteBufferMemory/);
 assert.match(kotlin, /sha256/);
 assert.match(kotlin, /ACTION_CREATE_DOCUMENT/);
-assert.match(kotlin, /NOT_RUN/);\nassert.doesNotMatch(kotlin, /com\\.dylibso\\.chicory|WasmiBridge/, "orchestrator must not load either engine");\nconst manifestText = read("android/wasm-benchmark/src/main/AndroidManifest.xml");\nassert.match(manifestText, /android:name="\\.ChicoryBenchmarkActivity"[\\s\\S]*?android:process=":chicory"/);\nassert.match(manifestText, /android:name="\\.WasmiBenchmarkActivity"[\\s\\S]*?android:process=":wasmi"/);\nassert.match(read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt"), /ByteBufferMemory/);\nassert.match(read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt"), /WasmiBridge/);
+assert.match(kotlin, /NOT_RUN/);
+assert.doesNotMatch(kotlin, /com\\.dylibso\\.chicory|WasmiBridge/, "orchestrator must not load either engine");
+const manifestText = read("android/wasm-benchmark/src/main/AndroidManifest.xml");
+assert.match(manifestText, /android:name="\\.ChicoryBenchmarkActivity"[\\s\\S]*?android:process=":chicory"/);
+assert.match(manifestText, /android:name="\\.WasmiBenchmarkActivity"[\\s\\S]*?android:process=":wasmi"/);
+assert.match(read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt"), /ByteBufferMemory/);
+assert.match(read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt"), /WasmiBridge/);
 assert.match(rust, /wasmi/);
 assert.match(rust, /Module::new/);
 assert.match(rust, /Linker/);
@@ -54,6 +60,8 @@ for (const name of [
   "android/wasm-benchmark/src/main/AndroidManifest.xml",
   "android/wasm-benchmark/src/main/assets/fixture.hex",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBridge.kt",
   "android/wasm-benchmark/native-wasmi/Cargo.toml",
   "android/wasm-benchmark/native-wasmi/src/lib.rs",
