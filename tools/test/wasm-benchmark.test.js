@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "../..");
+const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
+const fixtureHex = read("android/wasm-benchmark/src/main/assets/fixture.hex").replace(/\s+/g, "");
+assert.match(fixtureHex, /^(?:[0-9a-f]{2})+$/i, "fixture must be even-length hexadecimal");
+const fixture = Buffer.from(fixtureHex, "hex");
+const module = new WebAssembly.Module(fixture);
+const instance = new WebAssembly.Instance(module, {});
+assert.equal(instance.exports.add(20, 22), 42, "shared fixture add export must return 42");
+assert.equal(instance.exports.memory.buffer.byteLength, 65_536, "fixture must allocate one initial memory page");
+
+const settings = read("android/settings.gradle.kts");
+assert.match(settings, /include\(":app",\s*":wasm-benchmark"\)/);
+const productionGradle = read("android/app/build.gradle.kts");
+assert.doesNotMatch(productionGradle, /chicory|wasmi-benchmark|wasm-benchmark/i,
+  "experimental runtimes must not enter the production app dependency graph");
+
+const benchmarkGradle = read("android/wasm-benchmark/build.gradle.kts");
+assert.match(benchmarkGradle, /applicationId\s*=\s*"app\.nino\.wasmbenchmark"/);
+assert.match(benchmarkGradle, /com\.dylibso\.chicory:runtime:1\.7\.5/);
+assert.match(benchmarkGradle, /cargo",\s*"ndk"/);
+const manifest = read("android/wasm-benchmark/src/main/AndroidManifest.xml");
+assert.doesNotMatch(manifest, /android\.permission\.INTERNET/);
+
+const kotlin = read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt");
+const rust = read("android/wasm-benchmark/native-wasmi/src/lib.rs");
+assert.match(kotlin, /ByteBufferMemory/);
+assert.match(kotlin, /sha256/);
+assert.match(kotlin, /ACTION_CREATE_DOCUMENT/);
+assert.match(kotlin, /NOT_RUN/);
+assert.match(rust, /wasmi/);
+assert.match(rust, /Module::new/);
+assert.match(rust, /Linker/);
+assert.match(rust, /include_str!\("\.\.\/\.\.\/src\/main\/assets\/fixture\.hex"\)/);
+assert.match(rust, /MAX_ITERATIONS_PER_SAMPLE/);
+assert.match(rust, /checksum_mismatch/);
+
+const workflow = read(".github/workflows/android.yml");
+assert.match(workflow, /:wasm-benchmark:assembleDebug/);
+assert.match(workflow, /name: nino-wasm-benchmark-apk/);
+assert.match(workflow, /cargo test --manifest-path android\/wasm-benchmark\/native-wasmi\/Cargo.toml/);
+assert.match(workflow, /node tools\/test\/wasm-benchmark\.test\.js/);
+
+const roles = JSON.parse(read("tools/file-roles.json"));
+for (const name of [
+  "android/wasm-benchmark/README.md",
+  "android/wasm-benchmark/build.gradle.kts",
+  "android/wasm-benchmark/src/main/AndroidManifest.xml",
+  "android/wasm-benchmark/src/main/assets/fixture.hex",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBridge.kt",
+  "android/wasm-benchmark/native-wasmi/Cargo.toml",
+  "android/wasm-benchmark/native-wasmi/src/lib.rs",
+  "tools/test/wasm-benchmark.test.js",
+]) assert.ok(roles[name], "missing file role: " + name);
+
+console.log("NINO isolated Android WASM benchmark contract: PASS");
