@@ -63,6 +63,26 @@ async function handleMemoryImport(file) {
 function openSettings() {
     const cfg = getCfg();
     document.getElementById('cfg-provider').value = cfg.provider || 'gemini';
+    const openaiKey = document.getElementById('cfg-openai-key');
+    const openaiModel = document.getElementById('cfg-openai-model');
+    if (openaiKey) openaiKey.value = cfg.openaiApiKey || '';
+    if (openaiModel) openaiModel.value = cfg.openaiModel || '';
+    const openaiStatus = document.getElementById('openai-status');
+    const openaiTest = document.getElementById('cfg-openai-test');
+    if (openaiStatus) openaiStatus.textContent = '—';
+    if (openaiTest) openaiTest.onclick = async () => {
+        const current = getCfg();
+        if (!(window.ninoNative && window.ninoNative.keyVault && Number(window.ninoNative.bridgeLevel || 0) >= 8 && window.ninoFetch)) {
+            if (openaiStatus) openaiStatus.textContent = 'ต้องใช้ Android Native Vault (Bridge 8 ขึ้นไป)';
+            return;
+        }
+        try {
+            await setCfg(Object.assign(current, { provider: 'openai', openaiApiKey: openaiKey ? openaiKey.value.trim() : '', openaiModel: openaiModel ? openaiModel.value.trim() : '' }));
+            if (openaiKey) openaiKey.value = getCfg().openaiApiKey === KEY_PH ? KEY_PH : '';
+            const result = await testOpenAI(getCfg());
+            if (openaiStatus) openaiStatus.textContent = result.ok ? 'เชื่อมต่อสำเร็จ' : 'ไม่ผ่าน: ' + result.error;
+        } catch (error) { if (openaiStatus) openaiStatus.textContent = 'ไม่ผ่าน: ' + String(error.message || error).slice(0,120); }
+    };
     document.getElementById('cfg-api-key').value = cfg.apiKey;
     document.getElementById('cfg-model').value = cfg.model;
     document.getElementById('cfg-model-list').value = (cfg.modelList || []).join(', ');
@@ -109,6 +129,8 @@ function toggleProviderFields(provider) {
     const g = document.getElementById('cfg-gemini-fields');
     const n = document.getElementById('cfg-9arm-fields');
     const c = document.getElementById('cfg-claude-fields');
+    const o = document.getElementById('cfg-openai-fields');
+    if (o) o.style.display = provider === 'openai' ? '' : 'none';
     if (c)
         c.style.display = provider === 'claude' ? '' : 'none';
     gpToggle(provider);
@@ -130,6 +152,11 @@ async function saveSettings() {
     if (window.ninoAgent) {
         const e1 = document.getElementById('cfg-time-limit'), e2 = document.getElementById('cfg-allow-k');
         window.ninoAgent.setLimits({ timeLimitSec: e1 ? e1.value : null, allowanceK: e2 ? e2.value : null });
+    }
+    cfg.openaiApiKey = (document.getElementById('cfg-openai-key')?.value || '').trim();
+    cfg.openaiModel = (document.getElementById('cfg-openai-model')?.value || '').trim();
+    if (cfg.provider === 'openai' && !(window.ninoNative && window.ninoNative.keyVault && Number(window.ninoNative.bridgeLevel || 0) >= 8 && window.ninoFetch)) {
+        toast('OpenAI ต้องใช้ Android Native Vault เพื่อเก็บคีย์อย่างปลอดภัย'); return;
     }
     cfg.ninearmApiKey = document.getElementById('cfg-9arm-key').value.trim();
     cfg.ninearmBaseUrl = document.getElementById('cfg-9arm-base').value.trim() || 'https://gateway.9arm.co/v1'; // แหล่ง: ยังไม่ได้ตรวจ
@@ -166,7 +193,7 @@ async function saveSettings() {
     if (hasKey)
         setTimeout(() => {
             healthCheck();
-            ensureModelPool();
+            if (cfg.provider !== 'openai') ensureModelPool();
         }, 200);
 }
 
