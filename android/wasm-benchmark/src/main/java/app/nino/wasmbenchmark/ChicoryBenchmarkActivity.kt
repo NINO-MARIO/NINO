@@ -113,10 +113,6 @@ internal class ChicoryBenchmarkActivity : Activity() {
     private fun intent() = android.content.Intent()
 
     companion object {
-        const val EXTRA_WASM = "fixture_wasm"
-        const val EXTRA_ITERATIONS = "iterations_per_sample"
-        const val EXTRA_REPORT = "benchmark_report"
-        const val EXTRA_ERROR = "benchmark_error"
         private const val DEFAULT_ITERATIONS = 1_000
         private const val MAX_ITERATIONS = 100_000
         private const val SAMPLE_COUNT = 30
