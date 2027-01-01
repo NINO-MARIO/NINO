@@ -892,6 +892,17 @@
       ]
     },
     {
+      "path": "runtime/agent/postgres-store.test.js",
+      "change": "A",
+      "purpose": "Verify PostgreSQL store schema-version gating, bounded inputs, idempotent enqueue, claim contracts, lease fencing, retry transitions, aggregate metrics and pool lifecycle.",
+      "rationale": "The database adapter must reject unsupported schemas and malformed or stale task operations while keeping queue diagnostics bounded and payload-free.",
+      "reuse_check": "Uses the existing Node assert suite with an injected mock pool; it opens no database connection and requires no external service.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
       "path": "runtime/agent/postgres-store.js",
       "change": "A",
       "purpose": "Provide an opt-in PostgreSQL task store with bounded idempotent enqueue, atomic claims, database-time leases, fencing tokens, retries, recovery and aggregate metrics.",
