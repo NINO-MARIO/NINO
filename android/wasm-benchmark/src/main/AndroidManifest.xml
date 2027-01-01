@@ -13,5 +13,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ChicoryBenchmarkActivity"
+            android:exported="false"
+            android:process=":chicory" />
+        <activity
+            android:name=".WasmiBenchmarkActivity"
+            android:exported="false"
+            android:process=":wasmi" />
     </application>
 </manifest>
