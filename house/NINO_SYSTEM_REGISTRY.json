@@ -24201,7 +24201,7 @@
         "path": "skills/system/repo-self/reposcout-engine/Skill.md",
         "blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
         "summary": "เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ",
-        "current_blob_sha": "0b60a91dc81615f1e9dc6828cd0bf1ff296dbf17"
+        "current_blob_sha": "d4c831a1cf06a81e9ad2268424c0135af235e8ef"
       },
       {
         "id": "self-fix",
