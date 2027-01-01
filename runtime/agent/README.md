@@ -27,7 +27,7 @@ The default remains `NINO_RUNTIME_STORE=file`; it is appropriate for one process
 
 The PostgreSQL store validates schema version 1 at startup and **never runs migrations automatically**. It uses database time for leases, a single atomic `FOR UPDATE SKIP LOCKED` claim/update, monotonically increasing fencing tokens, conditional heartbeat/complete/fail writes, idempotency uniqueness, bounded payload/result sizes, and a queue-stats query that does not load task payloads. The pool stays open across the in-process repair supervisor’s stop/start cycle and is closed only during process shutdown.
 
-The PostgreSQL adapter is opt-in and has mock-pool regression tests; it centralizes the task queue only. Task checkpoints and append-only audit LOGS remain per-instance and are not yet stored in PostgreSQL. No database schema is applied and no cloud Runtime is deployed by this repository change. The HTTP API still uses one bearer token for the service, not per-user or multi-tenant authorization. Keep it on loopback/private networking or behind a separately reviewed TLS/authenticated gateway; do not expose the raw port publicly. PostgreSQL mode does not grant new task handlers, GitHub write access, shell capability, or permission to use external providers.
+The PostgreSQL adapter is opt-in and has mock-pool unit tests plus a real PostgreSQL integration test that runs against an ephemeral GitHub Actions service database; it centralizes the task queue only. Task checkpoints and append-only audit LOGS remain per-instance and are not yet stored in PostgreSQL. No external database schema is applied and no cloud Runtime is deployed by this repository change; CI applies the migration only to its disposable local PostgreSQL service. The HTTP API still uses one bearer token for the service, not per-user or multi-tenant authorization. Keep it on loopback/private networking or behind a separately reviewed TLS/authenticated gateway; do not expose the raw port publicly. PostgreSQL mode does not grant new task handlers, GitHub write access, shell capability, or permission to use external providers.
 
 **Data and migration boundary:** Switching from file mode to PostgreSQL does not import the existing JSON journal, task history, or local audit LOGS. Stop the old process, drain or explicitly export any queued/running tasks, preserve the original journal, and review any transfer before switching; there is no automatic upload. PostgreSQL `payload` and `result` are stored as JSONB and are **not application-level field-encrypted** by this adapter. Remote connections require TLS, but do not enqueue MiM personal memory, private notes, API keys, credentials, or other sensitive content. Use only operational task metadata and data explicitly approved for this backend. Tasks/results are retained indefinitely in v1; there is no automatic purge, so monitor database storage and define a reviewed retention policy before production use.
 
@@ -116,5 +116,7 @@ Run:
 ```sh
 node runtime/agent/runtime-agent.test.js
 node runtime/agent/postgres-store.test.js
+# Optional: set NINO_RUNTIME_TEST_DATABASE_URL to a disposable local nino_runtime_test database first.
+node runtime/agent/postgres-store.integration.test.js
 node house/test.js
 ```
