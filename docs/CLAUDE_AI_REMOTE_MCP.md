@@ -6,13 +6,13 @@ Status: Phase 0 architecture contract only. This document does not claim that a 
 
 Primary client: Claude on the claude.ai website using a Custom Connector to a remote MCP server. Claude Code is optional developer tooling only. The integration must not require an Anthropic API key or repurpose tools/claude-proxy, which is an Anthropic Messages API proxy.
 
-Hosting: the owner approved a separate Render Node.js Web Service. This does not authorize production deployment, paid resources, databases, secret creation, or changes to the two existing Render Static Sites. Creating the Render resource and configuring dashboard secrets remain separate owner-controlled steps.
+Hosting: a separate Render Node.js Web Service is only a proposed option. The owner has not approved creating a Render resource or deploying this Gateway. No service, secret, database, paid resource, or deployment is authorized by this document; any future action requires explicit scoped owner authorization.
 
 Claude.ai connects from Anthropic's cloud, so the MCP endpoint must be publicly reachable over HTTPS on port 443. A phone-local/LAN endpoint is not reachable from claude.ai.
 
 ## 2. System boundary
 
-Claude.ai Custom Connector → HTTPS :443 / Streamable HTTP MCP → NINO Team Gateway (separate Render Web Service)
+Claude.ai Custom Connector → HTTPS :443 / Streamable HTTP MCP → NINO Team Gateway (proposed isolated Render Web Service; not approved or created)
 
 Gateway components: per-user OAuth identity; bounded MCP tool registry; tenant-scoped GitHub read adapter; House task/evidence/handoff read adapter; later bounded read-only worker coordinator; audit and health reporting.
 
@@ -70,7 +70,7 @@ If device-side validation is later required, the Android app must make an authen
 
 ## 7. Render deployment boundary
 
-- Add a new isolated Node.js Web Service; do not repurpose or modify existing Static Sites.
+- Only if a separate service is explicitly approved later, create an isolated Node.js Web Service; never repurpose or modify existing Static Sites.
 - Keep build/start commands deterministic and pin dependencies.
 - Bind to Render's assigned port and expose only the MCP route plus minimal health/readiness endpoints.
 - Require HTTPS at the platform edge; validate trusted proxy headers explicitly.
@@ -87,12 +87,12 @@ Required tests: schema validation; OAuth/PKCE and redirect-URI attacks; issuer/a
 
 Verify the remote HTTPS handshake and tool listing with an MCP protocol client. Only after a deployment is separately authorized, add the connector in the owner's Claude.ai account and invoke a harmless read-only tool. Capture evidence for connector-added, connected, and tool-invoked separately.
 
-Keep the PR Draft until exact-head CI, security review, and independent review pass.
+Keep this document as a Phase 0 design until the stated security and protocol gates are satisfied. PRs remain ordinary open, non-Draft PRs; independent review is not a mandatory merge gate.
 
 ## 9. Repository integration policy
 
 - The current integration base is `main`; PR #205 was squash-merged into `main` at `f562900cbbc67c802f9220d23c72e933d97a62ba`.
-- Start new Gateway feature branches from the latest `main` and keep this work in a Draft PR targeting `main`.
+- Start any separately authorized Gateway implementation from the latest `main` and use an ordinary open, non-Draft PR targeting `main`.
 - Do not retarget or rebase pre-squash PR #205 branches mechanically: rebuild from current `main` and reapply only the intended Gateway changes, then verify the complete changed-file list.
 - Do not write directly to `main`; do not auto-merge, release, deploy, sign, or modify permissions.
 - Check `tools/lanes.json`, `tools/file-roles.json`, Issue #166 reservations, and active PR paths before touching shared files.
