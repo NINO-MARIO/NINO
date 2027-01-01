@@ -52,6 +52,17 @@
       "tests": [
         "mim/tests/engine-tests.js"
       ]
+    },
+    {
+      "path": "js/tool-gateway-runtime.js",
+      "change": "A",
+      "purpose": "Install the final fail-closed wrapper that routes native GitHub, system, knowledge, and model tool dispatch through the shared trusted capability gateway.",
+      "rationale": "The wrapper is a new page-loaded executable entrypoint; trusted-base script admission must explicitly review it so it cannot be silently introduced outside the common authorization and one-time grant boundary.",
+      "reuse_check": "Reuses the existing ToolCapabilityGateway, NativeBridge ToolAuthorization, and established browser/engine regression entrypoints; adds no parallel registry, executor, or authority source.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
