@@ -149,9 +149,13 @@ if (storeMode === 'file') {
     throw new Error('NINO_RUNTIME_DATABASE_URL must be a valid PostgreSQL connection URL');
   }
   const localDatabaseHosts = new Set(['localhost', '127.0.0.1', '::1']);
+  const databaseHost = parsedDatabaseUrl.hostname.replace(/^\\[|\\]$/g, '');
+  const isLocalDatabase = localDatabaseHosts.has(databaseHost);
   const sslMode = String(parsedDatabaseUrl.searchParams.get('sslmode') || '').toLowerCase();
-  if (!localDatabaseHosts.has(parsedDatabaseUrl.hostname) &&
-      !['require', 'verify-ca', 'verify-full'].includes(sslMode)) {
+  if (!isLocalDatabase && (!parsedDatabaseUrl.username || !parsedDatabaseUrl.password)) {
+    throw new Error('remote PostgreSQL connections must include an explicit username and password');
+  }
+  if (!isLocalDatabase && !['require', 'verify-ca', 'verify-full'].includes(sslMode)) {
     throw new Error('remote PostgreSQL connections must explicitly require TLS (sslmode=require or stronger)');
   }
   const poolMax = Number(process.env.NINO_RUNTIME_DB_POOL_MAX || 4);
