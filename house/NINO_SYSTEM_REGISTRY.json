@@ -24084,7 +24084,8 @@
         "category": "lab",
         "path": "skills/lab/research/research-method/Skill.md",
         "blob_sha": "851a898ad6eb7491ea5521b38cbb06fa1b0e0b17",
-        "summary": "เมื่อต้องหาสูตรโค้ดจากเว็บ (ห้องเรียนหรือเครื่องมือ research): ค้นจากแหล่งจริง สรุปเป็นสกิลฉบับร่างที่ต้องทดลองก่อนใช้"
+        "summary": "เมื่อต้องหาสูตรโค้ดจากเว็บ (ห้องเรียนหรือเครื่องมือ research): ค้นจากแหล่งจริง สรุปเป็นสกิลฉบับร่างที่ต้องทดลองก่อนใช้",
+        "current_blob_sha": "9b8f0a82d6242ccfc23787ddcbed0d708985a3fe"
       },
       {
         "id": "thai-text",
@@ -24200,7 +24201,7 @@
         "path": "skills/system/repo-self/reposcout-engine/Skill.md",
         "blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
         "summary": "เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ",
-        "current_blob_sha": "a13503f52636751dfee5d168fc4cde5ac6f38a21"
+        "current_blob_sha": "0b60a91dc81615f1e9dc6828cd0bf1ff296dbf17"
       },
       {
         "id": "self-fix",
