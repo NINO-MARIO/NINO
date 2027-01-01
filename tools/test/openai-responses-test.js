@@ -58,6 +58,8 @@ function check(name, ok) { if (ok) pass++; else { fail++; console.error('FAIL ' 
     calls[0].options.authVault === 'openai_key' &&
     !calls[0].options.authHeader && !calls[0].options.authQuery);
   check('request does not contain Authorization header', !Object.keys(calls[0]?.options.headers || {}).some(k => /^authorization$/i.test(k)));
+  const rawKeyDenied = await vm.runInContext("keyedFetch('https://api.openai.com/v1/responses', {}, 'RAW-SECRET', {vault:'openai_key',bearer:true}).then(()=>false,()=>true)", ctx);
+  check('raw OpenAI credential is rejected by JS transport', rawKeyDenied);
   console.log('openai-responses-test: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(error => { console.error(error); process.exit(1); });
