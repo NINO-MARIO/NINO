@@ -150,9 +150,8 @@ if (storeMode === 'file') {
   }
   const localDatabaseHosts = new Set(['localhost', '127.0.0.1', '::1']);
   const sslMode = String(parsedDatabaseUrl.searchParams.get('sslmode') || '').toLowerCase();
-  const sslFlag = String(parsedDatabaseUrl.searchParams.get('ssl') || '').toLowerCase();
   if (!localDatabaseHosts.has(parsedDatabaseUrl.hostname) &&
-      !['require', 'verify-ca', 'verify-full'].includes(sslMode) && sslFlag !== 'true') {
+      !['require', 'verify-ca', 'verify-full'].includes(sslMode)) {
     throw new Error('remote PostgreSQL connections must explicitly require TLS (sslmode=require or stronger)');
   }
   const poolMax = Number(process.env.NINO_RUNTIME_DB_POOL_MAX || 4);
