@@ -756,5 +756,7 @@
   "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
   "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
-  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation."
+  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation.",
+  "js/openai-responses.js": "OpenAI Responses API adapter; routes only through the pinned Android Native Vault credential and preserves streaming without provider fallback.",
+  "tools/test/openai-responses-test.js": "Offline regression tests for OpenAI Responses parsing, exact endpoint policy and Native Vault-only request routing."
 }
