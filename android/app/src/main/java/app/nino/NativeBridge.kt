@@ -107,6 +107,8 @@ class NativeBridge(
                 "openai_key" -> secureOrigin &&
                     url.host.equals("api.openai.com", true) &&
                     url.path.startsWith("/v1/") &&
+                    url.query == null &&
+                    url.ref == null &&
                     authHeader.isEmpty() &&
                     authQuery.isEmpty()
                 // Unknown/future vault entries are denied until an explicit host policy is added.
