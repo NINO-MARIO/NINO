@@ -887,7 +887,7 @@
       "rationale": "The existing HTTP intake must read aggregate metrics from shared storage without loading unbounded task payload snapshots, while preserving the file-store fallback.",
       "reuse_check": "Extends the existing Node HTTP/crypto adapter and its authenticated server regression tests; keeps loopback default, bounded JSON, and the existing service-wide authorization boundary.",
       "tests": [
-        "runtime/agent/runtime-server.test.js",
+        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     },
@@ -977,10 +977,11 @@
     {
       "path": "runtime/agent/worker.test.js",
       "change": "M",
-      "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
-      "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
-      "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
+      "purpose": "Verify worker process startup, fail-closed token handling, bounded task execution, restart persistence, and authenticated HTTP metrics for both file and aggregate-only stores.",
+      "rationale": "Process-level behavior and HTTP store-adapter behavior need executable regression coverage without a hosted service or privileged credentials.",
+      "reuse_check": "Spawns only the repository worker on loopback with temporary state and uses an injected in-process metrics store; no external service or provider authority.",
       "tests": [
+        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     },
