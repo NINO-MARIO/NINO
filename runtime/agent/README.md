@@ -29,6 +29,8 @@ The PostgreSQL store validates schema version 1 at startup and **never runs migr
 
 The PostgreSQL adapter is opt-in and has mock-pool regression tests; it centralizes the task queue only. Task checkpoints and append-only audit LOGS remain per-instance and are not yet stored in PostgreSQL. No database schema is applied and no cloud Runtime is deployed by this repository change. The HTTP API still uses one bearer token for the service, not per-user or multi-tenant authorization. Keep it on loopback/private networking or behind a separately reviewed TLS/authenticated gateway; do not expose the raw port publicly. PostgreSQL mode does not grant new task handlers, GitHub write access, shell capability, or permission to use external providers.
 
+**Data and migration boundary:** Switching from file mode to PostgreSQL does not import the existing JSON journal, task history, or local audit LOGS. Stop the old process, drain or explicitly export any queued/running tasks, preserve the original journal, and review any transfer before switching; there is no automatic upload. PostgreSQL `payload` and `result` are stored as JSONB and are **not application-level field-encrypted** by this adapter. Remote connections require TLS, but do not enqueue MiM personal memory, private notes, API keys, credentials, or other sensitive content. Use only operational task metadata and data explicitly approved for this backend. Tasks/results are retained indefinitely in v1; there is no automatic purge, so monitor database storage and define a reviewed retention policy before production use.
+
 ## Connect a command-base client
 
 Use `client.js` from a trusted Node.js command-base process:
