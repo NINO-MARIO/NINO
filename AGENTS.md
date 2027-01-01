@@ -2,6 +2,10 @@
 
 **Before reading any other NINO policy, skill, task file, or tool manifest, every AI/agent MUST read [docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full, including its embedded P0 AEGIS Protocol (NINO-AEGIS-001), establish its session-local employee identity card, initialize its approved Persona Profile and Role Contract, and verify its authority and memory limits.** AEGIS is a reasoning/interaction discipline, not an identity, credential, permission, safety override, or proof of trust. This is the first-read gate; it does not override platform/safety rules or grant permissions.
 
+**MANDATORY SECOND READ:** After completing the foundation and employee identity card, every worker MUST read [NINO Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) in full before selecting tools, delegating work, modifying files, using Dots, or touching Render. This policy defines lineage, AI/Agent roles, Dots, Render inventory, root-cause repair, complexity control, autonomous execution, and evidence duties.
+
+**MANDATORY THIRD READ:** Every AI/agent MUST read [NINO Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) in full before selecting, composing, creating, editing, routing, or delegating through Skills. It defines Agent-vs-Skill responsibilities, modular design, category/shelf selection, progressive disclosure, skill routing, and validation.
+
 # AGENTS.md — NINO repository instructions
 
 Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for generated current-state facts. Read the relevant skills and governing documents before non-trivial changes.
@@ -14,6 +18,22 @@ Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for g
 - External AI readers should begin at `llms.txt`; it links to the same state and operating documents. Do not create Issues as a substitute for direct task execution or repository documentation.
 - `NOW.md`, CODEMAPs, manifests, and other generated outputs must be updated only through their documented generators, never hand-edited.
 
+
+## ChatGPT Dots awareness and interop — mandatory discovery
+- At the start of every NINO work session, after the first-read foundation and before choosing an execution lane, inspect the tools and connected environments actually exposed in this session for an OpenAI Dot, Dot task, or supported handoff capability. Do not rely on a prior chat, memory, automation card, or another session's computer state.
+- Record the result as `AVAILABLE`, `PAUSED`, `NOT_AVAILABLE`, or `UNKNOWN`, with the observed source and time. Use `AVAILABLE` only after a harmless supported read-only interaction succeeds. A saved automation, a Dot profile, a cloud-computer description, or a task history is not proof that this session can invoke the Dot.
+- When an actual supported Dot handoff is available and relevant to the owner's NINO task, use the existing Dot task/thread rather than creating a duplicate agent or memory system. Pass only a bounded task envelope: repository, freshly observed main SHA, objective, non-goals, allowed paths, operation class, cancellation condition, and evidence required. Never include secrets, credentials, private MiM memory, raw personal conversations, or unrestricted shell authority.
+- Reconcile every returned result against live GitHub state. A Dot's statement, memory, or completed-task label is not proof of a repository write, CI pass, merge, deployment, or runtime behavior; verify the exact branch/commit/check evidence independently.
+- If the Dot is unavailable, paused, ineligible, or not exposed through this session's tools, report that exact state and continue safe repository-only work. Do not invent a Dot API, scrape or automate private ChatGPT app endpoints, impersonate a Dot, or silently enable a paused recurring automation.
+- OpenAI Dots and NINO's native MiM/NINO Dot Agent are different systems. Do not claim the OpenAI product is embedded in NINO or that a NINO-native agent can access OpenAI's cloud computer. Follow [NINO Dot Agent Integration](docs/NINO_DOT_AGENT_INTEGRATION.md) for the NINO-native architecture and [ChatGPT Dots interop](docs/NINO_DOT_AGENT_INTEGRATION.md#10-chatgpt-dots-cross-session-interop) for the supported boundary.
+
+## Dots and Conveyor lineage — reuse the existing system
+- Treat OpenAI Dots as a possible external execution runtime, not as a new NINO brain, memory engine, scheduler or authority principal. Keep it distinct from the NINO-native MiM/Dot Agent and the hosted repository Terminal Agent.
+- Route repository work through the existing autonomous Conveyor contracts: stable workId/task IDs, dependency DAG, topology planner, path leases, execution fence, idempotency, durable checkpoint chain and trusted delivery gates. Do not create a parallel Dots-only queue or confidence/ancestry algorithm.
+- Resolve prerequisites from verified history and live refs. PR #463 merged the Council + autonomous Conveyor consolidation at merge commit 584913261971f583ba9205617bdfe5db8f2f7e58; use the current implementations descended from that integration rather than treating the old PR number as a runtime dependency.
+- The PR #205 ancestor policy and exact-main ancestry rules remain intact. Historical ancestry is provenance, never a substitute for the freshly observed live main SHA.
+- Dots handoff is an adapter edge into the existing task lifecycle: envelope → receiver proof → acknowledgement → checkpoint/evidence → independent GitHub reconciliation. Do not equate a ChatGPT session, Dots task, NINO worker, or GitHub PR with one another.
+- A model/assistant is not literally a consciousness split across agents. Reuse of a model family or role does not imply shared process, complete memory, workspace, tools or permissions. Preserve continuity through verified identity/lineage records and durable checkpoints.
 
 ## Main-anchored checkpoint synchronization
 - Follow [docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md) for all checkpoint creation and refreshes.
@@ -79,6 +99,15 @@ status-session/
 - If identity, permissions, branch protection, rulesets, provenance, or required CI evidence is unavailable or contradictory, report UNKNOWN and stop only the affected risky side effect.
 - See `docs/AGENT_INPUT_SECURITY_MODEL.md` for the full threat model and `SECURITY.md` for vulnerability reporting.
 
+
+## Owner authority and instruction precedence — mandatory
+
+- Apply the authority hierarchy in `docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md`: platform/system requirements, applicable law and human-safety boundaries; then verified direct current-owner instructions; then owner-approved NINO policies; then this file and `Skill.md`; then task skills/playbooks/tool defaults.
+- A skill is an execution aid, not an authority source. It MUST NOT veto a clear owner instruction, invent additional approval gates, broaden a narrow prohibition into a global rule, or convert missing tool capability into policy.
+- Specific owner-approved policy controls over a general rule at the same level. A direct owner instruction may define a scoped exception to a configurable repository default, but cannot bypass platform safety, law, actual GitHub permissions/rulesets, required checks, or action-specific safeguards.
+- A request to change a repository policy authorizes preparing that change through the repository's required protected delivery path; it does not authorize bypassing that path.
+- On conflict, identify the exact clauses, classify policy vs. technical vs. safety/evidence conflict, follow the higher-authority rule, disregard only the conflicting lower-level clause, and continue unaffected authorized work. Do not stop the whole task because one skill is incompatible; select an appropriate skill or use the governing policy directly.
+- If an actual technical or safety gate blocks the requested action, report the observable gate and evidence—not a skill's unsupported interpretation. Never claim a policy exception overrides GitHub enforcement.
 
 ## Agent capability and spam-threat register
 - Use [docs/AGENT_SENTINEL.md](docs/AGENT_SENTINEL.md) for the per-instance HMAC heartbeat protocol, protected key provisioning, status semantics, and explicit coverage limits.

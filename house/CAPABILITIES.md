@@ -1,6 +1,6 @@
-<!-- WORKING COPY: editable operational mirror. Read together with CAPABILITIES-LOCKED.md. Never edit the locked baseline. -->
+<!-- WORKING COPY: editable operational mirror. Read together with CAPABILITIES-LOCKED.md. Preserve baseline provenance; a verified direct owner instruction may authorize a baseline amendment through protected delivery. -->
 
-> **ฉบับใช้งาน (แก้ไขได้):** อ่านคู่กับ [CAPABILITIES-LOCKED.md](./CAPABILITIES-LOCKED.md) ทุกครั้ง ต้นฉบับที่ล็อกไว้เป็นหลักอ้างอิงและห้ามแก้ไขโดย AI สำเนานี้แก้ไข/ขยายได้ แต่ห้ามลบข้อจำกัดหรือเปลี่ยนข้อเท็จจริงให้เกินหลักฐาน
+> **ฉบับใช้งาน (แก้ไขได้):** อ่านคู่กับ [CAPABILITIES-LOCKED.md](./CAPABILITIES-LOCKED.md) ทุกครั้ง ต้นฉบับเป็นหลักฐานอ้างอิงที่ต้องรักษา provenance ไม่ใช่อำนาจเหนือเจ้าของ; คำสั่งตรงที่ตรวจสอบได้จากเจ้าของอาจอนุญาตให้แก้ต้นฉบับผ่าน protected delivery path ได้ สำเนานี้แก้ไข/ขยายได้โดยไม่บิดเบือนข้อเท็จจริงหรือหลักฐาน
 
 # Capability Continuity — เครื่องมือและความสามารถที่เคยตรวจพบ
 
@@ -48,7 +48,7 @@
 - **บทบาทของ AI ที่รับช่วงงาน:** ผู้ช่วยวิศวกรรมของรีโป NINO ทำงานได้เฉพาะผ่าน connector, runtime และ permission ที่ตรวจพบจริงในเซสชันนั้น เอกสารนี้ไม่ระบุว่าต้องเป็นโมเดลหรือผู้ให้บริการรายใด และห้ามอ้างว่ามี shell/Terminal Agent session หากไม่มี runtime จริง
 - **สกิลที่ใช้ได้:** `anthropic-skills:nino-device-check` (ขั้นตอนเดียวกับ `house/DEVICE-CHECK.md`) และสกิลทั่วไปของระบบ เช่น สร้างเอกสาร สไลด์ สเปรดชีต และการแสดงภาพ
 - **ปลั๊กอิน:** Kobiton เปิดอยู่แต่ยังไม่ตั้งค่า ไม่ได้ใช้ Android Emulator QA เปิดอยู่แต่ไม่มี adb ในเซสชันนี้ ทั้งสองไม่ใช่ช่องทางทดสอบที่ใช้ได้ตอนนี้
-- **รูปแบบงานที่รับได้:** ต้องมีภารกิจ วิธีทำ ข้อควรระวัง ขอบเขตสิทธิ์ และเกณฑ์ตรวจที่วัดได้ การอนุมัติหนึ่งเฟสไม่ขยายสิทธิ์เกินขอบเขตหรือข้าม permission gates
+- **รูปแบบคำสั่งเจ้าของ:** ระบุผลลัพธ์และขอบเขตที่ต้องการ พร้อมเกณฑ์ตรวจที่วัดได้เมื่อเหมาะสม การมอบหมายผลลัพธ์หนึ่งครั้งครอบคลุมการวางแผนและขั้นตอนย่อยที่จำเป็นทั้งหมดภายในขอบเขตนั้น AI ต้องดำเนินงานต่อเองโดยไม่ขออนุมัติใหม่เมื่อเปลี่ยนเฟสหรือเลือกวิธีทางเทคนิคตามปกติ ถามเพิ่มเฉพาะเมื่อจำเป็นต้องขยายขอบเขต เปลี่ยนความเสี่ยง/สิทธิ์ หรือมีการตัดสินใจสำคัญที่เจ้าของยังไม่ได้มอบหมาย
 - **เกตที่ต้องผ่านก่อนผลักทุกครั้ง:** งานเอกสารรัน `check --strict` และ `ci-gate`; งานโค้ดเพิ่ม `verify-all --full` ผลต้องรายงานจริง ห้ามอ้างว่าผ่านถ้าไม่ได้รัน
 - **ของที่ต้องตามทุกครั้งหลังการเปลี่ยนแปลงที่กระทบมือถือ:** อัปโหลด APK ขึ้น BrowserStack ใต้ custom_id `nino-android` และบอกผู้ใช้ให้อัปเดต APK บนเครื่องจริง
 - **ข้อจำกัดที่ต้องให้ AI อื่นรู้:** ลบบิลด์หรือลบข้อมูลในแดชบอร์ดไม่ได้จากเครื่องมือ ลบบนเครื่องที่ไม่ใช่รีโปไม่ได้ และผลจากเครื่องทดสอบไม่ใช่มือถือของผู้ใช้
@@ -129,7 +129,7 @@
 - **Merge:** ใช้ merge commit (`merge`) เป็นค่าเริ่มต้นเพื่อรักษาประวัติเมื่อ repository อนุญาต ห้าม force-push, rebase หรือ rewrite shared history; หลัง Merge ตรวจ merge commit SHA และยืนยันว่า `main` มี commit นั้น
 - **Independent Review:** ไม่ใช่ merge gate โดยปริยาย รอเฉพาะเมื่อ branch protection/ruleset หรือการตัดสินใจเฉพาะของเจ้าของกำหนดจริง
 - **PR #205:** บรรพบุรุษถาวรคือ `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ไฟล์/commits ลบ PR rewrite history force-push ทับ หรือเปลี่ยน ancestry งานใหม่เดินหน้าจาก descendants บน `main`
-- **Ancestry is not rollback:** `tools/baselines/pr205-tree.json` เก็บ provenance ของ blob ในอดีต ไม่ใช่ desired tree ของ `main`; ห้าม restore descendant file เป็น ancestor blob เพียงเพื่อให้ snapshot check ผ่าน ให้แยก `ancestor_blob_sha` และ `current_main_blob_sha` แล้วตรวจ successor contract ก่อนเสมอ. Root `Skill.md`, `skills/manifest.json` และ 39 Skill definitions ถูก pin โดย registry ปัจจุบัน; การวิวัฒนาการ Skill ต้องเป็น registry migration แยกที่เจ้าของอนุมัติ โดยรักษา ancestor hashes และ PR #205 ไว้
+- **Ancestry is not rollback:** `tools/baselines/pr205-tree.json` เก็บ provenance ของ blob ในอดีต ไม่ใช่ desired tree ของ `main`; ห้าม restore descendant file เป็น ancestor blob เพียงเพื่อให้ snapshot check ผ่าน ให้แยก `ancestor_blob_sha` และ `current_main_blob_sha` แล้วตรวจ successor contract ก่อนเสมอ. รักษา provenance ของ PR #205 และ registry mappings ที่มีอยู่จริง; เมื่อเจ้าของอนุมัติการวิวัฒนาการ Skill ให้รวมการปรับ registry, manifest และ regression tests ที่จำเป็นไว้ใน delivery unit/PR เดียวกันเมื่อขอบเขตสัมพันธ์กัน ไม่สร้าง PR หรือ approval phase แยกเพียงเพราะเป็นงาน Skill และไม่ข้ามข้อกำหนดทางเทคนิคที่ตรวจสอบได้
 - **CODEMAP:** `house/CODEMAP.md` เป็นไฟล์สร้างอัตโนมัติ ห้ามแก้มือ ใช้ `node tools/gen-codemap.js --write` ตามความจำเป็น และตรวจ `node tools/check.js --strict`
 - **Issue #204:** comment/issue เป็นเพียง transport ต้องมีหลักฐานแยก `posted → fetched → injected → acknowledged → completed`; ห้ามสรุปว่า Terminal Agent ทำงานแล้วจากการโพสต์ข้อความเพียงอย่างเดียว
 - **MiM privacy:** ห้ามบันทึก MiM private memory, ความรู้ที่ผู้ใช้สอน, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope; ส่ง excerpt ภายนอกได้เฉพาะเมื่อเจ้าของให้ consent ที่ชัดเจนและจำกัดขอบเขต

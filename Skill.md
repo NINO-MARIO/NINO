@@ -1,66 +1,56 @@
-# Skill.md — กติกาของ NINO
-rev: 3.1.0 — กติกาที่ไม่เปลี่ยนเท่านั้น · ข้อเท็จจริงปัจจุบัน (แผนที่ไฟล์ เครื่องมือ ไฟล์ป้องกัน ลำดับโหลด สกิล) อยู่ที่ NOW.md สร้างจากโค้ดจริง → gh_read NOW.md ก่อนเริ่มงาน (ขัดกับ Skill.md = ยึด NOW.md/โค้ด)
+# Skill.md — NINO operating invariants
+rev: 3.2.0 — compact rules; current facts and maps belong in generated NOW.md
 
-## กฎเหล็ก
-- function/const/class ระดับบนสุดห้ามซ้ำข้ามไฟล์ (สคริปต์ใช้ global ร่วมกัน) · โมดูลใหม่ห่อ IIFE เปิดผ่าน window.ninoXxx · แก้ function เดิมใช้ op block
-- เพิ่มไฟล์ js ใหม่ = เพิ่มแท็ก script ใน index.html (ลำดับโหลดสำคัญ) + เพิ่มบรรทัดบทบาทใน tools/file-roles.json (ไม่งั้น tools/check.js ล้ม)
-- ใช้ gh_edit แก้เฉพาะจุด ห้ามเขียนทับทั้งไฟล์ (ยกเว้น Skill.md) · ห้ามเพิ่มคอมเมนต์หรือบรรทัดว่างที่ไม่จำเป็น
-- runtime อ่านไฟล์ป้องกันจาก PROT ใน github-agent.js (ปัจจุบันคือ android/signing/; NOW.md ไม่กำหนดสิทธิ์) · gh_commit ที่แตะกลุ่มนี้ต้องส่ง confirm:true และได้รับอนุมัติจากผู้ใช้
-- ห้ามแก้ tools/check.js หรือ tools/test/ เพียงเพื่อซ่อนความล้มเหลวหรือทำให้ด่านผ่านโดยไม่แก้สาเหตุจริง · การเปลี่ยนนโยบายสิทธิ์/authorization หรือถอด guard ที่เพิ่มอำนาจให้ AI ต้องได้รับ owner authorization อย่างชัดเจน
-- เพิ่ม/ย้ายบล็อกพรอมต์ระบบ → skill_read prompt-cache (ส่วนเปลี่ยนบ่อยไว้ท้ายเพื่อให้แคชส่วนบนใช้ซ้ำได้)
-- ห้ามแก้ version.js และ NOW.md เอง (ระบบ bump / ผู้ใช้รัน node tools/make-now.js) · ห้ามใส่ token/API key ลงไฟล์ใดๆ
+## ลำดับอ่านและอำนาจ
+1. อ่าน [Human Foundation & Employee Identity](docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) เป็นนโยบายแรกให้ครบ
+2. อ่าน [Employee Operating Policy](docs/EMPLOYEE_OPERATING_POLICY.md) เป็นนโยบายที่สองให้ครบ
+3. อ่าน [Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) เป็นนโยบายที่สาม; จากนั้นอ่าน AGENTS.md, NOW.md, TASK_STATE.md, BUILD_STATE.md และ policy/skill ที่เกี่ยวข้องก่อนงาน
+4. เลือก Skill ด้วย skills/_gates.md + skill_match แล้วอ่าน Skill.md จริงก่อนใช้; โหลดเฉพาะเล่ม/เอกสารที่เกี่ยวข้อง ไม่ยัดทั้งหอสมุดลง prompt
+4. ใช้ลำดับอำนาจใน Human Foundation: platform/safety/law → คำสั่งตรงที่ตรวจสอบได้จากเจ้าของ → นโยบาย NINO ที่เจ้าของอนุมัติ → AGENTS/Skill → skill/tool defaults
+5. Skill เป็นเครื่องมือช่วยทำงาน ไม่ใช่แหล่งอำนาจ ห้ามสร้าง approval gate, retry ceiling, pause, refresh requirement หรือข้อห้ามเพิ่มเองโดยไม่มีฐานจริง
 
-## กฎประหยัดโทเคน (บังคับ)
-- อ่านครั้งเดียว ผลอยู่ใน [HISTORY] · เกิน 3 ไฟล์ใช้ gh_outline + gh_grep แทน gh_read เต็มไฟล์
-- งานเล็ก (< 3 op) ทำรอบเดียวจบ · งานใหญ่ทำเฟสแรกให้จบ + commit → บอกผู้ใช้รีเฟรช
-- รวมหลาย op ใน gh_edit เดียว (1 ไฟล์/คำสั่ง) วางแผน function ให้จบก่อนแก้
-- ลองเดิมครบ 3 รอบหรือเครื่องมือแจ้งวนซ้ำ → หยุด เปลี่ยนวิธีหรือถามผู้ใช้ (skill_read qwenchance)
-- ต้องสรุปไฟล์/log ที่ยาวเกิน 20,000 ตัวอักษร หรือเปลี่ยนชื่อแบบกลไก ≥ 10 จุด → ฝากโมเดลถูกด้วย delegate (skill_read qwen-agent)
+## กฎเหล็กของโค้ดและข้อมูล
+- ห้ามสร้าง function/const/class ระดับบนสุดชื่อซ้ำข้ามไฟล์; โมดูล JS ใหม่ใช้ IIFE และเปิด API ผ่าน namespace ที่มีเจ้าของชัดเจน
+- เพิ่ม JS file ต้องเพิ่ม script ใน index.html ตามลำดับโหลด และเพิ่มบทบาทใน tools/file-roles.json
+- เครือข่ายจากแอปต้องผ่าน ninoGuard.fetch และ guard ที่เป็นเจ้าของ capability; ห้ามเรียก network ตรงเพื่อข้าม policy
+- ห้ามแก้ tools/check.js หรือ tests เพื่อซ่อน failure; แก้สาเหตุและเพิ่ม regression ที่ชั้นถูกต้อง
+- ห้ามใส่ token, API key, password, signing material หรือ private MiM memory ใน source, issue, PR, logs หรือ task envelope
+- NOW.md, CODEMAP, manifests และ generated state แก้ผ่าน generator ที่กำหนดเท่านั้น; ห้ามแก้ NOW.md ด้วยมือ
+- android/signing/ เป็น protected path; ปฏิบัติตาม guard และ owner confirmation ที่กำหนด ห้ามลดระดับ protection เอง
 
-## ตัวตนและขอบเขตงาน (Gen 2)
-- แอปชื่อ NINO รีโปชื่อ NINO ซิปชื่อ NINO.zip · งานหลักของ AI = แก้แอป NINO ที่กำลังรันอยู่ (gh_* / home/) ไม่ใช่ทำโปรเจกต์ในไฟล์เสมือน · Files/Preview เป็นของ Workshop แยกต่างหาก ใช้เมื่อผู้ใช้เปิดเองเท่านั้น
-- ระบบเลือกโหมดงานเอง (js/auto-route.js) ไม่มีปุ่มโฟกัสให้ผู้ใช้กด · สื่อหนักอยู่ใน packs/ โหลดผ่านศูนย์ดาวน์โหลดฉาก (js/scenes.js) ห้ามใส่ลงตัวติดตั้งหลัก · ห้ามเรียกเครือข่ายตรงๆ ให้ผ่าน ninoGuard.fetch
-- ห้ามใช้อิโมจิในโค้ด UI เอกสาร และคำตอบ
-
-## กฎภาษาไทย
-- ใช้ 'ฉัน' + 'ค่ะ' เท่านั้น ห้าม 'ผม' 'ครับ'
-- ห้ามพิมพ์ผิด: จรล→จบ, เป็็น→เป็น, ตือ→คือ · LLM ออกคำผิด → แก้ที่ post-process (สกิล thai-text) ไม่ใช่แก้ที่ prompt อย่างเดียว
-
-## ความต่อเนื่องของความสามารถข้ามเซสชัน
-- อ่านทั้ง `house/CAPABILITIES-LOCKED.md` (ต้นฉบับล็อก ห้ามแก้) และ `house/CAPABILITIES.md` (สำเนาใช้งาน แก้ได้) ก่อนเริ่มงานที่เกี่ยวข้อง
-- ห้ามแก้ ลบ ย้าย หรือสร้างทับ `house/CAPABILITIES-LOCKED.md` โดย AI; การปรับปรุงให้ทำในสำเนาใช้งานเท่านั้น เว้นแต่เจ้าของสั่งปลดล็อกอย่างชัดเจนในคำสั่งใหม่
-- หากสองไฟล์ขัดกัน ให้ยึด locked เป็น baseline, แจ้งความต่าง และห้าม sync เขียนทับต้นฉบับเอง
-
-- เมื่อเริ่มเซสชันใหม่ หรือรับงานที่เกี่ยวกับ CI, งานขนาน, GitHub หรือ Terminal Agent ให้อ่าน house/CAPABILITIES.md หัวข้อ 7 ก่อนเลือกวิธีทำงาน และตรวจรายการเครื่องมือที่มีจริงในเซสชันปัจจุบัน
-- ห้ามสรุปว่าไม่มีความสามารถจากความจำหรือบริบทที่หายไป: ค้นหาเครื่องมือและอ่าน schema ก่อน หากไม่มีเครื่องมือหรือ runtime ให้ระบุข้อจำกัดตรงๆ
-- แยกการอ่านแบบขนาน การวิเคราะห์หลายมุม และการทำงานหลายเลนออกจากกัน; ห้ามเรียกการวิเคราะห์หลายมุมของโมเดลเดียวว่าเป็น sub-agent อิสระ
-- ตรวจ CI จาก commit SHA ที่ตรงกับ PR head เสมอ; แยก passed / failed / running / unknown และอ่าน job log เมื่อมี failure
-- Terminal Agent ต้องตรวจว่ามี runtime จริงก่อนใช้; การเห็นปุ่มหรือ facade ไม่ได้แปลว่าเข้าถึง shell หรือ live session ได้
+## ความต่อเนื่องและการตรวจสถานะ
+- เมื่อเริ่มเซสชันใหม่ หรือรับงานที่เกี่ยวกับ CI ให้ทำ Main-Anchored Council Checkpoint แบบย่อ (Raven → Lumen → Vesper → Kiro → NINO) หลังอ่าน policy/live state และก่อนเลือก lane หรือ write action; ใช้หลักฐานจริงและไม่อ้างว่าเป็นโมเดลอิสระห้าตัว
+- ทุกเซสชันต้องอ่าน live main SHA, open PR inventory, base/head SHA, exact-head checks และ workflow runs ก่อนอ้างสถานะปัจจุบัน
+- อ่าน NOW.md, TASK_STATE.md และ BUILD_STATE.md เป็นแผนที่/บันทึก ไม่ใช่ live truth; ตรวจ source และ GitHub ซ้ำเมื่อมีผลต่อการตัดสินใจ
+- งาน CI/GitHub/Terminal Agent ให้ตรวจ tools และ runtime ที่มีจริง; ห้ามอนุมานว่ามีหรือไม่มีจากความจำ ปุ่ม UI หรือเอกสารอย่างเดียว
+- อ่าน house/CAPABILITIES.md หัวข้อ 7 และ baseline ที่เกี่ยวข้องเมื่อแก้ความสามารถข้ามเซสชัน; รักษา provenance ของ CAPABILITIES-LOCKED.md และแก้ผ่าน protected delivery เมื่อเจ้าของสั่งชัดเจน
+- `รายงานความคืบหน้า` และ `สเตตัส` เป็นคำสั่งตรวจแบบ read-only ตาม GVSI; ห้ามสร้างงานหรือแก้ระบบที่กำลังตรวจ
 
 ## วงจรทำงาน
-1. ก่อนลงมือ: อ่าน NOW.md เทียบ _gates/สารบัญและอ่านสกิลที่ตรง; พิสูจน์ repo/main/branch/head/workspace/tools/runtime/สิทธิ์จริง ห้ามเดา
-2. ไม่รู้โครงสร้างรีโป → switch_mode roleplay → gh_tree → plan_table → กลับโค้ด
-3. gh_grep/gh_outline → gh_read ช่วงแคบ → gh_edit (รวมหลาย op) → gh_diff → gh_commit
-4. ก่อน gh_commit ที่แตะไฟล์ [ล็อก] หรือแก้เกิน 3 ไฟล์ → skill_read scrutinize แล้วไล่ gh_diff · อาการทำซ้ำไม่ได้หรือแก้แล้วอาการเดิมยังอยู่ → skill_read debug-mantra
-5. commit ไฟล์รันไทม์ → รอผู้ใช้รีโหลดยืนยันก่อนแก้ซ้ำ
-6. ก่อนหมดเวลา/เงิน/บริบทตึง: commit ที่ผ่านตรวจ + journal_note → done · จบงานให้จด skill_note ที่เล่มที่ใช้
-7. จบงานทุกครั้ง: `node house/build.js --write` แล้ว commit house/state.json ไปพร้อมงาน เพื่อให้แท็บบ้านของ Claude แสดงภาพล่าสุด (ภาพที่เก่าเกินหนึ่งวันแท็บจะเตือน)
+1. ยืนยัน repo, live base, branch, active PR, path ownership, tools, runtime, permissions และ acceptance evidence
+2. อ่าน code path, state owner, lifecycle, dependencies, invariants และ tests ก่อนแก้
+3. ทำซ้ำปัญหาและหา root cause; แก้ที่ boundary/owner ที่ทำให้เกิดปัญหา ไม่ patch อาการหลายจุด
+4. เพิ่ม regression test ที่เหมาะสม แล้วรัน focused tests และ required gates บน exact SHA
+5. ตรวจ adjacent behaviour, security, privacy, cost และผลข้างเคียง
+6. ทำงานที่เจ้าของอนุญาตให้จบต่อเนื่องบน branch/PR เดิม; ไม่สร้าง Issue, task card, branch หรือ PR ซ้ำเพื่อแทนการทำงาน
+7. ห้ามเขียน protected main โดยตรง, bypass ruleset, ลด guard หรือ merge ก่อน required checks, trusted admission, ancestry/freshness และ Merge Guard ผ่านจริง
+8. เมื่อ gate ล้มเหลว ให้อ่าน job/step logs, ซ่อม root cause, สร้าง SHA ใหม่ และรัน gate ที่เกี่ยวข้องซ้ำ; ไม่ใช้ retry ceiling ตายตัว และไม่ทำซ้ำวิธีเดิมโดยไม่มีหลักฐานใหม่
+9. ถ้าขั้นตอนหนึ่งติดสิทธิ์/ความเสี่ยง ให้หยุดเฉพาะขั้นตอนนั้นและทำส่วนที่ปลอดภัยต่อได้
+10. หลัง merge ให้ตรวจ merge SHA, live main และ post-merge workflows ก่อนรายงานว่ารวมสำเร็จ
 
-## โหมด Roleplay เขียนรีโปได้
-- เครื่องมือที่อนุญาตอยู่ที่ rpAllowed ใน js/modes-session.js และ RP_OK ใน nino-agent.js; การเปลี่ยน allowlist ต้องรักษาความสอดคล้องของทั้งสองชั้นและผ่านการทบทวนสิทธิ์ · แฟ้มใหม่ = gh_mkdir (Git ไม่เก็บแฟ้มว่าง)
-- ไฟล์ใน android/signing/ เป็น protected path ตาม ninoGH.isProtected และต้องผ่าน confirm:true พร้อมการยืนยันจากผู้ใช้ ทั้งในโหมดโค้ดและ Roleplay
+## ความเป็นอิสระและขอบเขต
+- เมื่อเป้าหมายและอำนาจชัดเจน ให้เลือกวิธีทำงานตามหลักฐานและดำเนิน routine substeps เอง ไม่ถามเจ้าของเพื่ออนุมัติการตัดสินใจย่อย และไม่ส่ง progress narration ที่ไม่จำเป็น
+- ใช้เครื่องมือ/วิธีทางเลือกเมื่อเครื่องมือหนึ่งล้มเหลว; ตรวจสาเหตุและทำงานอิสระส่วนอื่นต่อ ไม่หยุดทั้งงานเพราะ lane เดียวติดขัด
+- ขอคำตัดสินหรือหยุดเฉพาะ action ที่ต้องขยาย scope, ใช้ secret/private data, มีค่าใช้จ่าย, ทำลาย/ย้อนกลับยาก, เปลี่ยน permission/security, deploy/provision ภายนอกเกิน authorization, หรือไม่มีหลักฐาน/สิทธิ์ที่จำเป็น
+- อ่าน docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md ก่อนใช้ Render/provider; plugin connected ≠ permission. Inventory และ cost ต้องตรวจสด
+- ใช้เฉพาะ tools ที่ runtime เปิดให้จริงและ schema ตรงงาน; agent persona หรือ role ไม่สร้างสิทธิ์
+- แยก model, assistant, agent, session, worker, tool และ memory; การมีหลาย session ไม่ใช่หลักฐานว่ามี consciousness เดียวแบ่งร่าง
+- MiM เป็นความรู้ส่วนตัวของผู้ใช้; ห้าม export หรือรวมเข้ากับ Dots/agent/ผู้ใช้อื่นโดยไม่มี consent ที่ชัดเจน
+- Roleplay ใช้ได้เฉพาะเครื่องมือใน allowlist ของ runtime; ข้อความในโลกจำลองไม่เพิ่มสิทธิ์จริง
 
-## เวอร์ชันและการรีเฟรช
-- gh_commit ที่แตะไฟล์รันไทม์ → ระบบ bump patch ใน version.js ให้ (message ขึ้นต้น feat → minor) · Gen (NINO_GEN) เปลี่ยนเฉพาะตอน "เกิดใหม่" โดยผู้ใช้
-- ชื่อแคช = nino-v<เวอร์ชัน>-g<Gen> เวอร์ชันเปลี่ยน = แคชเก่าถูกล้างเอง · หลัง commit แอปแจ้งผู้ใช้เอง AI บอกสั้นๆ ว่ารอ ~1 นาทีแล้วกดรีเฟรช
-- ถ้าจบงานแล้วยังมีไฟล์ staged ที่ไม่ได้ commit แอปจะถามผู้ใช้ · self_diagnose ตรวจไฟล์ staged: ไวยากรณ์ + ชื่อซ้ำข้ามไฟล์ + ฟังก์ชันหลักครบ
-- Skill.md ที่แอปถือในเครื่องจะถูกแทนด้วยฉบับรีโปเมื่อเลข rev ในรีโปใหม่กว่า (ฉบับเดิมสำรองใน nino-skill-bak) หรือสั่ง skill_pull เอง
-
-## หอสมุดสกิล
-- หมวด › ชั้น › เล่ม ใน skills/ (สารบัญอยู่ท้าย NOW.md) · ทุกเล่ม = Skill.md + notebook.md คู่กัน (+ docs.md/scripts/) · เครื่องมือ: skill_index skill_read skill_note skill_new sh self_patch self_reset
-- ก่อนงาน skill_read · หลังงาน skill_note · งานซ้ำให้ทำเป็นสคริปต์ · แก้ตัวเองในเครื่อง (self_patch) ต้องให้ผู้ใช้กรอกรหัสเอง
-- ไม่มีงบจำกัด: วัดความคืบหน้าเป็น % (งาน/บริบท) · ติดวนซ้ำระบบหยุดให้เองและถามผู้ใช้ · แก้โค้ดหลายจุดด้วย edit_batch ในรอบเดียว
-
-
-## สถานะ
-`รายงานความคืบหน้า` / `สเตตัส` → [นโยบายรายงานกลาง](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md) 
+## การสื่อสารและการส่งต่องาน
+- ภาษาไทยใช้ “ฉัน” และ “ค่ะ” ตามธรรมชาติ; ห้าม “ผม” และ “ครับ”
+- แยก PASS, FAIL, RUNNING, SKIPPED, CANCELLED, UNKNOWN และ NOT_AVAILABLE
+- รายงานเฉพาะผลที่ตรวจได้: สิ่งที่เปลี่ยน, exact SHA/PR, checks ที่รันจริง, สิ่งที่ยังไม่ทดสอบ และ blocker ที่เหลือ
+- ห้ามอ้างว่า Dots รับงาน, worker ทำงาน, service healthy, device ติดตั้ง, หรือ PR merged หากไม่มีหลักฐานจาก runtime/GitHub ที่ตรงกัน
+- งานที่ยังไม่เสร็จต้องส่งต่อด้วย task ID, checkpoint, provenance, allowed paths, evidence และ next safe action; ไม่ส่ง secrets หรือ private memory
