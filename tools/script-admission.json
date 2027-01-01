@@ -926,7 +926,7 @@
     },
     {
       "path": "runtime/agent/repair-supervisor.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
       "rationale": "The persistent command-base worker needs recoverable lifecycle behavior without allowing task payloads to select code, shell commands, paths, network destinations, or destructive repairs.",
       "reuse_check": "Uses the existing Runtime agent/store APIs and Node built-ins; no new service, dependency, external write capability, task-history deletion, or repository mutation.",
@@ -936,7 +936,7 @@
     },
     {
       "path": "runtime/agent/repair-supervisor.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Verify bounded lease recovery, queue diagnostics, offline restart limits, safe shutdown and malformed dependency rejection.",
       "rationale": "Self-repair can create crash loops or corrupt task lifecycle if it is not bounded and deterministic.",
       "reuse_check": "Uses injected fake agent/store/timers and Node assert only; no network, Docker daemon, or external dependency.",
