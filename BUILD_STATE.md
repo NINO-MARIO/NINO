@@ -1,3 +1,49 @@
+# Immediate checkpoint correction — 2027-01-01
+
+- `snapshot_main_sha`: `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; `observed_at`: `2027-01-01T08:33:40.313Z`; open PR count: 5.
+- #556 head `d4f289e319492db83d725b50609415647351647a`, current-main compare ahead (49 ahead / 0 behind; merge-base `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`): **15/15 required checks success**, 0 failed, 0 skipped, 0 pending.
+- #559 head `415aa03608e0481ed5a590237f4a0512b1397462`, current-main compare ahead (81 ahead / 0 behind; merge-base `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`): **13/15 required checks success**, 1 pending, 1 skipped, 0 failed. Latest exact-head Android APK is in progress; NDS core, full six-check NDS matrix, static, CodeQL, Script Filter and Trusted-base admission succeeded. Terminal Agent browser integration's latest duplicate is still skipped from `pull_request_target`, although the actual `pull_request` job remains in progress. No complete pass.
+- #560 is the checkpoint-carrier PR; these state-file commits advance its head. The final live head is intentionally not self-recorded here; re-fetch PR #560 and its exact-head checks before any merge decision.
+- #554 remains diverged against current main: ahead 39 / behind 2; hold for dependency and shared `tools/file-roles.json` collision reconciliation. #562 remains diverged: ahead 3 / behind 2; personal-letter publication is not authorized; do not merge.
+- No merge occurred. Main remains `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`. The local Merge Guard CLI remains NOT RUN because no host checkout/GitHub CLI is available. The base-SHA mismatch and duplicate-check ordering defects remain blockers; do not bypass or treat `mergeable=true` as a pass.
+- No new PRs, Issues, external deployments, paid services, physical-device tests, or Dots tasks were created/performed. Generated `NOW.md` was not hand-edited.
+
+---
+
+# PR validation checkpoint — 2027-01-01
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; `observed_at`: `2027-01-01T08:33:05.707Z`.
+- Main application/source build remains the verified source SHA `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c` with the existing GitHub prereleases recorded below. No new main-source APK or OTA artifact was produced in this session; no physical ARM64 device install/upgrade was performed.
+- PR #556 exact head `d4f289e319492db83d725b50609415647351647a`: 23 latest named check runs succeeded; required Android APK and NDS browser/security matrix are included. Optional OTA is skipped. No post-merge artifact is claimed.
+- PR #559 exact head `415aa03608e0481ed5a590237f4a0512b1397462`: 21 latest named checks succeeded, 1 remain in progress, and 3 latest named check is skipped. Static tests and trusted admission succeeded after the provider-argument forwarding repair. NDS browser/security matrix succeeded; Android APK, nds-core Rust and Terminal Agent browser integration remain in progress. A separate later `pull_request_target` skipped Terminal Agent check-run currently outranks the active PR run under the Merge Guard timestamp algorithm. OTA web bundle is optional and skipped. No APK release/artifact is claimed for this PR head.
+- PR #560 exact head `a6ca3ac7dcf8ddd6f9aa10b2785da15a6ba0d459`: 12 latest named check runs succeeded; optional OTA is skipped. The current checkpoint update changes its head and will require a new exact-head CI cycle.
+- PR #554 is stale/diverged against live main (ahead 39, behind 2); do not reuse old build evidence for merge.
+- PR #562 is documentation-only but includes a personal letter; no publication authorization is recorded. Do not merge or publish it.
+- Merge Guard CLI was NOT RUN: host checkout/GitHub CLI are unavailable. Current PR metadata base SHA is historical `e70c843480ce74a7ce468a3538f42c601a1b9951`, while live main is `297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c`; no guard pass or merge is claimed.
+- No external Render/Neon deployment, production database change, signing change, or paid service provisioning occurred.
+
+---
+
+# Latest verified build — 2027-01-01 (post-merge PR #557)
+
+- Repository: NINO-MARIO/NINO.
+- snapshot_main_sha and application/source SHA: 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c.
+- Workflow: NINO Android APK, run 3529 (https://github.com/NINO-MARIO/NINO/actions/runs/53105247899), event push, head SHA 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c, completed success.
+- Android APK build/validation and OTA web bundle jobs: success. This is CI build/release evidence only; no physical ARM64 device installation or upgrade was performed.
+- Android APK prerelease apk-3529 (https://github.com/NINO-MARIO/NINO/releases/tag/apk-3529), target commit 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c, prerelease=true.
+  - NINO.apk (https://github.com/NINO-MARIO/NINO/releases/download/apk-3529/NINO.apk) — 70,448,259 bytes; SHA-256 3adff8cf501e1eed0efc304b845c3defe2754bacae71057d7d147bfab2e4e427.
+  - apk.json (https://github.com/NINO-MARIO/NINO/releases/download/apk-3529/apk.json) — 514 bytes; SHA-256 ba74ab62294df4ff12c6bae3fa3577e9b8b40c6f6a4391cfab21f196bbaa7d8f.
+- OTA web prerelease web-297a55f (https://github.com/NINO-MARIO/NINO/releases/tag/web-297a55f), target commit 297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c, prerelease=true.
+  - web-bundle.zip (https://github.com/NINO-MARIO/NINO/releases/download/web-297a55f/web-bundle.zip) — 35,073,540 bytes; SHA-256 7c80675c2b78ddaadfe3c912cb1ab1a457e2221cd2608b646372f9a6a20afd64.
+  - bundle.json (https://github.com/NINO-MARIO/NINO/releases/download/web-297a55f/bundle.json) — 394 bytes; SHA-256 86491962c1a7cfee0bdf53de9dee9b4f1a51e0b0721010cfd8f9100d32932d9d.
+  - bundle.json.sig (https://github.com/NINO-MARIO/NINO/releases/download/web-297a55f/bundle.json.sig) — 512 bytes; SHA-256 c9aba2b8eccaf57510388170ad36b9227404dedc0fe51901df88780a8a7ca7a2.
+- Both artifacts are GitHub prereleases, not stable releases. No Render/Neon deployment or production data change occurred.
+- Model boundary: do not claim a trained MiM model was embedded unless tools/model-release.json and the build's exact model-verification evidence prove it. Physical-device install/upgrade remains NOT PERFORMED.
+- Host shell/local checkout: NOT_AVAILABLE in this session. Build and release metadata were verified through GitHub workflow and release APIs.
+
+---
+
 # Latest verified application-source build — 2026-12-30 (PR #542 merge)
 
 - Repository: `NINO-MARIO/NINO`.
