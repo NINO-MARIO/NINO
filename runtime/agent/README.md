@@ -2,7 +2,7 @@
 
 ## What this adds
 
-A portable Node.js worker core with a durable local task journal, a single-process lock, idempotent enqueue, leases with fencing tokens, heartbeat renewal, restart recovery, bounded retries, task timeouts, and graceful shutdown. A bounded in-process worker pool runs multiple independent claim/heartbeat/handler loops against the same serialized store. An authenticated HTTP adapter provides task submission and status inspection.
+A portable Node.js worker core with a durable task store, idempotent enqueue, leases with fencing tokens, heartbeat renewal, restart recovery, bounded retries, task timeouts, and graceful shutdown. The default file store is single-process; an optional PostgreSQL store uses atomic `FOR UPDATE SKIP LOCKED` claims for multiple Runtime processes/hosts. A bounded in-process worker pool and authenticated HTTP adapter share the same store contract.
 
 This is an executable runtime core, not a claim that a cloud worker has already been deployed or that the NINO Android app is connected to it.
 
@@ -15,6 +15,19 @@ NINO_RUNTIME_API_TOKEN='[at least 32 random bytes]' node runtime/agent/worker.js
 ```
 
 The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PATH` to place it on a persistent disk. The worker listens on `127.0.0.1:8787` by default and requires `NINO_RUNTIME_API_TOKEN` (at least 32 bytes). `GET /health` is a limited health probe; `POST /v1/tasks`, `GET /v1/tasks/:id`, and `GET /v1/status` and `GET /v1/metrics` require a Bearer token. Metrics expose queue counts and oldest queued timestamp without returning task payloads. The worker registers `runtime.health-check` plus read-only `runtime.github.pr-status`, `runtime.github.commit-checks`, and `runtime.github.main-branch` handlers. It also includes the `runtime.command.execute` provider adapter; enable it explicitly with `NINO_RUNTIME_ENABLE_COMMANDS=true` on a native host where Docker CLI/daemon and the locally cached allowlisted image are available. The worker probes Docker and the image before registering the capability, uses the Policy Engine, and gives each task a dedicated workspace. The Compose container intentionally has no Docker socket or Docker CLI, so command execution remains unavailable in that deployment profile; use the native systemd/host process profile after reviewing host isolation. The GitHub observer is scoped to `NINO_RUNTIME_GITHUB_REPOSITORY` (default `NINO-MARIO/NINO`) and uses GET requests only; an optional `NINO_RUNTIME_GITHUB_TOKEN` improves private-repository access and API quota. If configured, use a fine-grained token with only the read permissions needed for pull requests, commit checks/statuses, and repository contents. Do not use a write-capable token. GitHub write/merge and online-provider handlers are not registered. Command tasks support structured executable/argv requests and explicitly requested shell mode only inside the Docker guest; no host-shell interpolation is used. Command capability is opt-in and never receives host-wide mounts, Docker socket access, or ambient credentials.
+
+## Optional PostgreSQL store for horizontal scaling
+
+The default remains `NINO_RUNTIME_STORE=file`; it is appropriate for one process on one host with a persistent volume. To run multiple Runtime processes/hosts against one shared queue, use the optional PostgreSQL adapter:
+
+1. Install the pinned driver on a native host with `npm install --prefix runtime/agent --no-save --package-lock=false pg@8.16.3` (the Docker image includes it).
+2. Apply `runtime/agent/migrations/001_runtime_tasks.sql` once with a direct, migration-capable PostgreSQL connection. For Neon, use the **direct/unpooled** connection for this migration.
+3. Set `NINO_RUNTIME_STORE=postgres`, `NINO_RUNTIME_DATABASE_URL` to the application's PostgreSQL URL (use Neon’s pooled URL for normal application traffic), and `NINO_RUNTIME_DB_POOL_MAX` to a value from 1–20.
+4. Set a distinct `NINO_RUNTIME_AGENT_ID` for each concurrently running Runtime instance. Keep the API token and database URL in the host secret store or private `.env`, never in task payloads or browser storage.
+
+The PostgreSQL store validates schema version 1 at startup and **never runs migrations automatically**. It uses database time for leases, a single atomic `FOR UPDATE SKIP LOCKED` claim/update, monotonically increasing fencing tokens, conditional heartbeat/complete/fail writes, idempotency uniqueness, bounded payload/result sizes, and a queue-stats query that does not load task payloads. The pool stays open across the in-process repair supervisor’s stop/start cycle and is closed only during process shutdown.
+
+The PostgreSQL adapter is opt-in and has mock-pool regression tests; no database schema is applied and no cloud Runtime is deployed by this repository change. The HTTP API still uses one bearer token for the service, not per-user or multi-tenant authorization. Keep it on loopback/private networking or behind a separately reviewed TLS/authenticated gateway; do not expose the raw port publicly. PostgreSQL mode does not grant new task handlers, GitHub write access, shell capability, or permission to use external providers.
 
 ## Connect a command-base client
 
@@ -34,9 +47,9 @@ The client also exposes `enqueue(task)`, `getTask(taskId)`, `metrics()`, and `wa
 
 ## Embed and register a task producer
 
-Use `createFileStore` and `createRuntimeAgent` from `runtime-agent.js` inside a trusted host process. Producers must submit structured JSON payloads through `store.enqueue` while the same process owns the store lock. Register handlers explicitly in code; never derive a handler from task text or evaluate task payloads.
+Use `createFileStore` or `createPostgresStore` with `createRuntimeAgent` from `runtime-agent.js` / `postgres-store.js` inside a trusted host process. Producers submit structured JSON payloads through `store.enqueue`. Register handlers explicitly in code; never derive a handler from task text or evaluate task payloads.
 
-A task handler must be idempotent, respect its AbortSignal, avoid storing credentials in payloads/results, and use explicit host authorization for any external side effect. The Runtime supports bounded concurrent worker lanes inside one owning Node.js process (default command-base setting: two; configurable from one to eight). Every lane has a distinct lease owner and shares the same in-process serialized file store. The process lock still permits only one process to own a state file; multiple processes or hosts must not share this JSON journal. True horizontal scaling requires a transactional shared backend and atomic claim implementation.
+A task handler must be idempotent, respect its AbortSignal, avoid storing credentials in payloads/results, and use explicit host authorization for any external side effect. The Runtime supports bounded concurrent worker lanes inside one process (default command-base setting: two; configurable from one to eight). The file store remains single-process; PostgreSQL mode permits multiple processes/hosts to claim from one shared transactional queue. Do not point multiple processes at the same JSON state file.
 
 ## Persistence and 24/7 hosting
 
@@ -67,7 +80,7 @@ For a Linux host with Node.js 20+, install the repository runtime files under `/
 
 ## Bounded in-process worker pool
 
-The command-base worker starts with two concurrent worker lanes by default. Set `NINO_RUNTIME_WORKER_COUNT` to an integer from 1 to 8 to tune concurrency. Each lane claims tasks using a distinct lease owner, renews its own heartbeat, and emits `worker_id` in task lifecycle LOGS. `/v1/status` reports `worker_count`, `active_workers`, and `worker_ids`. The lanes share the existing durable queue and policy-registered handlers; this is concurrency within one process, not multiple independent hosts or provider-backed AI agents. The single-process file lock remains in force. Do not launch multiple processes against the same JSON state file.
+The command-base worker starts with two concurrent worker lanes by default. Set `NINO_RUNTIME_WORKER_COUNT` to an integer from 1 to 8 to tune concurrency. Each lane claims tasks using a distinct lease owner, renews its own heartbeat, and emits `worker_id` in task lifecycle LOGS. `/v1/status` reports `worker_count`, `active_workers`, and `worker_ids`. File mode still uses one process lock. PostgreSQL mode coordinates multiple Runtime processes/hosts through row locks and fencing tokens; use a unique `NINO_RUNTIME_AGENT_ID` per instance and keep the combined worker/pool count within the database connection budget.
 
 ## Runtime self-repair supervisor
 
@@ -77,7 +90,8 @@ This is in-process recovery only: it cannot revive a host or Node process that h
 
 ## Recovery and operational boundaries
 
-- The state file is schema- and record-validated on open; malformed or duplicate task records fail closed rather than being silently dropped. The journal has a 64 MiB hard size limit; when reached, it stops accepting work and requires operator maintenance rather than deleting task history.
+- File mode validates its state file and records on open; malformed or duplicate records fail closed. The journal has a 64 MiB hard size limit and never silently deletes task history.
+- PostgreSQL mode requires the checked-in schema migration to be applied first; it validates the schema version and fails closed if the schema is missing or unsupported. It never applies schema changes at startup.
 - A dead process leaves a lock that the next process may reclaim only after verifying the same host and that the recorded PID is no longer alive. A malformed or foreign-host lock requires operator inspection.
 - Expired running leases return to the queue until the configured attempt limit; fencing tokens prevent an old worker from completing a task after a newer claim.
 - If a durable write fails, the store stops accepting new work until restart rather than continuing with potentially uncommitted in-memory state.
@@ -99,5 +113,6 @@ Run:
 
 ```sh
 node runtime/agent/runtime-agent.test.js
+node runtime/agent/postgres-store.test.js
 node house/test.js
 ```
