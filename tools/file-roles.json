@@ -109,6 +109,7 @@
   "docs/CREATOR_INTENT_PROTOCOL.md": "Creator Intent Protocol: intent classes, entity resolution, bounded authorization and ambiguity gate.",
   "docs/ENGINEERING_RESEARCH_PLAYBOOK.md": "แนวทางวิวัฒนาการ NINO จากงานวิจัย DORA, Google SRE, Bazel และ SLSA พร้อมแผนปรับใช้แบบค่อยเป็นค่อยไป",
   "docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md": "Normative deny-by-default boundary for external infrastructure; repository-only execution by default, scoped user authorization, and provider mutation restrictions.",
+  "docs/EMPLOYEE_OPERATING_POLICY.md": "Mandatory second-read employee operating policy for lineage, AI/Agent roles, OpenAI Dots, Render, root-cause repair, complexity control, autonomous execution, and evidence.",
   "docs/FILE_GUARDRAILS.md": "นโยบายการจำแนกไฟล์ protected/immutable/critical/generated/unknown และข้อกำหนดการรวม PR แบบมีหลักฐาน",
   "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md": "Gideon MIRROR layered architecture and Evolutionary Substrate design baseline; proposal only, no candidate code execution or automatic production promotion.",
   "docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md": "Provider-neutral GVSI status protocol: evidence-first live inspection, XML/SVG rendering, lifecycle, cleanup and NINO repository rules",
@@ -754,5 +755,6 @@
   "skills/library/keep/over-engineering/Skill.md": "Reusable guardrail skill for preventing unjustified complexity while preserving required capability, security, and evidence",
   "skills/library/keep/over-engineering/over-engineering.md": "Cross-discipline NINO framework for right-sized engineering, complexity review, and anti-overengineering decisions",
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
-  "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby."
+  "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
+  "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation."
 }
