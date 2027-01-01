@@ -1,0 +1,19 @@
+{
+  "name": "nino-local",
+  "interface": {
+    "displayName": "NINO"
+  },
+  "plugins": [
+    {
+      "name": "nino",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nino"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
