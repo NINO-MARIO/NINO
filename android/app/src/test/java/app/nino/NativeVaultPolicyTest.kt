@@ -62,6 +62,8 @@ class NativeVaultPolicyTest {
         assertFalse(allowed("openai_key", "https://api.openai.com@attacker.example/v1/responses"))
         assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses", header = "x-api-key"))
         assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses", query = "key"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses?redirect=evil"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses#fragment"))
     }
 
     @Test
