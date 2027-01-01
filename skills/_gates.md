@@ -39,5 +39,5 @@ Trusted-base PR script admission missing or failed → github-ops
 Before reporting CI status or preparing promotion → verify-loop
 
 
-การตรวจระบบจากหลักฐานแบบ REA | ตรวจแอป/เว็บ/โค้ด/อาร์ติแฟกต์ที่ได้รับอนุญาตและต้องแสดงเส้นทางหลักฐาน → structural-understanding + code-analysis; แยก OBSERVED/INFERRED/HYPOTHESIS/UNKNOWN พร้อม target revision, scope และ limitations; ไม่ติดตั้ง REA runtime หรือเครื่องมือภายนอกโดยอัตโนมัติ
-วงจรแก้โค้ดแบบ Aider | ต้องทำ code map → targeted patch → diff review → lint/test → root-cause repair → exact-SHA verification → reuse-first + fast-edit + scrutinize + verify-loop; ใช้ NINO GitHub/Conveyor เป็น Git authority ไม่สร้าง commit/queue lane ซ้ำ
+การตรวจระบบจากหลักฐานแบบ REA | ตรวจแอป/เว็บ/โค้ด/อาร์ติแฟกต์ที่ได้รับอนุญาตและต้องไล่เส้นทางหลักฐาน → structural-understanding + code-analysis ; ต้องจำแนก OBSERVED/INFERRED/HYPOTHESIS/UNKNOWN พร้อม target revision, scope และ limitations → structural-understanding
+วงจรแก้โค้ดแบบ Aider | ต้องทำ code map, patch เฉพาะจุด, diff review, lint/test, ซ่อม root cause และ exact-SHA verification → reuse-first + fast-edit + scrutinize + verify-loop
