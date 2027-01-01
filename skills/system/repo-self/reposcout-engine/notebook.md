@@ -70,3 +70,16 @@
 - ไม่ติดตั้ง LeanToken, ไม่เพิ่ม Cargo/npm dependency, MCP server, SQLite cache หรือ external service. ยังไม่มีการพิสูจน์ว่า runtime/host/toolchain ของ Android NINO รองรับ LeanToken.
 - Benchmark claim upstream ใช้เป็นสมมติฐานสำหรับการวัด ไม่ใช่คำรับประกัน: ต้องเทียบกับ RepoScout baseline โดยรวม tool/schema overhead, path coverage, latency, omissions และ regression correctness.
 - Status: documentation/skill guidance only; no NINO runtime behavior changed and no token-savings benchmark run.
+
+## 2027-01-02 — GitContribute, Flameox, SmokingGun and adjacent projects assessed
+- GitContribute README reviewed: contribution research combines repository guidance, related work, source context, accepted patterns, coverage gaps and baseline/candidate validation. Adopted the pre-patch readiness checklist using NINO's live GitHub/RepoScout evidence.
+- Flameox README reviewed: bounded runtime evidence, explicit artifact/argv scope, provenance, typed observations, coverage and limitations; durable evidence is optional. Adopted these evidence rules without installing its CLI/MCP runtime.
+- SmokingGun README reviewed: static complexity candidates, snapshot-backed scanning, separate estimates vs imported measurements, and explicit coverage. Adopted the rule that static hotspots are hypotheses until representative workload evidence confirms impact.
+- HarnessGym README reviewed: fixed task runs, fresh-session replay, deterministic offline fake runner, independent post-attempt scoring and best-result checkpointing. Adopted only skill/harness evaluation methodology in verify-loop.
+- Reef README reviewed: model/harness feedback records and receipts linked to exact calls. Retained the useful provenance/feedback principle within existing commit/evidence records; no new memory, training, model-serving or receipt database.
+- Jacobian README reviewed: typed, narrow mathematical operations with explicit exactness/approximation contracts. No verified NINO consumer currently justifies adding its Python 3.12/MCP/backend stack; defer runtime adoption.
+- `morluto/dots` is a dotfiles repository with Codex/agent prompts, not the ChatGPT Dots personal-agent capability. No dotfiles were installed and no Dots availability is inferred from that repository.
+- Agent Tincan requires an always-on relay/Tailscale trust network; not adopted because NINO's repo-only, zero-cost and least-privilege constraints do not justify another cross-agent service.
+- Checkpoint-engine and Mixture-of-Kittens target large multi-GPU inference/training infrastructure, not NINO's phone/offline baseline. No code or dependencies copied.
+- No third-party runtime, package, MCP server, database, external service or infrastructure was added. No source code was copied.
+- Status: documentation/skill guidance only; runtime behavior and performance improvement remain unverified.
