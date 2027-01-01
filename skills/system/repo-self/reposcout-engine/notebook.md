@@ -184,3 +184,30 @@
 - Security contract to preserve: default-deny module imports; no ambient filesystem/network/secrets/private MiM memory; narrow versioned host functions; verified module provenance/hash; bounded memory/table/stack/fuel/time/output; cancellation; host-side permission checks; failure isolation. A sandbox is not a substitute for Android permission enforcement.
 - No upstream code, package, runtime, binary, model, daemon, server, or external service was installed, copied, or changed. No runtime integration, Android compatibility, performance improvement, or device validation is claimed.
 - Next evidence needed before runtime adoption: exact candidate release and license audit; minimal no-network hello-world module; Android API/ABI build and APK-size delta; cold/warm instantiate/call latency; peak RAM; fuel exhaustion and memory-limit tests; cancellation and process-restart behavior; malformed-module/fuzz/regression coverage; host-call denial tests; physical-device thermal/long-session test.
+
+
+## 2027-01-02 — Android WASM runtime benchmark preflight
+
+- Objective: decide whether a future NINO Android plugin host should be owned by Kotlin/Java (Chicory) or Rust/Blood (Wasmi). This is a test-only comparison, not approval to add either runtime to the production APK.
+- NINO baseline: Android app currently declares minSdk 26, compileSdk 35 and arm64-v8a production ABI. The app's Kotlin/Java layer remains the Android OS adapter; the existing Rust native HTTP crate is a separate transport owner, not a shared WASM plugin host. Keep the benchmark in an isolated test-only Android module so neither candidate enters the production APK by accident.
+- Candidate pins for the first preflight:
+  - Wasmi 2.0.0 (Apache-2.0 OR MIT). Its 2026-09 release notes report a new interpreter core and an upstream geometric-mean improvement of roughly 2.2x versus Wasmi 1.0. This is upstream Wasmi-vs-Wasmi evidence only; it is not a Chicory comparison and does not predict Android performance. Source: https://github.com/wasmi-labs/wasmi/releases/tag/v2.0.0
+  - Chicory: pin an exact stable Maven Central release at implementation time; do not use a floating `latest-release` selector. Start with the interpreter and Android-appropriate `ByteBufferMemory`. Chicory's documentation says Android VMs should prefer `ByteBufferMemory` over `ByteArrayMemory`; its runtime compiler adds ASM/reflection and must be a separate optional experiment, not the baseline. Sources: https://chicory.dev/docs/advanced/memory/ and https://chicory.dev/docs/usage/runtime-compiler/
+  - Android memory risk: a 2025 Chicory engineering write-up reported an Android compiler experiment exceeding 200 MB heap on a real-world module before the generated-code chunking fix. Treat this as a workload-specific risk signal, not a universal Chicory memory measurement. Source: https://yavchn.com/story/lobsters/ltp2yr
+- Identical fixture contract: compile one small, deterministic, no-import WASM fixture once and feed the exact same bytes/hash to both engines. Export the same compute, linear-memory read/write and bounded-loop functions. No network, filesystem, clock, random, secrets, private MiM memory or ambient Android host imports.
+- Measurement protocol on the same physical ARM64 Android device and OS build:
+  1. Record device/SoC, Android/API level, ABI, battery/thermal state, app build SHA, runtime versions, fixture SHA-256 and test configuration.
+  2. Measure cold parse/validate/instantiate separately from warm function execution; do not mix startup with steady-state throughput.
+  3. Use a fixed warm-up, then repeated samples; report sample count, median/p50, p95 and maximum rather than a single best run.
+  4. Measure APK/install-size delta, first-use latency, warm throughput, call overhead, Java heap, native heap, process PSS, CPU time and thermal/battery observations. Capture both baseline app and each isolated candidate build.
+  5. Repeat compute-heavy, memory-heavy and repeated-call workloads. Keep the same module, input, iteration count and device conditions for both engines.
+  6. Exercise memory-growth limits, Wasmi fuel exhaustion, wall-clock timeout, cancellation, malformed-module rejection, denied imports and recovery after module failure. Record Chicory's equivalent enforceable limits separately; do not imply Wasmi fuel and a wall-clock timeout are equivalent.
+  7. Run cold and warm cases after process restart; repeat enough runs to expose variance and thermal throttling.
+- Initial runtime configuration:
+  - Chicory interpreter + `ByteBufferMemory`; no runtime compiler in the first pass.
+  - Wasmi 2.0.0 compiled as a separate arm64-v8a test JNI library; use bounded fuel and explicit memory/table/stack limits.
+  - Both candidates are test-only and isolated from `:app`; no dependency or native library is packaged in NINO's production APK during the comparison.
+  - Keep host imports default-deny. The first benchmark needs no host imports at all.
+- Decision rule: choose one only if it builds for the supported Android API/ABI, passes identical fixture correctness and resource-limit tests, has acceptable APK/PSS/startup cost on the target device, and improves the end-to-end host path enough to justify another runtime. If results are close or inconclusive, retain the current architecture and do not add a runtime.
+- Evidence state: **PREFLIGHT ONLY**. No Android benchmark APK, runtime dependency, fixture binary, JNI wrapper or device measurement has been produced in this session. The connected GitHub tools can update the repository and inspect CI, but no local Android SDK/ADB session or physical device is exposed here. CI build success alone will not be reported as physical-device performance evidence.
+- Next implementation step: create a standalone test-only Android benchmark module and an exportable local JSON/text report, then build it through the existing GitHub Actions path. Run the resulting benchmark on the target phone before selecting a production runtime. Keep production dependencies unchanged until that report is reviewed.
