@@ -48,10 +48,14 @@ check('raw legacy settings are not rewritten before Vault readiness', beforeVaul
 check('current Gemini key remains untouched', migrated.apiKey === '');
 check('retired provider unlock state is removed', !localStorage.getItem('nino.claude.unlocked'));
 valid('ninearmBaseUrl', 'https://gateway.9arm.co/v1/', 'https://gateway.9arm.co/v1');
+valid('openaiBaseUrl', 'https://api.openai.com/v1/', 'https://api.openai.com/v1');
 denied('ninearmBaseUrl', 'http://gateway.9arm.co/v1');
 denied('ninearmBaseUrl', 'https://gateway.9arm.co/');
 denied('ninearmBaseUrl', 'https://gateway.9arm.co/v2');
 denied('ninearmBaseUrl', 'https://other.example/v1');
+denied('openaiBaseUrl', 'http://api.openai.com/v1');
+denied('openaiBaseUrl', 'https://api.openai.com/v2');
+denied('openaiBaseUrl', 'https://api.openai.com.attacker.example/v1');
 const before = localStorage.getItem('nino-config-v3');
 let blocked = false;
 try { run(`setCfg({ ...getCfg(), ninearmBaseUrl: 'https://attacker.example/v1' })`); } catch (_) { blocked = true; }
