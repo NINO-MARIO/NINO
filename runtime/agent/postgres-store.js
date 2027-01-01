@@ -88,6 +88,7 @@ function createPostgresStore(options = {}) {
   if (!pool || typeof pool.query !== 'function') throw new Error('a PostgreSQL-compatible query pool is required');
   let opened = false;
   let closing = false;
+  let destroyed = false;
 
   function requireOpen() {
     if (!opened || closing) throw new Error('PostgreSQL runtime store is not open or is closing');
@@ -113,6 +114,7 @@ function createPostgresStore(options = {}) {
   return {
     storeType: 'postgres',
     async open() {
+      if (destroyed) throw new Error('PostgreSQL runtime store has been destroyed');
       if (opened) return;
       let result;
       try {
@@ -137,10 +139,15 @@ function createPostgresStore(options = {}) {
       closing = false;
     },
     async destroy() {
+      if (destroyed) return;
+      destroyed = true;
       closing = true;
       opened = false;
-      if (ownsPool && typeof pool.end === 'function') await pool.end();
-      closing = false;
+      try {
+        if (ownsPool && typeof pool.end === 'function') await pool.end();
+      } finally {
+        closing = false;
+      }
     },
     async enqueue(raw) {
       requireOpen();
