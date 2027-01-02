@@ -83,16 +83,6 @@
       "tests": [
         "tools/test/intro-lobby.test.js"
       ]
-    },
-    {
-      "path": "service-worker.js",
-      "change": "M",
-      "purpose": "Serve the Game Foundry query-routed preview from the existing offline index cache when the network is unavailable.",
-      "rationale": "The browser URL contains a query parameter, so an exact cache miss must not fall back to index.html while discarding the query that selects the preview screen.",
-      "reuse_check": "Extends the existing navigation fallback and cache only; no new cache, storage, service or network dependency.",
-      "tests": [
-        "tools/test/intro-lobby.test.js"
-      ]
     }
   ]
 }
