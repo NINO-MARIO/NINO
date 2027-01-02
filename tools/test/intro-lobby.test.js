@@ -41,6 +41,7 @@ function testGameFoundryRenderer() {
   assert.strictEqual(a.sceneRevision,7,'preview reports its exact scene revision');
   assert.strictEqual(a.nodeCount,6,'preview reports source node count');
   assert.ok(a.renderedNodeCount>=6,'every supported primitive has a visible preview');
+  assert.strictEqual(scenePreview.renderSvg(gfScene({settings:{upAxis:'Z'},nodes:[gfMesh('z-up',{type:'cylinder',radius:0.5,height:1})]})).ok,true,'Z-up scenes render without swapping vertical geometry');
 
   const hostile=gfScene({name:'<script>alert(1)</script>',nodes:[gfMesh('hostile',{type:'box',width:1,height:1,depth:1},{name:'"><img src=x onerror=1>'})]});
   const safe=scenePreview.renderSvg(hostile);
@@ -56,7 +57,7 @@ function testGameFoundryRenderer() {
 
   const graph=gfScene({nodes:[
     {id:'parent',name:'Parent',kind:'group',transform:{position:[0,0,0],rotation:[0,0,0],scale:[1,1,1]}},
-    gfMesh('child',{type:'box',width:1,height:1,depth:1},{parentId:'parent',transform:{position:[1,0,0],rotation:[0,0,0],scale:[1,1,1]}}),
+    gfMesh('child',{type:'box',width:1,height:1,depth:2},{parentId:'parent',transform:{position:[1,0,0],rotation:[0,0,0],scale:[1,1,1]}}),
     gfMesh('anchor',{type:'box',width:0.5,height:0.5,depth:0.5},{transform:{position:[-2,0,0],rotation:[0,0,0],scale:[1,1,1]}})
   ]});
   const origin=scenePreview.renderSvg(graph).svg;
