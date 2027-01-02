@@ -154,6 +154,7 @@ jobs:
            cp "$TRUSTED/tools/gen-codemap.js" "$CANDIDATE/tools/gen-codemap.js"
            cp "$TRUSTED/tools/registry-shards.js" "$CANDIDATE/tools/registry-shards.js"
            node "$CANDIDATE/tools/gen-codemap.js" --write
+           python3 "$TRUSTED/tools/make-manifests.py"
 
           mapfile -t changed < <(git diff --name-only)
           mapfile -t untracked < <(git ls-files --others --exclude-standard)

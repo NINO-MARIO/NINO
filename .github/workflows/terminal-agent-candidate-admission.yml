@@ -113,6 +113,7 @@ jobs:
           cp ../trusted/tools/registry-shards.js tools/registry-shards.js
           python3 tools/make-manifests.py
           node tools/gen-codemap.js --write
+          python3 tools/make-manifests.py
           mkdir -p "$RUNNER_TEMP/nino-generated"
           changed=false
           for f in NOW.md home.json skills/manifest.json ai/manifest.json games/outlaw/offline-files.json games/168ro/offline-files.json games/zombie-warehouse/offline-files.json house/state.json house/CODEMAP.md; do
