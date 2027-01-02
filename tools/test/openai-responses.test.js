@@ -60,6 +60,42 @@ function check(name, ok) { if (ok) pass++; else { fail++; console.error('FAIL ' 
   check('request does not contain Authorization header', !Object.keys(calls[0]?.options.headers || {}).some(k => /^authorization$/i.test(k)));
   const rawKeyDenied = await vm.runInContext("keyedFetch('https://api.openai.com/v1/responses', {}, 'RAW-SECRET', {vault:'openai_key',bearer:true}).then(()=>false,()=>true)", ctx);
   check('raw OpenAI credential is rejected by JS transport', rawKeyDenied);
+  const sseText = [
+    { type: 'response.output_text.delta', delta: 'Hello' },
+    { type: 'response.output_text.delta', delta: ' world' },
+    { type: 'response.completed', response: { usage: { output_tokens: 3 } } }
+  ].map(event => 'data: ' + JSON.stringify(event) + '\n\n').join('');
+  const sseBytes = new TextEncoder().encode(sseText);
+  const streamFrames = [sseBytes.slice(0, 13), sseBytes.slice(13, 57), sseBytes.slice(57)];
+  let frameIndex = 0;
+  ctx.window.__openaiChunks = [];
+  ctx.window.__openaiUsage = null;
+  ctx.window.ninoFetch = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      status: 200,
+      body: {
+        getReader: () => ({
+          read: async () => frameIndex < streamFrames.length
+            ? { done: false, value: streamFrames[frameIndex++] }
+            : { done: true, value: undefined }
+        })
+      }
+    };
+  };
+  const streamed = await vm.runInContext(
+    "openaiGenerate({ contents: [{role:'user',parts:[{text:'hello'}]}], onChunk: chunk => window.__openaiChunks.push(chunk), onTokenUsage: (count, limit) => window.__openaiUsage = [count, limit] })",
+    ctx
+  );
+  const streamCall = calls[calls.length - 1];
+  check('Responses SSE parses fragmented frames and emits safe deltas',
+    streamed === 'Hello world' && ctx.window.__openaiChunks.join('') === 'Hello world');
+  check('Responses SSE reports usage and routes only through Native Vault',
+    ctx.window.__openaiUsage?.[0] === 3 &&
+    streamCall.url === 'https://api.openai.com/v1/responses' &&
+    streamCall.options.authVault === 'openai_key' &&
+    JSON.parse(streamCall.options.body).stream === true);
   console.log('openai-responses-test: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(error => { console.error(error); process.exit(1); });
