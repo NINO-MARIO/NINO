@@ -80,9 +80,16 @@ self.addEventListener('fetch', (event) => {
           if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || (url.pathname.indexOf('/games/') >= 0
-          ? new Response('', { status: 503, statusText: 'game not cached' })
-          : caches.match('./index.html'))))
+        .catch(() => caches.match(req).then((hit) => {
+          if (hit) return hit;
+          // Preserve query-routed first-party screens such as Game Foundry when the offline cache has only index.html.
+          if (url.pathname.endsWith('/index.html') && url.searchParams.get('game-foundry') === '1') {
+            return caches.match(req, { ignoreSearch: true }).then((base) => base || caches.match('./index.html'));
+          }
+          return url.pathname.indexOf('/games/') >= 0
+            ? new Response('', { status: 503, statusText: 'game not cached' })
+            : caches.match('./index.html');
+        }))
     );
     return;
   }
