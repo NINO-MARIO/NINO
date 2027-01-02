@@ -70,7 +70,7 @@ function eq(a, b, n) { const s = JSON.stringify(a) === JSON.stringify(b); if (!s
   for(let i=0;i<65;i++)tooMany.push({type:'node.add',node:node('x'+i)});
   eq(apply(bounded,1,'too-many',tooMany).code,'INVALID_REQUEST','operation count is bounded');
   const unsafe=JSON.parse('{"expectedRevision":1,"idempotencyKey":"unsafe","operations":[{"type":"scene.update","changes":{"__proto__":{"polluted":true}}}]}');
-  eq(bounded.applyPatch(unsafe).code,'INVALID_REQUEST','prototype-sensitive keys are rejected');
+  eq(bounded.applyPatch(unsafe).code,'UNSAFE_KEY','prototype-sensitive keys are rejected with a specific fail-closed diagnostic');
   eq({}.polluted,undefined,'prototype was not modified');
   eq(bounded.applyPatch({expectedRevision:1,idempotencyKey:'extra',operations:[{type:'scene.update',changes:{name:'ok'}}],unexpected:true}).code,'INVALID_REQUEST','unknown request fields are rejected');
   eq(bounded.applyPatch({expectedRevision:1,idempotencyKey:'empty',operations:[{type:'scene.update',changes:{}}]}).code,'PATCH_REJECTED','empty scene changes are rejected');
