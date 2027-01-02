@@ -109,3 +109,39 @@ Research notes describe public project capabilities and do not copy implementati
 ## Current implementation truth
 
 At this stage, NINO has an architecture decision and a machine-readable scene contract only. The actual scene editor, renderer, physics runtime, Orchestrator tool integration, project persistence, export and Android game-authoring UX remain **NOT IMPLEMENTED** until their source paths and tests are added.
+
+## Agent engineering references: morluto portfolio audit (2027-01-02)
+
+The current public projects listed by [morluto](https://github.com/morluto) were reviewed for reusable ideas. This is a design audit, not an endorsement of every project or a request to install every tool. The profile also contains many unrelated repositories and forks; the review focuses on the projects described as active builds and directly adjacent public projects.
+
+| Project | Verified useful idea | License / runtime note | NINO decision |
+|---|---|---|---|
+| [LeanToken](https://github.com/morluto/leantoken) | Read-only code retrieval with explicit token budgets, stable receipts, known-fragment hashes, focused ranges and honest coverage gaps. | README declares MIT OR Apache-2.0; Rust 1.95+ CLI/MCP and local database. | Reuse the retrieval contract and budget/receipt ideas in the existing RepoScout/context path. Do not add a second index, MCP server or retrieval engine. |
+| [GitContribute](https://github.com/morluto/gitcontribute) | Research repository guidance, related issues/PRs, competing work, code context and baseline-vs-candidate validation before patching. It explicitly reports incomplete coverage and does not write to GitHub. | MIT; Go 1.26+ CLI/MCP with local SQLite corpus. | Reuse the evidence checklist in NINO's existing repository research and Conveyor workflow. No parallel SQLite corpus, issue queue or PR writer. |
+| [SmokingGun](https://github.com/morluto/smokinggun) | Read-only static complexity analysis; separates findings, estimates, imported measurements and behavioral evidence. Its Blood/WASM worker and Tree-sitter reuse are especially relevant to NINO's existing Blood direction. | MIT; Node 22.18+ package, bundled Blood/WASM worker; static scans do not execute repository code. | Candidate for a later CI/authoring diagnostic adapter. First prove language coverage, size/runtime cost and parity with existing NINO checks; do not vendor it blindly. |
+| [flameox](https://github.com/morluto/flameox) | Bounded profiler/benchmark evidence with provenance, typed evidence, coverage, limitations and optional content-addressed preservation. | MIT; Python 3.12+ CLI/MCP and local profiling ecosystem. | Use its evidence model for imported benchmark/profile receipts. Keep profiler execution outside the Android app and require explicit approval for workload commands. |
+| [Jacobian](https://github.com/morluto/jacobian) | Searchable vocabulary of semantically narrow, typed mathematical operations with explicit postconditions and exact/approximate result distinctions. | MIT; Python 3.12+ MCP/CLI/API. | Borrow the typed-operation contract for future geometry, transform and bounds tools. Do not embed a Python math server in the mobile runtime. |
+| [REA](https://github.com/morluto/rea) | Evidence-backed inspection of authorized app/game behavior and artifacts. | MIT; desktop-oriented native-analysis adapters may require external tools. | Already covered by the repository's earlier REA/Aider/research workflow integration (PR #567). Reuse that path; do not add a duplicate skill or agent. |
+| [nac](https://github.com/morluto/nac) | Thread/episode handoffs: a planner decomposes work while execution workers return structured outcome summaries. | Apache-2.0; local web app and model-provider authentication. | Existing NINO Orchestrator + Conveyor already own decomposition, execution and checkpoint delivery. Adopt only the concise episode/evidence summary shape where useful; no second harness or provider dependency. |
+| [internalcot](https://github.com/morluto/internalcot) | Makes working notes visible in an agent transcript. | MIT; CLI/skill integration. | Do **not** expose or persist hidden chain-of-thought. NINO should expose auditable plans, decisions, assumptions, uncertainty, evidence and verification outcomes instead. |
+| [Generate Social Preview](https://github.com/morluto/generate-social-preview) | Repository-grounded visual direction and thumbnail readability checks for project preview cards. | No SPDX license was detected in the repository metadata reviewed. | Useful as a workflow reference for a future Game Foundry cover/thumbnail generator; do not copy or vendor its skill until licensing is verified. |
+| [Awesome Reverse Engineering](https://github.com/morluto/awesome-reverse-engineering) | Curated discovery index for software analysis resources. | CC0-1.0. | Discovery reference only; not a runtime dependency. |
+| [erdos-81](https://github.com/morluto/erdos-81) | Formal mathematics/Lean proof research. | No directly relevant game-engine capability identified. | Not in the Game Foundry implementation path. |
+
+### Integration rules
+
+1. **Keep one owner per capability.** RepoScout owns repository context discovery; the Orchestrator and Conveyor own task decomposition, leases, checkpoints and delivery; the Game Foundry owns scene authoring. New upstream projects must not create parallel owners for these responsibilities.
+2. **Prefer contracts over dependencies.** Reuse bounded context receipts, explicit coverage, typed operation schemas, immutable evidence and revision-bound validation. A new external runtime is justified only by measured capability that NINO cannot provide economically.
+3. **Preserve zero-cost/mobile-first operation.** The listed Go, Rust, Python and desktop MCP tools are not automatically suitable for the Android app. Optional developer/CI adapters must remain outside the app's critical path and must not require paid model APIs.
+4. **Keep analysis read-only by default.** Static scans must not execute repository code. Benchmark/profile execution must use an explicit, bounded command contract and record its exact target, environment and provenance.
+5. **Expose evidence, not private reasoning.** User-facing and persisted traces should contain task intent, plan, tool/action records, decisions, assumptions, evidence, uncertainty and verification—not hidden chain-of-thought.
+6. **No upstream code was copied and no package dependency was added by this audit.** Any future code import requires exact revision pinning, license/notice review, transitive dependency review, platform testing and provenance records.
+
+### Updated Game Foundry application
+
+- **Stage 1 — Scene Core:** use LeanToken-style bounded source/context receipts when the existing retrieval path is insufficient; use GitContribute-style competing-work and coverage checks before implementation. These are workflow contracts, not new services.
+- **Stage 2 — Preview and diagnostics:** add read-only static scene complexity findings first. Consider a SmokingGun-compatible Blood/WASM analyzer only after a measured comparison with current NINO checks.
+- **Stage 3 — Typed agent tools:** use Jacobian's narrow-operation/postcondition model for scene operations; keep Orchestrator authorization and revision/CAS checks authoritative.
+- **Stage 4+ — Playtest and optimization:** import flameox-style benchmark/profile evidence with exact scene revision, build identity, workload and limitations. Never infer improvement from static estimates alone.
+- **Optional asset investigation:** reuse the already-integrated REA research path for authorized reference behavior only. Do not copy third-party code, protected game assets, or proprietary implementation details.
+
