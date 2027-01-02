@@ -223,16 +223,17 @@ function transition(task, event, evidence = {}, options = {}) {
     case 'checks_failed': {
       if (task.state !== 'verifying' && task.state !== 'pr_verifying') fail('checks_failed requires a verification state');
       requireSha(evidence.headSha, 'headSha');
-      requireText(evidence.failureDigest, 'failureDigest', 16);
+      requireDigest(evidence.failureDigest, 'failureDigest');
       requireList(evidence.failedGates, 'failedGates');
       if (evidence.headSha !== task.headSha) fail('failure evidence is for a different head SHA');
       if (!Number.isSafeInteger(task.repairAttempts) || task.repairAttempts < 0 ||
           task.repairAttempts >= Number.MAX_SAFE_INTEGER) {
         fail('repair attempt counter is invalid or exhausted its safe integer range');
       }
+      const normalizedFailedGates = [...new Set(evidence.failedGates.map(gate => gate.trim()))].sort();
       const failureSignature = JSON.stringify({
-        failureDigest: evidence.failureDigest,
-        failedGates: [...evidence.failedGates].sort(),
+        failureDigest: evidence.failureDigest.toLowerCase(),
+        failedGates: normalizedFailedGates,
       });
       const priorFailureSignatures = Array.isArray(task.failureSignatures) ? task.failureSignatures : [];
       const repeatedFailure = priorFailureSignatures.includes(failureSignature);
@@ -240,6 +241,8 @@ function transition(task, event, evidence = {}, options = {}) {
       next.repairAttempts += 1;
       next.lastFailure = {
         ...evidence,
+        failureDigest: evidence.failureDigest.toLowerCase(),
+        failedGates: normalizedFailedGates,
         candidateDiffDigest: task.diffDigest,
       };
       next.prNumber = null;

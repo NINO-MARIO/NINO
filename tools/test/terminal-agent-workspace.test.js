@@ -115,6 +115,9 @@ assert.throws(() => transition(candidate, 'candidate_checks_passed', {
   headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
   gates: { ...Object.fromEntries(loopTask().requiredGates.map(name => [name, 'success'])), static: 'skipped' },
 }), /skipped is not pass/);
+assert.throws(() => transition(candidate, 'checks_failed', {
+  headSha: candidate.headSha, failedGates: ['unit'], failureDigest: 'not-a-real-digest',
+}), /failureDigest must be a full SHA/);
 const admitted = candidatePassed(loopTask());
 assert.throws(() => transition(admitted, 'pr_opened',
   { prNumber: 42, state: 'open', draft: true, base: 'main', headSha: HEAD }), /non-draft/);
@@ -147,7 +150,7 @@ let retry = candidateReady(loopTask());
 for (let i = 0; i < 6; i += 1) {
   retry = transition(retry, 'checks_failed', {
     headSha: retry.headSha, failedGates: ['unit'],
-    failureDigest: 'failure evidence digest ' + i,
+    failureDigest: 'String(i + 1).repeat(64),
   });
   assert.strictEqual(retry.state, 'repairing');
   retry = transition(retry, 'implementation_started');
@@ -166,11 +169,11 @@ assert.strictEqual(repairHistory[5].detail.repair.fromDiffDigest, '5'.repeat(64)
 assert.strictEqual(repairHistory[5].detail.repair.toDiffDigest, '6'.repeat(64));
 const failureHistory = retry.history.filter(item => item.event === 'checks_failed' && item.detail.failure);
 assert.strictEqual(failureHistory.length, 6);
-assert.strictEqual(failureHistory[0].detail.failure.failureDigest, 'failure evidence digest 0');
+assert.strictEqual(failureHistory[0].detail.failure.failureDigest, '1'.repeat(64));
 
 // A retry must change both the candidate revision and its diff, and explain the repair.
 let noProgress = transition(candidateReady(loopTask()), 'checks_failed', {
-  headSha: HEAD, failedGates: ['unit'], failureDigest: 'first failure evidence digest',
+  headSha: HEAD, failedGates: ['unit'], failureDigest: 'a'.repeat(64),
 });
 noProgress = transition(noProgress, 'implementation_started');
 assert.throws(() => transition(noProgress, 'candidate_ready', {
@@ -196,7 +199,7 @@ noProgress = transition(noProgress, 'candidate_ready', {
 });
 noProgress = transition(noProgress, 'checks_failed', {
   headSha: noProgress.headSha, failedGates: ['unit'],
-  failureDigest: 'second distinct failure evidence',
+  failureDigest: 'b'.repeat(64),
 });
 assert.strictEqual(noProgress.state, 'repairing');
 noProgress = transition(noProgress, 'implementation_started');
@@ -206,10 +209,11 @@ noProgress = transition(noProgress, 'candidate_ready', {
   repairNote: 'Changed the implementation to address the second failure',
 });
 noProgress = transition(noProgress, 'checks_failed', {
-  headSha: noProgress.headSha, failedGates: ['unit'],
-  failureDigest: 'first failure evidence digest',
+  headSha: noProgress.headSha, failedGates: [' unit ', 'unit'],
+  failureDigest: 'a'.repeat(64),
 });
 assert.strictEqual(noProgress.state, 'blocked');
+assert.deepStrictEqual(noProgress.lastFailure.failedGates, ['unit']);
 assert.match(noProgress.blockReason, /identical failure evidence/);
 let merged = transition(tier1, 'pr_checks_passed', promotion(tier1));
 assert.strictEqual(merged.state, 'merge_ready');
