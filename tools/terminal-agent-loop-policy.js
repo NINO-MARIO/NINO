@@ -83,6 +83,7 @@ function createTask(input) {
     baseSha: input.baseSha,
     riskTier: input.riskTier,
     repairAttempts: 0,
+    repairInProgress: false,
     failureSignatures: [],
     candidateBranch: null,
     headSha: null,
@@ -159,6 +160,7 @@ function transition(task, event, evidence = {}, options = {}) {
     }
     case 'implementation_started': {
       if (task.state !== 'workspace_ready' && task.state !== 'repairing') fail('implementation_started requires workspace_ready or repairing');
+      next.repairInProgress = task.state === 'repairing';
       next.state = 'implementing';
       break;
     }
@@ -170,7 +172,7 @@ function transition(task, event, evidence = {}, options = {}) {
       if (evidence.changedPaths.some(p => !safePath(p) || !pathAllowed(p, task.allowedPaths))) {
         fail('candidate changed a path outside the task allowedPaths');
       }
-      if (task.state === 'repairing') {
+      if (task.repairInProgress === true) {
         if (!task.lastFailure || evidence.headSha === task.lastFailure.headSha ||
             evidence.diffDigest === task.lastFailure.candidateDiffDigest) {
           fail('repair must produce a new candidate SHA and a changed diff');
@@ -188,6 +190,7 @@ function transition(task, event, evidence = {}, options = {}) {
       next.headSha = evidence.headSha;
       next.diffDigest = evidence.diffDigest;
       next.changedPaths = [...new Set(evidence.changedPaths)].sort();
+      next.repairInProgress = false;
       next.state = 'verifying';
       break;
     }
@@ -240,6 +243,7 @@ function transition(task, event, evidence = {}, options = {}) {
         candidateDiffDigest: task.diffDigest,
       };
       next.prNumber = null;
+      next.repairInProgress = false;
       if (repeatedFailure) {
         next.state = 'blocked';
         next.blockReason = 'identical failure evidence recurred after a new candidate; inspect the root cause before retrying';
