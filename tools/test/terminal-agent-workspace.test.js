@@ -150,7 +150,7 @@ let retry = candidateReady(loopTask());
 for (let i = 0; i < 6; i += 1) {
   retry = transition(retry, 'checks_failed', {
     headSha: retry.headSha, failedGates: ['unit'],
-    failureDigest: 'String(i + 1).repeat(64),
+    failureDigest: String(i + 1).repeat(64),
   });
   assert.strictEqual(retry.state, 'repairing');
   retry = transition(retry, 'implementation_started');
