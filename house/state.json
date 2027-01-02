@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T04:42:18.494Z",
+  "generatedAt": "2027-01-02T04:51:16.877Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -25,43 +25,43 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "7077b06",
-      "fullSha": "7077b067a7255883aa6f108486f1a19013ef25fa",
-      "date": "2027-01-02T11:40:06+07:00",
-      "subject": "fix(ci): assert actual Codex skill frontmatter newline"
+      "sha": "8306df4",
+      "fullSha": "8306df43e6e691f96f13a363e04ecd7b95f123cc",
+      "date": "2027-01-02T11:48:14+07:00",
+      "subject": "Merge main into Codex plugin candidate after WASM benchmark integration"
     },
     "recent": [
+      {
+        "sha": "8306df43",
+        "date": "2027-01-02T11:48:14+07:00",
+        "subject": "Merge main into Codex plugin candidate after WASM benchmark integration"
+      },
+      {
+        "sha": "b10a0eea",
+        "date": "2027-01-02T11:44:28+07:00",
+        "subject": "docs(codex): link every canonical NINO policy source"
+      },
+      {
+        "sha": "7a7fab35",
+        "date": "2027-01-02T11:42:57+07:00",
+        "subject": "feat: integrate REA, Aider and validated WASM evidence workflows"
+      },
+      {
+        "sha": "dc035211",
+        "date": "2027-01-02T04:42:20Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "7077b067",
         "date": "2027-01-02T11:40:06+07:00",
         "subject": "fix(ci): assert actual Codex skill frontmatter newline"
-      },
-      {
-        "sha": "050ba902",
-        "date": "2027-01-02T04:39:27Z",
-        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
-      },
-      {
-        "sha": "eb61341d",
-        "date": "2027-01-02T11:37:17+07:00",
-        "subject": "fix(ci): refresh manifests after generated CODEMAP"
-      },
-      {
-        "sha": "da9a2c20",
-        "date": "2027-01-01T20:56:31Z",
-        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
-      },
-      {
-        "sha": "dcfe49d3",
-        "date": "2027-01-02T03:54:16+07:00",
-        "subject": "ci(codex): keep Android CI mirror byte-identical"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
       "pullRefs": 552,
-      "mergedPrs": 135
+      "mergedPrs": 131
     }
   },
   "gh": {
@@ -75,23 +75,15 @@
         "number": 568,
         "title": "fix(ci): regenerate CODEMAP before final manifest hashes",
         "createdAt": "2027-01-01T20:58:45Z",
-        "updatedAt": "2027-01-02T04:34:17Z",
+        "updatedAt": "2027-01-02T04:49:21Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/568",
-        "draft": false
-      },
-      {
-        "number": 567,
-        "title": "feat(agent): integrate REA, Aider, LLM research and Linux evidence workflows",
-        "createdAt": "2027-01-01T20:57:26Z",
-        "updatedAt": "2027-01-02T04:34:19Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/567",
         "draft": false
       },
       {
         "number": 566,
         "title": "feat(codex): add NINO skill-only Codex plugin integration",
         "createdAt": "2027-01-01T20:46:12Z",
-        "updatedAt": "2027-01-02T04:40:37Z",
+        "updatedAt": "2027-01-02T04:49:23Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/566",
         "draft": false
       },
@@ -99,7 +91,7 @@
         "number": 565,
         "title": "feat: restore secure OpenAI Responses provider on current main",
         "createdAt": "2027-01-01T20:37:56Z",
-        "updatedAt": "2027-01-02T04:35:10Z",
+        "updatedAt": "2027-01-02T04:50:35Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/565",
         "draft": false
       },
@@ -107,7 +99,7 @@
         "number": 562,
         "title": "docs: preserve 2027 New Year letter to the NINO builder",
         "createdAt": "2027-01-01T02:46:59Z",
-        "updatedAt": "2027-01-02T04:30:41Z",
+        "updatedAt": "2027-01-02T04:49:27Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/562",
         "draft": false
       },
@@ -115,7 +107,7 @@
         "number": 560,
         "title": "docs(agent): add universal Council and terminal capability bootstrap",
         "createdAt": "2026-12-31T07:02:38Z",
-        "updatedAt": "2027-01-02T04:30:43Z",
+        "updatedAt": "2027-01-02T04:49:29Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/560",
         "draft": false
       },
@@ -123,7 +115,7 @@
         "number": 559,
         "title": "feat(security): add native trusted tool gateway for all NINO tool lanes",
         "createdAt": "2026-12-31T02:33:50Z",
-        "updatedAt": "2027-01-02T04:30:45Z",
+        "updatedAt": "2027-01-02T04:49:31Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/559",
         "draft": false
       },
@@ -131,38 +123,38 @@
         "number": 554,
         "title": "feat(neon): add opt-in encrypted sync foundation",
         "createdAt": "2026-12-30T12:12:36Z",
-        "updatedAt": "2027-01-02T04:30:47Z",
+        "updatedAt": "2027-01-02T04:49:33Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/554",
         "draft": false
       }
     ],
     "mainRuns": [
       {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "workflow_run",
+        "conclusion": "",
+        "status": "in_progress",
+        "headSha": "7a7fab3",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53250497082",
+        "createdAt": "2027-01-02T04:51:05Z"
+      },
+      {
+        "name": "NINO Realtime Status Bot",
+        "event": "check_run",
+        "conclusion": "",
+        "status": "pending",
+        "headSha": "7a7fab3",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53250492276",
+        "createdAt": "2027-01-02T04:51:03Z"
+      },
+      {
         "name": "Trusted Candidate Admission and Metadata",
         "event": "workflow_run",
         "conclusion": "",
         "status": "in_progress",
-        "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249593100",
-        "createdAt": "2027-01-02T04:41:53Z"
-      },
-      {
-        "name": "NINO Realtime Status Bot",
-        "event": "workflow_run",
-        "conclusion": "",
-        "status": "pending",
-        "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249593040",
-        "createdAt": "2027-01-02T04:41:52Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "workflow_run",
-        "conclusion": "",
-        "status": "pending",
-        "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249581983",
-        "createdAt": "2027-01-02T04:41:46Z"
+        "headSha": "7a7fab3",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53250419008",
+        "createdAt": "2027-01-02T04:50:18Z"
       }
     ]
   },
@@ -175,7 +167,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2027-01-02T04:42:18.494Z",
+    "observedAt": "2027-01-02T04:51:16.877Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."

@@ -731,8 +731,8 @@
   },
   {
    "path": "house/NINO_SYSTEM_REGISTRY.json",
-   "bytes": 940981,
-   "sha": "4842af34fcae64d7"
+   "bytes": 941197,
+   "sha": "9b79bb0f07493565"
   },
   {
    "path": "house/PR205-CAPABILITY-TEST-MAP.md",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 15374,
-   "sha": "af409b1e17e40253"
+   "bytes": 15104,
+   "sha": "c61590330bb0bc02"
   },
   {
    "path": "house/status-dashboard-browser.test.js",
@@ -2381,8 +2381,8 @@
   },
   {
    "path": "plugins/nino/skills/nino-repository-engineering/SKILL.md",
-   "bytes": 3381,
-   "sha": "4e93e36cc37d8730"
+   "bytes": 3807,
+   "sha": "a59b886bf555a59b"
   },
   {
    "path": "research/llm/ANTHROPIC_TRAINING_RESEARCH.md",
