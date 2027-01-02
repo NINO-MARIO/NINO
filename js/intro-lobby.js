@@ -19,6 +19,8 @@
         '.nl-sub{margin:10px 0 22px;font-size:13px;color:#F28AB2;letter-spacing:.08em}',
         '.nl-enter{padding:12px 26px;border:1px solid #F28AB2;border-radius:999px;background:linear-gradient(90deg,rgba(0,217,255,.15),rgba(242,138,178,.2));color:#fff;font:inherit;font-size:16px;letter-spacing:.12em;box-shadow:0 0 14px rgba(242,138,178,.5);cursor:pointer}',
         '.nl-enter:active{transform:scale(.97)}',
+        '.nl-foundry{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:8px 18px;border:1px solid rgba(0,217,255,.55);border-radius:999px;background:rgba(0,217,255,.08);color:#9ceeff;text-decoration:none;font:inherit;font-size:12px;letter-spacing:.04em}',
+        '.nl-foundry:focus-visible{outline:2px solid #F28AB2;outline-offset:3px}',
         '#nl-video{display:none;width:100%;max-height:100%;background:#000;object-fit:contain;opacity:0;transition:opacity .25s ease}',
         '#nl-video.nl-on{display:block}',
         '#nl-video.nl-live{opacity:1}',
@@ -47,7 +49,8 @@
         lobby.innerHTML =
             '<div class="nl-frame" id="nl-frame"><div class="nl-title">NINO</div>' +
             '<div class="nl-sub">ผู้ช่วยภาษาไทย · ออนไลน์ / ออฟไลน์</div>' +
-            '<button type="button" class="nl-enter" id="nl-enter">เข้า NINO</button></div>' +
+            '<button type="button" class="nl-enter" id="nl-enter">เข้า NINO</button>' +
+            '<a class="nl-foundry" id="nl-foundry" href="./index.html?game-foundry=1">Game Foundry · ทดลองฉาก</a></div>' +
             '<i id="nl-slot"></i>' +
             '<button type="button" class="nl-skip" id="nl-skip">ข้าม</button>';
         var slot = lobby.querySelector('#nl-slot');
@@ -133,6 +136,8 @@
             if (/[?&]reveal=1\b/.test(location.search)) { injectCss(); reveal(); }
             return;
         }
+        /* The Game Foundry query route is mounted by preview-ui.js before the lobby boot. */
+        if (/(?:^|[?&])game-foundry=1(?:&|$)/.test(root.location.search || '') && document.getElementById('gf-preview-app')) return;
         /* เบราว์เซอร์อัตโนมัติ (navigator.webdriver) ข้ามล็อบบี้ เครื่องผู้ใช้จริงและ WebView ไม่ตั้งค่านี้ */
         var automated = !!(root.navigator && root.navigator.webdriver === true);
         var skip = root.NINO_INTRO_TEST ? false : automated;
