@@ -145,8 +145,10 @@ if (files.includes(KT)) {
 section('OpenAI Responses Native Vault boundary');
 const OPENAI_ADAPTER = 'js/openai-responses.js';
 const OPENAI_TEST = 'tools/test/openai-responses.test.js';
-if (!files.includes(OPENAI_ADAPTER) || !files.includes(OPENAI_TEST)) {
-  fail('OpenAI Responses adapter or its offline regression test is missing');
+if (!files.includes(KT)) {
+  console.log('  (skipped: packaged web tree excludes Android Native Vault sources)');
+} else if (!files.includes(OPENAI_ADAPTER) || !files.includes(OPENAI_TEST)) {
+  fail('OpenAI Responses adapter or its offline regression test is missing from the full repository');
 } else {
   const openai = rd(OPENAI_ADAPTER);
   const config = rd('js/config.js');
