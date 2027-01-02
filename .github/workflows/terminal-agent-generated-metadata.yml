@@ -132,6 +132,7 @@ jobs:
 
           GENERATED=(
             house/state.json
+            house/CODEMAP.md
             NOW.md
             home.json
             skills/manifest.json
@@ -150,6 +151,10 @@ jobs:
           node "$CANDIDATE/house/build.js" --write
           node "$TRUSTED/tools/make-now.js" --root "$CANDIDATE"
           python3 "$TRUSTED/tools/make-manifests.py"
+           cp "$TRUSTED/tools/gen-codemap.js" "$CANDIDATE/tools/gen-codemap.js"
+           cp "$TRUSTED/tools/registry-shards.js" "$CANDIDATE/tools/registry-shards.js"
+           node "$CANDIDATE/tools/gen-codemap.js" --write
+           python3 "$TRUSTED/tools/make-manifests.py"
 
           mapfile -t changed < <(git diff --name-only)
           mapfile -t untracked < <(git ls-files --others --exclude-standard)
