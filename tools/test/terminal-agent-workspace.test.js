@@ -39,7 +39,7 @@ assert(!script.includes('git branch -D'));
 assert(!script.includes('git worktree remove'));
 
 
-const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
+const { createTask, evaluatePromotion, transition } = require('../terminal-agent-loop-policy');
 const BASE = 'a'.repeat(40);
 const HEAD = 'b'.repeat(40);
 const DIFF = 'c'.repeat(64);
@@ -144,15 +144,55 @@ const ownerAuth = { taskId: tier3.taskId, headSha: HEAD, action: 'merge', expire
 assert.strictEqual(evaluatePromotion(tier3, promotion(tier3, { ownerAuthorization: ownerAuth }), 1000).accepted, true);
 assert.strictEqual(evaluatePromotion(tier3, promotion(tier3, { ownerAuthorization: { ...ownerAuth, headSha: '9'.repeat(40) } }), 1000).accepted, false);
 let retry = candidateReady(loopTask());
-for (let i = 0; i < MAX_REPAIR_ATTEMPTS - 1; i += 1) {
-  retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'failure evidence digest ' + i });
+for (let i = 0; i < 6; i += 1) {
+  retry = transition(retry, 'checks_failed', {
+    headSha: retry.headSha, failedGates: ['unit'],
+    failureDigest: 'failure evidence digest ' + i,
+  });
   assert.strictEqual(retry.state, 'repairing');
   retry = transition(retry, 'implementation_started');
-  retry = transition(retry, 'candidate_ready', { headSha: String(i + 1).repeat(40), diffDigest: DIFF, changedPaths: ['tools/terminal-agent-loop-policy.js'] });
+  retry = transition(retry, 'candidate_ready', {
+    headSha: String(i + 1).repeat(40),
+    diffDigest: String(i + 1).repeat(64),
+    changedPaths: ['tools/terminal-agent-loop-policy.js'],
+    repairNote: 'Changed the implementation based on this exact failure evidence ' + i,
+  });
+  assert.strictEqual(retry.state, 'verifying');
 }
-retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'final failure evidence digest' });
-assert.strictEqual(retry.state, 'blocked');
-assert.strictEqual(retry.repairAttempts, MAX_REPAIR_ATTEMPTS);
+assert.strictEqual(retry.repairAttempts, 6);
+
+// A retry must change both the candidate revision and its diff, and explain the repair.
+let noProgress = transition(candidateReady(loopTask()), 'checks_failed', {
+  headSha: HEAD, failedGates: ['unit'], failureDigest: 'first failure evidence digest',
+});
+noProgress = transition(noProgress, 'implementation_started');
+assert.throws(() => transition(noProgress, 'candidate_ready', {
+  headSha: HEAD, diffDigest: '1'.repeat(64),
+  changedPaths: ['tools/terminal-agent-loop-policy.js'],
+  repairNote: 'This explanation is long enough to satisfy the required note',
+}), /new candidate SHA/);
+assert.throws(() => transition(noProgress, 'candidate_ready', {
+  headSha: '2'.repeat(40), diffDigest: DIFF,
+  changedPaths: ['tools/terminal-agent-loop-policy.js'],
+  repairNote: 'This explanation is long enough to satisfy the required note',
+}), /changed diff/);
+assert.throws(() => transition(noProgress, 'candidate_ready', {
+  headSha: '2'.repeat(40), diffDigest: '2'.repeat(64),
+  changedPaths: ['tools/terminal-agent-loop-policy.js'],
+}), /repairNote/);
+
+// A new candidate that reproduces the identical failed gate/evidence is stopped as no progress.
+noProgress = transition(noProgress, 'candidate_ready', {
+  headSha: '3'.repeat(40), diffDigest: '3'.repeat(64),
+  changedPaths: ['tools/terminal-agent-loop-policy.js'],
+  repairNote: 'Changed the repair based on the first observed failure',
+});
+noProgress = transition(noProgress, 'checks_failed', {
+  headSha: noProgress.headSha, failedGates: ['unit'],
+  failureDigest: 'first failure evidence digest',
+});
+assert.strictEqual(noProgress.state, 'blocked');
+assert.match(noProgress.blockReason, /identical failure evidence/);
 let merged = transition(tier1, 'pr_checks_passed', promotion(tier1));
 assert.strictEqual(merged.state, 'merge_ready');
 assert.throws(() => transition(merged, 'merge_confirmed',

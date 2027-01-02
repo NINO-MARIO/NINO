@@ -1,8 +1,7 @@
 'use strict';
 
-// Pure policy/state-machine layer for bounded Terminal Agent candidate work.
+// Pure policy/state-machine layer for scoped Terminal Agent candidate work.
 // It performs no Git, shell, network, GitHub, merge, or filesystem operation.
-const MAX_REPAIR_ATTEMPTS = 3;
 const STATES = Object.freeze([
   'planned', 'workspace_ready', 'implementing', 'verifying',
   'repairing', 'candidate_admitted', 'pr_verifying',
@@ -74,10 +73,6 @@ function createTask(input) {
     fail('Tier 2/3 requires the complete deep admission gate set');
   }
   if (!input.allowedPaths.every(safePath)) fail('allowedPaths contains an unsafe repository path');
-  const maxRepairAttempts = input.maxRepairAttempts === undefined ? MAX_REPAIR_ATTEMPTS : input.maxRepairAttempts;
-  if (!Number.isInteger(maxRepairAttempts) || maxRepairAttempts < 1 || maxRepairAttempts > MAX_REPAIR_ATTEMPTS) {
-    fail('maxRepairAttempts must be between 1 and ' + MAX_REPAIR_ATTEMPTS);
-  }
   return {
     taskId: input.taskId,
     objective: input.objective.trim(),
@@ -87,7 +82,6 @@ function createTask(input) {
     targetBranch: 'main',
     baseSha: input.baseSha,
     riskTier: input.riskTier,
-    maxRepairAttempts,
     repairAttempts: 0,
     candidateBranch: null,
     headSha: null,
@@ -175,6 +169,20 @@ function transition(task, event, evidence = {}, options = {}) {
       if (evidence.changedPaths.some(p => !safePath(p) || !pathAllowed(p, task.allowedPaths))) {
         fail('candidate changed a path outside the task allowedPaths');
       }
+      if (task.state === 'repairing') {
+        if (!task.lastFailure || evidence.headSha === task.lastFailure.headSha ||
+            evidence.diffDigest === task.lastFailure.diffDigest) {
+          fail('repair must produce a new candidate SHA and a changed diff');
+        }
+        requireText(evidence.repairNote, 'repairNote', 16);
+        next.lastRepair = {
+          fromHeadSha: task.lastFailure.headSha,
+          toHeadSha: evidence.headSha,
+          fromDiffDigest: task.lastFailure.diffDigest,
+          toDiffDigest: evidence.diffDigest,
+          note: evidence.repairNote.trim(),
+        };
+      }
       next.headSha = evidence.headSha;
       next.diffDigest = evidence.diffDigest;
       next.changedPaths = [...new Set(evidence.changedPaths)].sort();
@@ -213,14 +221,28 @@ function transition(task, event, evidence = {}, options = {}) {
       requireText(evidence.failureDigest, 'failureDigest', 16);
       requireList(evidence.failedGates, 'failedGates');
       if (evidence.headSha !== task.headSha) fail('failure evidence is for a different head SHA');
+      if (!Number.isSafeInteger(task.repairAttempts) || task.repairAttempts < 0 ||
+          task.repairAttempts >= Number.MAX_SAFE_INTEGER) {
+        fail('repair attempt counter is invalid or exhausted its safe integer range');
+      }
+      const previousFailure = task.lastFailure;
+      const sameFailedGates = previousFailure &&
+        Array.isArray(previousFailure.failedGates) &&
+        [...previousFailure.failedGates].sort().join('|') === [...evidence.failedGates].sort().join('|');
+      const repeatedFailure = Boolean(previousFailure &&
+        previousFailure.failureDigest === evidence.failureDigest && sameFailedGates);
       next.repairAttempts += 1;
-      next.lastFailure = { ...evidence };
+      next.lastFailure = {
+        ...evidence,
+        candidateDiffDigest: task.diffDigest,
+      };
       next.prNumber = null;
-      if (next.repairAttempts >= task.maxRepairAttempts) {
+      if (repeatedFailure) {
         next.state = 'blocked';
-        next.blockReason = 'repair attempt limit reached; preserve failure evidence and stop';
+        next.blockReason = 'identical failure evidence recurred after a new candidate; inspect the root cause before retrying';
       } else {
         next.state = 'repairing';
+        delete next.blockReason;
       }
       break;
     }
@@ -507,4 +529,4 @@ function evaluateConveyorConfidence(evidence, dependencyResolution) {
   };
 }
 
-module.exports = { MAX_REPAIR_ATTEMPTS, STATES, createTask, evaluatePromotion, resolveDependencyGraph, evaluateConveyorConfidence, CONFIDENCE_DIMENSIONS, transition };
+module.exports = { STATES, createTask, evaluatePromotion, resolveDependencyGraph, evaluateConveyorConfidence, CONFIDENCE_DIMENSIONS, transition };
