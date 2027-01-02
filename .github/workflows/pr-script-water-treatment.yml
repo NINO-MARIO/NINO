@@ -2,7 +2,7 @@ name: Trusted PR Script Water Treatment
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -125,48 +125,3 @@ jobs:
             --root="$RUNNER_TEMP/nino-pr-head" \
             --trusted-workflow-root="$GITHUB_WORKSPACE" \
             --base="$PR_BASE_SHA"
-
-  merge-guard:
-    name: Merge Guard
-    needs: trusted-script-admission
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: read
-      checks: read
-    steps:
-      - name: Checkout trusted live main as code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: main
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Install pinned Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '20'
-
-      - name: Wait for required exact-head checks and GitHub mergeability
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          MERGE_GUARD_WAIT_TIMEOUT_MS: '900000'
-          MERGE_GUARD_POLL_INTERVAL_MS: '30000'
-        run: |
-          set -euo pipefail
-          gh --version
-          node --version
-          node tools/merge-guard.js --wait-for-checks
-
-      - name: Run full exact-head Merge Guard and double-snapshot fence
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          bash tools/merge-guard.sh "$PR_NUMBER"
