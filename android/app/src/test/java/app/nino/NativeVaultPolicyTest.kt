@@ -53,6 +53,24 @@ class NativeVaultPolicyTest {
     }
 
     @Test
+    fun openAiKeyIsBoundToExactResponsesOriginAndBearerOnly() {
+        assertTrue(allowed("openai_key", "https://api.openai.com/v1/responses"))
+        assertTrue(allowed("openai_key", "https://API.OPENAI.COM:443/v1/responses"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/models"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/keys"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/../keys"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses/../keys"))
+        assertFalse(allowed("openai_key", "http://api.openai.com/v1/responses"))
+        assertFalse(allowed("openai_key", "https://api.openai.com:444/v1/responses"))
+        assertFalse(allowed("openai_key", "https://api.openai.com.attacker.example/v1/responses"))
+        assertFalse(allowed("openai_key", "https://api.openai.com@attacker.example/v1/responses"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses", header = "x-api-key"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses", query = "key"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses?redirect=evil"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses#fragment"))
+    }
+
+    @Test
     fun retiredProxyCredentialsAreUnregisteredAndDenied() {
         assertFalse(allowed("claude_proxy_token", "https://api.anthropic.com/v1/messages"))
         assertFalse(allowed("gp_token", "https://generativelanguage.googleapis.com/v1beta/models"))
@@ -65,6 +83,7 @@ class NativeVaultPolicyTest {
         assertEquals("GitHub Token", NativeBridge.vaultCredentialLabel("github_token"))
         assertEquals("Gemini API key", NativeBridge.vaultCredentialLabel("gemini_key"))
         assertEquals("9arm API key", NativeBridge.vaultCredentialLabel("ninearm_key"))
+        assertEquals("OpenAI API key", NativeBridge.vaultCredentialLabel("openai_key"))
         assertNull(NativeBridge.vaultCredentialLabel("unregistered_secret"))
     }
 

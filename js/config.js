@@ -3,12 +3,13 @@ const CFG_KEY = 'nino-config-v3';
 const DB_NAME = 'NINO_v3';
 const DB_VER = 1;
 const DEFAULT_CFG = {
-    apiKey: '', preferredModel: '', model: '', modelList: [], temperature: 0.7, roleplayTemperature: 1.0, maxTokens: 900000, provider: 'gemini', ninearmApiKey: '', ninearmBaseUrl: 'https://gateway.9arm.co/v1', ninearmModel: 'qwen3.8-27b-fp8', ninearmTemperature: 0.7, rpLength: 'xlong', visionMode: 'auto', imgTtlMin: 30 // แหล่ง: ยังไม่ได้ตรวจ
+    apiKey: '', preferredModel: '', model: '', modelList: [], temperature: 0.7, roleplayTemperature: 1.0, maxTokens: 900000, provider: 'gemini', openaiApiKey: '', openaiBaseUrl: 'https://api.openai.com/v1', openaiModel: '', ninearmApiKey: '', ninearmBaseUrl: 'https://gateway.9arm.co/v1', ninearmModel: 'qwen3.8-27b-fp8', ninearmTemperature: 0.7, rpLength: 'xlong', visionMode: 'auto', imgTtlMin: 30 // แหล่ง: ยังไม่ได้ตรวจ
 };
 
 // ปลายทางที่ Native Vault อนุญาต: ต้องตรง HTTPS host และ base path แบบ exact เท่านั้น
 const PROVIDER_ENDPOINTS = {
     ninearmBaseUrl: { origin: 'https://gateway.9arm.co', path: '/v1' }, // แหล่ง: ยังไม่ได้ตรวจ
+    openaiBaseUrl: { origin: 'https://api.openai.com', path: '/v1' },
 };
 function validateProviderEndpoint(field, value) {
     const policy = PROVIDER_ENDPOINTS[field];
@@ -78,15 +79,18 @@ const KEY_PH = '••••(ตู้นิรภัย)';
 const VAULT_FIELDS = [
     { field: 'apiKey', vault: 'gemini_key', min: 8 },
     { field: 'ninearmApiKey', vault: 'ninearm_key', min: 8 },
+    { field: 'openaiApiKey', vault: 'openai_key', min: 8 },
 ];
 function setCfg(c) {
     const next = Object.assign({}, c);
     const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
     const previous = getCfg();
+    if (next.openaiApiKey && next.openaiApiKey !== KEY_PH && lvl < 8)
+        throw new Error('OpenAI API key requires Android Native Vault; browser storage is disabled');
     // ตรวจเฉพาะ endpoint ที่กำลังเปลี่ยนหรือ provider ที่เพิ่งถูกเลือก เพื่อไม่ให้ URL เก่าที่ไม่ได้ใช้ขวางการตั้งค่าอื่น
-    const endpointFields = ['ninearmBaseUrl'];
+    const endpointFields = ['ninearmBaseUrl', 'openaiBaseUrl'];
     for (const field of endpointFields) {
-        const activeProvider = '9arm';
+        const activeProvider = field === 'openaiBaseUrl' ? 'openai' : '9arm';
         if (next[field] !== previous[field] || (next.provider !== previous.provider && next.provider === activeProvider)) {
             if (String(next[field] || '').trim())
                 assertProviderEndpoint(field, next[field]);
@@ -119,15 +123,19 @@ function setCfg(c) {
 // Credential transport retained for the active 9arm provider after retired proxy clients were removed.
 // Never forwards a vault placeholder as a literal Authorization header.
 function keyedFetch(url, opts, value, how) {
-    if (!how || how.vault !== 'ninearm_key' || how.bearer !== true)
+    if (!how || !['ninearm_key', 'openai_key'].includes(how.vault) || how.bearer !== true)
         return Promise.reject(new Error('ปลายทาง credential ไม่อยู่ในรายการที่อนุญาต'));
+    if (how.vault === 'openai_key' && value !== KEY_PH)
+        return Promise.reject(new Error('OpenAI credentials must be resolved by Android Native Vault'));
     let target;
     try { target = new URL(String(url)); }
     catch (_) { return Promise.reject(new Error('URL ของ 9arm ไม่ถูกต้อง')); }
     // แหล่ง: ยังไม่ได้ตรวจ
-    if (target.protocol !== 'https:' || target.origin !== 'https://gateway.9arm.co' ||
-        !target.pathname.startsWith('/v1/') || target.username || target.password || target.hash) {
-        return Promise.reject(new Error('ปลายทาง 9arm ถูกปฏิเสธตามนโยบายความปลอดภัย'));
+    const allowed = how.vault === 'openai_key'
+        ? target.origin === 'https://api.openai.com' && target.pathname === '/v1/responses'
+        : target.origin === 'https://gateway.9arm.co' && target.pathname.startsWith('/v1/'); // แหล่ง: ยังไม่ได้ตรวจ
+    if (target.protocol !== 'https:' || !allowed || target.username || target.password || target.search || target.hash) {
+        return Promise.reject(new Error('ปลายทาง Provider ถูกปฏิเสธตามนโยบายความปลอดภัย'));
     }
     const request = Object.assign({}, opts || {});
     const headers = Object.assign({}, request.headers || {});
@@ -140,7 +148,7 @@ function keyedFetch(url, opts, value, how) {
         const native = window.ninoNative;
         if (!(native && native.keyVault && Number(native.bridgeLevel) >= 8 && window.ninoFetch))
             return Promise.reject(new Error('รหัส 9arm อยู่ในตู้นิรภัย แต่ Native Vault ยังไม่พร้อม'));
-        request.authVault = 'ninearm_key';
+        request.authVault = how.vault;
         delete request.authHeader;
         delete request.authQuery;
         return window.ninoFetch(target.toString(), request);
@@ -197,15 +205,15 @@ function isCompat(p) {
 }
 
 function providerHasKey(c) {
-    return c.provider === 'local' ? !!c.localApiKey : c.provider === '9arm' ? !!c.ninearmApiKey : !!c.apiKey;
+    return c.provider === 'local' ? !!c.localApiKey : c.provider === '9arm' ? !!c.ninearmApiKey : c.provider === 'openai' ? !!c.openaiApiKey : !!c.apiKey;
 }
 
 function providerLabel(p) {
-    return p === 'local' ? 'Local AI' : p === '9arm' ? '9arm' : 'Gemini';
+    return p === 'local' ? 'Local AI' : p === '9arm' ? '9arm' : p === 'openai' ? 'OpenAI' : 'Gemini';
 }
 
 function activeModelName(c) {
-    return c.provider === 'local' ? 'local:' + (c.localModel || '') : c.provider === '9arm' ? (c.ninearmModel || 'qwen') : c.model;
+    return c.provider === 'local' ? 'local:' + (c.localModel || '') : c.provider === '9arm' ? (c.ninearmModel || 'qwen') : c.provider === 'openai' ? (c.openaiModel || '') : c.model;
 }
 
 function compatProfile(c) {

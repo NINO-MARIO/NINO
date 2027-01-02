@@ -778,5 +778,8 @@
   "mim/engine/75-tool-capability-gateway.js": "ด่านอนุญาตเครื่องมือ: ประเมินความเสี่ยงผ่าน Tool Brain และขออนุมัติก่อน dispatch โดยไม่เรียกเครื่องมือเอง.",
   "mim/tests/tool-capability-gateway-test.js": "Offline tests for Tool Brain risk policy, owner approval, fail-closed dispatch wiring, and chat loader order.",
   "tools/script-admission.d/tool-capability-gateway.json": "Trusted-base script admission record for the native tool capability gateway and its existing CI regression entrypoint.",
-  "tools/test/web.test.js": "Trusted web-layer regression suite for bridge, dispatch, routing, trust-boundary and sync integration contracts."
+  "tools/test/web.test.js": "Trusted web-layer regression suite for bridge, dispatch, routing, trust-boundary and sync integration contracts.",
+  "docs/OPENAI_RESPONSES_PROVIDER_REINTEGRATION.md": "Design and verification record for safely restoring the OpenAI Responses provider with Native Vault-only credentials and no implicit provider fallback.",
+  "js/openai-responses.js": "OpenAI Responses API adapter; routes only through the pinned Android Native Vault credential and preserves streaming without provider fallback.",
+  "tools/test/openai-responses.test.js": "Offline regression tests for OpenAI Responses parsing, exact endpoint policy and Native Vault-only request routing."
 }
