@@ -269,6 +269,8 @@ jobs:
         run: node house/status-dashboard-browser.test.js
       - name: NINO Library Reader browser regression
         run: node tools/test/knowledge-reader-browser.test.js
+      - name: Game Foundry offline preview browser regression
+        run: node tools/test/intro-lobby.test.js
       - name: Agent capability and outbound-boundary browser regressions
         run: |
           node tools/test/agent-online-test.js
