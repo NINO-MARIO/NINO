@@ -328,10 +328,10 @@ if (args.includes('/branches/main')) {
   const id = position < 0 ? '' : args.slice(position + marker.length).split('/')[0].split(' ')[0];
   const event = f.run_events[id];
   if (!event) {
-    process.stderr.write('unknown fixture workflow run event: ' + args + '\\n');
+    process.stderr.write('unknown fixture workflow run event: ' + args + '\n');
     process.exit(2);
   }
-  process.stdout.write(event + '\\n');
+  process.stdout.write(event + '\n');
 } else if (args.includes('/pulls/507/files')) {
   process.stdout.write(f.files.join('\n') + '\n');
 } else if (args.includes('/pulls/507') && args.includes('.mergeable')) {
