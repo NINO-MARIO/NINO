@@ -26,6 +26,7 @@ assert.match(benchmarkGradle, /applicationId\s*=\s*"app\.nino\.wasmbenchmark"/);
 assert.match(benchmarkGradle, /com\.dylibso\.chicory:runtime:1\.7\.5/);
 assert.match(benchmarkGradle, /cargo",\s*"ndk"/);
 assert.match(benchmarkGradle, /workingDir\(nativeCrate\)/, "cargo-ndk must run from the crate root for metadata discovery");
+assert.match(benchmarkGradle, /rustup",\s*"target",\s*"add",\s*"aarch64-linux-android"/, "Gradle must provision the Rust Android target in every build lane");
 assert.doesNotMatch(benchmarkGradle, /"--manifest-path"/, "cargo-ndk must use its crate working directory");
 const manifestText = read("android/wasm-benchmark/src/main/AndroidManifest.xml");
 assert.doesNotMatch(manifestText, /android\.permission\.INTERNET/);
