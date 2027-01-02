@@ -105,6 +105,10 @@ internal class ToolAuthorization(
         val hiddenKeys = listOf("content", "body", "text", "value", "code", "cmd", "query", "ops", "calls", "rows", "paths", "headers")
         for (key in hiddenKeys) {
             val value = map[key] ?: continue
+            if (key == "calls" && value is Collection<*>) {
+                parts += safeCallsSummary(value)
+                continue
+            }
             val count = when (value) {
                 is String -> value.length
                 is Collection<*> -> value.size
@@ -119,11 +123,34 @@ internal class ToolAuthorization(
     private fun safeUrl(value: String): String {
         return try {
             val uri = URI(value)
+            val scheme = uri.scheme?.lowercase() ?: return "(URL ไม่ถูกต้อง)"
             val host = uri.host ?: return "(URL ไม่ถูกต้อง)"
-            (host + (uri.path ?: "")).take(160)
+            val port = if (uri.port >= 0) ":" + uri.port else ""
+            val path = (uri.rawPath ?: "").replace(Regex("[\\r\\n\\u0000-\\u001f]"), " ").take(120)
+            (scheme + "://" + host + port + path).take(180)
         } catch (_: Exception) {
             "(URL ไม่ถูกต้อง)"
         }
+    }
+
+    /** Summarize nested calls without showing payloads, commands, bodies, or secrets. */
+    private fun safeCallsSummary(value: Collection<*>): String {
+        val visibleKeys = listOf("repo", "owner", "branch", "path", "from", "to", "book", "page", "model", "provider", "title", "id", "tag", "method", "url")
+        val summaries = value.take(8).map { item ->
+            val call = item as? Map<*, *>
+            val rawName = call?.get("name") as? String
+            val name = rawName?.takeIf { TOOL_NAME.matches(it) } ?: "unknown_tool"
+            val args = call?.get("args") as? Map<*, *>
+            val fields = visibleKeys.mapNotNull { key ->
+                val field = args?.get(key) ?: return@mapNotNull null
+                val safe = if (key == "url" && field is String) safeUrl(field) else safeScalar(field)
+                if (safe == null) null else key + "=" + safe
+            }
+            if (fields.isEmpty()) name else name + "{" + fields.joinToString(", ").take(120) + "}"
+        }
+        val remaining = (value.size - summaries.size).coerceAtLeast(0)
+        val suffix = if (remaining > 0) ", +" + remaining + " more" else ""
+        return "calls=[" + (summaries.joinToString("; ") + suffix).take(360) + "]"
     }
 
     private fun safeScalar(value: Any?): String? = when (value) {

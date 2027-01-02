@@ -128,13 +128,26 @@ class ToolAuthorizationTest {
             "path" to "src/main.js",
             "apiKey" to "secret-key",
             "body" to "private content",
-            "cmd" to "dangerous command"
+            "cmd" to "dangerous command",
+            "url" to "https://user:password@example.com:8443/v1/items?token=secret#fragment",
+            "calls" to listOf(
+                mapOf("name" to "gh_read", "args" to mapOf("repo" to "NINO-MARIO/NINO", "path" to "src/a.js")),
+                mapOf("name" to "gh_edit", "args" to mapOf("path" to "src/b.js", "content" to "private nested body"))
+            )
         ))
         assertTrue(summary.contains("NINO-MARIO/NINO"))
         assertTrue(summary.contains("src/main.js"))
+        assertTrue(summary.contains("https://example.com:8443/v1/items"))
+        assertTrue(summary.contains("gh_read"))
+        assertTrue(summary.contains("gh_edit"))
+        assertTrue(summary.contains("src/a.js"))
+        assertTrue(summary.contains("src/b.js"))
+        assertFalse(summary.contains("user:password"))
+        assertFalse(summary.contains("token=secret"))
         assertFalse(summary.contains("secret-key"))
         assertFalse(summary.contains("private content"))
         assertFalse(summary.contains("dangerous command"))
+        assertFalse(summary.contains("private nested body"))
     }
 
     @Test
