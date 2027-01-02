@@ -86,7 +86,7 @@ Each operation must carry project ID, scene revision, target part ID where appli
 | Stage | Deliverable | Acceptance evidence |
 |---|---|---|
 | 0 — Contract | This architecture and strict v1 scene schema. | JSON/schema checks and architecture review. |
-| 1 — Scene core | Pure JS scene validator, stable IDs, deterministic patch engine, revision/CAS and undo. | Unit tests for malformed input, cycles, stale revisions, bounds and deterministic output. |
+| 1 — Scene core | `game-foundry/scene-core.js`: data-only validation, stable IDs, bounded atomic patches, revision/CAS, idempotency, undo/redo and deterministic serialization. | `tools/test/game-foundry-scene-core.test.js`, also invoked by `tools/test/web.test.js`; exact-head CI is required. |
 | 2 — Preview | Offline 2D/isometric preview for primitive geometry, then WebGL 3D preview. | Browser tests, exact-revision screenshot, Android WebView smoke test and performance budgets. |
 | 3 — Agent tools | Typed Orchestrator tools for inspect/create/patch/validate/preview. | End-to-end tool-call tests, gateway authorization and untrusted-output tests. |
 | 4 — Game runtime | Fixed-step loop, input, scene lifecycle, animation and physics adapter. | Deterministic headless playtests and Android device validation. |
@@ -108,7 +108,7 @@ Research notes describe public project capabilities and do not copy implementati
 
 ## Current implementation truth
 
-At this stage, NINO has an architecture decision and a machine-readable scene contract only. The actual scene editor, renderer, physics runtime, Orchestrator tool integration, project persistence, export and Android game-authoring UX remain **NOT IMPLEMENTED** until their source paths and tests are added.
+Stage 0's architecture decision and scene schema remain in place. Stage 1 now has a pure JavaScript scene core in `game-foundry/scene-core.js`: it validates v1 scene data, stable entity IDs, parent hierarchy, animation/joint references and bounded geometry; applies an allowlisted set of atomic operations with expected-revision checks and idempotency; and provides monotonic undo/redo plus deterministic serialization. Its regression suite is `tools/test/game-foundry-scene-core.test.js`, and the existing web test entrypoint loads it. This is a source-level library only: it is **not yet loaded by the Android/Web app or connected to the Orchestrator**. The scene editor, renderer, simulation/physics runtime, project persistence, export and Android authoring UX remain **NOT IMPLEMENTED**.
 
 ## Agent engineering references: morluto portfolio audit (2027-01-02)
 

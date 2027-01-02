@@ -1,5 +1,6 @@
 /* Pure-function tests for the web layer (no browser needed). Run: node tools/test/web.test.js */
 const vm = require('vm'), fs = require('fs'), path = require('path');
+require('./game-foundry-scene-core.test.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }

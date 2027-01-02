@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "game-foundry/scene-core.js",
+      "change": "A",
+      "purpose": "Provide a deterministic, data-only scene validation and patch core for NINO Game Foundry.",
+      "rationale": "Agent-authored scenes need stable IDs, bounded atomic edits, revision compare-and-swap, idempotent retries and recoverable undo/redo without executing generated code.",
+      "reuse_check": "Extends the Stage 0 scene schema and reuses the repository's plain JavaScript conventions; adds no runtime package, renderer, agent, queue, storage service or arbitrary code execution.",
+      "tests": [
+        "tools/test/game-foundry-scene-core.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/game-foundry-scene-core.test.js",
+      "change": "A",
+      "purpose": "Exercise Game Foundry scene validation, bounded patch semantics, revision conflicts, idempotency, history and deterministic serialization.",
+      "rationale": "Scene edits are foundational mutable state; invalid, stale, partial or replayed writes must be rejected or handled deterministically before a renderer or agent tool can consume them.",
+      "reuse_check": "Uses Node's built-in assert and the repository's existing direct-test convention; no browser, network, test framework or dependency is added.",
+      "tests": [
+        "tools/test/game-foundry-scene-core.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/TESTS.md",
+      "change": "M",
+      "purpose": "Document the new direct Node test and the scene-state guarantees it covers.",
+      "rationale": "Operators need a discoverable command and clear scope for validating the first Game Foundry implementation stage.",
+      "reuse_check": "Updates the existing test catalogue rather than creating a separate testing guide.",
+      "tests": [
+        "tools/test/game-foundry-scene-core.test.js",
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}

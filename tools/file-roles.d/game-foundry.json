@@ -1,4 +1,7 @@
 {
   "docs/NINO_AGENT_NATIVE_GAME_ENGINE.md": "Research-backed architecture, staged delivery plan and security/runtime boundaries for NINO's agent-native game creation capability; design only, not proof of a running engine.",
-  "schemas/game-scene-v1.schema.json": "Versioned JSON Schema for declarative, data-only NINO game scenes with stable node IDs and bounded geometry/material/transform data."
+  "schemas/game-scene-v1.schema.json": "Versioned JSON Schema for declarative, data-only NINO game scenes with stable node IDs and bounded geometry/material/transform data.",
+  "game-foundry/scene-core.js": "Pure JavaScript, data-only NINO Game Foundry Scene Core: scene validation, bounded atomic patches, revision/CAS, idempotency and undo/redo; not yet wired into app runtime.",
+  "tools/test/game-foundry-scene-core.test.js": "Node-only regression suite for Game Foundry scene validation, stable IDs, hierarchy, bounded operations, atomicity, revision conflicts, idempotency and undo/redo.",
+  "tools/script-admission.d/game-foundry-scene-core.json": "Sharded trusted script-admission records for the Game Foundry Scene Core and its test integration."
 }
