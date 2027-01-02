@@ -200,7 +200,10 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
 });
 
 check('owner-upload workflow mirror keeps trusted read-only Merge Guard boundary', () => {
-  const workflow = fs.readFileSync(path.join(__dirname, '../../android/ci/pr-script-water-treatment.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(__dirname, '../../android/ci/pr-script-water-treatment.merge-guard-template.yml'), 'utf8');
+  const canonical = fs.readFileSync(path.join(__dirname, '../../.github/workflows/pr-script-water-treatment.yml'), 'utf8');
+  const mirror = fs.readFileSync(path.join(__dirname, '../../android/ci/pr-script-water-treatment.yml'), 'utf8');
+  assert.strictEqual(mirror, canonical, 'the owner-upload mirror must remain byte-identical to the active canonical workflow');
   assert.ok(workflow.includes('pull_request_target:'));
   assert.ok(workflow.includes('name: Trusted-base PR script admission'));
   assert.ok(workflow.includes('name: Merge Guard'));
