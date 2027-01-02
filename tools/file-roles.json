@@ -143,6 +143,7 @@
   "docs/NINO_TOOL_CAPABILITY_CATALOG.md": "Canonical inventory of CI tools, workflow lanes, repository agents, ChatGPT integrations, skills, evidence and limitations",
   "docs/NINO_TRAINING_DATA_CHANGELOG.md": "Immutable version history for the NINO specialist-routing evaluation dataset.",
   "docs/NINO_TRAINING_DATA_FOUNDATION.md": "Governance, schema, provenance, privacy, evaluation, and licensing rules for the synthetic NINO routing dataset.",
+  "docs/OPENAI_RESPONSES_PROVIDER_REINTEGRATION.md": "Design and verification record for safely restoring the OpenAI Responses provider with Native Vault-only credentials and no implicit provider fallback.",
   "docs/PR205_PERMANENT_IDENTITY.md": "กฎถาวรและแผนที่ตัวตน NINO: รักษา PR #205, บรรพบุรุษ Git, ความสามารถเดิม, หลักฐาน และขอบเขตความเป็นส่วนตัวของ MiM",
   "docs/PR_CONSOLIDATION_LEDGER.md": "Historical PR #291 consolidation snapshot with a dated continuation note; not a live PR queue or current exact-head evidence",
   "docs/PR_FRESHNESS_WATCHDOG_POLICY.md": "Operating policy for read-only PR freshness evidence, event-path regression requirements, fail-closed drift handling, and protected merge recovery.",
