@@ -137,6 +137,8 @@ The repository operator uses the five canonical characters at meaningful enginee
 
 These are five review perspectives. The current ChatGPT operator performs them sequentially in one active model session; do not claim five independent provider sessions unless separately connected and verified. NINO is the local synthesis chair and has no provider identity, tools, or execution authority.
 
+Every NINO repository session begins with a **compact session-entry Council checkpoint** after first-read policy and live repository discovery. The compact pass includes all five roles in order, with one evidence-linked observation or explicit unknown per role and each later role responding to earlier turns. It applies to read-only sessions too, but it does not mutate the repository or create a durable task merely to record attendance. The full review cadence below remains reserved for substantial engineering transitions; this distinction avoids turning every conversational pause into a heavyweight Council round.
+
 ### Efficient checkpoint cadence
 
 Run a full five-role checkpoint at these meaningful transitions:
