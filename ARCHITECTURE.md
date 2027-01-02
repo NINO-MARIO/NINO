@@ -31,6 +31,7 @@ This file is the short architecture landing page. The detailed, maintained archi
 - [Multi-Brain Streaming Protocol](docs/MULTI_BRAIN_STREAMING_PROTOCOL.md)
 - [Terminal Agent Workspace](docs/TERMINAL_AGENT_WORKSPACE.md)
 - [Terminal Agent Admission Pipeline](docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md)
+- [Agent-Native Game Foundry](docs/NINO_AGENT_NATIVE_GAME_ENGINE.md)
 - [GitHub Workflow Delivery Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md)
 - [File Guardrails](docs/FILE_GUARDRAILS.md)
 
