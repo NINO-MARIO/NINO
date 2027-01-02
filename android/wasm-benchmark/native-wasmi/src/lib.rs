@@ -34,9 +34,7 @@ fn run_benchmark(wasm: &[u8], requested_iterations: i32) -> Result<String, &'sta
         .map_err(|_| "missing_add_export")?;
 
     let first_started = Instant::now();
-    let first_result = add
-        .call(&mut store, (20, 22))
-        .map_err(|_| "first_call")?;
+    let first_result = add.call(&mut store, (20, 22)).map_err(|_| "first_call")?;
     let first_call_ns = first_started.elapsed().as_nanos();
     if first_result != 42 {
         return Err("incorrect_first_result");
