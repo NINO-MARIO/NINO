@@ -181,11 +181,22 @@ assert.throws(() => transition(noProgress, 'candidate_ready', {
   changedPaths: ['tools/terminal-agent-loop-policy.js'],
 }), /repairNote/);
 
-// A new candidate that reproduces the identical failed gate/evidence is stopped as no progress.
+// A repeated failure is detected even when a different failure occurred in between.
 noProgress = transition(noProgress, 'candidate_ready', {
   headSha: '3'.repeat(40), diffDigest: '3'.repeat(64),
   changedPaths: ['tools/terminal-agent-loop-policy.js'],
   repairNote: 'Changed the repair based on the first observed failure',
+});
+noProgress = transition(noProgress, 'checks_failed', {
+  headSha: noProgress.headSha, failedGates: ['unit'],
+  failureDigest: 'second distinct failure evidence',
+});
+assert.strictEqual(noProgress.state, 'repairing');
+noProgress = transition(noProgress, 'implementation_started');
+noProgress = transition(noProgress, 'candidate_ready', {
+  headSha: '4'.repeat(40), diffDigest: '4'.repeat(64),
+  changedPaths: ['tools/terminal-agent-loop-policy.js'],
+  repairNote: 'Changed the implementation to address the second failure',
 });
 noProgress = transition(noProgress, 'checks_failed', {
   headSha: noProgress.headSha, failedGates: ['unit'],

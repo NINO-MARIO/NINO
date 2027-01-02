@@ -83,6 +83,7 @@ function createTask(input) {
     baseSha: input.baseSha,
     riskTier: input.riskTier,
     repairAttempts: 0,
+    failureSignatures: [],
     candidateBranch: null,
     headSha: null,
     diffDigest: null,
@@ -175,10 +176,11 @@ function transition(task, event, evidence = {}, options = {}) {
           fail('repair must produce a new candidate SHA and a changed diff');
         }
         requireText(evidence.repairNote, 'repairNote', 16);
+        if (evidence.repairNote.length > 1000) fail('repairNote exceeds 1000 characters');
         next.lastRepair = {
           fromHeadSha: task.lastFailure.headSha,
           toHeadSha: evidence.headSha,
-          fromDiffDigest: task.lastFailure.diffDigest,
+          fromDiffDigest: task.lastFailure.candidateDiffDigest,
           toDiffDigest: evidence.diffDigest,
           note: evidence.repairNote.trim(),
         };
@@ -225,12 +227,13 @@ function transition(task, event, evidence = {}, options = {}) {
           task.repairAttempts >= Number.MAX_SAFE_INTEGER) {
         fail('repair attempt counter is invalid or exhausted its safe integer range');
       }
-      const previousFailure = task.lastFailure;
-      const sameFailedGates = previousFailure &&
-        Array.isArray(previousFailure.failedGates) &&
-        [...previousFailure.failedGates].sort().join('|') === [...evidence.failedGates].sort().join('|');
-      const repeatedFailure = Boolean(previousFailure &&
-        previousFailure.failureDigest === evidence.failureDigest && sameFailedGates);
+      const failureSignature = JSON.stringify({
+        failureDigest: evidence.failureDigest,
+        failedGates: [...evidence.failedGates].sort(),
+      });
+      const priorFailureSignatures = Array.isArray(task.failureSignatures) ? task.failureSignatures : [];
+      const repeatedFailure = priorFailureSignatures.includes(failureSignature);
+      next.failureSignatures = [...priorFailureSignatures, failureSignature];
       next.repairAttempts += 1;
       next.lastFailure = {
         ...evidence,
