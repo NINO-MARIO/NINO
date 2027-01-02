@@ -167,7 +167,8 @@
               "$ref": "#/$defs/vector3"
             },
             "rotation": {
-              "$ref": "#/$defs/vector3"
+              "$ref": "#/$defs/vector3",
+              "description": "Local Euler XYZ rotation in radians; parent transforms are applied from child to root."
             },
             "scale": {
               "$ref": "#/$defs/vector3"
