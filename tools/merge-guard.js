@@ -60,7 +60,41 @@ function latestRunForName(runs, name, issues) {
   return last.run;
 }
 
-function judge(checkRuns, options) {
+const EVENT_SCOPED_REQUIRED_CHECKS = new Set([
+  // house-notify runs both pull_request and pull_request_target. The latter
+  // intentionally skips these two jobs, so its skipped check-runs must not
+  // shadow the actual PR-event test results.
+  'house',
+  'Terminal Agent browser integration'
+]);
+
+function filterEventScopedCheckRuns(checkRuns, fetchRunEvent) {
+  if (!Array.isArray(checkRuns)) throw new Error('check-runs must be an array');
+  const eventCache = new Map();
+  return checkRuns.filter(run => {
+    if (!run || !EVENT_SCOPED_REQUIRED_CHECKS.has(run.name)) return true;
+    const marker = '/actions/runs/';
+    const position = typeof run.details_url === 'string' ? run.details_url.indexOf(marker) : -1;
+    const runId = position < 0 ? '' : run.details_url.slice(position + marker.length).split('/')[0];
+    if (!/^\d+$/.test(runId)) throw new Error(run.name + ': cannot identify the workflow run for event scoping');
+    if (!eventCache.has(runId)) {
+      if (typeof fetchRunEvent !== 'function') {
+        throw new Error(run.name + ': workflow event lookup is required to disambiguate duplicate check-runs');
+      }
+      const event = fetchRunEvent(runId);
+      if (typeof event !== 'string' || !event) {
+        throw new Error(run.name + ': workflow run event is missing or malformed');
+      }
+      eventCache.set(runId, event);
+    }
+    const event = eventCache.get(runId);
+    if (event === 'pull_request') return true;
+    if (event === 'pull_request_target') return false;
+    throw new Error(run.name + ': unexpected workflow event "' + event + '"');
+  });
+}
+
+
   options = options || {};
   const problems = [];
   const pending = [];
@@ -216,8 +250,11 @@ async function waitForRequiredChecks(options) {
     if (!pr.head || pr.head.sha !== expectedHeadSha) throw new Error('PR head changed during Merge Guard wait; a fresh synchronize run is required');
     if (pr.mergeable === false) throw new Error('GitHub reports that the PR is not mergeable');
 
-    const checkRuns = await options.fetchCheckRuns(expectedHeadSha);
-    if (!Array.isArray(checkRuns)) throw new Error('Exact-head check-run adapter returned malformed data');
+    const rawCheckRuns = await options.fetchCheckRuns(expectedHeadSha);
+    if (!Array.isArray(rawCheckRuns)) throw new Error('Exact-head check-run adapter returned malformed data');
+    const checkRuns = options.fetchRunEvent
+      ? filterEventScopedCheckRuns(rawCheckRuns, options.fetchRunEvent)
+      : rawCheckRuns;
     const assessment = judge(checkRuns, options.judgeOptions);
     if (assessment.ok && pr.mergeable === true) {
       return { ok: true, headSha: expectedHeadSha, requiredChecks: assessment.required.length, attempts: attempts, advisories: assessment.advisories };
@@ -249,6 +286,14 @@ async function runWaitForChecksCli() {
   const { execFileSync } = require('child_process');
   const prNumber = Number(prRaw);
   const fetchPullRequest = () => JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/pulls/' + prNumber], { encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 }));
+  const runEventCache = new Map();
+  const fetchRunEvent = runId => {
+    if (!runEventCache.has(runId)) {
+      const event = execFileSync('gh', ['api', 'repos/' + repo + '/actions/runs/' + runId, '--jq', '.event'], { encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim();
+      runEventCache.set(runId, event);
+    }
+    return runEventCache.get(runId);
+  };
   const fetchCheckRuns = sha => {
     const raw = execFileSync('gh', ['api', '--paginate', '--slurp', 'repos/' + repo + '/commits/' + sha + '/check-runs?per_page=100'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
     const pages = JSON.parse(raw);
@@ -261,6 +306,7 @@ async function runWaitForChecksCli() {
     pollIntervalMs: pollIntervalMs,
     fetchPullRequest: fetchPullRequest,
     fetchCheckRuns: fetchCheckRuns,
+    fetchRunEvent: fetchRunEvent,
     onPoll: state => console.log('WAIT  exact-head required checks/mergeability pending; attempt=' + state.attempts + ' remaining_ms=' + state.remainingMs)
   });
   console.log('PASS  required exact-head checks completed (' + result.requiredChecks + '); GitHub mergeable=true; head=' + result.headSha + '; attempts=' + result.attempts);
@@ -274,6 +320,8 @@ module.exports = {
   NDS_REQUIRED_CHECKS: NDS_REQUIRED_CHECKS,
   SCRIPT_FILTER_REGRESSION: SCRIPT_FILTER_REGRESSION,
   TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
+  EVENT_SCOPED_REQUIRED_CHECKS: EVENT_SCOPED_REQUIRED_CHECKS,
+  filterEventScopedCheckRuns: filterEventScopedCheckRuns,
   judge: judge,
   judgeBase: judgeBase,
   judgePullRequestMetadata: judgePullRequestMetadata,
@@ -306,7 +354,18 @@ if (require.main === module && process.argv.includes('--wait-for-checks')) {
       console.log('FAIL  unable to parse check-run JSON');
       process.exit(1);
     }
-    const checks = judge(data.check_runs, { requireFluxSim: arg('require-flux-sim') === 'true', requireNdsBrowser: arg('require-nds-browser') === 'true' });
+    const { execFileSync } = require('child_process');
+    const repo = process.env.REPO || process.env.GITHUB_REPOSITORY || 'NINO-MARIO/NINO';
+    const runEventCache = new Map();
+    const fetchRunEvent = runId => {
+      if (!runEventCache.has(runId)) {
+        const event = execFileSync('gh', ['api', 'repos/' + repo + '/actions/runs/' + runId, '--jq', '.event'], { encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim();
+        runEventCache.set(runId, event);
+      }
+      return runEventCache.get(runId);
+    };
+    const applicableChecks = filterEventScopedCheckRuns(data.check_runs, fetchRunEvent);
+    const checks = judge(applicableChecks, { requireFluxSim: arg('require-flux-sim') === 'true', requireNdsBrowser: arg('require-nds-browser') === 'true' });
     const baseRef = arg('base');
     const base = baseRef === null ? { ok: false, problems: ['PR base is missing'] } : judgeBase(baseRef);
     const pr = judgePullRequest({

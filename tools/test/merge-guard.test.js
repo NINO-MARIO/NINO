@@ -7,18 +7,23 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const {
   REQUIRED_CHECKS, OPTIONAL_CHECKS, NDS_REQUIRED_CHECKS,
-  SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest,
-  waitForRequiredChecks
+  SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, EVENT_SCOPED_REQUIRED_CHECKS,
+  filterEventScopedCheckRuns, judge, judgeBase, judgePullRequest, waitForRequiredChecks
 } = require('../merge-guard.js');
 
 let nextRunId = 1;
-const run = (name, status, conclusion, started_at, id) => ({
-  name: name,
-  status: status || 'completed',
-  conclusion: conclusion === undefined ? 'success' : conclusion,
-  ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
-  ...(id === undefined ? { id: nextRunId++ } : (id !== null ? { id: id } : {}))
-});
+const run = (name, status, conclusion, started_at, id) => {
+  const fixtureId = nextRunId++;
+  const checkId = id === undefined ? fixtureId : id;
+  return {
+    name: name,
+    status: status || 'completed',
+    conclusion: conclusion === undefined ? 'success' : conclusion,
+    ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
+    ...(id === undefined ? { id: checkId } : (id !== null ? { id: id } : {}),
+    ...(EVENT_SCOPED_REQUIRED_CHECKS.has(name) ? { details_url: 'https://github.com/NINO-MARIO/NINO/actions/runs/' + (fixtureId + 1000) + '/job/' + (checkId || fixtureId) } : {})
+  };
+};
 const allRequired = withNdsBrowser => REQUIRED_CHECKS.map(name => run(name)).concat(withNdsBrowser ? NDS_REQUIRED_CHECKS.map(name => run(name)) : []);
 const baseSha = 'a'.repeat(40);
 const validPR = { state: 'open', draft: false, mergeable: true, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
@@ -191,6 +196,7 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
   assert.ok(shell.includes('read_mergeable()') && shell.includes('LATEST_MERGEABLE'), 'the trusted shell guard must read and recheck live GitHub mergeability');
+  assert.ok(shell.includes('export REPO'), 'the shell must pass repository identity to the event-aware Node judge');
   assert.ok(!shell.includes('--require-nds-browser='), 'NDS matrix admission is inferred by the shared judge from exact-head check identities');
   assert.ok(!shell.includes('REQUIRE_FLUX_SIM') && !shell.includes('android-sim.yml'), 'emulator API 34/35 is not a path-based merge requirement');
   assert.ok(!shell.includes('games/nds/*'), 'do not expand an unmapped ancestor shell script');
@@ -209,6 +215,7 @@ check('owner-upload workflow mirror keeps trusted read-only Merge Guard boundary
   assert.ok(workflow.includes('name: Merge Guard'));
   assert.ok(workflow.includes('needs: trusted-script-admission'));
   assert.ok(workflow.includes('checks: read'));
+  assert.ok(workflow.includes('actions: read'));
   assert.ok(workflow.includes('pull-requests: read'));
   assert.ok(workflow.includes('contents: read'));
   assert.ok(workflow.includes('ref: main'));
@@ -226,6 +233,28 @@ check('owner-upload workflow mirror keeps trusted read-only Merge Guard boundary
   assert.ok(androidWorkflow.includes("if: needs.plan.outputs.apk == 'true'"));
 });
 
+check('pull_request_target skipped duplicates cannot shadow the actual PR-event required checks', () => {
+  const prHouse = run('house', 'completed', 'success');
+  const targetHouse = run('house', 'completed', 'skipped');
+  const prTerminal = run('Terminal Agent browser integration', 'in_progress', null);
+  const targetTerminal = run('Terminal Agent browser integration', 'completed', 'skipped');
+  const events = new Map();
+  for (const item of [prHouse, targetHouse, prTerminal, targetTerminal]) {
+    const marker = '/actions/runs/';
+    const id = item.details_url.slice(item.details_url.indexOf(marker) + marker.length).split('/')[0];
+    events.set(id, item === targetHouse || item === targetTerminal ? 'pull_request_target' : 'pull_request');
+  }
+  const selected = filterEventScopedCheckRuns([prHouse, targetHouse, prTerminal, targetTerminal], id => events.get(id));
+  assert.deepStrictEqual(selected, [prHouse, prTerminal]);
+  assert.deepStrictEqual(Array.from(EVENT_SCOPED_REQUIRED_CHECKS), ['house', 'Terminal Agent browser integration']);
+});
+
+check('event-scoped required checks fail closed on missing run identity or unknown event', () => {
+  assert.throws(() => filterEventScopedCheckRuns([run('house')], () => 'pull_request'), /cannot identify the workflow run/);
+  const item = run('house');
+  assert.throws(() => filterEventScopedCheckRuns([item], () => 'workflow_dispatch'), /unexpected workflow event/);
+});
+
 function runMergeGuardCliFixture(options) {
   options = options || {};
   const root = path.resolve(__dirname, '../..');
@@ -239,6 +268,13 @@ function runMergeGuardCliFixture(options) {
     conclusion: options.failedCheck === name ? 'failure' : 'success',
     started_at: '2026-12-27T00:00:00Z'
   }));
+  if (options.targetEventDuplicates) {
+    for (const name of ['house', 'Terminal Agent browser integration']) {
+      const duplicate = run(name, 'completed', 'skipped', '2026-12-27T00:02:00Z');
+      duplicate.workflow_event = 'pull_request_target';
+      checkRuns.push(duplicate);
+    }
+  }
   if (options.emulatorFailure) checkRuns.push({
     id: checkRuns.length + 1,
     name: 'Build sim APK and run on emulator (API 35)',
@@ -262,7 +298,12 @@ function runMergeGuardCliFixture(options) {
     merge_base_sha: 'a'.repeat(40),
     files,
     total_count: checkRuns.length + (options.truncated ? 1 : 0),
-    check_runs: checkRuns
+    check_runs: checkRuns,
+    run_events: Object.fromEntries(checkRuns.filter(x => x.details_url).map(x => {
+      const marker = '/actions/runs/';
+      const id = x.details_url.slice(x.details_url.indexOf(marker) + marker.length).split('/')[0];
+      return [id, x.workflow_event || 'pull_request'];
+    }))
   };
   const fixturePath = path.join(temp, 'fixture.json');
   const ghPath = path.join(temp, 'gh');
@@ -280,6 +321,16 @@ if (args.includes('/branches/main')) {
   fs.writeFileSync(countPath, String(count));
   const sha = f.main_moves && count > 1 ? 'c'.repeat(40) : f.live_main_sha;
   process.stdout.write(sha + '\n');
+} else if (args.includes('/actions/runs/')) {
+  const marker = '/actions/runs/';
+  const position = args.indexOf(marker);
+  const id = position < 0 ? '' : args.slice(position + marker.length).split('/')[0].split(' ')[0];
+  const event = f.run_events[id];
+  if (!event) {
+    process.stderr.write('unknown fixture workflow run event: ' + args + '\\n');
+    process.exit(2);
+  }
+  process.stdout.write(event + '\\n');
 } else if (args.includes('/pulls/507/files')) {
   process.stdout.write(f.files.join('\n') + '\n');
 } else if (args.includes('/pulls/507') && args.includes('.mergeable')) {
@@ -356,6 +407,12 @@ check('merge-guard CLI rejects mergeability movement during the final snapshot',
   const result = runMergeGuardCliFixture({ mergeabilityMoves: true });
   assert.notStrictEqual(result.status, 0);
   assert.ok(((result.stdout || '') + (result.stderr || '')).includes('mergeability changed'));
+});
+
+check('merge-guard CLI ignores pull_request_target skip duplicates without hiding PR-event failures', () => {
+  const result = runMergeGuardCliFixture({ targetEventDuplicates: true });
+  assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
+  assert.ok((result.stdout || '').includes('PASS required checks'));
 });
 
 require('./base-watchdog.test.js');

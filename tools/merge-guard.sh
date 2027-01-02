@@ -9,6 +9,7 @@ fi
 PR="$1"
 REPO="$(printenv REPO || true)"
 if [ -z "$REPO" ]; then REPO=NINO-MARIO/NINO; fi
+export REPO
 
 read_meta() {
   # The PR resource's embedded base SHA can lag a moved main ref. Capture identity/state,

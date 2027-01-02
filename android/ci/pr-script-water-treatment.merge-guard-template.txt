@@ -135,6 +135,7 @@ jobs:
       contents: read
       pull-requests: read
       checks: read
+      actions: read
     steps:
       - name: Checkout trusted live main as code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
