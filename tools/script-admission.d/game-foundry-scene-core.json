@@ -21,6 +21,68 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "game-foundry/scene-preview.js",
+      "change": "A",
+      "purpose": "Render validated Scene v1 snapshots as deterministic bounded isometric SVG.",
+      "rationale": "The preview must be useful on low-resource phones while keeping scene input data-only and never executing generated code.",
+      "reuse_check": "Consumes the existing Scene Core validator/canonicalizer; pure JavaScript and SVG only, no WebGL, package, network, or parallel scene model.",
+      "tests": [
+        "tools/test/intro-lobby.test.js"
+      ]
+    },
+    {
+      "path": "game-foundry/preview-ui.js",
+      "change": "A",
+      "purpose": "Provide a mobile-first offline JSON editor and static SVG preview surface for Game Foundry.",
+      "rationale": "A renderer without a user-accessible entrypoint cannot be tried; the UI exposes the first usable scene-preview workflow.",
+      "reuse_check": "Mounted only on the existing index query route; safe DOM text, bounded JSON input and local Blob URLs; no persistence, external requests or generated-code execution.",
+      "tests": [
+        "tools/test/intro-lobby.test.js",
+        "tools/test/boot-smoke.test.js"
+      ]
+    },
+    {
+      "path": "js/intro-lobby.js",
+      "change": "M",
+      "purpose": "Add a secondary Game Foundry preview entry to the existing NINO intro lobby.",
+      "rationale": "The first preview needs a discoverable launcher without competing with active PR edits to chat.html or adding a new app shell.",
+      "reuse_check": "Reuses the existing lobby and query navigation; the normal Enter NINO/intro path remains unchanged.",
+      "tests": [
+        "tools/test/intro-lobby.test.js"
+      ]
+    },
+    {
+      "path": "index.html",
+      "change": "M",
+      "purpose": "Load the Game Foundry Scene Core, preview renderer and query-gated preview UI in the existing app entrypoint.",
+      "rationale": "The service worker already discovers local scripts referenced by index.html and precaches them for offline use.",
+      "reuse_check": "Adds three first-party deferred scripts in dependency order; no new cache mechanism or external dependency.",
+      "tests": [
+        "tools/test/intro-lobby.test.js",
+        "tools/test/boot-smoke.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/intro-lobby.test.js",
+      "change": "M",
+      "purpose": "Verify Scene v1 preview geometry, determinism, escaping, transforms, mobile layout and lobby navigation.",
+      "rationale": "The renderer and launcher need focused regression coverage at the same entrypoint used by the existing browser suite.",
+      "reuse_check": "Extends the existing trusted lobby browser test rather than creating a new test runner.",
+      "tests": [
+        "tools/test/intro-lobby.test.js"
+      ]
+    },
+    {
+      "path": ".github/workflows/house-notify.yml",
+      "change": "M",
+      "purpose": "Run the existing Game Foundry preview browser regression in the current Terminal Agent browser job.",
+      "rationale": "The preview must be exercised by exact-head CI without creating a parallel workflow or test lane.",
+      "reuse_check": "Adds one step to the existing pinned-Playwright browser job; no permissions, secrets, triggers or runner privileges are expanded.",
+      "tests": [
+        "tools/test/intro-lobby.test.js"
+      ]
     }
   ]
 }
