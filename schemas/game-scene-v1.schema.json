@@ -88,6 +88,20 @@
         ]
       },
       "maxProperties": 32
+    },
+    "animations": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/animation"
+      }
+    },
+    "joints": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/joint"
+      }
     }
   },
   "$defs": {
@@ -319,6 +333,45 @@
             "type": "string",
             "maxLength": 48
           }
+        },
+        "physics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bodyType": {
+              "enum": [
+                "static",
+                "dynamic",
+                "kinematic"
+              ]
+            },
+            "collider": {
+              "enum": [
+                "box",
+                "sphere",
+                "capsule",
+                "mesh"
+              ]
+            },
+            "mass": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            },
+            "friction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "restitution": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "isTrigger": {
+              "type": "boolean"
+            }
+          }
         }
       },
       "allOf": [
@@ -374,6 +427,106 @@
           }
         }
       ]
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "targetNodeId",
+        "property",
+        "keyframes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}$"
+        },
+        "targetNodeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}$"
+        },
+        "property": {
+          "enum": [
+            "position",
+            "rotation",
+            "scale"
+          ]
+        },
+        "interpolation": {
+          "enum": [
+            "step",
+            "linear"
+          ]
+        },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "value"
+            ],
+            "properties": {
+              "time": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "value": {
+                "$ref": "#/$defs/vector3"
+              }
+            }
+          }
+        }
+      }
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "parentNodeId",
+        "childNodeId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}$"
+        },
+        "kind": {
+          "enum": [
+            "fixed",
+            "revolute",
+            "prismatic"
+          ]
+        },
+        "parentNodeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}$"
+        },
+        "childNodeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}$"
+        },
+        "axis": {
+          "$ref": "#/$defs/vector3"
+        },
+        "minimum": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "maximum": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        }
+      }
     }
   }
 }
