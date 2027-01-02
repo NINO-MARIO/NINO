@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-02T08:31:05.049Z
+- Observed UTC: 2027-01-02T10:17:34.160Z
 - Main SHA: 96246cc33763aec5a71b13ef54fbb35b1797f04e
 - Main consistency: **Verified** (initial 96246cc33763aec5a71b13ef54fbb35b1797f04e; rechecked 96246cc33763aec5a71b13ef54fbb35b1797f04e)
 - Coverage: **Partial**
@@ -25,25 +25,25 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 464 |
-| events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 284 |
+| main_checks | **Verified** | 469 |
+| events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 286 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
 | agent_runtime | **Unknown** — Agent Sentinel status endpoint and operator credential are not configured. | — |
 
 ## Open pull requests
 
+- **#554 feat(neon): add opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head 8c11f22910a59d6e1ccd4e89424a60432a4b7619; ancestry diverged (39 ahead / 58 behind); exact-head checks **Partial** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 - **#562 docs: preserve 2027 New Year letter to the NINO builder** — main → docs/2027-new-year-letter-2026-archive; head 9a07c8261ea61dffa4b1418654e7f0bc711c4e67; ancestry diverged (3 ahead / 58 behind); exact-head checks **Partial** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/562
 - **#565 feat: restore secure OpenAI Responses provider on current main** — main → feat/openai-responses-provider-main-2027-01-02; head 464a110c9cbaa63d568c8cd275477884622154ce; ancestry diverged (34 ahead / 1 behind); exact-head checks **Failed** (25); reviews 0. https://github.com/NINO-MARIO/NINO/pull/565
 - **#571 feat(ci): add trusted Actions Merge Guard and owner-upload mirror** — main → feat/trusted-actions-merge-guard-2027-01-02; head 0852531f0e4d0bf53beccd5cb8427b872d5a78a5; ancestry ahead (16 ahead / 0 behind); exact-head checks **Partial** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/571
-- **#554 feat(neon): add opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head 8c11f22910a59d6e1ccd4e89424a60432a4b7619; ancestry diverged (39 ahead / 58 behind); exact-head checks **Partial** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
 - runs: **Partial** (500)
 - artifacts: **Partial** (500)
 - releases: **Verified** (44)
-- events: **Partial** (284)
+- events: **Partial** (286)
 - rulesets: **Verified** (2)
 - protection: **Unknown**
 - code_scanning: **Verified** (84)
@@ -52,8 +52,11 @@
 
 ## Recent workflow job details
 
-- Run #53272527717 NINO Realtime Status Bot [96246cc]: in_progress/pending
-- Run #53272501003 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
+- Run #53283525087 NINO Realtime Status Bot [96246cc]: in_progress/pending
+- Run #53283491014 PR Freshness Watchdog [96246cc]: completed/success
+- Run #53272613328 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #53272527717 NINO Realtime Status Bot [96246cc]: completed/success
+- Run #53272501003 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
 - Run #53272419790 NINO Realtime Status Bot [96246cc]: completed/success
 - Run #53271985037 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
 - Run #53271922351 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
@@ -69,9 +72,6 @@
 - Run #53271609591 NINO Realtime Status Bot [96246cc]: completed/cancelled
 - Run #53271565636 NINO Realtime Status Bot [96246cc]: completed/cancelled
 - Run #53271554126 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/cancelled
-- Run #53271553927 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #53271549646 บ้านของ Claude: แจ้งเตือนสถานะรีโป [96246cc]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #53271549358 NINO Realtime Status Bot [96246cc]: completed/success
 - Artifact NINO-apk; 63554524 bytes; expired=false; digest sha256:1aa5ad5d1ea09c147d5ad20019ff054de29941469a9adba3ae109fdaf94598ef
 - Artifact nino-live-status-53271625363-1; 225289 bytes; expired=false; digest sha256:a85e32ca206f8d4d6666aca637e82f4968168ef11d6bba7143ebef01c5c04685
 - Artifact nino-rust-http-cargo-lock; 10248 bytes; expired=false; digest sha256:42ddfdd79914455c6cc50f2aa16c7a95969876d7f4183f56b02d803a8b984389
@@ -103,9 +103,14 @@
 - Release apk-3653 NINO APK v1.0.1 · run 3653; published 2027-01-02T05:14:52Z; assets 2
 - Release apk-3646 NINO APK v1.0.1 · run 3646; published 2027-01-02T04:53:15Z; assets 2
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check PR base freshness and drift scan: completed / success
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
+- Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
@@ -568,7 +573,27 @@
 - Main check PR base freshness and drift scan: completed / success
 
 ## Recent repository event ledger
-- Event history: **Partial** · 284 redacted records (GitHub Events API window; no comment bodies or raw issue text).
+- Event history: **Partial** · 286 redacted records (GitHub Events API window; no comment bodies or raw issue text).
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T07:36:14Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T08:24:38Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T08:18:15Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2027-01-01T07:17:30Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T08:15:12Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T07:15:52Z
+- PushEvent  · NINO-MARIO · refs/heads/policy/owner-authority-precedence-2026-12-30 · 2027-01-01T07:12:47Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T08:10:11Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T08:38:25Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T08:35:40Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/trusted-actions-merge-guard-2027-01-02 · 2027-01-02T07:56:36Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T22:10:30Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T22:05:45Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T21:58:04Z
+- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T07:24:42Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:42:53Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:41:47Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:41:35Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:39:39Z
+- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:39:33Z
 - IssueCommentEvent created · NINO-MARIO · 571 · 2027-01-02T08:30:35Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T07:12:26Z
 - PushEvent  · NINO-MARIO · refs/heads/main · 2027-01-02T07:10:39Z
@@ -579,29 +604,9 @@
 - PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:14:25Z
 - PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2027-01-01T07:12:58Z
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T07:11:48Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/unified-tool-capability-gateway-2026-12-31 · 2027-01-01T05:39:26Z
-- CreateEvent  · NINO-MARIO · integrate/morluto-capabilities-2027-01-02 · 2027-01-01T21:11:00Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T06:38:13Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T21:04:57Z
-- IssueCommentEvent created · github-actions[bot] · 571 · 2027-01-02T07:35:39Z
-- PullRequestEvent opened · NINO-MARIO · 571 · 2027-01-02T07:35:11Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T21:01:53Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T06:26:51Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-02T06:23:10Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/rea-aider-evidence-edit-loop-2027-01-02 · 2027-01-01T20:57:10Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T20:56:43Z
-- ReleaseEvent published · github-actions[bot] · 507349695 · 2027-01-02T07:20:05Z
-- ReleaseEvent published · github-actions[bot] · 507346249 · 2027-01-02T07:15:03Z
-- PushEvent  · NINO-MARIO · refs/heads/candidate/codex-ecosystem-2027-01-02 · 2027-01-01T20:49:24Z
-- PullRequestEvent merged · NINO-MARIO · 570 · 2027-01-02T07:10:38Z
-- PushEvent  · NINO-MARIO · refs/heads/candidate/codex-ecosystem-2027-01-02 · 2027-01-01T20:47:48Z
-- PushEvent  · NINO-MARIO · refs/heads/candidate/codex-ecosystem-2027-01-02 · 2027-01-01T20:45:44Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/openai-responses-provider-main-2027-01-02 · 2027-01-01T20:39:10Z
-- PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2027-01-01T20:39:08Z
-- PushEvent  · NINO-MARIO · refs/heads/feat/openai-responses-provider-main-2027-01-02 · 2027-01-01T20:38:20Z
 
 ## Latest event observation
-- issue_comment / created; actor NINO-MARIO; resource 571; revision 2027-01-02T08:30:35Z
+- workflow_run / completed; actor NINO-MARIO; resource 53283491014; revision 2027-01-02T10:17:12Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
