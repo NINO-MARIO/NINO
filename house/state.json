@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T04:39:26.126Z",
+  "generatedAt": "2027-01-02T04:42:18.494Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -25,12 +25,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "eb61341",
-      "fullSha": "eb61341dece84e16dff98c2c59c9ee818908ed12",
-      "date": "2027-01-02T11:37:17+07:00",
-      "subject": "fix(ci): refresh manifests after generated CODEMAP"
+      "sha": "7077b06",
+      "fullSha": "7077b067a7255883aa6f108486f1a19013ef25fa",
+      "date": "2027-01-02T11:40:06+07:00",
+      "subject": "fix(ci): assert actual Codex skill frontmatter newline"
     },
     "recent": [
+      {
+        "sha": "7077b067",
+        "date": "2027-01-02T11:40:06+07:00",
+        "subject": "fix(ci): assert actual Codex skill frontmatter newline"
+      },
+      {
+        "sha": "050ba902",
+        "date": "2027-01-02T04:39:27Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "eb61341d",
         "date": "2027-01-02T11:37:17+07:00",
@@ -45,23 +55,13 @@
         "sha": "dcfe49d3",
         "date": "2027-01-02T03:54:16+07:00",
         "subject": "ci(codex): keep Android CI mirror byte-identical"
-      },
-      {
-        "sha": "eaccbf27",
-        "date": "2027-01-02T03:54:12+07:00",
-        "subject": "ci(codex): retain trusted CODEMAP output for candidate reconciliation"
-      },
-      {
-        "sha": "53a3fc4d",
-        "date": "2027-01-02T03:53:01+07:00",
-        "subject": "docs(ci): record root-cause repair for generated code map"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
       "pullRefs": 552,
-      "mergedPrs": 137
+      "mergedPrs": 135
     }
   },
   "gh": {
@@ -91,7 +91,7 @@
         "number": 566,
         "title": "feat(codex): add NINO skill-only Codex plugin integration",
         "createdAt": "2027-01-01T20:46:12Z",
-        "updatedAt": "2027-01-02T04:37:53Z",
+        "updatedAt": "2027-01-02T04:40:37Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/566",
         "draft": false
       },
@@ -138,13 +138,22 @@
     ],
     "mainRuns": [
       {
+        "name": "Trusted Candidate Admission and Metadata",
+        "event": "workflow_run",
+        "conclusion": "",
+        "status": "in_progress",
+        "headSha": "f623990",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249593100",
+        "createdAt": "2027-01-02T04:41:53Z"
+      },
+      {
         "name": "NINO Realtime Status Bot",
-        "event": "check_run",
+        "event": "workflow_run",
         "conclusion": "",
         "status": "pending",
         "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249320671",
-        "createdAt": "2027-01-02T04:39:10Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249593040",
+        "createdAt": "2027-01-02T04:41:52Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
@@ -152,17 +161,8 @@
         "conclusion": "",
         "status": "pending",
         "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249311548",
-        "createdAt": "2027-01-02T04:39:04Z"
-      },
-      {
-        "name": "Trusted Candidate Admission and Metadata",
-        "event": "workflow_run",
-        "conclusion": "",
-        "status": "in_progress",
-        "headSha": "f623990",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249300571",
-        "createdAt": "2027-01-02T04:38:58Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/53249581983",
+        "createdAt": "2027-01-02T04:41:46Z"
       }
     ]
   },
@@ -175,7 +175,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2027-01-02T04:39:26.126Z",
+    "observedAt": "2027-01-02T04:42:18.494Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."

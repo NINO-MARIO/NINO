@@ -1002,7 +1002,7 @@
   {
    "path": "house/state.json",
    "bytes": 15374,
-   "sha": "db8e0d2eebe2914d"
+   "sha": "af409b1e17e40253"
   },
   {
    "path": "house/status-dashboard-browser.test.js",
