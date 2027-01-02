@@ -1663,6 +1663,22 @@
     if (h && h.chunk) h.chunk(String(event.text || ''));
   };
 
+  // Native LLM events arrive as structured data through the origin-scoped WebMessageListener.
+  var homeLlmEvents = window.NinoHomeEvents;
+  if (homeLlmEvents && typeof homeLlmEvents.postMessage === 'function') {
+    homeLlmEvents.onmessage = function (event) {
+      var message;
+      try { message = JSON.parse(String(event.data || '')); } catch (e) { return; }
+      if (!message || message.type !== 'nino-home-llm') return;
+      var name = message.name;
+      if (name !== 'ninoHomeLlmDone' && name !== 'ninoHomeLlmError' &&
+          name !== 'ninoHomeLlmProgress' && name !== 'ninoHomeLlmChunk') return;
+      var callback = window[name];
+      if (typeof callback === 'function') callback(message.payload || {});
+    };
+    homeLlmEvents.postMessage('ready');
+  }
+
   function homeModelInfo() {
     var st = homeLlmStatus || {};
     var list = Array.isArray(st.models) ? st.models : [];

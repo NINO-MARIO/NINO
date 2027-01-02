@@ -575,7 +575,29 @@ class MainActivity : Activity(), BridgeHost {
                 finishSave(false, "cancelled")
             } else {
                 try {
-                    val out = contentResolver.openOutputStream(uri)
+                    val provider = uri.authority?.let { packageManager.resolveContentProvider(it, 0) }
+                        ?: throw SecurityException("save-provider-not-found")
+                    val normalizedPath = java.nio.file.Paths.get(
+                        uri.path ?: throw SecurityException("save-uri-path-missing")
+                    ).normalize()
+                    if (normalizedPath.startsWith(java.nio.file.Paths.get("/data")) ||
+                        normalizedPath.startsWith(java.nio.file.Paths.get("/proc")) ||
+                        normalizedPath.startsWith(java.nio.file.Paths.get("/sys"))) {
+                        throw SecurityException("save-uri-private-path")
+                    }
+                    val hasIntentWriteGrant =
+                        ((data?.flags ?: 0) and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0
+                    val hasWritePermission = checkUriPermission(
+                        uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (!HomeSaveUriPolicy.allows(
+                            uri.scheme, uri.authority, normalizedPath, provider.packageName,
+                            packageName, hasIntentWriteGrant && hasWritePermission
+                        )) {
+                        throw SecurityException("save-uri-not-authorized")
+                    }
+                    val out = contentResolver.openOutputStream(uri, "w")
                     if (out == null) throw java.io.IOException("open")
                     out.use { it.write(bytes) }
                     finishSave(true, "")
