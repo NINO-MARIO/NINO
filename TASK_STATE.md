@@ -1,3 +1,68 @@
+# Current operational checkpoint — 2027-01-02 (post-merge consolidation)
+
+- Repository: NINO-MARIO/NINO; canonical integration branch: main.
+- snapshot_main_sha: 31d70be9bfa7111b739557e53d3acc3e5a38c35f.
+- observed_at: 2027-01-02T06:37:10.714Z (UTC).
+- Live refs/heads/main was fetched immediately before checkpoint assembly and matched the snapshot SHA.
+- Open-PR inventory: 3; first-page REST inventory returned exactly these three open PRs. No open Issues were returned. No Draft PRs were present.
+
+## Recent verified integrations
+
+- PR #567 — REA/Aider/LLM research/evidence workflow integration; merged 2027-01-02T04:42:57Z as 7a7fab35d7cec91fe0edf8ffe8810d09260ccce6. Exact-head CI passed before merge. The Android content-URI security change is a candidate fix; do not claim CodeQL alert #93 individually cleared without alert evidence.
+- PR #566 — Codex skill-only integration; merged 2027-01-02T05:07:47Z as 2d7a2ad01b7f317aef331a2dd70572b3e7055e9b. This adds repository skill guidance, not a live Codex App Server/CLI runtime.
+- PR #559 — Native Trusted Tool Gateway; merged 2027-01-02T05:28:37Z as 5079de7786f9c876cbb8c698228262e4654826de.
+- PR #560 — universal Council and Terminal capability bootstrap; merged 2027-01-02T06:23:59Z as 31d70be9bfa7111b739557e53d3acc3e5a38c35f. Fixed the NDS workflow mirror divergence; the two workflow files were identical by blob SHA 6579064d3ed2f8280f3a5cb0073c31bc4588dffc. It also expanded the policy/skill-only Java/Kotlin CodeQL workflow trigger.
+- Current main includes all four merge commits above; live main was verified at 31d70be9bfa7111b739557e53d3acc3e5a38c35f.
+
+## Live open-PR inventory at snapshot
+
+1. PR #565 — https://github.com/NINO-MARIO/NINO/pull/565 — Open, not Draft. Base 31d70be9bfa7111b739557e53d3acc3e5a38c35f; head 464a110c9cbaa63d568c8cd275477884622154ce; 34 ahead / 0 behind; merge-base equals current main. Exact head checks: Static tests, Rust/WASM, Chromium/Firefox/WebKit, Rust-core browser integration, JS/TS CodeQL, NINO Required CodeQL, Trivy, Docker connectivity, House, Terminal Agent browser integration, Script Filter, repository intelligence, trusted admission, base freshness, status/Doraemon and Android APK all have successful runs on this head. The Java/Kotlin CodeQL rerun after the main baseline completed successfully (check-run 164938621666). However GitHub Advanced Security aggregate check-run 164937142886 remains Failed and reports 43 new High alerts (43 annotations). Trivy separately reports no new alerts in changed files; that does not override CodeQL. Individual alert locations were not accessible through the connected GitHub operations. The PR body was updated with the exact current base/head and blocker. Do not merge until the 43 findings are individually reviewed and any introduced High/Critical issues are fixed or otherwise validly triaged, and every applicable latest exact-head gate is complete. A duplicate APK check triggered by the PR description refresh was cancelled; the earlier exact-head Android APK workflow completed successfully. OTA/release publication was skipped on the PR event.
+2. PR #554 — https://github.com/NINO-MARIO/NINO/pull/554 — Open, not Draft. Base e70c843480ce74a7ce468a3538f42c601a1b9951; head 8c11f22910a59d6e1ccd4e89424a60432a4b7619; 39 ahead / 57 behind; merge-base c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6; GitHub reported mergeable=false. It is a preview-only encrypted Neon sync foundation with overlapping chat/registry/test paths relative to #565; the UI is not wired for sync and the README says it is not deployed. Keep parked until reconciled to current main, overlaps are reviewed, user consent UX is complete, and any external Neon action is separately authorized. No Neon service, database, credential, branch or deployment was changed in this session.
+3. PR #562 — https://github.com/NINO-MARIO/NINO/pull/562 — Open, not Draft. Base e70c843480ce74a7ce468a3538f42c601a1b9951; head 9a07c8261ea61dffa4b1418654e7f0bc711c4e67; 3 ahead / 57 behind; merge-base c79d7f3d77b313a62e7bd4116f3354ffdc8c0eb6. It contains a personal Thai New Year letter. Do not merge/publish this private personal material into the public repository without explicit owner consent. No automatic rebase or merge was performed.
+
+## Active bugs and worms — unchanged
+
+- BUG-STATUS-001: High, fix_in_progress. The actual ChatGPT/GIDEON status response still needs the viewer integrated and verified in its real response path.
+- BUG-ANDROID-001: High, confirmed. Emulator/ADB post-tap snapshot failure remains unresolved; APK build success is not Flux-Sim evidence.
+- WORM-STATUS-001: Medium, investigating. Independently operated provider handoff still needs verification.
+- WORM-AGENT-CAPABILITY-001: High, investigating. Live runtime inventory remains UNKNOWN; do not call structured Council roles separate agents or claim a sandbox without evidence.
+- WORM-HOUSE-RUNTIME-OBSERVABILITY-001: High, confirmed. Authenticated per-instance heartbeat/identity telemetry remains absent.
+- Source of truth: house/bugs-worms.json blob 5faa5c69fb7cdf75cf278edb6634bb79d9c334a7. No bug/worm was closed by implication.
+
+## Session capability and permission boundaries
+
+- GitHub repository read/write: available through connected GitHub operations.
+- Dots/automations: NOT_AVAILABLE in this session; no Dot task was invoked.
+- Host shell/local Git checkout: NOT_AVAILABLE. No local build/test execution is claimed.
+- Physical ARM64 phone install/upgrade: NOT PERFORMED.
+- Flux-Sim on this exact main SHA: NOT RUN / not evidenced in the inspected post-merge push workflow inventory.
+- Live independently operated provider/agent instance inventory: UNKNOWN, not zero.
+- No Render, Neon, external API account, secret, third-party deployment, database or production service was changed. GitHub Actions generated its existing CI artifacts and prereleases only.
+- Generated CODEMAP artifact was produced by the main build workflow, but no generated repository file was hand-edited. NOW.md, house/CODEMAP.md and house/state.json must only be refreshed by their documented generators.
+
+## Council checkpoint (structured perspectives of this model; not independent agents)
+
+- Raven: The four recent merges preserve a main-anchored chain; PR #565 is a separate 14-path provider integration and must not bypass the native credential boundary.
+- Lumen: Verified main SHA 31d70be9bfa7111b739557e53d3acc3e5a38c35f; the PR inventory has three open non-Draft PRs; Java/Kotlin rerun 164938621666 passed, while CodeQL aggregate 164937142886 still reports 43 High annotations.
+- Vesper: Keep #565 blocked and obtain alert-level evidence before changing the security gate; do not merge #554 or #562 while stale/consent conditions remain.
+- Kiro: A successful Java/Kotlin workflow or Trivy result does not prove the separate 43-alert CodeQL aggregate is false positive; a stale base cannot be repaired by a green check alone.
+- NINO: Decision = continue on safe repository-only work; #565 remains blocked pending security triage, #554 remains parked pending freshness/consent and overlap review, and #562 remains private pending explicit consent.
+
+## Next actions, ordered by impact
+
+1. Obtain and inspect the 43 CodeQL annotations for #565 using an authorized alert-level GitHub security view; classify each finding, fix true introduced issues at source, then rerun all affected exact-head gates.
+2. Finish the latest duplicate checks on #565; do not merge while the aggregate security failure remains.
+3. Reconcile #554 only after #565 is settled and only after explicit, service-specific approval for any Neon mutation; review UI consent/passphrase and SQL role setup before any future deployment.
+4. Keep #562 private unless the owner explicitly approves publishing the letter; if approved later, rebase from live main and revalidate.
+5. Continue BUG-STATUS-001, BUG-ANDROID-001 and the three active worms against their explicit evidence/closure criteria.
+6. Refresh generated repository views only through documented generators; do not hand-edit generated files.
+
+## Checkpoint delivery
+
+- This snapshot is delivered separately by a documentation-only PR that changes TASK_STATE.md and BUILD_STATE.md only; it does not alter application source or imply a new application build.
+- Fetch live main again before the checkpoint PR merge. If main advances, rebase/reconcile the documentation branch without rewriting shared history and rerun all relevant checks.
+
+---
 # Current operational checkpoint — 2026-12-30 (verified after MiM/SystemOne consolidation)
 
 - Repository: `NINO-MARIO/NINO`, canonical branch `main`.

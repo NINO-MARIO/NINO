@@ -1,3 +1,39 @@
+# Latest verified application-source build — 2027-01-02 (PR #560 merge)
+
+- Repository: NINO-MARIO/NINO.
+- snapshot_main_sha / application-source SHA: 31d70be9bfa7111b739557e53d3acc3e5a38c35f (PR #560 squash merge).
+- Observed at: 2027-01-02T06:37:10.714Z (UTC).
+- Main branch push workflow: NINO Android APK, run 53259785378, event push, head SHA 31d70be9bfa7111b739557e53d3acc3e5a38c35f, completed success: https://github.com/NINO-MARIO/NINO/actions/runs/53259785378.
+- Static checks and tests: success. Rust native/WASM cores: success. Android local unit tests: success. Isolated WASM runtime benchmark APK build and upload: success. Android APK build, validation and artifact upload: success. OTA web bundle build/signature verification and publication: success.
+- NINO Browser, Security and Service Lab run 53259785335: success, including Chromium, Firefox, WebKit, real Rust-core browser integration, Java/Kotlin CodeQL, Docker connectivity and Trivy: https://github.com/NINO-MARIO/NINO/actions/runs/53259785335.
+- NINO Required CodeQL run 53259785412: success: https://github.com/NINO-MARIO/NINO/actions/runs/53259785412.
+- NINO Repository Intelligence Tests run 53259785431: success: https://github.com/NINO-MARIO/NINO/actions/runs/53259785431.
+- NINO GitHub Workflow Quality run 53259785446: success: https://github.com/NINO-MARIO/NINO/actions/runs/53259785446.
+- PR Freshness Watchdog run 53259785400: success: https://github.com/NINO-MARIO/NINO/actions/runs/53259785400.
+- บ้านของ Claude / Doraemon notification run 53259785447: success: https://github.com/NINO-MARIO/NINO/actions/runs/53259785447.
+- NINO Realtime Status Bot push run 53259785399: cancelled; it is not counted as success.
+
+## Verified artifacts and prereleases from run 53259785378
+
+- APK prerelease apk-3664: https://github.com/NINO-MARIO/NINO/releases/tag/apk-3664. Direct NINO.apk: 70,545,363 bytes; SHA-256 deea35a5028936aeb0ddc49045ec3de94310ceed9ef8b978265b33b294959ad7. apk.json: 514 bytes; SHA-256 0741b55b54b753d528a99711df4fa3fa6ae973e21db1b48b4a6dfcba651fb3bd.
+- OTA web prerelease web-31d70be: https://github.com/NINO-MARIO/NINO/releases/tag/web-31d70be. web-bundle.zip: 35,154,946 bytes; SHA-256 af9b74cb857c1275b11918a697ed7444017ed1909a506b2d89ad0f8d77a38e75. bundle.json: 406 bytes; SHA-256 a273e12fc7e211ee31c5156ed64c935a143868d412f004f9ee0f6a8c1ba0d9ba. bundle.json.sig: 512 bytes; SHA-256 06ea765c9344e7beec3254df4f98f5d1757d1f2eadaa3d45749bb249cd2e04d1.
+- NINO-apk Actions artifact ID 18449538992: 63,550,387 bytes; archive digest sha256:c3d1bc40a8624c2bdf5eba0f9899e400e225945ed04af7a8124138db7ba343e2.
+- NINO-web-bundle Actions artifact ID 18450841342: 34,880,507 bytes; archive digest sha256:3b183c7236d9d1dbcd64e945212b16ff8d6e83bc98470d261922c952ab53faa3.
+- Test-only nino-wasm-benchmark-apk artifact ID 18450072889: 1,646,733 bytes; archive digest sha256:e0d95511c994d6d72e1356d971ebf1df0b9bc556785cd9d8f3e915be1d978f5a. It is an isolated benchmark artifact, not a production runtime dependency.
+- nino-rust-http-cargo-lock artifact ID 18449623803: 10,245 bytes; archive digest sha256:bbd86ec2c5386cf71ee80fcb5e9868c89058f90cfd2c4884d814969206370e34.
+- nino-generated-codemap artifact ID 18450880618: 15,586 bytes; archive digest sha256:8fd17b21004908511f97fcdbe4b472f8cda8c148df91624776029d06b47c0ae3. This is a workflow artifact; it does not prove the generated CODEMAP file was committed or refreshed in the repository.
+- Both APK and web releases are GitHub prereleases, not stable releases.
+
+## Validation boundaries and separate PR state
+
+- Physical ARM64 phone install/upgrade: NOT PERFORMED. No device-side validation is implied by a signed CI APK.
+- Flux-Sim emulator validation for this exact SHA: NOT RUN / not evidenced in the inspected post-merge push workflow inventory.
+- Trained MiM model: the workflow guard only permits a verified trained-model release and does not fall back to a base model; no verified mim-trained release artifact was confirmed for this snapshot. Do not claim a trained MiM model was embedded.
+- Host shell/local checkout: NOT_AVAILABLE; all build evidence was obtained from GitHub Actions.
+- The separate OpenAI Responses PR #565 head 464a110c9cbaa63d568c8cd275477884622154ce completed its Android APK build successfully in check-run 164937199124; its OTA/release steps were skipped because it was a PR event. That PR is not main source and remains blocked by GitHub Advanced Security CodeQL aggregate check-run 164937142886, which reports 43 new High alerts. Its Java/Kotlin CodeQL rerun 164938621666 succeeded but did not clear that aggregate. Do not conflate PR branch checks with the verified main build above.
+- No live OpenAI API request was made. No Render, Neon, external service, secret, database or production deployment was modified.
+
+---
 # Latest verified application-source build — 2026-12-30 (PR #542 merge)
 
 - Repository: `NINO-MARIO/NINO`.
