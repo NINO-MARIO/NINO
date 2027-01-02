@@ -246,11 +246,17 @@ check('pull_request_target skipped duplicates cannot shadow the actual PR-event 
   }
   const selected = filterEventScopedCheckRuns([prHouse, targetHouse, prTerminal, targetTerminal], id => events.get(id));
   assert.deepStrictEqual(selected, [prHouse, prTerminal]);
+  const targetOnly = filterEventScopedCheckRuns([targetHouse, targetTerminal], id => events.get(id));
+  const targetOnlyAssessment = judge(targetOnly);
+  assert.strictEqual(targetOnlyAssessment.ok, false, 'target-only skipped checks must remain missing, never green');
+  assert.ok(targetOnlyAssessment.problems.some(x => x.startsWith('house:')));
   assert.deepStrictEqual(Array.from(EVENT_SCOPED_REQUIRED_CHECKS), ['house', 'Terminal Agent browser integration']);
 });
 
 check('event-scoped required checks fail closed on missing run identity or unknown event', () => {
-  assert.throws(() => filterEventScopedCheckRuns([run('house')], () => 'pull_request'), /cannot identify the workflow run/);
+  const malformed = run('house');
+  delete malformed.details_url;
+  assert.throws(() => filterEventScopedCheckRuns([malformed], () => 'pull_request'), /cannot identify the workflow run/);
   const item = run('house');
   assert.throws(() => filterEventScopedCheckRuns([item], () => 'workflow_dispatch'), /unexpected workflow event/);
 });
@@ -414,6 +420,9 @@ check('merge-guard CLI ignores pull_request_target skip duplicates without hidin
   const result = runMergeGuardCliFixture({ targetEventDuplicates: true });
   assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
   assert.ok((result.stdout || '').includes('PASS required checks'));
+  const failedPrRun = runMergeGuardCliFixture({ targetEventDuplicates: true, failedCheck: 'house' });
+  assert.notStrictEqual(failedPrRun.status, 0);
+  assert.ok(((failedPrRun.stdout || '') + (failedPrRun.stderr || '')).includes('house: latest required check must be success'));
 });
 
 require('./base-watchdog.test.js');
