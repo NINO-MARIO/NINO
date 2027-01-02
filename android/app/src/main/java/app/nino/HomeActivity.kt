@@ -34,6 +34,7 @@ import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.Base64
 
 /**
  * หน้าโฮมของ NINO (H2a-H3): หน้าจอเริ่มต้นของเครื่องเมื่อผู้ใช้เลือก NINO เป็นหน้าเริ่มต้น
@@ -42,6 +43,26 @@ import java.util.concurrent.atomic.AtomicBoolean
  * หน้าเว็บโฮมไม่เรียกเครือข่ายเองและบล็อกลิงก์ภายนอก; การดาวน์โหลดโมเดลทำผ่าน NativeLlm เฉพาะเมื่อผู้ใช้กดยืนยัน
  * ข้อความวินิจฉัย (diag): แถบเล็กที่มุมล่าง แสดงสถานะการโหลดและข้อผิดพลาดของหน้าโฮม ชั่วคราวเพื่อหาสาเหตุ
  */
+internal object HomeLlmEventScript {
+    private val allowedCallbacks = setOf(
+        "ninoHomeLlmDone",
+        "ninoHomeLlmError",
+        "ninoHomeLlmProgress"
+    )
+
+    fun build(name: String, payloadJson: String): String? {
+        if (name !in allowedCallbacks) return null
+        val encoded = Base64.getEncoder().encodeToString(payloadJson.toByteArray(Charsets.UTF_8))
+        return "window.$name&&window.$name(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('$encoded'),function(c){return c.charCodeAt(0);}))))"
+    }
+}
+
+internal object HomeSaveUriPolicy {
+    fun allows(scheme: String?, authority: String?, hasWritePermission: Boolean): Boolean =
+        scheme?.equals("content", ignoreCase = true) == true &&
+            !authority.isNullOrBlank() && hasWritePermission
+}
+
 class HomeActivity : Activity() {
 
     companion object {
@@ -82,9 +103,10 @@ class HomeActivity : Activity() {
         raw.takeIf { it.matches(Regex("^[A-Za-z0-9_-]{1,64}$")) }
 
     private fun homeLlmEvent(name: String, payload: JSONObject) {
+        val script = HomeLlmEventScript.build(name, payload.toString()) ?: return
         ui.post {
             if (!terminalDestroyed) {
-                web?.evaluateJavascript("window." + name + "&&window." + name + "(" + payload.toString() + ")", null)
+                web?.evaluateJavascript(script, null)
             }
         }
     }
