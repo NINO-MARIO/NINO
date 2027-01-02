@@ -46,7 +46,7 @@ function testGameFoundryRenderer() {
   const safe=scenePreview.renderSvg(hostile);
   assert.strictEqual(safe.ok,true,'hostile labels remain valid data');
   assert.ok(safe.svg.includes('&lt;script&gt;') && safe.svg.includes('&lt;img'),'XML text is escaped');
-  assert.ok(!/<script|foreignObject|href=|onerror=|javascript:|url\\s*\\(/i.test(safe.svg),'renderer emits no executable or external SVG features');
+  assert.ok(!/<script|foreignObject|href=|onerror=|javascript:|url\s*\(/i.test(safe.svg),'renderer emits no executable or external SVG features');
 
   assert.strictEqual(scenePreview.renderSvg(gfScene({schemaVersion:2})).ok,false,'unknown schema versions fail closed');
   assert.strictEqual(scenePreview.renderSvg(gfScene(),{width:120}).ok,false,'viewport below the supported minimum is rejected');
@@ -149,7 +149,7 @@ testGameFoundryRenderer();
     await P.goto(h.base + '/', { waitUntil: 'load', timeout: 60000 });
     await P.waitForSelector('#nl-foundry', { state: 'visible', timeout: 15000 });
     await P.click('#nl-foundry');
-    await P.waitForURL(/index\\.html\\?game-foundry=1/);
+    await P.waitForURL(/index\.html\?game-foundry=1/);
     await P.waitForSelector('#gf-preview-app', { state: 'visible', timeout: 15000 });
     await P.waitForFunction(() => {
       const img=document.getElementById('gf-preview-image');
@@ -180,7 +180,7 @@ testGameFoundryRenderer();
     assert.ok(await P.evaluate(() => document.getElementById('gf-preview-image').src.indexOf('blob:')===0),'invalid JSON keeps the last valid preview instead of crashing');
     assert.deepStrictEqual(external,[],'preview performs no external requests');
     await P.click('#gf-back');
-    await P.waitForURL(/\\/$/);
+    await P.waitForURL(/\/$/);
     await P.waitForSelector('#nl-enter');
     assert.deepStrictEqual(h.errors,[],'preview navigation has no page errors');
     await h.close();
