@@ -282,6 +282,14 @@ jobs:
           if ! cmp -s house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md"; then
             diff -u house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md" || true
           fi
+      - name: Export generated CODEMAP for the Game Foundry branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'nino/agent-native-game-foundry-2027-01-02'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: game-foundry-codemap-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/CODEMAP.generated.md
+          if-no-files-found: error
+          retention-days: 1
       - name: Refresh generated NOW and manifests before strict/browser tests
         run: |
           node tools/make-now.js
