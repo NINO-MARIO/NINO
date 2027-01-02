@@ -21,7 +21,7 @@ The workflow uploads the debug APK as `nino-wasm-benchmark-apk`. It is not signe
 
 ## Run on a phone
 
-Install the benchmark APK on a supported arm64 Android phone, open **NINO WASM Benchmark**, run both engines under the same device conditions, and save the JSON report. Record whether the device is physical or an emulator and note battery/thermal conditions separately.
+Install the benchmark APK on a supported arm64 Android phone and open **NINO WASM Benchmark**. Run both engines under the same device conditions. The Save JSON button writes to `Downloads/NINO/` on Android 10+; on older Android it writes to the app-specific `Documents/NINO/` directory without requesting broad storage access. Record whether the device is physical or an emulator and note battery/thermal conditions separately.
 
 ## Limits of this first harness
 

@@ -38,22 +38,27 @@ const chicoryActivity = read("android/wasm-benchmark/src/main/java/app/nino/wasm
 const wasmiActivity = read("android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt");
 const rust = read("android/wasm-benchmark/native-wasmi/src/lib.rs");
 assert.match(orchestrator, /sha256/);
-assert.match(orchestrator, /ACTION_CREATE_DOCUMENT/);
 assert.match(orchestrator, /NOT_RUN/);
 assert.doesNotMatch(orchestrator, /com\.dylibso\.chicory|WasmiBridge/,
   "orchestrator must not load either engine");
 assert.match(chicoryActivity, /ByteBufferMemory/);
 assert.match(wasmiActivity, /WasmiBridge/);
-assert.match(orchestrator, /uri\.scheme != ContentResolver\.SCHEME_CONTENT/,
-  "report export must accept only content:// document-provider URIs");
-assert.match(orchestrator, /uri\.authority\.isNullOrBlank\(\)/,
-  "report export must require an explicit content-provider authority");
-assert.match(orchestrator, /Paths\.get\(rawPath\)\.normalize\(\)/,
-  "report export must normalize provider paths before content resolution");
-assert.match(orchestrator, /normalizedPath\.startsWith\(Paths\.get\("\/data"\)\)/,
-  "report export must reject paths into Android private data storage");
-assert.match(orchestrator, /if \(!isSafeExportUri\(uri\)\)[\s\S]*?contentResolver\.openOutputStream\(uri\)/,
-  "report export must validate the selected URI before opening its content stream");
+assert.match(orchestrator, /Build\.VERSION\.SDK_INT >= Build\.VERSION_CODES\.Q/,
+  "Android 10+ report export must use the system Downloads collection");
+assert.match(orchestrator, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/,
+  "Downloads writes must originate from the trusted system collection");
+assert.match(orchestrator, /contentResolver\.insert\(collection, values\)/,
+  "the app must create its own Downloads destination instead of resolving an arbitrary Intent URI");
+assert.match(orchestrator, /contentResolver\.openOutputStream\(uri, "w"\)/,
+  "the output stream must use only the URI returned by the trusted MediaStore insert");
+assert.match(orchestrator, /MediaStore\.MediaColumns\.IS_PENDING/,
+  "Downloads export must remain unpublished until the report is fully written");
+assert.match(orchestrator, /Environment\.DIRECTORY_DOWNLOADS/,
+  "Android 10+ exports must use the Downloads/NINO directory");
+assert.match(orchestrator, /getExternalFilesDir\(Environment\.DIRECTORY_DOCUMENTS\)/,
+  "older Android versions must use app-specific Documents storage without broad storage access");
+assert.doesNotMatch(orchestrator, /ACTION_CREATE_DOCUMENT|data\?\.data|isSafeExportUri|Paths\.get/,
+  "report export must never pass an externally supplied document URI to ContentResolver");
 assert.doesNotMatch(wasmiActivity, /ChicoryBenchmarkActivity/, "Wasmi process must not load Chicory classes");
 assert.match(rust, /wasmi/);
 assert.match(rust, /Module::new/);

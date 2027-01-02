@@ -1,11 +1,12 @@
 package app.nino.wasmbenchmark
 
 import android.app.Activity
-import android.content.ContentResolver
+import android.content.ContentValues
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -14,8 +15,6 @@ import android.widget.TextView
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
-import java.nio.file.InvalidPathException
-import java.nio.file.Paths
 import java.time.Instant
 
 /** Orchestrates two isolated engine processes and exports their common evidence report. */
@@ -97,7 +96,7 @@ class MainActivity : Activity() {
         }
     }
 
-    @Deprecated("Deprecated by Android, retained for the API-26 compatible document picker and process handoff")
+    @Deprecated("Deprecated by Android, retained for the API-26 compatible process handoff")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
@@ -180,37 +179,6 @@ class MainActivity : Activity() {
                     fail("ประกอบรายงานไม่สำเร็จ: " + (error.message ?: "unknown"))
                 }
             }
-            REQUEST_SAVE_REPORT -> {
-                if (resultCode != RESULT_OK) return
-                val uri: Uri = data?.data ?: return
-                if (!isSafeExportUri(uri)) {
-                    statusView.text = "ปฏิเสธ URI ปลายทางที่ไม่ปลอดภัย"
-                    return
-                }
-                try {
-                    val output = contentResolver.openOutputStream(uri)
-                        ?: error("Document provider did not open the selected destination")
-                    output.bufferedWriter().use {
-                        it.write(latestReport ?: return)
-                    }
-                    statusView.text = "บันทึกรายงาน JSON แล้ว"
-                } catch (error: Throwable) {
-                    statusView.text = "บันทึกไม่สำเร็จ: " + (error.message ?: "unknown")
-                }
-            }
-        }
-    }
-
-    private fun isSafeExportUri(uri: Uri): Boolean {
-        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority.isNullOrBlank()) {
-            return false
-        }
-        val rawPath = uri.path ?: return false
-        return try {
-            val normalizedPath = Paths.get(rawPath).normalize()
-            !normalizedPath.startsWith(Paths.get("/data"))
-        } catch (_: InvalidPathException) {
-            false
         }
     }
 
@@ -235,19 +203,61 @@ class MainActivity : Activity() {
             .joinToString("") { "%02x".format(it) }
 
     private fun saveReport() {
-        if (latestReport == null) return
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "application/json"
-            putExtra(Intent.EXTRA_TITLE, "nino-wasm-benchmark.json")
+        val report = latestReport ?: return
+        val fileName = "nino-wasm-benchmark-" + System.currentTimeMillis() + ".json"
+        try {
+            val location = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                saveToDownloads(fileName, report)
+            } else {
+                saveToAppDocuments(fileName, report)
+            }
+            statusView.text = "บันทึกรายงาน JSON แล้ว: " + location
+        } catch (error: Throwable) {
+            statusView.text = "บันทึกไม่สำเร็จ: " + (error.message ?: "unknown")
         }
-        startActivityForResult(intent, REQUEST_SAVE_REPORT)
+    }
+
+    private fun saveToDownloads(fileName: String, report: String): String {
+        val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/NINO")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(collection, values)
+            ?: error("Android Downloads provider did not create a report destination")
+        try {
+            val output = contentResolver.openOutputStream(uri, "w")
+                ?: error("Android Downloads provider did not open the report destination")
+            output.bufferedWriter(Charsets.UTF_8).use { it.write(report) }
+            val completedValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            check(contentResolver.update(uri, completedValues, null, null) > 0) {
+                "Android Downloads provider did not publish the completed report"
+            }
+            return Environment.DIRECTORY_DOWNLOADS + "/NINO/" + fileName
+        } catch (error: Throwable) {
+            contentResolver.delete(uri, null, null)
+            throw error
+        }
+    }
+
+    private fun saveToAppDocuments(fileName: String, report: String): String {
+        val documentsRoot = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: filesDir
+        val directory = File(documentsRoot, "NINO")
+        if (!directory.isDirectory && !directory.mkdirs()) {
+            error("Could not create the app-specific Documents directory")
+        }
+        val destination = File(directory, fileName)
+        destination.writeText(report, Charsets.UTF_8)
+        return destination.absolutePath
     }
 
     companion object {
         private const val ITERATIONS_PER_SAMPLE = 1_000
         private const val REQUEST_CHICORY = 7101
         private const val REQUEST_WASMI = 7102
-        private const val REQUEST_SAVE_REPORT = 7103
     }
 }
