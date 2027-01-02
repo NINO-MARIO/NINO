@@ -142,9 +142,8 @@ function judgePullRequest(metadata) {
   const base = judgePullRequestMetadata(metadata);
   const problems = base.problems.slice();
   const sha = /^[0-9a-f]{40}$/i;
-  // Validate live mergeability when the caller supplied it; the legacy shell
-  // wrapper does not fetch this field, so its absence is reported separately by
-  // the operator pre-merge snapshot rather than inferred as true or false.
+  // When supplied, require explicit live GitHub mergeability. The trusted shell
+  // guard and Actions waiter fetch and recheck this value before reporting PASS.
   if (metadata && Object.prototype.hasOwnProperty.call(metadata, 'mergeable') && metadata.mergeable !== true) {
     problems.push('GitHub did not explicitly confirm that the PR is mergeable');
   }

@@ -211,6 +211,7 @@ function runMergeGuardCliFixture(options) {
     base_sha: 'c'.repeat(40), // Deliberately stale PR snapshot; live main is authoritative.
     live_main_sha: 'a'.repeat(40),
     mergeable: options.mergeable === undefined ? true : options.mergeable,
+    mergeability_moves: options.mergeabilityMoves === true,
     main_moves: options.mainMoves === true,
     head_sha: 'b'.repeat(40),
     ahead_by: 14,
@@ -239,7 +240,13 @@ if (args.includes('/branches/main')) {
 } else if (args.includes('/pulls/507/files')) {
   process.stdout.write(f.files.join('\n') + '\n');
 } else if (args.includes('/pulls/507') && args.includes('.mergeable')) {
-  process.stdout.write(String(f.mergeable) + '\n');
+  const countPath = process.env.NINO_MERGE_GUARD_FIXTURE + '.mergeable-reads';
+  let count = 0;
+  try { count = Number(fs.readFileSync(countPath, 'utf8')) || 0; } catch (_) {}
+  count += 1;
+  fs.writeFileSync(countPath, String(count));
+  const mergeable = f.mergeability_moves && count > 1 ? false : f.mergeable;
+  process.stdout.write(String(mergeable) + '\n');
 } else if (args.includes('/pulls/507')) {
   process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.head_sha].join('\t') + '\n');
 } else if (args.includes('/compare/')) {
@@ -300,6 +307,12 @@ check('merge-guard CLI rejects false or unknown GitHub mergeability', () => {
     assert.notStrictEqual(result.status, 0);
     assert.ok(((result.stdout || '') + (result.stderr || '')).includes('mergeability'));
   }
+});
+
+check('merge-guard CLI rejects mergeability movement during the final snapshot', () => {
+  const result = runMergeGuardCliFixture({ mergeabilityMoves: true });
+  assert.notStrictEqual(result.status, 0);
+  assert.ok(((result.stdout || '') + (result.stderr || '')).includes('mergeability changed'));
 });
 
 require('./base-watchdog.test.js');
@@ -409,7 +422,7 @@ function testPR(overrides) {
 
   await checkAsync('trusted Actions waiter fails closed on draft, wrong base, or non-mergeable PRs', async () => {
     const pr = testPR();
-    for (const override of [{ draft: true }, { base: { ref: 'feature' } }, { mergeable: false }]) {
+    for (const override of [{ state: 'closed' }, { draft: true }, { base: { ref: 'feature' } }, { mergeable: false }]) {
       await assert.rejects(waitForRequiredChecks({
         expectedHeadSha: pr.head.sha,
         fetchPullRequest: async () => testPR(override),
