@@ -11,7 +11,7 @@
 - Text and image input mapping.
 - Non-stream response parsing and SSE text-delta streaming.
 - Native Vault credential slot `openai_key`; JavaScript passes only the vault slot identifier after enrollment.
-- Exact HTTPS origin/path policy for `https://api.openai.com/v1`; no alternate host, custom port, query, fragment, or browser-local key storage.
+- Exact HTTPS origin and request-path policy for `https://api.openai.com/v1/responses`; no alternate host, custom port, query, fragment, or browser-local key storage.
 - Native redirects are already disabled by the shared HTTP bridge.
 - Explicit health check and provider settings UI.
 - No automatic fallback to Gemini or another provider when OpenAI is selected.

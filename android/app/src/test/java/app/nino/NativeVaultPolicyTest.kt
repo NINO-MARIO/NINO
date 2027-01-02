@@ -55,7 +55,11 @@ class NativeVaultPolicyTest {
     @Test
     fun openAiKeyIsBoundToExactResponsesOriginAndBearerOnly() {
         assertTrue(allowed("openai_key", "https://api.openai.com/v1/responses"))
-        assertTrue(allowed("openai_key", "https://API.OPENAI.COM:443/v1/models"))
+        assertTrue(allowed("openai_key", "https://API.OPENAI.COM:443/v1/responses"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/models"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/keys"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/../keys"))
+        assertFalse(allowed("openai_key", "https://api.openai.com/v1/responses/../keys"))
         assertFalse(allowed("openai_key", "http://api.openai.com/v1/responses"))
         assertFalse(allowed("openai_key", "https://api.openai.com:444/v1/responses"))
         assertFalse(allowed("openai_key", "https://api.openai.com.attacker.example/v1/responses"))

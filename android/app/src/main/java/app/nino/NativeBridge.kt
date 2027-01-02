@@ -107,7 +107,7 @@ class NativeBridge(
                     authQuery.isEmpty()
                 "openai_key" -> secureOrigin &&
                     url.host.equals("api.openai.com", true) &&
-                    url.path.startsWith("/v1/") &&
+                    url.path == "/v1/responses" &&
                     url.query == null &&
                     url.ref == null &&
                     authHeader.isEmpty() &&

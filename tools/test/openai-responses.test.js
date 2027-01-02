@@ -96,6 +96,10 @@ function check(name, ok) { if (ok) pass++; else { fail++; console.error('FAIL ' 
     streamCall.url === 'https://api.openai.com/v1/responses' &&
     streamCall.options.authVault === 'openai_key' &&
     JSON.parse(streamCall.options.body).stream === true);
+  const otherOpenAiPathDenied = await vm.runInContext("keyedFetch('https://api.openai.com/v1/models', {}, KEY_PH, {vault:'openai_key',bearer:true}).then(()=>false,()=>true)", ctx);
+  check('OpenAI vault rejects non-Responses API paths', otherOpenAiPathDenied);
+  const traversalPathDenied = await vm.runInContext("keyedFetch('https://api.openai.com/v1/responses/../keys', {}, KEY_PH, {vault:'openai_key',bearer:true}).then(()=>false,()=>true)", ctx);
+  check('OpenAI vault rejects path traversal outside Responses endpoint', traversalPathDenied);
   console.log('openai-responses-test: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(error => { console.error(error); process.exit(1); });
