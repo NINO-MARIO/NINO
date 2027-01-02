@@ -42,8 +42,7 @@ fn run_benchmark(wasm: &[u8], requested_iterations: i32) -> Result<String, &'sta
 
     for _ in 0..WARMUP_SAMPLES {
         for _ in 0..iterations {
-            add.call(&mut store, (20, 22))
-                .map_err(|_| "warmup_call")?;
+            add.call(&mut store, (20, 22)).map_err(|_| "warmup_call")?;
         }
     }
 
@@ -52,10 +51,7 @@ fn run_benchmark(wasm: &[u8], requested_iterations: i32) -> Result<String, &'sta
     for _ in 0..SAMPLE_COUNT {
         let started = Instant::now();
         for _ in 0..iterations {
-            checksum += i64::from(
-                add.call(&mut store, (20, 22))
-                    .map_err(|_| "sample_call")?,
-            );
+            checksum += i64::from(add.call(&mut store, (20, 22)).map_err(|_| "sample_call")?);
         }
         samples.push(started.elapsed().as_nanos());
     }
@@ -135,6 +131,9 @@ mod tests {
     #[test]
     fn empty_or_oversized_fixture_is_rejected() {
         assert_eq!(run_benchmark(&[], 10), Err("fixture_size"));
-        assert_eq!(run_benchmark(&vec![0; 1024 * 1024 + 1], 10), Err("fixture_size"));
+        assert_eq!(
+            run_benchmark(&vec![0; 1024 * 1024 + 1], 10),
+            Err("fixture_size")
+        );
     }
 }
