@@ -46,6 +46,11 @@ val buildWasmiBenchmark by tasks.registering(Exec::class) {
     doFirst {
         check(nativeCrate.resolve("Cargo.toml").isFile) { "Wasmi benchmark crate is missing" }
         nativeLibs.get().asFile.mkdirs()
+        // cargo-ndk needs the Android Rust std target in every Gradle entry point,
+        // including CodeQL's independent build lane (which does not run Android CI setup).
+        project.exec {
+            commandLine("rustup", "target", "add", "aarch64-linux-android")
+        }
         // Keep the native build reproducible in both Android CI and CodeQL's Gradle build.
         val probe = ProcessBuilder("cargo", "ndk", "--version")
             .redirectErrorStream(true)
