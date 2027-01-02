@@ -1,6 +1,6 @@
 # NINO Agent-Native Game Foundry
 
-**Status:** Research-backed architecture proposal and v1 scene contract. This document does not claim that a playable game editor, renderer, physics runtime, or export pipeline is already implemented.
+**Status:** Research-backed architecture plus staged implementation. Stage 0 contract, Stage 1 Scene Core and Stage 2 offline static preview are implemented on PR #574's branch and are not yet merged to main. This is not yet a playable game engine.
 
 ## Decision
 
@@ -87,7 +87,7 @@ Each operation must carry project ID, scene revision, target part ID where appli
 |---|---|---|
 | 0 — Contract | This architecture and strict v1 scene schema. | JSON/schema checks and architecture review. |
 | 1 — Scene core | `game-foundry/scene-core.js`: data-only validation, stable IDs, bounded atomic patches, revision/CAS, idempotency, undo/redo and deterministic serialization. | the Game Foundry regression section embedded in `tools/test/web.test.js`, already invoked by trusted Android CI; exact-head CI is required. |
-| 2 — Preview | Offline 2D/isometric preview for primitive geometry, then WebGL 3D preview. | Browser tests, exact-revision screenshot, Android WebView smoke test and performance budgets. |
+| 2 — Preview | Offline 2D/isometric SVG preview for v1 primitives, with a mobile-first JSON preview surface. Real-time WebGL 3D remains a later stage. | Renderer and launcher regression in `tools/test/intro-lobby.test.js`; Playwright phone-width and service-worker offline-route checks; exact-head CI. Physical Android WebView/device smoke is still NOT RUN. |
 | 3 — Agent tools | Typed Orchestrator tools for inspect/create/patch/validate/preview. | End-to-end tool-call tests, gateway authorization and untrusted-output tests. |
 | 4 — Game runtime | Fixed-step loop, input, scene lifecycle, animation and physics adapter. | Deterministic headless playtests and Android device validation. |
 | 5 — Export and editor | GLB/glTF export, asset library, visual editor and build targets. | Import/reopen tests in each declared target engine; reproducible export receipts. |
@@ -108,7 +108,13 @@ Research notes describe public project capabilities and do not copy implementati
 
 ## Current implementation truth
 
-Stage 0's architecture decision and scene schema remain in place. Stage 1 now has a pure JavaScript scene core in `game-foundry/scene-core.js`: it validates v1 scene data, stable entity IDs, parent hierarchy, animation/joint references and bounded geometry; applies an allowlisted set of atomic operations with expected-revision checks and idempotency; and provides monotonic undo/redo plus deterministic serialization. Its regression cases live directly in `tools/test/web.test.js`, an existing trusted-CI test entrypoint. This is a source-level library only: it is **not yet loaded by the Android/Web app or connected to the Orchestrator**. The scene editor, renderer, simulation/physics runtime, project persistence, export and Android authoring UX remain **NOT IMPLEMENTED**.
+Stage 0's architecture decision and scene schema remain in place. Stage 1 has a pure JavaScript scene core in `game-foundry/scene-core.js`: it validates v1 scene data, stable entity IDs, parent hierarchy, animation/joint references and bounded geometry; applies an allowlisted set of atomic operations with expected-revision checks and idempotency; and provides monotonic undo/redo plus deterministic serialization. Its regression cases remain in `tools/test/web.test.js`, an existing trusted-CI entrypoint.
+
+Stage 2 adds `game-foundry/scene-preview.js`, a deterministic, bounded isometric SVG renderer for box, sphere, cylinder, cone, plane and torus primitives, plus camera/light/marker indicators. It applies parent transforms and XYZ Euler radians, supports Y-up and Z-up scenes, and renders only validated/canonicalized data. It does not execute scene code, load external assets, simulate animation/physics, or evaluate camera projection/dynamic lighting. Rendering is limited to 512 source nodes, at most 32 geometry segments, a 900,000-character SVG output and fixed 640×480 preview dimensions by default.
+
+The preview UI in `game-foundry/preview-ui.js` is loaded from the existing `index.html` entrypoint and mounted only for `?game-foundry=1`. The existing intro lobby exposes a secondary **Game Foundry · ทดลองฉาก** entry. Users can edit Scene v1 JSON, preview the sample or their own valid scene, and return to the normal NINO lobby. Input is capped at 256 KB. SVG is embedded using a local Blob URL; the UI uses DOM text APIs, keeps the last valid preview on parse/validation errors, and revokes replaced URLs. It does not persist projects, save/export assets, or generate scenes through an agent.
+
+The existing Service Worker discovers local scripts from `index.html`; its navigation fallback now preserves the Game Foundry query route by matching the cached index document while retaining the requested URL. Playwright regression covers the 390 px mobile layout, deterministic SVG safety, edit/invalid-input behavior and an offline query-route reload. The feature is **not yet connected to the Orchestrator or chat runtime**. Real-time WebGL/3D, full camera and lighting, animation/physics/gameplay, project persistence, GLB export, agent authoring tools and physical Android WebView/device smoke remain **NOT IMPLEMENTED / NOT RUN**.
 
 ## Agent engineering references: morluto portfolio audit (2027-01-02)
 
