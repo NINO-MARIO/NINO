@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-02T06:34:50.720Z
+- Observed UTC: 2027-01-02T06:35:51.782Z
 - Main SHA: 31d70be9bfa7111b739557e53d3acc3e5a38c35f
 - Main consistency: **Verified** (initial 31d70be9bfa7111b739557e53d3acc3e5a38c35f; rechecked 31d70be9bfa7111b739557e53d3acc3e5a38c35f)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 103 |
+| main_checks | **Verified** | 106 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 286 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -51,7 +51,16 @@
 
 ## Recent workflow job details
 
-- Run #53260839599 NINO Realtime Status Bot [31d70be]: in_progress/pending
+- Run #53260972030 NINO Realtime Status Bot [31d70be]: pending/pending
+- Run #53260941671 บ้านของ Claude: แจ้งเตือนสถานะรีโป [464a110]: in_progress/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #53260941650 PR Freshness Watchdog [464a110]: in_progress/pending
+- Run #53260941628 Trusted PR Script Water Treatment [464a110]: in_progress/pending
+- Run #53260941626 NINO Realtime Status Bot [464a110]: in_progress/pending
+- Run #53260941378 NINO Android APK [464a110]: in_progress/pending
+- Run #53260941319 NINO Repository Intelligence Tests [464a110]: completed/success
+- Run #53260941272 บ้านของ Claude: แจ้งเตือนสถานะรีโป [464a110]: in_progress/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
+- Run #53260901877 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #53260839599 NINO Realtime Status Bot [31d70be]: completed/success
 - Run #53260691214 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/success; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
 - Run #53260624209 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
 - Run #53260620927 NINO Realtime Status Bot [31d70be]: completed/success
@@ -62,18 +71,11 @@
 - Run #53260207526 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #53260207110 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled
 - Run #53260203487 NINO Realtime Status Bot [31d70be]: completed/success
-- Run #53260188074 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #53260183742 NINO Realtime Status Bot [31d70be]: completed/cancelled
-- Run #53260178530 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #53260174445 NINO Realtime Status Bot [31d70be]: completed/cancelled
-- Run #53260169983 NINO Realtime Status Bot [31d70be]: completed/cancelled
-- Run #53260140075 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
-- Run #53260104541 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #53260101260 บ้านของ Claude: แจ้งเตือนสถานะรีโป [31d70be]: completed/cancelled
-- Run #53260100300 NINO Realtime Status Bot [31d70be]: completed/success
 - Artifact nino-rust-http-cargo-lock; 10248 bytes; expired=false; digest sha256:c06540915a6969ddc4b2bcb4e241bcfa13d0bec582f877123de415f7e910c2f9
 - Artifact nino-live-status-53260553337-1; 183358 bytes; expired=false; digest sha256:d426fc34c316e8a91da651f888c3a1a03517310476935bd641337392a37d07fa
 - Artifact nino-wasm-benchmark-apk; 1646717 bytes; expired=false; digest sha256:d66b33470e39ac1ccac9f0e1e81db2c1ce9684d808b3f19818e94664ec9b9433
+- Artifact nino-generated-codemap-373c04772549dbb4d695a54c042a944eeaee6f20; 15682 bytes; expired=false; digest sha256:1810bc76e7df18d4d5f96bf5cb3226182145544a38a70de5b49de44b951ceaa6
+- Artifact nino-live-status-53260839599-1; 184199 bytes; expired=false; digest sha256:9f8341d66f7ac685bb1d9d6355f7dc99330359cf99368625e1b9ba799ba9365e
 - Artifact nino-live-status-53260065633-1; 180376 bytes; expired=false; digest sha256:e13c5f1005d79dcec5bb0322befda3eb147532a737745bb44fdd85169cd0d6e9
 - Artifact nino-generated-codemap-31d70be9bfa7111b739557e53d3acc3e5a38c35f; 15586 bytes; expired=false; digest sha256:8fd17b21004908511f97fcdbe4b472f8cda8c148df91624776029d06b47c0ae3
 - Artifact nino-wasm-benchmark-apk; 1646720 bytes; expired=false; digest sha256:81114c93d229bb84fbf09c9051dd870f1bf91710019c5b2007a227f620493915
@@ -89,8 +91,6 @@
 - Artifact nino-generated-codemap-1d27571e8f413fe7a5033b06d058766fda65c43a; 15682 bytes; expired=false; digest sha256:c919ef4192b8a3db334400ae967aa942d91365b8211edb7417da7e460f980c89
 - Artifact nino-rust-http-cargo-lock; 10245 bytes; expired=false; digest sha256:a758366fb532c332e9dc955b117a4c4f6c8a3635bbca52e318f2626d0258b866
 - Artifact nino-live-status-53260100300-1; 181463 bytes; expired=false; digest sha256:463567728545e5ae7688c5b46280f3177d2fab60966c3da87172c5f03fb59e87
-- Artifact nino-live-status-53260407430-1; 182958 bytes; expired=false; digest sha256:2c23cf0b75ed1b4027b03037c15c2aaf0d5e455bc84e3e27ab7ff97f32d50c74
-- Artifact nino-rust-http-cargo-lock; 10245 bytes; expired=false; digest sha256:d28fefb89e15ba12f4891e538a3b49be796fbb2d5c03b1dfc8a28d8af16d8b58
 - Release web-7a7fab3 NINO web v1.0.1 · run 3646; published 2027-01-02T04:48:06Z; assets 3
 - Release web-5079de7 NINO web v1.0.1 · run 3655; published 2027-01-02T05:31:57Z; assets 3
 - Release web-31d70be NINO web v1.0.1 · run 3664; published 2027-01-02T06:28:28Z; assets 3
@@ -101,7 +101,10 @@
 - Release apk-3646 NINO APK v1.0.1 · run 3646; published 2027-01-02T04:53:15Z; assets 2
 - Release web-f623990 NINO web v1.0.1 · run 3552; published 2027-01-01T20:06:07Z; assets 3
 - Release web-d8cb3c5 NINO web v1.0.1 · run 3548; published 2027-01-01T19:25:36Z; assets 3
-- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
+- Main check NINO Realtime Status Bot: completed / success
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
@@ -239,7 +242,7 @@
 - ReleaseEvent published · github-actions[bot] · 507265067 · 2027-01-02T05:12:11Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 53260020575; revision 2027-01-02T06:34:26Z
+- pull_request_target / edited; actor NINO-MARIO; resource 565; revision 2027-01-02T06:35:23Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
