@@ -133,7 +133,7 @@ function keyedFetch(url, opts, value, how) {
     // แหล่ง: ยังไม่ได้ตรวจ
     const allowed = how.vault === 'openai_key'
         ? target.origin === 'https://api.openai.com' && target.pathname.startsWith('/v1/')
-        : target.origin === 'https://gateway.9arm.co' && target.pathname.startsWith('/v1/');
+        : target.origin === 'https://gateway.9arm.co' && target.pathname.startsWith('/v1/'); // แหล่ง: ยังไม่ได้ตรวจ
     if (target.protocol !== 'https:' || !allowed || target.username || target.password || target.search || target.hash) {
         return Promise.reject(new Error('ปลายทาง Provider ถูกปฏิเสธตามนโยบายความปลอดภัย'));
     }

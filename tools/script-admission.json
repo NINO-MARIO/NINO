@@ -1484,6 +1484,26 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "js/openai-responses.js",
+      "change": "A",
+      "purpose": "Provide the OpenAI Responses API adapter using only the Android Native Vault credential route and existing chat provider orchestration.",
+      "rationale": "OpenAI credentials must never be persisted in browser settings or transported through caller-controlled headers; the adapter also needs deterministic streaming, endpoint, and failure behavior.",
+      "reuse_check": "Reuses the existing NativeBridge vault transport, provider selector, response cleaning, and status UI; adds no credential store, proxy, fallback provider, package, or external service.",
+      "tests": [
+        "tools/check.js"
+      ]
+    },
+    {
+      "path": "tools/test/openai-responses.test.js",
+      "change": "A",
+      "purpose": "Exercise OpenAI Responses parsing, endpoint validation, Native Vault routing, and raw-key rejection with a fully offline fake transport.",
+      "rationale": "A new provider adapter crosses credential and network boundaries and requires deterministic behavior tests before its executable source can be admitted.",
+      "reuse_check": "Uses Node built-ins, VM isolation, and an injected fake fetch response; sends no network request and uses no real credential.",
+      "tests": [
+        "tools/check.js"
+      ]
     }
   ],
   "policy_base_ref": "main",

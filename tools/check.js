@@ -10,6 +10,7 @@
    - skill library structure (book = Skill.md + notebook.md, referenced paths exist, index fits the prompt)
    - human-in-the-loop gates: protected files, commit approval, one approval word, default repo, Skill.md size/rev */
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const { spawnSync } = require('child_process');
 const ri = process.argv.indexOf('--root');
 const ROOT = path.resolve(ri > 0 ? process.argv[ri + 1] : path.join(__dirname, '..'));
 let bad = 0, checks = 0;
@@ -140,6 +141,40 @@ if (files.includes(KT)) {
   const jb = /bridge:(\d+)/.exec(nbj);
   if (!jb || bn && jb[1] !== bn[1]) fail('js/native-bridge.js advertises bridge ' + (jb && jb[1]) + ' but Kotlin BRIDGE_API is ' + (bn && bn[1])); else ok();
 } else console.log('  (skipped: no android sources in this tree)');
+
+section('OpenAI Responses Native Vault boundary');
+const OPENAI_ADAPTER = 'js/openai-responses.js';
+const OPENAI_TEST = 'tools/test/openai-responses.test.js';
+if (!files.includes(OPENAI_ADAPTER) || !files.includes(OPENAI_TEST)) {
+  fail('OpenAI Responses adapter or its offline regression test is missing');
+} else {
+  const openai = rd(OPENAI_ADAPTER);
+  const config = rd('js/config.js');
+  const native = rd(KT);
+  const checks = [
+    [openai.includes("const OPENAI_KEY = { vault: 'openai_key', bearer: true };"), 'adapter must use only the Native Vault key selector'],
+    [/cfg\.openaiApiKey === KEY_PH/.test(openai) && /native\.keyVault/.test(openai), 'adapter must require the masked Native Vault placeholder'],
+    [/Number\(native\.bridgeLevel \|\| 0\) >= 8/.test(openai), 'adapter must require the supported native bridge level'],
+    [/how\.vault === 'openai_key' && value !== KEY_PH/.test(config), 'JavaScript transport must reject raw OpenAI credentials'],
+    [/target\.origin === 'https:\/\/api\.openai\.com'/.test(config) && /target\.pathname\.startsWith\('\/v1\/'\)/.test(config), 'OpenAI endpoint must use the exact HTTPS origin and API path'],
+    [/url\.host\.equals\("api\.openai\.com", true\)/.test(native) && /url\.path\.startsWith\("\/v1\/"\)/.test(native), 'Native Vault must independently enforce the exact OpenAI host and path'],
+    [/url\.query == null/.test(native) && /url\.ref == null/.test(native) && /authHeader\.isEmpty\(\)/.test(native) && /authQuery\.isEmpty\(\)/.test(native), 'Native Vault must reject caller-supplied query and authorization channels'],
+    [!/Authorization\s*:/i.test(openai), 'adapter must not construct an Authorization header']
+  ];
+  for (const [condition, label] of checks) {
+    if (condition) ok(); else fail(label);
+  }
+  const behavioral = spawnSync(process.execPath, [path.join(ROOT, OPENAI_TEST)], {
+    cwd: ROOT, encoding: 'utf8', timeout: 15000
+  });
+  if (behavioral.stdout) process.stdout.write(behavioral.stdout);
+  if (behavioral.error || behavioral.status !== 0) {
+    fail('OpenAI Responses offline regression test failed: ' +
+      (behavioral.error ? behavioral.error.message : (behavioral.stderr || behavioral.stdout || 'exit ' + behavioral.status)));
+  } else {
+    ok();
+  }
+}
 
 // WebView is a privileged boundary: keep both navigation and native-message origin checks strict.
 const MAIN_KT = 'android/app/src/main/java/app/nino/MainActivity.kt';
