@@ -1484,6 +1484,16 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "tools/test/wasm-benchmark.test.js",
+      "change": "A",
+      "purpose": "Verify the shared WASM fixture, isolated Android benchmark module, production dependency boundary, and benchmark CI wiring.",
+      "rationale": "The benchmark introduces a new executable regression script; explicitly admit it and run it through an existing trusted Script Filter regression entrypoint.",
+      "reuse_check": "Reuses the existing Script Filter regression workflow and tools/script-filter.test.js entrypoint; adds no privileged workflow, router, or CI lane.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
     }
   ],
   "policy_base_ref": "main",

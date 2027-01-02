@@ -250,3 +250,111 @@ The repository-intelligence node is a candidate extension, not an existing verif
 - *Agent Harness Engineering: A Survey* (2026): https://openreview.net/pdf?id=eONq7FdiHa
 
 **Research status:** surveyed and mapped; runtime adoption remains pending controlled experiments and exact-head evidence.
+
+
+---
+
+## 9. OpenAI Codex and ChatGPT open-source ecosystem (2027-01-02)
+
+**Research baseline:** live NINO main at f623990dbd97126d360b03cd481951ac86b52aa2. This section extends the existing survey; it does not replace the earlier topic research or claim that every listed product is installed.
+
+### 9.1 What is actually open source or reusable
+
+| Component | Source / license or access boundary | NINO decision |
+|---|---|---|
+| Codex CLI | openai/codex; Apache-2.0 repository; local coding-agent runtime | Reuse its native AGENTS.md convention and provide a NINO Codex plugin. Do not vendor the CLI binary into the Android APK. |
+| Codex SDK | TypeScript and Python SDKs over the local Codex runtime/App Server; Node.js 18+ for the TypeScript library and Python 3.10+ for Python | Future optional adapter for the existing repository Task Envelope/Conveyor. It requires a real supported host and authenticated Codex runtime; no runtime is claimed here. |
+| Codex App Server | Open-source app-server protocol in the Codex repository | Future transport adapter only. Preserve the existing NINO task IDs, leases, checkpoints, candidate workspaces, and trusted admission. Never add a second queue. |
+| Codex Plugins | openai/plugins contains current Codex plugin examples and local marketplace format | Adopt the skill-only plugin format. Do not copy third-party plugin code, app connectors, or MCP server configs. |
+| Agent Skills | openai/skills is deprecated in favour of current examples in openai/plugins; individual skill licenses vary | Do not bulk-import the deprecated catalogue. Keep NINO's skills/ library as source of truth and expose a narrow Codex routing skill. |
+| OpenAI Agents SDK (TypeScript/Python) | MIT open-source SDKs; provider-agnostic orchestration primitives | Reference guardrails, handoffs, sessions and tracing. Do not add the SDK as a second orchestrator while NINO's Brain Registry, Runtime, Task Envelope and Conveyor own those responsibilities. Model inference may still require provider access and usage. |
+| Codex Security CLI / TypeScript SDK | Open-source components, but product access is selective/beta-gated | Optional future security lane only when access and licensing are independently verified; not a free baseline dependency. |
+
+GitHub Topics are discovery indexes, not vetted dependency catalogues. This pass examined the codex, openai, chatgpt, agent-skills, mcp, and ai-agents topic families. Counts and repository rankings change continuously. A topic tag, star count, or recent update is not evidence of safe code, a compatible license, or a working integration.
+
+### 9.2 Free access is not the same as free infrastructure or API usage
+
+- Current OpenAI help documentation says Codex is included across ChatGPT plans, including Free and Go, with usage limits that vary by plan.
+- Codex Cloud is not included with Free or Go. A cloud environment, desktop/IDE integration, and local Codex CLI are distinct execution surfaces.
+- Codex CLI is documented for macOS, Linux, and Windows. The official install instructions do not establish an Android-native NINO runtime.
+- A ChatGPT subscription is not an OpenAI API key. Responses API and Agents SDK model calls that use the API can incur separate API usage charges.
+- OpenAI Dots, ChatGPT Work, ChatGPT's built-in memory, voice, image generation, and hosted product surfaces are separate ChatGPT experiences—not source packages that can be copied into NINO. They must not be impersonated or accessed through private endpoints.
+
+### 9.3 Existing NINO owners and the actual gap
+
+| Existing owner | What already exists | Integration decision |
+|---|---|---|
+| AGENTS.md | Repository-wide agent instructions, policy order, security and exact-SHA rules | Codex can use the repository instruction file directly. Keep it authoritative. |
+| skills/, skills/manifest.json, skills/_gates.md | NINO's own hierarchical skills, notebooks, routing and generators | Keep this as the canonical library. Do not fork it into a second hand-maintained skill tree. |
+| docs/NINO_DOT_AGENT_INTEGRATION.md | NINO-native task agent design and bounded Task Envelope/Conveyor contracts | Use these contracts for any future Codex handoff; OpenAI Dots remains separate. |
+| runtime/agent/ | Existing Node runtime, authenticated task API, worker pool, leases/fencing, recovery and optional sandbox provider | Do not create a Codex-only worker or queue. A future adapter must pass through existing admission and evidence. |
+| mim/engine/02-brain-registry.js and current orchestrator | Existing specialist routing and task coordination | Do not add OpenAI Agents SDK as a competing router without measured evidence of a missing capability. |
+| docs/CLAUDE_AI_REMOTE_MCP.md | Phase-0 remote MCP gateway architecture only; no deployed/verified gateway | Do not claim an MCP endpoint exists. The new Codex plugin intentionally adds no .mcp.json. |
+| OpenAI Responses provider work | A separate PR exists for the explicit Responses API provider; it is not part of this Codex plugin and remains subject to its own exact-head checks | Keep model transport and coding-agent execution as separate layers. |
+
+### 9.4 Implemented in this repository change
+
+1. Added a local Codex marketplace entry at .agents/plugins/marketplace.json.
+2. Added a NINO-owned plugin manifest at plugins/nino/.codex-plugin/plugin.json.
+3. Added one Codex skill that routes into the canonical NINO policies and existing skills/ library.
+4. Added a deterministic offline contract check inline in the existing Android static-check workflow, avoiding a new executable script that would need a separate trusted-base admission.
+5. Added file-role entries so generated repository maps can discover the new surfaces.
+
+This is a **skill-only integration**. It exposes no network tools, MCP server, ChatGPT App, credentials, shell authority, background worker, or external infrastructure. Marketplace availability does not mean the plugin is automatically installed or that Codex is running.
+
+### 9.5 Deferred integrations and their proof requirements
+
+- **Codex App Server adapter:** implement only after a real supported Codex host is available. It must accept a bounded NINO Task Envelope, use a read-only/candidate-only operation scope, return exact base/head SHAs and evidence, and reconcile every result against GitHub. No arbitrary shell or main writes.
+- **Codex CLI execution on Android:** not claimed or included. The documented official install targets do not establish Android support; test a supported external host before considering a remote bridge.
+- **Agents SDK:** revisit only if a measured task demonstrates a missing primitive that the existing NINO Runtime/Brain Registry cannot own. Keep model provider and API cost explicit.
+- **Codex Security:** revisit only with verified eligibility, exact package provenance, and a test plan. It is not assumed available to every Free account.
+- **OpenAI Plugins:** import no third-party plugin by default. Each plugin may have its own license, authentication, data-sharing, and service-cost requirements.
+
+### 9.6 Verification and boundaries
+
+- The plugin manifest and marketplace are source configuration, not proof of installation in a Codex client.
+- The offline contract test validates the repository packaging only; it does not prove a Codex CLI/App Server invocation.
+- No API key, API call, external service, deployment, Render resource, database, or ChatGPT account connection is added by this change.
+- Existing NINO task queues, memory stores, skill taxonomy, and model-provider routing remain the single sources of truth.
+
+### Sources
+
+- OpenAI Codex open-source components: https://learn.chatgpt.com/docs/open-source
+- Codex CLI repository: https://github.com/openai/codex
+- Codex SDK guide: https://learn.chatgpt.com/docs/codex-sdk
+- Current Codex plugin examples: https://github.com/openai/plugins
+- Deprecated Codex skill catalogue: https://github.com/openai/skills
+- OpenAI Agents SDK TypeScript: https://github.com/openai/openai-agents-js
+- OpenAI Agents SDK Python: https://github.com/openai/openai-agents-python
+- Codex availability by ChatGPT plan: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+
+**Disposition:** one Codex plugin and one skill-only adapter are implemented in source; actual Codex installation, authentication, App Server execution, and Android integration remain unverified/deferred.
+
+
+### 9.7 Other free/open OpenAI building blocks worth considering
+
+| Component | What is free/open | Practical fit for NINO |
+|---|---|---|
+| OpenAI Apps SDK | Open-source preview SDK for building apps that run inside ChatGPT; based on MCP | Not an Android embedding kit. It would expose NINO as a ChatGPT-hosted app and require an MCP backend and a reachable service. Defer because NINO's default is offline-first and external services need separate approval. |
+| GPT-OSS 20B / 120B | Open-weight Apache-2.0 language models | Not suitable for NINO's current phone-sized MiM target: 20B has about 21B parameters and 120B about 117B; the larger model targets an 80GB GPU. Keep as a future external-host research option, not a bundled dependency. |
+| Whisper | MIT-licensed speech-recognition code and model weights | Potential future offline speech-to-text lane, not a chat LLM. The upstream README lists roughly 1GB VRAM even for tiny/base and higher requirements for larger models; Android performance, model footprint, Thai accuracy, and battery use must be benchmarked before adoption. |
+| OpenAI Evals | MIT-licensed framework and benchmark registry | Reuse evaluation design patterns and carefully licensed test ideas. Running model-graded evals through OpenAI requires an API key and can incur API costs; NINO should keep deterministic local tests as the zero-cost default. |
+| OpenAI Python/TypeScript API clients | Open-source client libraries | Client packages may be free; API inference is not thereby free. Do not confuse a free SDK with free tokens or ChatGPT plan entitlements. |
+
+### 9.8 Ecosystem adoption priority
+
+1. **Already added:** NINO Codex skill-only plugin and local marketplace entry.
+2. **Best next zero-cost reuse:** map selected NINO regression tests into an offline evaluation matrix inspired by OpenAI Evals; keep the current test runner and no API dependency.
+3. **Conditional audio feature:** evaluate Whisper only as an optional speech-to-text component after Android-compatible packaging and real-device benchmarks; do not put its model in the MiM language-model budget.
+4. **Not for the current phone-first build:** GPT-OSS 20B/120B; their parameter counts and hardware requirements do not fit the current NINO mobile target.
+5. **Not an NINO runtime dependency:** Apps SDK; useful only if a separately approved ChatGPT-hosted NINO app is desired.
+
+
+### 9.9 CI root-cause repair discovered during integration
+
+The candidate admission run exposed two repository-wide drift issues unrelated to the Codex plugin itself:
+
+- The Android workflow and its checked-in mirror at android/ci/android.yml had diverged. This change restores byte-identical copies.
+- The candidate admission pipeline regenerated NOW/home/skill manifests but omitted the derived house/CODEMAP.md. Strict checks therefore rejected a stale code map. The trusted candidate and generated-metadata workflows now run the trusted code-map generator after manifest generation and include house/CODEMAP.md in the generated-output promotion allowlist.
+
+The Android workflow now regenerates manifests before CODEMAP, matching the code map generator's input dependency. This preserves the strict gate and fixes the generation order rather than suppressing the check.

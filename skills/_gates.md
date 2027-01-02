@@ -1,5 +1,4 @@
 # ประตูตัดสินใจ — เมื่อหลายเล่มดูคล้ายกัน เลือกตามเงื่อนไขที่สังเกตได้ (เงื่อนไขแรกที่ตรงชนะ)
-สเตตัส / รายงานความคืบหน้า / รายงานสถานการณ์ปัจจุบัน | ผู้ใช้พิมพ์ "สเตตัส" หรือขอ status dashboard → visual-situational-intelligence ; ต้องตรวจข้อมูลสดและหลักฐานก่อนวาด SVG → visual-situational-intelligence
 คำสั่ง "รายงานความคืบหน้า" / "สเตตัส" / status / status dashboard / ขอรายงานสถานการณ์ปัจจุบัน → visual-situational-intelligence; ตรวจแหล่งข้อมูลสดก่อนวาด SVG, บันทึก evidence, ตรวจความปลอดภัย และลบเฉพาะไฟล์ชั่วคราวหลังยืนยันการแสดงผล; read-only เท่านั้น
 ค่าเริ่มต้นสำหรับงานไม่ trivial | ก่อนวิเคราะห์/แก้ระบบหลายส่วนหรือบั๊กข้ามโมดูล → structural-understanding ; ก่อนสรุปโครงสร้าง/สถานะเชิงเทคนิค → visual-technical-report
 หาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด หรือแก้แล้วอาการเดิมยังอยู่ → debug-mantra ; แก้จบและพิสูจน์ผ่านแล้วต้องบันทึก → post-mortem
@@ -8,12 +7,13 @@
 คิดคู่สะท้อนความคิด | คิดคู่สะท้อนความคิด/ระดมความคิด/เชื่อมโยงแนวคิดข้ามเรื่อง/ท้าทายสมมติฐานโดยไม่จำกัดเฉพาะการพัฒนาผลิตภัณฑ์ NINO → gideon-mirror-entp ; คิดทิศทางผลิตภัณฑ์หรือจัดลำดับคุณค่าผู้ใช้ของ NINO → nino-entp
 คิดผลิตภัณฑ์/ทิศทาง NINO | ต้องคิดฟีเจอร์ จัดลำดับคุณค่าผู้ใช้ สำรวจโอกาส หรือประเมินรายงาน Repo Café → nino-entp ; มีทิศทางแล้วและต้องแตกเป็นแผนดำเนินงาน → plan-and-budget
 ทำงานข้ามเซสชัน/ต่อจากแชทก่อนหน้า/กู้บริบท PR หลายรอบ → session-continuity ก่อน; เดินงานอัตโนมัติจน merge/ประมวลคิว PR → autonomous-conveyor แล้ว compose กับ github-commander; งาน GitHub หลาย PR/branch → github-commander; งาน GitHub ปกติ → github-ops
-ทำงานกับรีโป NINO | ก่อนทุกงานให้อ่าน `docs/NINO_OPERATOR_START_HERE.md` และ `skills/system/repo-self/github-ops/notebook.md` → github-ops ; ต้องประสานหลาย PR/branch และ exact-head CI → github-commander ; ต้องทำวงจรพัฒนา-ตรวจ-รวม-ตรวจหลัง merge ต่อเนื่อง → autonomous-conveyor ; ต้องสำรวจ tree/grep → reposcout-engine
-ดูแลระบบ/รีโป | ต่อจากแชท/งานค้าง → session-continuity ; มีหลาย PR/branch/dependency → github-commander ; เดินสายพานพัฒนา-ทดสอบ-รวม PR-ตรวจหลังรวม → autonomous-conveyor ; คำสั่ง GitHub เดี่ยว → github-ops ; สำรวจ tree/grep → reposcout-engine ; แก้ในเครื่อง → self-upgrade ; แก้ผ่านรีโปและตรวจ tests → self-fix ; ตรวจสุขภาพไฟล์ก่อนแก้ → home-inspect ; ลบ/เขียนทับ/ย้อน commit → careful-mode ; วางทิศทางผลิตภัณฑ์ → nino-entp
+ทำงานกับรีโป NINO | ก่อนงานอ่าน operator start + github-ops notebook → github-ops ; หลาย PR/branch + exact-head CI → github-commander ; วงจรพัฒนา-ทดสอบ-merge-ตรวจหลัง merge → autonomous-conveyor ; tree/grep → reposcout-engine
+ดูแลระบบ/รีโป | ต่อเนื่อง → session-continuity ; หลาย PR/branch → github-commander ; พัฒนา-ทดสอบ-merge → autonomous-conveyor ; GitHub → github-ops ; tree/grep → reposcout-engine ; แก้ในเครื่อง → self-upgrade ; แก้ผ่านรีโป/ทดสอบ → self-fix ; ตรวจสุขภาพ → home-inspect ; ลบ/เขียนทับ/ย้อน commit → careful-mode ; วางทิศทาง → nino-entp
 งานยาว | แบ่งงานใหญ่เป็นเฟสและวัดเป็น % → plan-and-budget ; ก่อนทุกก้าวเมื่อเริ่มวนหรือบริบทตึง → qwenchance ; จะเพิ่ม/ย้ายบล็อกในพรอมต์ระบบหรือสลับโมเดลกลางงาน → prompt-cache ; จบเฟสหรืออยู่รอยต่อของงานแล้วบริบทตึง → compact-at-boundary
 หยุดวน | ระบบหยุดแล้วเพราะวนซ้ำ → anti-loop ; ลองเรื่องเดิมครบ 2 ครั้งแล้วยังไม่หาย (ก่อนระบบหยุด) → qwenchance
 ความซับซ้อน | เพิ่ม abstraction/service/dependency → over-engineering ; diff เกินโจทย์ → over-engineering
-หอสมุด (library/keep) | ยกระดับ → skill-evolution ; โครงสร้างผิด → library-audit ; จดบทเรียน → notebook-keeping ; ตรวจความซับซ้อน → over-engineering ; pointer ผิด → pointer-audit ; ไม่มีเล่มตรง → skill-writer
+Agent/Skill architecture | ออกแบบ/แบ่ง Skill หรือแก้ routing → skill-writer ; ตรวจการเลือก/โหลด → pointer-audit ; ตรวจโครงสร้าง/manifest → library-audit
+หอสมุด | ยกระดับ → skill-evolution ; โครงสร้าง → library-audit ; บทเรียน → notebook-keeping ; ซับซ้อน → over-engineering ; pointer → pointer-audit ; สร้าง/จัดหมวด → skill-writer + library-audit + pointer-audit
 เล่าเรื่องงาน | รายงานเทคนิค/อธิบายโครงสร้างหรือสถานะให้ผู้สร้างหรือผู้ดูแล → visual-technical-report ; ต้องบันทึกวิศวกรรมให้ทีม → post-mortem ; ต้องรายงานให้ผู้บริหารหรือ PM → management-talk
 วิเคราะห์ก่อนสร้าง | อ่านโครงโค้ดที่มี → code-analysis ; ระบบหลายโมดูล/บั๊กข้ามจุด/ต้องหา invariant และสาเหตุเชิงโครงสร้าง → structural-understanding ; จะเขียนฟังก์ชัน/ไฟล์ใหม่ → reuse-first ; เลือกทางที่ต่างกันมากหรือถามว่าทำไม → decision-record
 ตรวจก่อนปล่อย | ไล่เส้นทางโค้ดแบบคนนอกก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; จะบอกว่าเสร็จ → verify-loop
@@ -30,9 +30,13 @@
 
 สัญญาเชิงโครงสร้าง NINO | ต้องตรวจเงื่อนไขและขอบเขต operating contract ก่อนเปลี่ยนสถาปัตยกรรม → structural-understanding ; ต้องตรวจ/อธิบายโครงสร้างโดยไม่เปลี่ยนสถาปัตยกรรม → code-analysis
 ฐานบัญชาการจริง/สถานะปัจจุบัน/จัดลำดับรายงาน → github-ops + session-continuity ; วิศวกรรม End-to-End ที่มีหลายชั้น → structural-understanding + self-fix + verify-loop และ autonomous-conveyor เมื่อมี PR/merge
-ฐานบัญชาการ NINO | รับ AI ใหม่ → allied-ai-accession ; คำสั่งเสี่ยง/หลักฐานขาด → careful-mode ; คิว PR/คอขวด → autonomous-conveyor ; อ่าน GitHub → github-ops ; สิทธิ์/merge → github-commander ; บ้าน/UI → home-inspect ; ท้าทายสมมติฐาน → nino-entp ; คิดคู่สะท้อนความคิด → gideon-mirror-entp ; สำรวจรีโป → reposcout-engine ; ซ่อมจุด → self-fix ; ยกระดับ → self-upgrade ; กู้บริบท → session-continuity ; เลือกเครื่องมือ → tool-intelligence ; workflow → workflow-quality ; สเตตัส → visual-situational-intelligence
+ฐานบัญชาการ NINO | รับ AI → allied-ai-accession ; เสี่ยง/หลักฐานขาด → careful-mode ; คิว PR → autonomous-conveyor ; GitHub → github-ops ; สิทธิ์/merge → github-commander ; Home/UI → home-inspect ; ท้าทายสมมติฐาน → nino-entp ; สะท้อนความคิด → gideon-mirror-entp ; สำรวจรีโป → reposcout-engine ; ซ่อม → self-fix ; ยกระดับ → self-upgrade ; กู้บริบท → session-continuity ; เลือกเครื่องมือ → tool-intelligence ; workflow → workflow-quality ; สเตตัส → visual-situational-intelligence
 
 PR targeting main opened, synchronized, reopened, or materially edited → github-ops
 Check Runs missing, stale, incomplete, ambiguous, unexpectedly skipped, action-required, or attached to another SHA → github-ops
 Trusted-base PR script admission missing or failed → github-ops
 Before reporting CI status or preparing promotion → verify-loop
+
+
+ตรวจหลักฐานแอป/อาร์ติแฟกต์ที่ได้รับอนุญาต → structural-understanding + code-analysis
+แก้โค้ดแบบ patch→diff→test→root-cause→exact-SHA → fast-edit + verify-loop

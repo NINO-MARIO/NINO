@@ -126,7 +126,7 @@ Use `tool-intelligence` for capability discovery, `workflow-quality` for GitHub 
 
 ## 8. Native Trusted Tool Gateway
 
-**Candidate implementation:** `feat/unified-tool-capability-gateway-2026-12-31` / PR #559 (draft; not merged at this checkpoint).
+**Candidate implementation:** `feat/unified-tool-capability-gateway-2026-12-31` / PR #559 (open; not merged at this checkpoint).
 
 - `mim/engine/67-tool-brain.js` remains a proposal-only risk catalog. It does not execute tools or grant authority.
 - `android/app/src/main/java/app/nino/ToolAuthorization.kt` is the host-owned policy mirror and one-time grant store. Its 68 known tool names and risk flags are regression-checked against the Tool Brain catalog. A newly catalogued but not-yet-mirrored tool defaults to native T3 (approval required, mutation/network treated as possible), so adding a tool does not force an APK rebuild; adding it to the native low-risk allowlist is an optimization, not a prerequisite.

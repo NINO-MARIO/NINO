@@ -7,9 +7,10 @@
 1. Read [docs/NINO_OPERATOR_START_HERE.md](docs/NINO_OPERATOR_START_HERE.md).
 2. Read [NOW.md](NOW.md) for the generated current file/tool/skill map.
 3. Read [Skill.md](Skill.md) for stable repository rules.
-4. Select the task skill using [skills/_gates.md](skills/_gates.md).
-5. Read the selected Skill.md and relevant notebook.md before acting.
-6. At every meaningful task boundary, run the skill-evolution review: record useful lessons, detect repeats, and promote only verified reusable improvements.
+4. Read [Agent & Skill Architecture Policy](docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md) before selecting or composing Skills.
+5. Select the task skill using [skills/_gates.md](skills/_gates.md) and skill_match.
+6. Read the selected Skill.md and relevant notebook/docs before acting; load only what the task needs.
+7. At every meaningful task boundary, run the skill-evolution review: record useful lessons, detect repeats, and promote only verified reusable improvements.
 
 ## Project intelligence routing
 
