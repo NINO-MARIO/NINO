@@ -160,6 +160,13 @@ for (let i = 0; i < 6; i += 1) {
   assert.strictEqual(retry.state, 'verifying');
 }
 assert.strictEqual(retry.repairAttempts, 6);
+const repairHistory = retry.history.filter(item => item.event === 'candidate_ready' && item.detail.repair);
+assert.strictEqual(repairHistory.length, 6);
+assert.strictEqual(repairHistory[5].detail.repair.fromDiffDigest, '5'.repeat(64));
+assert.strictEqual(repairHistory[5].detail.repair.toDiffDigest, '6'.repeat(64));
+const failureHistory = retry.history.filter(item => item.event === 'checks_failed' && item.detail.failure);
+assert.strictEqual(failureHistory.length, 6);
+assert.strictEqual(failureHistory[0].detail.failure.failureDigest, 'failure evidence digest 0');
 
 // A retry must change both the candidate revision and its diff, and explain the repair.
 let noProgress = transition(candidateReady(loopTask()), 'checks_failed', {

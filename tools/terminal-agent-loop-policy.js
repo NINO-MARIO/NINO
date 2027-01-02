@@ -297,7 +297,19 @@ function transition(task, event, evidence = {}, options = {}) {
       fail('unknown event: ' + event);
   }
 
-  return append(next, event, { state: next.state, repairAttempts: next.repairAttempts });
+  const detail = { state: next.state, repairAttempts: next.repairAttempts };
+  if (event === 'candidate_ready' && next.lastRepair) {
+    detail.repair = { ...next.lastRepair };
+  }
+  if (event === 'checks_failed' && next.lastFailure) {
+    detail.failure = {
+      headSha: next.lastFailure.headSha,
+      diffDigest: next.lastFailure.candidateDiffDigest,
+      failureDigest: next.lastFailure.failureDigest,
+      failedGates: [...next.lastFailure.failedGates],
+    };
+  }
+  return append(next, event, detail);
 }
 
 
