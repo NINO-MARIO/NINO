@@ -254,3 +254,6 @@ assert(audit.validateReport(auditSameSha).some(x => x.includes('must differ from
 
 const repoIntelligenceTest=spawnSync(process.execPath,[path.join(__dirname,'test/repo-intelligence-collector.test.js')],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
 assert.strictEqual(repoIntelligenceTest.status,0,'repository intelligence collector regression tests must pass through the trusted Script Filter test entrypoint: '+(repoIntelligenceTest.stderr||repoIntelligenceTest.stdout||''));
+
+const wasmBenchmarkTest=spawnSync(process.execPath,[path.join(__dirname,'test/wasm-benchmark.test.js')],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
+assert.strictEqual(wasmBenchmarkTest.status,0,'isolated WASM benchmark regression tests must pass through the trusted Script Filter test entrypoint: '+(wasmBenchmarkTest.stderr||wasmBenchmarkTest.stdout||''));
