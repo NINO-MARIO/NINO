@@ -1,0 +1,4 @@
+{
+  "docs/NINO_AGENT_NATIVE_GAME_ENGINE.md": "Research-backed architecture, staged delivery plan and security/runtime boundaries for NINO's agent-native game creation capability; design only, not proof of a running engine.",
+  "schemas/game-scene-v1.schema.json": "Versioned JSON Schema for declarative, data-only NINO game scenes with stable node IDs and bounded geometry/material/transform data."
+}
