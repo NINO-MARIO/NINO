@@ -94,7 +94,7 @@ function filterEventScopedCheckRuns(checkRuns, fetchRunEvent) {
   });
 }
 
-
+function judge(checkRuns, options) {
   options = options || {};
   const problems = [];
   const pending = [];
