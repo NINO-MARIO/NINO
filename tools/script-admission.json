@@ -1494,6 +1494,39 @@
       "tests": [
         "tools/script-filter.test.js"
       ]
+    },
+    {
+      "path": "docs/NINO_AGENT_NATIVE_GAME_ENGINE.md",
+      "change": "A",
+      "purpose": "Record research-backed architecture and staged implementation contract for an agent-native, local-first game creation capability.",
+      "rationale": "NINO needs a source-first, editable scene and game-authoring direction without copying a closed-source engine or adding paid/cloud dependencies.",
+      "reuse_check": "Reuses the existing NINO Orchestrator, tool-capability gateway, project/runtime plane and Rust/WASM acceleration strategy; documents upstream concepts without copying code.",
+      "tests": [
+        "tools/check.js"
+      ],
+      "preserves": []
+    },
+    {
+      "path": "schemas/game-scene-v1.schema.json",
+      "change": "A",
+      "purpose": "Define the strict, data-only v1 scene document contract for named nodes, transforms, primitive geometry, materials, cameras, lights and parameters.",
+      "rationale": "Agents need a deterministic, inspectable representation they can create and patch by stable part IDs without executing arbitrary generated code.",
+      "reuse_check": "Uses JSON Schema draft 2020-12 and introduces no runtime dependency, renderer, evaluator or third-party source.",
+      "tests": [
+        "tools/check.js"
+      ],
+      "preserves": []
+    },
+    {
+      "path": "tools/file-roles.d/game-foundry.json",
+      "change": "A",
+      "purpose": "Register Game Foundry documentation and schema through the existing sharded file-role registry.",
+      "rationale": "Use the established sharded registry path to avoid a competing registry or unnecessary root-registry churn.",
+      "reuse_check": "Follows tools/file-roles.d/README.md and tools/registry-shards.js; does not duplicate file-role ownership.",
+      "tests": [
+        "tools/check.js"
+      ],
+      "preserves": []
     }
   ],
   "policy_base_ref": "main",
