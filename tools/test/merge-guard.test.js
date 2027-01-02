@@ -216,7 +216,9 @@ check('owner-upload workflow mirror keeps trusted read-only Merge Guard boundary
   assert.ok(!/contents:\s*write|pull-requests:\s*write|checks:\s*write/.test(workflow), 'must not grant write permissions');
   assert.ok(!workflow.includes('gh pr merge'), 'guard reports eligibility; it never auto-merges');
   const androidWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/android.yml'), 'utf8');
+  assert.ok(androidWorkflow.includes('name: Static checks and tests'));
   assert.ok(androidWorkflow.includes('name: Decide what to build'));
+  assert.ok(androidWorkflow.includes('needs: [check, plan]'));
   assert.ok(androidWorkflow.includes('apk: ${{ steps.p.outputs.apk }}'));
   assert.ok(androidWorkflow.includes("if: needs.plan.outputs.apk == 'true'"));
 });
