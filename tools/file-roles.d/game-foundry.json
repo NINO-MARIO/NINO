@@ -1,6 +1,9 @@
 {
-  "docs/NINO_AGENT_NATIVE_GAME_ENGINE.md": "Research-backed architecture, staged delivery plan and security/runtime boundaries for NINO's agent-native game creation capability; design only, not proof of a running engine.",
+  "docs/NINO_AGENT_NATIVE_GAME_ENGINE.md": "Research-backed architecture, staged delivery plan, security/runtime boundaries and implementation evidence for NINO's agent-native Game Foundry.",
   "schemas/game-scene-v1.schema.json": "Versioned JSON Schema for declarative, data-only NINO game scenes with stable node IDs and bounded geometry/material/transform data.",
   "game-foundry/scene-core.js": "Pure JavaScript, data-only NINO Game Foundry Scene Core: scene validation, bounded atomic patches, revision/CAS, idempotency and undo/redo; not yet wired into app runtime.",
-  "tools/script-admission.d/game-foundry-scene-core.json": "Sharded trusted script-admission records for the Game Foundry Scene Core."
+  "tools/script-admission.d/game-foundry-scene-core.json": "Sharded trusted script-admission records for the Game Foundry Scene Core, preview renderer, preview UI and related entrypoint.",
+  "docs/superpowers/plans/2027-01-02-game-foundry-preview.md": "Bounded Stage 2 implementation plan, approach selection, security review focus and Council decision for the offline Game Foundry preview.",
+  "game-foundry/scene-preview.js": "Pure deterministic, bounded isometric SVG renderer for validated Scene v1 data; supports primitives and hierarchy transforms without executing scene code.",
+  "game-foundry/preview-ui.js": "Mobile-first offline JSON preview surface mounted only on the Game Foundry query route; uses safe DOM text and local SVG Blob URLs, with no persistence or network access."
 }
