@@ -174,7 +174,7 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(!shell.includes('.base.sha'), 'the PR embedded base SHA may be stale after main advances');
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
-  assert.ok(shell.includes('if [ "$MERGEABLE" != "true" ]'), 'the trusted shell guard must require explicit live GitHub mergeability');
+  assert.ok(shell.includes('read_mergeable()') && shell.includes('LATEST_MERGEABLE'), 'the trusted shell guard must read and recheck live GitHub mergeability');
   assert.ok(!shell.includes('--require-nds-browser='), 'NDS matrix admission is inferred by the shared judge from exact-head check identities');
   assert.ok(!shell.includes('REQUIRE_FLUX_SIM') && !shell.includes('android-sim.yml'), 'emulator API 34/35 is not a path-based merge requirement');
   assert.ok(!shell.includes('games/nds/*'), 'do not expand an unmapped ancestor shell script');
@@ -238,8 +238,10 @@ if (args.includes('/branches/main')) {
   process.stdout.write(sha + '\n');
 } else if (args.includes('/pulls/507/files')) {
   process.stdout.write(f.files.join('\n') + '\n');
+} else if (args.includes('/pulls/507') && args.includes('.mergeable')) {
+  process.stdout.write(String(f.mergeable) + '\n');
 } else if (args.includes('/pulls/507')) {
-  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.head_sha, String(f.mergeable)].join('\t') + '\n');
+  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.head_sha].join('\t') + '\n');
 } else if (args.includes('/compare/')) {
   process.stdout.write([String(f.ahead_by), String(f.behind_by), f.merge_base_sha].join('\t') + '\n');
 } else if (args.includes('/check-runs')) {
@@ -271,7 +273,7 @@ check('merge-guard CLI requires the production APK and NDS matrix, not emulator 
   assert.strictEqual(result.error, undefined, String(result.error || ''));
   assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
   assert.ok((result.stdout || '').includes('PASS required checks'));
-  assert.ok((result.stdout || '').includes('PR metadata, live-main ancestry and every exact-head check-run stayed unchanged'));
+  assert.ok((result.stdout || '').includes('PR metadata, GitHub mergeability, live-main ancestry and every exact-head check-run stayed unchanged'));
 });
 
 check('merge-guard CLI rejects a stale embedded PR base SHA when live main is proven', () => {
