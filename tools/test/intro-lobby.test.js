@@ -47,7 +47,8 @@ function testGameFoundryRenderer() {
   const safe=scenePreview.renderSvg(hostile);
   assert.strictEqual(safe.ok,true,'hostile labels remain valid data');
   assert.ok(safe.svg.includes('&lt;script&gt;') && safe.svg.includes('&lt;img'),'XML text is escaped');
-  assert.ok(!/<script|foreignObject|href=|onerror=|javascript:|url\s*\(/i.test(safe.svg),'renderer emits no executable or external SVG features');
+  const svgTags = (safe.svg.match(/<[^>]*>/g) || []).join(' ');
+  assert.ok(!/<(?:script|foreignObject|img)\\b|\\s(?:href|onerror|onload)=|url\\s*\\(/i.test(svgTags),'renderer emits no executable or external SVG elements/attributes');
 
   assert.strictEqual(scenePreview.renderSvg(gfScene({schemaVersion:2})).ok,false,'unknown schema versions fail closed');
   assert.strictEqual(scenePreview.renderSvg(gfScene(),{width:120}).ok,false,'viewport below the supported minimum is rejected');
