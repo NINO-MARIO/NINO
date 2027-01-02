@@ -5,6 +5,79 @@ let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
 function eq(a, b, n) { const s = JSON.stringify(a) === JSON.stringify(b); if (!s) console.log('    expected', JSON.stringify(b), 'got', JSON.stringify(a)); ok(s, n); }
 
+(function gameFoundrySceneCoreTests() {
+  console.log('== Game Foundry Scene Core v1');
+  const core = require('../../game-foundry/scene-core.js');
+  function scene(extra) { return Object.assign({schemaVersion:1,projectId:'foundry-demo',sceneId:'main',revision:1,name:'Untitled Scene',seed:42,nodes:[]},extra||{}); }
+  function node(id,extra) { return Object.assign({id:id,name:id,kind:'group',transform:{position:[0,0,0],rotation:[0,0,0],scale:[1,1,1]}},extra||{}); }
+  function apply(store,revision,key,operations) { return store.applyPatch({expectedRevision:revision,idempotencyKey:key,operations:operations}); }
+
+  ok(core.validateScene(scene()).ok,'empty v1 scene is valid');
+  ok(!core.validateScene(scene({schemaVersion:2})).ok,'unknown schema version is rejected');
+  ok(!core.validateScene(scene({projectId:'../escape'})).ok,'project IDs are bounded');
+  ok(!core.validateScene(scene({nodes:[node('a',{transform:{position:[0,NaN,0]}})]})).ok,'non-finite transforms are rejected');
+  ok(!core.validateScene(scene({nodes:[node('a',{transform:{position:[0,0]}})]})).ok,'malformed vectors are rejected');
+  ok(!core.validateScene(scene({nodes:[node('a',{kind:'mesh'})]})).ok,'mesh requires geometry');
+  ok(!core.validateScene(scene({nodes:[node('a',{kind:'camera'})]})).ok,'camera requires settings');
+  ok(!core.validateScene(scene({nodes:[node('a',{kind:'light'})]})).ok,'light requires settings');
+  ok(!core.validateScene(scene({nodes:[node('a'),node('a')]})).ok,'duplicate IDs are rejected');
+  ok(core.validateScene(scene({nodes:[node('a',{parentId:'missing'})]})).errors.some(x=>x.code==='PARENT_NOT_FOUND'),'missing parent is rejected');
+  ok(core.validateScene(scene({nodes:[node('a',{parentId:'b'}),node('b',{parentId:'a'})]})).errors.some(x=>x.code==='HIERARCHY_CYCLE'),'parent cycles are rejected');
+  ok(!core.validateScene(scene({nodes:[node('a',{kind:'mesh',geometry:{type:'box',width:10001}})]})).ok,'geometry bounds are enforced');
+  ok(core.validateScene(scene({nodes:[node('a',{kind:'camera',camera:{near:10,far:1}})]})).errors.some(x=>x.code==='CAMERA_RANGE'),'camera clipping range is coherent');
+
+  const many=[];for(let i=0;i<513;i++)many.push(node('n'+i));
+  ok(core.validateScene(scene({nodes:many})).errors.some(x=>x.code==='NODE_LIMIT'),'scene node budget is enforced');
+  ok(!core.validateScene(scene({animations:[{id:'walk',targetNodeId:'missing',property:'position',keyframes:[{time:0,value:[0,0,0]}]}]})).ok,'animation target must exist');
+  ok(core.validateScene(scene({nodes:[node('a'),node('b')],joints:[{id:'j',kind:'fixed',parentNodeId:'a',childNodeId:'b',minimum:4,maximum:2}]})).errors.some(x=>x.code==='JOINT_RANGE'),'joint range is ordered');
+
+  const store=core.createStore(scene());
+  const addParts=[{type:'node.add',node:node('root')},{type:'node.add',node:node('cube',{kind:'mesh',parentId:'root',geometry:{type:'box',width:1,height:1,depth:1},material:{color:'#aabbcc'}})}];
+  const first=apply(store,1,'add-parts-1',addParts);
+  ok(first.ok&&first.revision===2&&first.snapshot.nodes.length===2,'multi-operation patch commits atomically');
+  ok(apply(store,1,'add-parts-1',addParts).replayed,'identical request is idempotently replayed');
+  eq(apply(store,1,'add-parts-1',[{type:'scene.update',changes:{name:'different'}}]).code,'IDEMPOTENCY_CONFLICT','same key cannot authorize a different patch');
+  eq(apply(store,1,'stale-1',[{type:'scene.update',changes:{name:'stale'}}]).code,'REVISION_CONFLICT','stale revision is rejected');
+
+  const before=store.getSnapshot();
+  const rejected=apply(store,2,'atomic-fail',[{type:'node.add',node:node('temporary')},{type:'node.reparent',id:'temporary',parentId:'not-there'}]);
+  ok(!rejected.ok&&store.getRevision()===2,'invalid patch is rejected without advancing revision');
+  eq(store.getSnapshot(),before,'rejected patch leaves no partial changes');
+  eq(apply(store,2,'rename-cube',[{type:'node.update',id:'cube',changes:{name:'Blue Cube'}}]).revision,3,'valid patch advances revision');
+  eq(store.undo(3).revision,4,'undo revision remains monotonic');
+  eq(store.getSnapshot().nodes[1].name,'cube','undo restores prior content');
+  eq(store.redo(4).revision,5,'redo revision remains monotonic');
+  eq(store.getSnapshot().nodes[1].name,'Blue Cube','redo restores edited content');
+  const detached=store.getSnapshot();detached.nodes[0].name='outside mutation';
+  eq(store.getSnapshot().nodes[0].name,'root','snapshots are defensive copies');
+  eq(apply(store,5,'empty-update',[{type:'node.update',id:'cube',changes:{}}]).code,'PATCH_REJECTED','empty changes are rejected');
+  eq(apply(store,5,'remove-root',[{type:'node.remove',id:'root'}]).code,'PATCH_REJECTED','parent with children cannot be removed');
+  ok(apply(store,5,'remove-cube',[{type:'node.remove',id:'cube'}]).ok,'leaf node can be removed');
+  ok(apply(store,6,'remove-root-now',[{type:'node.remove',id:'root'}]).ok,'parent can be removed after its child');
+
+  const cyclic=core.createStore(scene({nodes:[node('a'),node('b',{parentId:'a'})]}));
+  eq(apply(cyclic,1,'cycle',[{type:'node.reparent',id:'a',parentId:'b'}]).code,'VALIDATION_FAILED','reparent cannot create a cycle');
+  eq(cyclic.getRevision(),1,'cycle rejection leaves revision unchanged');
+  ok(apply(cyclic,1,'detach',[{type:'node.reparent',id:'b',parentId:null}]).ok,'reparent to root is supported');
+
+  const linked=core.createStore(scene({nodes:[node('a'),node('b')]}));
+  ok(apply(linked,1,'add-animation',[{type:'animation.add',animation:{id:'walk',targetNodeId:'a',property:'position',interpolation:'linear',keyframes:[{time:0,value:[0,0,0]},{time:1,value:[1,0,0]}]}}]).ok,'valid animation can be added');
+  ok(apply(linked,2,'add-joint',[{type:'joint.add',joint:{id:'joint-1',kind:'fixed',parentNodeId:'a',childNodeId:'b',axis:[0,1,0]}}]).ok,'valid joint can be added');
+  eq(apply(linked,3,'remove-linked-node',[{type:'node.remove',id:'a'}]).code,'PATCH_REJECTED','referenced nodes cannot be removed');
+  ok(apply(linked,3,'remove-links',[{type:'animation.remove',id:'walk'},{type:'joint.remove',id:'joint-1'},{type:'node.remove',id:'a'}]).ok,'dependencies can be removed before their node atomically');
+
+  const bounded=core.createStore(scene()),tooMany=[];
+  for(let i=0;i<65;i++)tooMany.push({type:'node.add',node:node('x'+i)});
+  eq(apply(bounded,1,'too-many',tooMany).code,'INVALID_REQUEST','operation count is bounded');
+  const unsafe=JSON.parse('{"expectedRevision":1,"idempotencyKey":"unsafe","operations":[{"type":"scene.update","changes":{"__proto__":{"polluted":true}}}]}');
+  eq(bounded.applyPatch(unsafe).code,'UNSAFE_KEY','prototype-sensitive keys are rejected with a specific fail-closed diagnostic');
+  eq({}.polluted,undefined,'prototype was not modified');
+  eq(bounded.applyPatch({expectedRevision:1,idempotencyKey:'extra',operations:[{type:'scene.update',changes:{name:'ok'}}],unexpected:true}).code,'INVALID_REQUEST','unknown request fields are rejected');
+  eq(bounded.applyPatch({expectedRevision:1,idempotencyKey:'empty',operations:[{type:'scene.update',changes:{}}]}).code,'PATCH_REJECTED','empty scene changes are rejected');
+  ok(core.canonicalStringify({z:1,a:{y:2,b:3}})===core.canonicalStringify({a:{b:3,y:2},z:1}),'canonical serialization sorts keys deterministically');
+})();
+
+
 // Bridge request IDs must be unique across page lifetimes: an old page's delayed cancel
 // must not be able to target a new request after WebView reload.
 function bridgePageIds(seed) {

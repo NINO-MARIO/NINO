@@ -58,6 +58,7 @@
 ## 4. รันเทสต์เดียว
 
 ทุกไฟล์ใน tools/test/ และ mim/tests/ รันได้โดยตรง เช่น
+- `node tools/test/web.test.js` — includes the Game Foundry Scene Core v1 regression suite: schema checks, geometry bounds, stable IDs, hierarchy, atomic patches, revision/CAS, idempotency, undo/redo and deterministic serialization.
 - `node tools/test/cutout-core.test.js`
 - `node mim/tests/eval-retrieval.js --gate`
 - `node tools/test/cutout-ui-test.js` (ต้องมี Chromium)

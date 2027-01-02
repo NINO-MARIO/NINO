@@ -88,7 +88,8 @@
       "reuse_check": "Extends the existing BASE_ASSETS list and install cache; does not create another cache, worker, or online dependency.",
       "tests": [
         "mim/tests/loader-order-test.js",
-        "tools/test/web.test.js"
+        "tools/test/web.test.js",
+        "tools/test/intro-lobby.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
