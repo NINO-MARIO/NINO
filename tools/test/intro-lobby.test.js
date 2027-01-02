@@ -179,6 +179,24 @@ testGameFoundryRenderer();
     await P.click('#gf-render');
     await P.waitForFunction(() => /JSON/i.test(document.getElementById('gf-status').textContent));
     assert.ok(await P.evaluate(() => document.getElementById('gf-preview-image').src.indexOf('blob:')===0),'invalid JSON keeps the last valid preview instead of crashing');
+    const sw = await P.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return { available: false, controlled: false };
+      await navigator.serviceWorker.ready;
+      return { available: true, controlled: !!navigator.serviceWorker.controller };
+    });
+    assert.strictEqual(sw.available,true,'offline preview requires the existing service worker');
+    if (!sw.controlled) await P.reload({ waitUntil: 'load' });
+    await P.waitForFunction(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller), null, { timeout: 10000 });
+    await h.ctx.setOffline(true);
+    try {
+      await P.goto(h.base + '/index.html?game-foundry=1&offline-probe=1', { waitUntil: 'load', timeout: 20000 });
+      await P.waitForSelector('#gf-preview-app', { state: 'visible', timeout: 10000 });
+      const offline = await P.evaluate(() => ({
+        query: location.search,
+        image: !!document.getElementById('gf-preview-image') && document.getElementById('gf-preview-image').naturalWidth > 0
+      }));
+      assert.ok(offline.query.includes('offline-probe=1') && offline.image,'query-routed Game Foundry screen loads from the offline index cache');
+    } finally { await h.ctx.setOffline(false); }
     assert.deepStrictEqual(external,[],'preview performs no external requests');
     await P.click('#gf-back');
     await P.waitForURL(/\/$/);
