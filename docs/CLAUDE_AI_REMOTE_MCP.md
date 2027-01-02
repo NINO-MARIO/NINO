@@ -1,4 +1,4 @@
-# NINO Team Gateway — Claude.ai Remote MCP
+# NINO Team Gateway — Provider-Neutral Remote MCP (Claude + ChatGPT)
 
 Status: Phase 0 architecture contract only. This document does not claim that a gateway is implemented, deployed, connected, or invoked.
 
@@ -6,13 +6,13 @@ Status: Phase 0 architecture contract only. This document does not claim that a 
 
 Primary client: Claude on the claude.ai website using a Custom Connector to a remote MCP server. Claude Code is optional developer tooling only. The integration must not require an Anthropic API key or repurpose tools/claude-proxy, which is an Anthropic Messages API proxy.
 
-Hosting: the owner approved a separate Render Node.js Web Service. This does not authorize production deployment, paid resources, databases, secret creation, or changes to the two existing Render Static Sites. Creating the Render resource and configuring dashboard secrets remain separate owner-controlled steps.
+Hosting: a separate Render Node.js Web Service is only a proposed option. The owner has not approved creating a Render resource or deploying this Gateway. No service, secret, database, paid resource, or deployment is authorized by this document; any future action requires explicit scoped owner authorization.
 
 Claude.ai connects from Anthropic's cloud, so the MCP endpoint must be publicly reachable over HTTPS on port 443. A phone-local/LAN endpoint is not reachable from claude.ai.
 
 ## 2. System boundary
 
-Claude.ai Custom Connector → HTTPS :443 / Streamable HTTP MCP → NINO Team Gateway (separate Render Web Service)
+Claude.ai Custom Connector → HTTPS :443 / Streamable HTTP MCP → NINO Team Gateway (proposed isolated Render Web Service; not approved or created)
 
 Gateway components: per-user OAuth identity; bounded MCP tool registry; tenant-scoped GitHub read adapter; House task/evidence/handoff read adapter; later bounded read-only worker coordinator; audit and health reporting.
 
@@ -70,7 +70,7 @@ If device-side validation is later required, the Android app must make an authen
 
 ## 7. Render deployment boundary
 
-- Add a new isolated Node.js Web Service; do not repurpose or modify existing Static Sites.
+- Only if a separate service is explicitly approved later, create an isolated Node.js Web Service; never repurpose or modify existing Static Sites.
 - Keep build/start commands deterministic and pin dependencies.
 - Bind to Render's assigned port and expose only the MCP route plus minimal health/readiness endpoints.
 - Require HTTPS at the platform edge; validate trusted proxy headers explicitly.
@@ -87,12 +87,12 @@ Required tests: schema validation; OAuth/PKCE and redirect-URI attacks; issuer/a
 
 Verify the remote HTTPS handshake and tool listing with an MCP protocol client. Only after a deployment is separately authorized, add the connector in the owner's Claude.ai account and invoke a harmless read-only tool. Capture evidence for connector-added, connected, and tool-invoked separately.
 
-Keep the PR Draft until exact-head CI, security review, and independent review pass.
+Keep this document as a Phase 0 design until the stated security and protocol gates are satisfied. PRs remain ordinary open, non-Draft PRs; independent review is not a mandatory merge gate.
 
 ## 9. Repository integration policy
 
 - The current integration base is `main`; PR #205 was squash-merged into `main` at `f562900cbbc67c802f9220d23c72e933d97a62ba`.
-- Start new Gateway feature branches from the latest `main` and keep this work in a Draft PR targeting `main`.
+- Start any separately authorized Gateway implementation from the latest `main` and use an ordinary open, non-Draft PR targeting `main`.
 - Do not retarget or rebase pre-squash PR #205 branches mechanically: rebuild from current `main` and reapply only the intended Gateway changes, then verify the complete changed-file list.
 - Do not write directly to `main`; do not auto-merge, release, deploy, sign, or modify permissions.
 - Check `tools/lanes.json`, `tools/file-roles.json`, Issue #166 reservations, and active PR paths before touching shared files.
@@ -108,3 +108,73 @@ Keep the PR Draft until exact-head CI, security review, and independent review p
 5. Which SDK/runtime versions are supported by the repository's Node environment? Pin and test them before implementation.
 
 Until these questions and security gates are resolved, this service remains a design artifact. Do not expose an unauthenticated public endpoint.
+
+## 11. Provider-neutral client compatibility — verified 2026-12-31
+
+The Gateway is one NINO-owned remote MCP service with separate client authentication adapters. A shared MCP tool registry does **not** mean that every AI product, account, device, or conversation can connect to it. Provider eligibility and connection surfaces are controlled by each provider.
+
+### 11.1 Claude remote MCP
+
+Claude custom remote MCP connectors are documented as available on Free, Pro, Max, Ultra, Team, and Enterprise plans. Claude's cloud connects to the remote server; the endpoint must be reachable from Anthropic's cloud over HTTPS on port 443. The mobile app can use account-configured remote connectors, but the connection still originates from Anthropic's cloud, not from the phone's local network.
+
+For an individual account, the user adds a custom connector and chooses the supported sign-in method. Team/Enterprise organization connector creation is owner/admin controlled. Keep the existing OAuth/API-key choices in section 3 and verify the exact provider authorization flow against the live protocol before deployment.
+
+### 11.2 ChatGPT custom MCP
+
+OpenAI documents custom MCP server connections and full MCP support for ChatGPT Business and Enterprise/Edu on the **web**. The documented custom MCP connection flow is not available in ChatGPT mobile. A remote endpoint may be configured with a public HTTPS URL or a supported Secure MCP Tunnel, followed by authentication and a user-visible risk review.
+
+Consequences:
+- Do not promise a custom NINO MCP connector inside every ChatGPT conversation or the Android app.
+- A ChatGPT Free mobile session cannot be assumed to connect directly to this custom MCP server.
+- Where custom MCP is not available, use the separately connected first-party GitHub integration for the operations it actually exposes. GitHub access is not host shell access and does not imply a Terminal Agent runtime.
+- Re-check current OpenAI account/workspace eligibility, web-surface support, and admin controls before asking an owner to configure a connector. Do not recommend bypasses or private app automation.
+
+### 11.3 NINO MiM and other clients
+
+NINO MiM is a separate native client adapter. It may use the same bounded task and evidence contracts, but its process identity, permissions, local memory, and privacy boundary remain separate. MiM private memory must never be copied into the remote Gateway or another provider by default.
+
+Other MCP-compatible clients may connect only when they implement the required remote transport and authorization flow. Capability discovery remains per session; the Gateway cannot inject a connector into a client that does not expose one.
+
+### 11.4 One Gateway, separate identities
+
+Use this shape:
+
+```text
+Claude.ai ── Claude OAuth adapter ─┐
+                                  │
+ChatGPT web ─ ChatGPT auth adapter ├── NINO Team Gateway
+                                  │        │
+NINO MiM ─── native adapter ──────┘        ├── bounded read-only tool registry
+                                           ├── principal + repository grants
+                                           ├── audit / handoff evidence
+                                           └── optional internal Runtime adapter
+```
+
+Every request must resolve to a validated provider principal and an explicit repository grant. Never use a tool argument, client-supplied session ID, or shared bearer token as proof of user identity. Keep provider refresh tokens and GitHub credentials server-side, separately scoped, revocable, and redacted from all logs and tool results.
+
+### 11.5 Existing NINO Runtime is an internal worker, not the remote MCP Gateway
+
+The live repository already contains `runtime/agent/worker.js`, `runtime/agent/http-adapter.js`, and the persistent runtime implementation. It provides an authenticated HTTP task API, a local durable task journal, leases/fencing, bounded in-process worker lanes, restart recovery, an audit log, and registered read-only GitHub handlers. Its worker pool is concurrency inside one Node.js process; the JSON file store intentionally rejects multiple processes sharing one state file.
+
+Important limits:
+- The Runtime is implemented in the repository but is not thereby deployed, started, monitored, or connected to ChatGPT/Claude.
+- Its HTTP API currently uses one service-level `NINO_RUNTIME_API_TOKEN`; that token is not a per-user or per-session identity and must remain internal. Never give it to an MCP client or place it in a task payload.
+- GitHub handlers are read-only. `runtime.command.execute` is registered only when explicitly enabled and requires a native host with Docker CLI/daemon and a locally available allowlisted image. The default Compose profile intentionally has no Docker socket/CLI and therefore does not expose command execution.
+- The Runtime has no remote MCP endpoint. Do not expose its generic task-submission endpoint directly to external providers.
+- The remote Gateway may later call a narrowly scoped internal Runtime adapter, but only after principal-to-task binding, least-privilege task types, per-request authorization, audit correlation, and cross-session isolation are implemented and tested.
+
+Use the Runtime as an internal execution substrate where its measured guarantees fit. Do not create a second task queue or pretend its local file journal is a horizontally scaled database. Multi-host execution remains a separate architecture phase requiring transactional shared storage and atomic leases/fencing.
+
+### 11.6 Phase boundaries
+
+1. **Phase 1 — remote read-only MCP:** provider-specific authentication, tenant isolation, bounded read-only tools, provenance, rate/output limits, and protocol handshake tests. No shell, writes, commits, pushes, merges, or Android commands.
+2. **Phase 2 — internal task handoff:** reuse the repository's existing task, delivery, checkpoint, and Runtime contracts. Prove read-only enqueue/claim/execute/acknowledge/recovery with matching identities and exact source SHAs.
+3. **Phase 3 — candidate operations:** only after per-principal authorization, isolated candidate workspace, explicit path/risk scope, cancellation, idempotency, trusted admission, and exact-head evidence are proven. Never grant direct-main writes.
+4. **Phase 4 — optional hosted continuity:** only after a separately approved host, secret provisioning, durable storage, monitoring, cost/privacy review, and recovery tests.
+
+### 11.7 Official compatibility references
+
+- OpenAI Help Center — [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). Revalidate supported plans, web/mobile surface, authentication and workspace controls before connecting.
+- OpenAI Help Center — [Apps in ChatGPT](https://help.openai.com/en/articles/11487775-connectors-in-chatgpt).
+- Anthropic Help Center — [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Revalidate current plan support, mobile/cloud connection behavior, HTTPS requirements and sign-in options before connecting.
+
