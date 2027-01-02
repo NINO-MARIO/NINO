@@ -26,14 +26,14 @@
     "visibility": "public",
     "html_url": "https://github.com/NINO-MARIO/NINO"
   },
-  "observed_at": "2027-01-02T07:31:58.741Z",
+  "observed_at": "2027-01-02T07:33:02.336Z",
   "snapshot_main_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
   "main_consistency": {
     "status": "Verified",
     "stable": true,
     "initial_main_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
     "confirmed_main_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
-    "confirmed_at": "2027-01-02T07:32:06.788Z"
+    "confirmed_at": "2027-01-02T07:33:10.273Z"
   },
   "coverage": {
     "completeness": "Partial",
@@ -126,7 +126,7 @@
     },
     "main_checks": {
       "status": "Verified",
-      "count": 51,
+      "count": 54,
       "detail": null
     },
     "events": {
@@ -163,7 +163,7 @@
         "base_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
         "head": "docs/neon-sync-foundation-mainline-2026-12-30",
         "head_sha": "8c11f22910a59d6e1ccd4e89424a60432a4b7619",
-        "updated_at": "2027-01-02T07:28:43Z",
+        "updated_at": "2027-01-02T07:32:42Z",
         "ancestry": {
           "status": "diverged",
           "ahead_by": 39,
@@ -3720,7 +3720,7 @@
         "base_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
         "head": "docs/2027-new-year-letter-2026-archive",
         "head_sha": "9a07c8261ea61dffa4b1418654e7f0bc711c4e67",
-        "updated_at": "2027-01-02T07:28:41Z",
+        "updated_at": "2027-01-02T07:32:40Z",
         "ancestry": {
           "status": "diverged",
           "ahead_by": 3,
@@ -6999,7 +6999,7 @@
         "base_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
         "head": "feat/openai-responses-provider-main-2027-01-02",
         "head_sha": "464a110c9cbaa63d568c8cd275477884622154ce",
-        "updated_at": "2027-01-02T07:28:39Z",
+        "updated_at": "2027-01-02T07:32:38Z",
         "ancestry": {
           "status": "diverged",
           "ahead_by": 34,
@@ -13498,8 +13498,8 @@
         {
           "name": "feat/trusted-actions-merge-guard-2027-01-02",
           "commit": {
-            "sha": "6ed71b4a3cf0678abf2a984732527ee3e1d3b3d6",
-            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/6ed71b4a3cf0678abf2a984732527ee3e1d3b3d6"
+            "sha": "d3f5dc936e8fc41c3f8a5896b25a514e3b2cd986",
+            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/d3f5dc936e8fc41c3f8a5896b25a514e3b2cd986"
           },
           "protected": false
         },
@@ -14898,8 +14898,8 @@
         {
           "name": "nino-live-status",
           "commit": {
-            "sha": "7c58df4646ddca6a536f1192e79ea8b749b86a7f",
-            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/7c58df4646ddca6a536f1192e79ea8b749b86a7f"
+            "sha": "2178c6e7b71fdd3dec18e0d8c71c66b870dbe0aa",
+            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/2178c6e7b71fdd3dec18e0d8c71c66b870dbe0aa"
           },
           "protected": false
         },
@@ -15524,16 +15524,94 @@
     "data": {
       "items": [
         {
+          "id": 53266686821,
+          "name": "NINO Realtime Status Bot",
+          "workflow_id": 472627180,
+          "head_branch": "feat/trusted-actions-merge-guard-2027-01-02",
+          "head_sha": "d3f5dc936e8fc41c3f8a5896b25a514e3b2cd986",
+          "event": "push",
+          "status": "in_progress",
+          "conclusion": null,
+          "created_at": "2027-01-02T07:32:37Z",
+          "updated_at": "2027-01-02T07:32:40Z",
+          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266686821",
+          "run_attempt": 1,
+          "actor": "NINO-MARIO",
+          "jobs": {
+            "status": "Verified",
+            "total": 1,
+            "items": [
+              {
+                "id": 164957655610,
+                "name": "NINO Realtime Status Bot",
+                "status": "in_progress",
+                "conclusion": null,
+                "started_at": "2027-01-02T07:32:39Z",
+                "completed_at": null,
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266686821/job/164957655610"
+              }
+            ]
+          }
+        },
+        {
+          "id": 53266651116,
+          "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+          "workflow_id": 446734349,
+          "head_branch": "main",
+          "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
+          "event": "workflow_run",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2027-01-02T07:32:16Z",
+          "updated_at": "2027-01-02T07:32:45Z",
+          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116",
+          "run_attempt": 1,
+          "actor": "NINO-MARIO",
+          "jobs": {
+            "status": "Verified",
+            "total": 3,
+            "items": [
+              {
+                "id": 164957545036,
+                "name": "บ้านของ Claude — รายงานจากโดราเอมอน",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2027-01-02T07:32:18Z",
+                "completed_at": "2027-01-02T07:32:44Z",
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957545036"
+              },
+              {
+                "id": 164957546224,
+                "name": "Terminal Agent browser integration",
+                "status": "completed",
+                "conclusion": "skipped",
+                "started_at": "2027-01-02T07:32:16Z",
+                "completed_at": "2027-01-02T07:32:16Z",
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957546224"
+              },
+              {
+                "id": 164957546498,
+                "name": "house",
+                "status": "completed",
+                "conclusion": "skipped",
+                "started_at": "2027-01-02T07:32:16Z",
+                "completed_at": "2027-01-02T07:32:16Z",
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957546498"
+              }
+            ]
+          }
+        },
+        {
           "id": 53266579990,
           "name": "NINO Realtime Status Bot",
           "workflow_id": 472627180,
           "head_branch": "feat/trusted-actions-merge-guard-2027-01-02",
           "head_sha": "6ed71b4a3cf0678abf2a984732527ee3e1d3b3d6",
           "event": "push",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2027-01-02T07:31:33Z",
-          "updated_at": "2027-01-02T07:31:37Z",
+          "updated_at": "2027-01-02T07:32:14Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266579990",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -15544,10 +15622,10 @@
               {
                 "id": 164957324943,
                 "name": "NINO Realtime Status Bot",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2027-01-02T07:31:36Z",
-                "completed_at": null,
+                "completed_at": "2027-01-02T07:32:13Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266579990/job/164957324943"
               }
             ]
@@ -16242,84 +16320,6 @@
               }
             ]
           }
-        },
-        {
-          "id": 53264544158,
-          "name": "NINO Realtime Status Bot",
-          "workflow_id": 472627180,
-          "head_branch": "main",
-          "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
-          "event": "workflow_run",
-          "status": "completed",
-          "conclusion": "success",
-          "created_at": "2027-01-02T07:11:17Z",
-          "updated_at": "2027-01-02T07:12:29Z",
-          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53264544158",
-          "run_attempt": 1,
-          "actor": "NINO-MARIO",
-          "jobs": {
-            "status": "Verified",
-            "total": 1,
-            "items": [
-              {
-                "id": 164951079525,
-                "name": "NINO Realtime Status Bot",
-                "status": "completed",
-                "conclusion": "success",
-                "started_at": "2027-01-02T07:11:52Z",
-                "completed_at": "2027-01-02T07:12:28Z",
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53264544158/job/164951079525"
-              }
-            ]
-          }
-        },
-        {
-          "id": 53264533947,
-          "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-          "workflow_id": 446734349,
-          "head_branch": "main",
-          "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
-          "event": "workflow_run",
-          "status": "completed",
-          "conclusion": "cancelled",
-          "created_at": "2027-01-02T07:11:12Z",
-          "updated_at": "2027-01-02T07:11:20Z",
-          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53264533947",
-          "run_attempt": 1,
-          "actor": "NINO-MARIO",
-          "jobs": {
-            "status": "Verified",
-            "total": 3,
-            "items": [
-              {
-                "id": 164950876420,
-                "name": "บ้านของ Claude — รายงานจากโดราเอมอน",
-                "status": "completed",
-                "conclusion": "cancelled",
-                "started_at": "2027-01-02T07:11:14Z",
-                "completed_at": "2027-01-02T07:11:19Z",
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53264533947/job/164950876420"
-              },
-              {
-                "id": 164950877787,
-                "name": "house",
-                "status": "completed",
-                "conclusion": "skipped",
-                "started_at": "2027-01-02T07:11:12Z",
-                "completed_at": "2027-01-02T07:11:12Z",
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53264533947/job/164950877787"
-              },
-              {
-                "id": 164950878276,
-                "name": "Terminal Agent browser integration",
-                "status": "completed",
-                "conclusion": "skipped",
-                "started_at": "2027-01-02T07:11:13Z",
-                "completed_at": "2027-01-02T07:11:12Z",
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53264533947/job/164950878276"
-              }
-            ]
-          }
         }
       ],
       "complete": false,
@@ -16531,6 +16531,26 @@
             "head_repository_id": 1485586388,
             "head_branch": "main",
             "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e"
+          }
+        },
+        {
+          "id": 18452119430,
+          "node_id": "MDg6QXJ0aWZhY3QxODQ1MjExOTQzMA==",
+          "name": "nino-live-status-53266579990-1",
+          "size_in_bytes": 179423,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18452119430",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18452119430/zip",
+          "expired": false,
+          "digest": "sha256:41b858a4c3ea2f4729ecd765fc0988ce522b0c66129b64e3af39851429d3389c",
+          "created_at": "2027-01-02T07:32:08Z",
+          "updated_at": "2027-01-02T07:32:08Z",
+          "expires_at": "2027-01-16T07:32:07Z",
+          "workflow_run": {
+            "id": 53266579990,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "feat/trusted-actions-merge-guard-2027-01-02",
+            "head_sha": "6ed71b4a3cf0678abf2a984732527ee3e1d3b3d6"
           }
         },
         {
@@ -26312,26 +26332,6 @@
             "head_branch": "feat/unified-tool-capability-gateway-2026-12-31",
             "head_sha": "ce8546eca27b06a703433306539815e4e23338a5"
           }
-        },
-        {
-          "id": 18388805241,
-          "node_id": "MDg6QXJ0aWZhY3QxODM4ODgwNTI0MQ==",
-          "name": "NINO-apk",
-          "size_in_bytes": 63457506,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18388805241",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18388805241/zip",
-          "expired": false,
-          "digest": "sha256:6e8b5b9e5db7588421dc0ef811e5782c094c8cc0d1deb6b42205ce25e9d725e5",
-          "created_at": "2027-01-01T07:20:29Z",
-          "updated_at": "2027-01-01T07:20:29Z",
-          "expires_at": "2027-04-01T07:12:06Z",
-          "workflow_run": {
-            "id": 53105247899,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "main",
-            "head_sha": "297a55fe6d9ab1cbcbc04c61992a475c0ddeff3c"
-          }
         }
       ],
       "complete": false,
@@ -32434,6 +32434,25 @@
     "data": {
       "items": [
         {
+          "event_id": "32145835660",
+          "type": "PushEvent",
+          "action": null,
+          "actor": "github-actions[bot]",
+          "created_at": "2027-01-02T06:26:51Z",
+          "ref": "refs/heads/nino-live-status",
+          "before": "20dd1e6a02c730f022d4faf9d97ea0df2dd24b79",
+          "after": "530d3529fac5f9b398e5ada95df636fcf04a1927",
+          "number": null,
+          "resource_id": null,
+          "state": null,
+          "conclusion": null,
+          "head_sha": null,
+          "tag": null,
+          "ref_type": null,
+          "app_slug": null,
+          "revision_at": "2027-01-02T06:26:51Z"
+        },
+        {
           "event_id": "32145470168",
           "type": "PushEvent",
           "action": null,
@@ -37809,25 +37828,6 @@
           "ref_type": null,
           "app_slug": null,
           "revision_at": "2027-01-01T03:13:58Z"
-        },
-        {
-          "event_id": "32013719540",
-          "type": "PushEvent",
-          "action": null,
-          "actor": "NINO-MARIO",
-          "created_at": "2027-01-01T05:39:05Z",
-          "ref": "refs/heads/policy/owner-authority-precedence-2026-12-30",
-          "before": "5e8d001eb1daa8a683f85726e6d6b3a5a3c7dd87",
-          "after": "602ffde1bbb8dd9ec173a954cce007bb59f2975b",
-          "number": null,
-          "resource_id": null,
-          "state": null,
-          "conclusion": null,
-          "head_sha": null,
-          "tag": null,
-          "ref_type": null,
-          "app_slug": null,
-          "revision_at": "2027-01-01T05:39:05Z"
         }
       ],
       "complete": true,
@@ -42684,6 +42684,351 @@
     "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
     "status": "Verified",
     "check_runs": [
+      {
+        "id": 164957546498,
+        "name": "house",
+        "node_id": "CR_kwDOWIw_1M8AAAAmaDxoAg",
+        "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
+        "external_id": "4a4bf5d9-64ce-5658-ba1e-1eae450ee9e8",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/164957546498",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957546498",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957546498",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2027-01-02T07:32:16Z",
+        "completed_at": "2027-01-02T07:32:16Z",
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/164957546498/annotations"
+        },
+        "check_suite": {
+          "id": 144096644699
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
+        "id": 164957546224,
+        "name": "Terminal Agent browser integration",
+        "node_id": "CR_kwDOWIw_1M8AAAAmaDxm8A",
+        "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
+        "external_id": "6e64d08a-e04c-5ea5-96cb-414a35daed36",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/164957546224",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957546224",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957546224",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2027-01-02T07:32:16Z",
+        "completed_at": "2027-01-02T07:32:16Z",
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/164957546224/annotations"
+        },
+        "check_suite": {
+          "id": 144096644699
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
+        "id": 164957545036,
+        "name": "บ้านของ Claude — รายงานจากโดราเอมอน",
+        "node_id": "CR_kwDOWIw_1M8AAAAmaDxiTA",
+        "head_sha": "96246cc33763aec5a71b13ef54fbb35b1797f04e",
+        "external_id": "3011fb61-62a5-5ceb-9d83-1f32eca74b9c",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/164957545036",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957545036",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/53266651116/job/164957545036",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2027-01-02T07:32:18Z",
+        "completed_at": "2027-01-02T07:32:44Z",
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 1,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/164957545036/annotations"
+        },
+        "check_suite": {
+          "id": 144096644699
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
       {
         "id": 164956296893,
         "name": "Terminal Agent browser integration",
@@ -48627,8 +48972,8 @@
     "action": null,
     "actor": "NINO-MARIO",
     "ref": "refs/heads/feat/trusted-actions-merge-guard-2027-01-02",
-    "before": "d8301e0e00cef98f23a26198b57cce55298796f0",
-    "after": "6ed71b4a3cf0678abf2a984732527ee3e1d3b3d6",
+    "before": "6ed71b4a3cf0678abf2a984732527ee3e1d3b3d6",
+    "after": "d3f5dc936e8fc41c3f8a5896b25a514e3b2cd986",
     "created": false,
     "deleted": false,
     "forced": false
