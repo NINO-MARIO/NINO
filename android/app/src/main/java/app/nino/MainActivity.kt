@@ -575,7 +575,12 @@ class MainActivity : Activity(), BridgeHost {
                 finishSave(false, "cancelled")
             } else {
                 try {
-                    val out = contentResolver.openOutputStream(uri)
+                    val hasWritePermission =
+                        ((data?.flags ?: 0) and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0
+                    if (!HomeSaveUriPolicy.allows(uri.scheme, uri.authority, hasWritePermission)) {
+                        throw SecurityException("save-uri-not-authorized")
+                    }
+                    val out = contentResolver.openOutputStream(uri, "w")
                     if (out == null) throw java.io.IOException("open")
                     out.use { it.write(bytes) }
                     finishSave(true, "")
