@@ -626,7 +626,7 @@
   "tools/status-engine.js": "Ephemeral evidence-bound status workspace, safe XML/SVG renderer, validator and display-gated cleanup engine",
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
   "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
-  "tools/terminal-agent-loop-policy.js": "Pure bounded candidate-loop lifecycle and fail-closed promotion policy; no GitHub, shell, filesystem, or merge side effects; adds weighted evidence completeness and fail-closed PR dependency DAG resolution.",
+  "tools/terminal-agent-loop-policy.js": "Scoped candidate-loop lifecycle, evidence-driven repair, and fail-closed promotion policy; no GitHub, shell, filesystem, or merge side effects; preserves risk-tier gates and dependency DAG evidence.",
   "tools/terminal-agent-workspace.sh": "Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation",
   "tools/test-zip.sh": "ทดสอบ NINO.zip ตัวที่ส่งจริง: ตรวจซิป แตกลงโฟลเดอร์ใหม่ แล้วรันประตูตรวจ (และ verify-all ด้วย --full)",
   "tools/test/": "เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock",

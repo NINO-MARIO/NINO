@@ -1250,10 +1250,10 @@
     },
     {
       "path": "tools/terminal-agent-loop-policy.js",
-      "change": "A",
-      "purpose": "Provide a pure finite-state policy for bounded Terminal Agent candidate repair, exact-SHA evidence, risk-tier promotion, and fail-closed main protection.",
-      "rationale": "Self-repair and promotion must not loop indefinitely, reuse stale checks, or treat missing branch protection as permission to merge; the state machine makes these boundaries deterministic.",
-      "reuse_check": "Reuses the existing Terminal Agent candidate worktree, trusted admission workflow, adaptive admission policy, and Merge Guard; adds no second GitHub client, scheduler, shell facade, or merge executor.",
+      "change": "M",
+      "purpose": "Provide a pure state machine for scoped Terminal Agent candidate repair, evidence-driven rework, risk-tier promotion, and fail-closed main protection.",
+      "rationale": "A fixed repair count can terminate valid work arbitrarily. Require a new candidate SHA, changed diff, and repair rationale for each cycle; stop only when previously observed failure evidence recurs, while preserving exact-head and promotion gates.",
+      "reuse_check": "Reuses the existing Terminal Agent candidate worktree, trusted admission workflow, live-main capability evidence, and Merge Guard; adds no second GitHub client, scheduler, shell facade, or merge executor.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
