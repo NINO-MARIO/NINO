@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2027-01-02T05:09:39.537Z
+- Observed UTC: 2027-01-02T05:10:41.038Z
 - Main SHA: 2d7a2ad01b7f317aef331a2dd70572b3e7055e9b
 - Main consistency: **Verified** (initial 2d7a2ad01b7f317aef331a2dd70572b3e7055e9b; rechecked 2d7a2ad01b7f317aef331a2dd70572b3e7055e9b)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 40 |
+| main_checks | **Verified** | 44 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 289 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -33,11 +33,11 @@
 
 ## Open pull requests
 
-- **#554 feat(neon): add opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head 8c11f22910a59d6e1ccd4e89424a60432a4b7619; ancestry diverged (39 ahead / 55 behind); exact-head checks **Partial** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 - **#559 feat(security): add native trusted tool gateway for all NINO tool lanes** — main → feat/unified-tool-capability-gateway-2026-12-31; head 415aa03608e0481ed5a590237f4a0512b1397462; ancestry diverged (81 ahead / 53 behind); exact-head checks **Partial** (25); reviews 0. https://github.com/NINO-MARIO/NINO/pull/559
 - **#560 docs(agent): add universal Council and terminal capability bootstrap** — main → feat/universal-terminal-agent-bootstrap-2026-12-31; head f1d0f115e417e184b147d21be14fadbeac899cfb; ancestry diverged (25 ahead / 3 behind); exact-head checks **Partial** (15); reviews 0. https://github.com/NINO-MARIO/NINO/pull/560
 - **#562 docs: preserve 2027 New Year letter to the NINO builder** — main → docs/2027-new-year-letter-2026-archive; head 9a07c8261ea61dffa4b1418654e7f0bc711c4e67; ancestry diverged (3 ahead / 55 behind); exact-head checks **Partial** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/562
 - **#565 feat: restore secure OpenAI Responses provider on current main** — main → feat/openai-responses-provider-main-2027-01-02; head 745d7d7de2bb29a0053daf9b4c1b75e5d110f3c3; ancestry diverged (29 ahead / 1 behind); exact-head checks **Failed** (24); reviews 0. https://github.com/NINO-MARIO/NINO/pull/565
+- **#554 feat(neon): add opt-in encrypted sync foundation** — main → docs/neon-sync-foundation-mainline-2026-12-30; head 8c11f22910a59d6e1ccd4e89424a60432a4b7619; ancestry diverged (39 ahead / 55 behind); exact-head checks **Partial** (26); reviews 0. https://github.com/NINO-MARIO/NINO/pull/554
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
@@ -53,8 +53,10 @@
 
 ## Recent workflow job details
 
-- Run #53252309003 บ้านของ Claude: แจ้งเตือนสถานะรีโป [2d7a2ad]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
-- Run #53252260147 NINO Realtime Status Bot [2d7a2ad]: in_progress/pending
+- Run #53252403711 NINO Realtime Status Bot [2d7a2ad]: in_progress/pending
+- Run #53252363750 บ้านของ Claude: แจ้งเตือนสถานะรีโป [2d7a2ad]: in_progress/pending; non-success jobs: house=skipped, Terminal Agent browser integration=skipped
+- Run #53252309003 บ้านของ Claude: แจ้งเตือนสถานะรีโป [2d7a2ad]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #53252260147 NINO Realtime Status Bot [2d7a2ad]: completed/success
 - Run #53252242791 บ้านของ Claude: แจ้งเตือนสถานะรีโป [2d7a2ad]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
 - Run #53252210005 บ้านของ Claude: แจ้งเตือนสถานะรีโป [2d7a2ad]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #53252205936 NINO Realtime Status Bot [2d7a2ad]: completed/success
@@ -71,8 +73,7 @@
 - Run #53252155704 NINO Repository Intelligence Tests [2d7a2ad]: completed/success
 - Run #53252155692 PR Freshness Watchdog [2d7a2ad]: completed/success
 - Run #53252155689 NINO GitHub Workflow Quality [2d7a2ad]: completed/success
-- Run #53252155682 NINO Realtime Status Bot [2d7a2ad]: completed/success
-- Run #53252155673 NINO Required CodeQL [2d7a2ad]: in_progress/pending
+- Artifact nino-live-status-53252260147-1; 185443 bytes; expired=false; digest sha256:bbdc4c5d14e523d99c8371488cafc78658291436be9e0d8433c5bb33f84157be
 - Artifact nino-live-status-53252155682-1; 184074 bytes; expired=false; digest sha256:043e5997a96ab44f78a29235651b678745327969c5c7c25c17705f5cfc81d85e
 - Artifact nino-live-status-53251842695-1; 218687 bytes; expired=false; digest sha256:b398076853aa6f061f897f7a661cdeb915a917e5a2292986c74a4ac9ccd78419
 - Artifact nino-rust-http-cargo-lock; 10245 bytes; expired=false; digest sha256:ea5f8763bcbb6849143498cf5b61fbe44b670dc4e9fe96f5d50e22979ce4b730
@@ -92,7 +93,6 @@
 - Artifact nds-player-visual-1; 624175 bytes; expired=false; digest sha256:0c77a1816f2d7293270b1f78764afa70a4606faa4d81f022abeedf18f3cc721d
 - Artifact nino-wasm-benchmark-apk; 1646733 bytes; expired=false; digest sha256:2175fc961ba1a371fc36974ff2652dac9d610465fb18d5d5bd05be1dbafa0adb
 - Artifact nino-generated-codemap-2d7a2ad01b7f317aef331a2dd70572b3e7055e9b; 15401 bytes; expired=false; digest sha256:91c1a8a8d4291d95a24bc60ce58e804f341a65b469284ea0e841a61882405d3e
-- Artifact nino-live-status-53249573512-1; 263393 bytes; expired=false; digest sha256:3156bba223b8632d7e8423b99353cb2710f2f13be383cc7b424075ad413a9a13
 - Release web-7a7fab3 NINO web v1.0.1 · run 3646; published 2027-01-02T04:48:06Z; assets 3
 - Release apk-3646 NINO APK v1.0.1 · run 3646; published 2027-01-02T04:53:15Z; assets 2
 - Release web-f623990 NINO web v1.0.1 · run 3552; published 2027-01-01T20:06:07Z; assets 3
@@ -103,10 +103,14 @@
 - Release apk-3552 NINO APK v1.0.1 · run 3552; published 2027-01-01T20:09:45Z; assets 2
 - Release apk-3548 NINO APK v1.0.1 · run 3548; published 2027-01-01T19:28:39Z; assets 2
 - Release apk-3529 NINO APK v1.0.1 · run 3529; published 2027-01-01T07:20:51Z; assets 2
+- Main check NINO Realtime Status Bot: in_progress / pending
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
-- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check NINO Realtime Status Bot: completed / success
 - Main check Android APK: in_progress / pending
 - Main check OTA web bundle: in_progress / pending
 - Main check house: completed / skipped
@@ -127,21 +131,21 @@
 - Main check house: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
 - Main check Decide what to build: completed / success
-- Main check nds-core / Rust cores (native tests + WebAssembly): in_progress / pending
+- Main check nds-core / Rust cores (native tests + WebAssembly): completed / success
 - Main check Static checks and tests: completed / success
 - Main check Run repository intelligence regression tests: completed / success
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / success
 - Main check Docker service-container connectivity lab: completed / success
 - Main check Terminal Agent browser integration: in_progress / pending
-- Main check NDS browser suite (chromium): in_progress / pending
-- Main check NDS browser suite (webkit): in_progress / pending
+- Main check NDS browser suite (chromium): completed / success
+- Main check NDS browser suite (webkit): completed / success
 - Main check NDS CodeQL (java-kotlin): in_progress / pending
 - Main check Trivy filesystem security analysis: completed / success
-- Main check NDS browser suite (firefox): in_progress / pending
+- Main check NDS browser suite (firefox): completed / success
 - Main check PR base freshness and drift scan: completed / success
 - Main check house: completed / success
-- Main check CodeQL (javascript-typescript): in_progress / pending
-- Main check NDS real Rust core browser integration (Chromium): in_progress / pending
+- Main check CodeQL (javascript-typescript): completed / success
+- Main check NDS real Rust core browser integration (Chromium): completed / success
 - Main check Actionlint and zizmor: completed / success
 
 ## Recent repository event ledger
@@ -178,7 +182,7 @@
 - PushEvent  · NINO-MARIO · refs/heads/feat/runtime-postgres-queue-store · 2027-01-01T03:44:17Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 53251312356; revision 2027-01-02T05:08:51Z
+- workflow_run / completed; actor NINO-MARIO; resource 53252155673; revision 2027-01-02T05:10:14Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
