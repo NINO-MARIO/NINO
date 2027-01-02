@@ -118,6 +118,18 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   });
   await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1200);
+  // This browser test isolates GitHub read-path behavior. The native grant/consent
+  // contract is tested separately by tool-capability-gateway-test.js and Kotlin tests.
+  // Simulate a successful one-time native grant without weakening production code.
+  await P.evaluate(() => {
+    const gateway = window.NINO && window.NINO.ToolCapabilityGateway;
+    if (!gateway || gateway.runtimeInstalled !== true) throw new Error('trusted gateway runtime was not installed');
+    window.__gatewayCalls = [];
+    gateway.authorizeAndConsume = async call => {
+      window.__gatewayCalls.push({ name: String(call && call.name || ''), args: JSON.parse(JSON.stringify(call && call.args || {})) });
+      return { ok: true, toolName: String(call && call.name || ''), riskTier: 'T1' };
+    };
+  });
   await P.evaluate(() => {
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentCalls = [];
@@ -147,9 +159,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     calls: window.__agentCalls.map(c => JSON.stringify(c.contents)),
     output: document.querySelector('#nino-console .nc-out').textContent,
     commandCards: document.querySelectorAll('#nino-console .nc-agent').length,
-    configured: window.ninoGH.configured()
+    configured: window.ninoGH.configured(),
+    gatewayCalls: (window.__gatewayCalls || []).map(c => c.name)
   }));
   ok(state.configured, 'configured GitHub connection is recognized');
+  ok(state.gatewayCalls.includes('gh_tree') && state.gatewayCalls.filter(n => n === 'gh_read').length >= 2,
+    'GitHub read operations pass through the trusted gateway boundary in the browser integration fixture');
   ok(state.calls.length === 5, 'Gemini receives tree, README, long-line read, continuation, and final synthesis');
   ok(state.calls[1] && state.calls[1].includes('README.md') && state.calls[1].includes('src/'), 'tree result is returned to Gemini before the next turn');
   ok(state.calls[2] && state.calls[2].includes('Repository read works.'), 'file contents are returned to Gemini before final synthesis');

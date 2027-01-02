@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 # Use: bash tools/merge-guard.sh <PR number>
-# Proves current-base ancestry, fetches every exact-head check page, and rechecks snapshots.
+# Proves current-main ancestry, fetches every exact-head check page, and rechecks snapshots.
 set -euo pipefail
-PR="${1:?ใช้: merge-guard.sh <เลข PR>}"
-REPO="${REPO:-NINO-MARIO/NINO}"
+if [ "$#" -ne 1 ]; then
+  echo "ใช้: merge-guard.sh <เลข PR>"
+  exit 2
+fi
+PR="$1"
+REPO="$(printenv REPO || true)"
+if [ -z "$REPO" ]; then REPO=NINO-MARIO/NINO; fi
 
 read_meta() {
-  gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .base.sha, .head.sha] | @tsv'
+  # The PR resource's embedded base SHA can lag a moved main ref. Capture identity/state,
+  # then prove ancestry against the live main branch SHA instead.
+  gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .head.sha] | @tsv'
+}
+read_main() {
+  gh api "repos/$REPO/branches/main" --jq '.commit.sha'
 }
 read_compare() {
   gh api "repos/$REPO/compare/$BASE...$SHA" --jq '[.ahead_by|tostring, .behind_by|tostring, .merge_base_commit.sha] | @tsv'
@@ -17,16 +27,24 @@ read_checks() {
 }
 
 META="$(read_meta)"
-IFS=$'\t' read -r STATE DRAFT CHANGED BASE BASE_SHA SHA <<< "$META"
+IFS=$'\t' read -r STATE DRAFT CHANGED BASE SHA <<< "$META"
 if [ "$BASE" != "main" ]; then
   echo "FAIL  PR base=$BASE; only main is an allowed base"
+  exit 1
+fi
+
+BASE_SHA="$(read_main)"
+if ! [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "FAIL  live main SHA is missing or invalid"
   exit 1
 fi
 
 COMPARE="$(read_compare)"
 IFS=$'\t' read -r AHEAD BEHIND MERGE_BASE_SHA <<< "$COMPARE"
 if [ "$AHEAD" -lt 1 ] || [ "$BEHIND" -ne 0 ] || [ "$MERGE_BASE_SHA" != "$BASE_SHA" ]; then
-  echo "FAIL  ancestry not proven: ahead_by=$AHEAD behind_by=$BEHIND merge_base=${MERGE_BASE_SHA:0:10} base=${BASE_SHA:0:10}"
+  BASE_SHORT="$(printf '%s' "$BASE_SHA" | cut -c1-10)"
+  MERGE_SHORT="$(printf '%s' "$MERGE_BASE_SHA" | cut -c1-10)"
+  echo "FAIL  ancestry not proven against live main: ahead_by=$AHEAD behind_by=$BEHIND merge_base=$MERGE_SHORT live_main=$BASE_SHORT"
   exit 1
 fi
 
@@ -49,16 +67,21 @@ node tools/merge-guard.js --base="$BASE" --state="$STATE" --draft="$DRAFT" \
   --base-sha="$BASE_SHA" --merge-base-sha="$MERGE_BASE_SHA" \
   <<< "$CHECKS"
 
-# Close the time-of-check/time-of-use window: PR metadata, ancestry and all check-runs must stay fixed.
+# Close the time-of-check/time-of-use window: PR metadata, live main, ancestry and checks must stay fixed.
 LATEST_META="$(read_meta)"
 if [ "$LATEST_META" != "$META" ]; then
   echo "FAIL  PR head/base/state changed during review; rerun the guard"
   exit 1
 fi
+LATEST_BASE_SHA="$(read_main)"
+if [ "$LATEST_BASE_SHA" != "$BASE_SHA" ]; then
+  echo "FAIL  live main changed during review; rerun the guard"
+  exit 1
+fi
 LATEST_COMPARE="$(read_compare)"
 IFS=$'\t' read -r LATEST_AHEAD LATEST_BEHIND LATEST_MERGE_BASE <<< "$LATEST_COMPARE"
 if [ "$LATEST_AHEAD" -lt 1 ] || [ "$LATEST_BEHIND" -ne 0 ] || [ "$LATEST_MERGE_BASE" != "$BASE_SHA" ]; then
-  echo "FAIL  current base ancestry changed during review"
+  echo "FAIL  current main ancestry changed during review"
   exit 1
 fi
 
@@ -75,4 +98,4 @@ if [ "$LATEST_TOTAL" -ne "$TOTAL_CHECKS" ] || [ "$LATEST_SIGNATURE" != "$CHECK_S
   echo "FAIL  exact-head check-run snapshot changed during review; rerun the guard"
   exit 1
 fi
-echo "PASS  PR metadata, current-base ancestry and every exact-head check-run stayed unchanged"
+echo "PASS  PR metadata, live-main ancestry and every exact-head check-run stayed unchanged"
