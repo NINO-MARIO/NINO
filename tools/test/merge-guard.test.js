@@ -183,6 +183,24 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(NDS_REQUIRED_CHECKS.includes('Trivy filesystem security analysis'));
 });
 
+check('owner-upload workflow mirror keeps trusted read-only Merge Guard boundary', () => {
+  const workflow = fs.readFileSync(path.join(__dirname, '../../android/ci/pr-script-water-treatment.yml'), 'utf8');
+  assert.ok(workflow.includes('pull_request_target:'));
+  assert.ok(workflow.includes('name: Trusted-base PR script admission'));
+  assert.ok(workflow.includes('name: Merge Guard'));
+  assert.ok(workflow.includes('needs: trusted-script-admission'));
+  assert.ok(workflow.includes('checks: read'));
+  assert.ok(workflow.includes('pull-requests: read'));
+  assert.ok(workflow.includes('contents: read'));
+  assert.ok(workflow.includes('ref: main'));
+  assert.ok(workflow.includes('persist-credentials: false'));
+  assert.ok(workflow.includes('node tools/merge-guard.js --wait-for-checks'));
+  assert.ok(workflow.includes('bash tools/merge-guard.sh "$PR_NUMBER"'));
+  assert.ok(!/^\s+pull_request:\s*$/m.test(workflow), 'must remain pull_request_target, not untrusted pull_request');
+  assert.ok(!/contents:\s*write|pull-requests:\s*write|checks:\s*write/.test(workflow), 'must not grant write permissions');
+  assert.ok(!workflow.includes('gh pr merge'), 'guard reports eligibility; it never auto-merges');
+});
+
 function runMergeGuardCliFixture(options) {
   options = options || {};
   const root = path.resolve(__dirname, '../..');
