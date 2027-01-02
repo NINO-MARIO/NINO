@@ -920,6 +920,7 @@ if(body.length>LIM.result)return fail('function '+fn+' มีขนาดเก�
 return good('['+p+'] '+fn+' L'+startLine+'-'+endLine+'/'+L.length+':\n'+lines.map(function(l,j){return(startLine+j)+': '+l;}).join('\n'));
 };
 async function run(name,a){
+if(!window.NINO||!window.NINO.ToolCapabilityGateway||window.NINO.ToolCapabilityGateway.runtimeInstalled!==true)return fail('Native Trusted Tool Gateway unavailable — tool execution blocked');
 try{
 syncStageScope();
 var fn=T[name];

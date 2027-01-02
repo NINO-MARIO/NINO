@@ -289,6 +289,7 @@
   var TOOLS = /^(app_status|app_versions|app_build|app_rollback|app_logs|app_diag|term_exec|godview_snap|godview_compare|godview_dom|godview_list)$/;
   async function dispatch(call) {
     var n = call.name, a = call.args || {};
+    if (!window.NINO || !window.NINO.ToolCapabilityGateway || window.NINO.ToolCapabilityGateway.runtimeInstalled !== true) return bad('TOOL_GATEWAY_UNAVAILABLE');
     try {
       if (n === 'app_status') return ok(await statusText());
       if (n === 'app_versions') { if (!native()) return bad('ใช้ได้ในแอป APK เท่านั้น'); return ok(await versionsText()); }
@@ -323,7 +324,11 @@
   function hook() {
     var dt = window.dispatchTool, bp = window.buildSystemPrompt;
     if (typeof dt === 'function' && !dt._ninoSys) {
-      var w = async function (call) { if (call && TOOLS.test(String(call.name || ''))) return dispatch(call); return dt.apply(this, arguments); };
+      var w = async function (call) {
+        if (!window.NINO || !window.NINO.ToolCapabilityGateway || window.NINO.ToolCapabilityGateway.runtimeInstalled !== true) return bad('TOOL_GATEWAY_UNAVAILABLE');
+        if (call && TOOLS.test(String(call.name || ''))) return window.ninoSys && typeof window.ninoSys.dispatch === 'function' ? window.ninoSys.dispatch(call) : dispatch(call);
+        return dt.apply(this, arguments);
+      };
       w._ninoSys = true; window.dispatchTool = w;
     }
     if (typeof bp === 'function' && !bp._ninoSys) {

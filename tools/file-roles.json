@@ -773,5 +773,10 @@
   "tools/test/wasm-benchmark.test.js": "Node regression gate for the shared WASM fixture, isolated benchmark APK boundary, CI build wiring and file-role coverage.",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt": "Runs the Chicory interpreter in its own Android process and returns process-scoped benchmark measurements.",
   "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt": "Runs the Wasmi JNI interpreter in its own Android process and returns process-scoped benchmark measurements.",
-  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/BenchmarkContract.kt": "Engine-neutral intent keys shared by the benchmark orchestrator and isolated runtime processes."
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/BenchmarkContract.kt": "Engine-neutral intent keys shared by the benchmark orchestrator and isolated runtime processes.",
+  "js/tool-gateway-runtime.js": "ด่านครอบตัวเรียกเครื่องมือชั้นสุดท้าย: ใช้ Native Trusted Tool Gateway ครอบ dispatchTool และ ninoGH.run หลังโหลด wrapper ทั้งหมด.",
+  "mim/engine/75-tool-capability-gateway.js": "ด่านอนุญาตเครื่องมือ: ประเมินความเสี่ยงผ่าน Tool Brain และขออนุมัติก่อน dispatch โดยไม่เรียกเครื่องมือเอง.",
+  "mim/tests/tool-capability-gateway-test.js": "Offline tests for Tool Brain risk policy, owner approval, fail-closed dispatch wiring, and chat loader order.",
+  "tools/script-admission.d/tool-capability-gateway.json": "Trusted-base script admission record for the native tool capability gateway and its existing CI regression entrypoint.",
+  "tools/test/web.test.js": "Trusted web-layer regression suite for bridge, dispatch, routing, trust-boundary and sync integration contracts."
 }

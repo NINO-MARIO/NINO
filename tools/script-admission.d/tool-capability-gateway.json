@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "js/code-fast.js",
+      "change": "M",
+      "purpose": "Apply bounded text editing operations through the existing NINO Code Fast UI tool surface.",
+      "rationale": "The native tool gateway changes how Code Fast is authorized and dispatched; preserve the existing edit behavior while ensuring the gateway contract is exercised in the trusted regression suite.",
+      "reuse_check": "Reuses the existing Code Fast implementation, native bridge authorization contract, and mim/tests/engine-tests.js entrypoint; no second dispatcher, queue, or permission registry is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "tools/test/term-agent-github.test.js",
+      "change": "M",
+      "purpose": "Exercise the Terminal Agent GitHub read-only workflow through the trusted tool-gateway wrapper and deterministic API fixtures.",
+      "rationale": "The browser integration must verify that GitHub reads traverse the gateway boundary while preserving exact-head snapshots, bounded reads, secret redaction, and GET-only behavior.",
+      "reuse_check": "Reuses the existing Playwright harness, deterministic GitHub API route fixtures, and separate native gateway contract/Kotlin tests; the browser fixture simulates only a successful grant and does not change production authorization.",
+      "tests": [
+        "tools/test/term-agent-github.test.js"
+      ]
+    },
+    {
+      "path": "js/knowledge-tools.js",
+      "change": "M",
+      "purpose": "Route NINO Knowledge Tools through the same trusted capability gateway as the other tool lanes.",
+      "rationale": "Knowledge reads and writes must not bypass the common authorization, one-time grant, audit, and fail-closed contract when invoked directly or through the model dispatcher.",
+      "reuse_check": "Reuses the existing Knowledge Tools handler, Brain Registry proposal-only policy, NativeBridge ToolAuthorization, and mim/tests/engine-tests.js gateway regression entrypoint; no parallel permission registry or executor is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "js/nino-sys.js",
+      "change": "M",
+      "purpose": "Route native-system tool dispatch through the shared capability gateway while preserving the original dispatcher for non-native tools.",
+      "rationale": "The native-system wrapper must fail closed without the trusted gateway, avoid hijacking foreign tool calls, and keep native-only browser explanations truthful.",
+      "reuse_check": "Reuses the existing ninoSys dispatcher, native bridge consent path, shared ToolCapabilityGateway runtime and tools/test/web.test.js plus mim/tests/engine-tests.js regression coverage; no duplicate system dispatcher is introduced.",
+      "tests": [
+        "tools/test/web.test.js",
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "js/orchestrator-tools.js",
+      "change": "M",
+      "purpose": "Route model-visible and orchestrated tools through the unified trusted capability gateway without duplicating tool execution.",
+      "rationale": "All NINO tool lanes must share the same identity, capability and one-time grant boundary; the orchestrator must preserve foreign dispatch while rejecting untrusted native execution.",
+      "reuse_check": "Reuses the existing orchestrator dispatcher, Tool Brain metadata, NativeBridge ToolAuthorization and mim/tests/engine-tests.js gateway regression suite; no new queue or parallel dispatcher is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "js/tool-gateway-runtime.js",
+      "change": "A",
+      "purpose": "Install the final fail-closed wrapper that routes native GitHub, system, knowledge, and model tool dispatch through the shared trusted capability gateway.",
+      "rationale": "The wrapper is a new page-loaded executable entrypoint; trusted-base script admission must explicitly review it so it cannot be silently introduced outside the common authorization and one-time grant boundary.",
+      "reuse_check": "Reuses the existing ToolCapabilityGateway, NativeBridge ToolAuthorization, and established browser/engine regression entrypoints; adds no parallel registry, executor, or authority source.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/75-tool-capability-gateway.js",
+      "change": "A",
+      "purpose": "Provide the shared NINO tool capability gateway that validates the caller, tool identity, scoped grant and one-time authorization before a native tool may execute.",
+      "rationale": "This new executable module is the common policy boundary for the model and application tool lanes; trusted-base admission must review it explicitly so authorization cannot be bypassed by an unregistered script.",
+      "reuse_check": "Reuses the existing NativeBridge ToolAuthorization contract and existing Brain Registry metadata; it does not create a second permission store, executor or provider path.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/67-tool-brain.js",
+      "change": "M",
+      "purpose": "Keep Tool Brain risk metadata truthful for GitHub API operations and local staging that reads a remote base.",
+      "rationale": "Consent and capability summaries must distinguish local-only diff, status and discard operations from local staging operations that first read the remote GitHub base, so network access is disclosed truthfully.",
+      "reuse_check": "Reuses the existing Tool Brain catalog, native ToolAuthorization mirror and the established MiM engine regression runner; adds no second policy registry or dispatcher.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "mim/tests/engine-tests.js",
+      "change": "M",
+      "purpose": "Run the Tool Capability Gateway contract suite through the existing MiM engine regression entrypoint.",
+      "rationale": "The shared runner must execute the new gateway contract test alongside the established evaluation fabric so the native and JavaScript authorization boundary is covered in CI.",
+      "reuse_check": "Extends the existing MiM engine test runner and Android CI entrypoint without introducing a new test framework or parallel runner.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "mim/tests/tool-brain-test.js",
+      "change": "M",
+      "purpose": "Assert that GitHub reads and local staging with remote base lookup disclose network access in Tool Brain metadata.",
+      "rationale": "The regression prevents GitHub API operations, including the remote base lookup used by local staging, from being mislabeled as local and keeps consent-facing network disclosure aligned with actual transport.",
+      "reuse_check": "Reuses the existing evaluation-fabric runner invoked by mim/tests/engine-tests.js; no new test harness or network dependency is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "mim/tests/tool-capability-gateway-test.js",
+      "change": "A",
+      "purpose": "Verify the native one-time capability gateway and semantic network-boundary metadata for all registered tools.",
+      "rationale": "Parity alone cannot detect two policy mirrors being wrong in the same way; explicit semantic assertions distinguish local-only diff/status/discard from staging that reads a remote base.",
+      "reuse_check": "Reuses the existing Tool Brain catalog, NativeBridge policy fixture and mim/tests/engine-tests.js runner; no new registry, permission source or test framework is added.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    }
+  ]
+}
