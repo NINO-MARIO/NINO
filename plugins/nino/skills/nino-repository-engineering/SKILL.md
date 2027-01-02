@@ -47,6 +47,12 @@ Read the complete repository sources directly; this plugin only routes to them a
 - Do not assume ChatGPT subscription access is OpenAI API access. API credentials and billing are separate.
 - Do not assume Codex Cloud, OpenAI Dots, or ChatGPT product features are embeddable in the NINO Android app.
 
+## Generated metadata and exact-head CI
+
+- A commit created by `github-actions[bot]` changes the PR head just like any other commit. Re-fetch the exact head SHA, ancestry, and checks after it lands; checks on its parent do not validate the new head.
+- `action_required` with no workflow jobs is an approval/trigger blocker, not a pass and not evidence that tests ran. Use an authorized workflow approval or another repository-supported trigger; never bypass the approval gate, mark checks successful manually, or merge using parent-SHA evidence.
+- If a workflow cannot be started with the available permissions, report the exact blocker and leave the PR open until the current head is validated.
+
 ## Completion evidence
 
 Report exact source/base/head SHAs, changed paths, checks actually run, skipped or pending gates, merge state, and any runtime/device validation that remains unknown. A generated file, plugin manifest, passing unit test, or successful GitHub API write is not proof of a live Codex runtime.
