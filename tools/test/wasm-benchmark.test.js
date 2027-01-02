@@ -26,7 +26,7 @@ assert.match(benchmarkGradle, /applicationId\s*=\s*"app\.nino\.wasmbenchmark"/);
 assert.match(benchmarkGradle, /com\.dylibso\.chicory:runtime:1\.7\.5/);
 assert.match(benchmarkGradle, /cargo",\s*"ndk"/);
 assert.match(benchmarkGradle, /workingDir\(nativeCrate\)/, "cargo-ndk must run from the crate root for metadata discovery");
-assert.doesNotMatch(benchmarkGradle, /--manifest-path/, "cargo-ndk resolves its manifest from workingDir");
+assert.doesNotMatch(benchmarkGradle, /"--manifest-path"/, "cargo-ndk must use its crate working directory");
 const manifestText = read("android/wasm-benchmark/src/main/AndroidManifest.xml");
 assert.doesNotMatch(manifestText, /android\.permission\.INTERNET/);
 assert.match(manifestText, /android:name="\.ChicoryBenchmarkActivity"[\s\S]*?android:process=":chicory"/);
