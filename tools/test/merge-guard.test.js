@@ -20,7 +20,7 @@ const run = (name, status, conclusion, started_at, id) => {
     status: status || 'completed',
     conclusion: conclusion === undefined ? 'success' : conclusion,
     ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
-    ...(id === undefined ? { id: checkId } : (id !== null ? { id: id } : {}),
+    ...(id === undefined ? { id: checkId } : (id !== null ? { id: id } : {})),
     ...(EVENT_SCOPED_REQUIRED_CHECKS.has(name) ? { details_url: 'https://github.com/NINO-MARIO/NINO/actions/runs/' + (fixtureId + 1000) + '/job/' + (checkId || fixtureId) } : {})
   };
 };
@@ -266,7 +266,8 @@ function runMergeGuardCliFixture(options) {
     name,
     status: 'completed',
     conclusion: options.failedCheck === name ? 'failure' : 'success',
-    started_at: '2026-12-27T00:00:00Z'
+    started_at: '2026-12-27T00:00:00Z',
+    ...(EVENT_SCOPED_REQUIRED_CHECKS.has(name) ? { details_url: 'https://github.com/NINO-MARIO/NINO/actions/runs/' + (index + 2000) + '/job/' + (index + 1) } : {})
   }));
   if (options.targetEventDuplicates) {
     for (const name of ['house', 'Terminal Agent browser integration']) {
