@@ -24012,7 +24012,8 @@
         "category": "code",
         "path": "skills/code/editing/fast-edit/Skill.md",
         "blob_sha": "8619d10c4a38a574ecf5268c4685379593bc525f",
-        "summary": "แก้โค้ดให้เร็วและเสี่ยงน้อย ด้วยทางลัดที่รวมหลายจุดในคำสั่งเดียว"
+        "summary": "แก้โค้ดให้เร็วและเสี่ยงน้อย ด้วยทางลัดที่รวมหลายจุดในคำสั่งเดียว",
+        "current_blob_sha": "49f9899dd76a4c29c98177956198d580263cd39b"
       },
       {
         "id": "scrutinize",
@@ -24040,7 +24041,8 @@
         "category": "code",
         "path": "skills/code/review/verify-loop/Skill.md",
         "blob_sha": "95efcc2333a49cb4ae7784c198062b8bd2c7b2a3",
-        "summary": "ก่อนบอกว่าเสร็จ: ตรวจเป็นลำดับ ไวยากรณ์ → ชื่อซ้ำ → ด่าน → เทสต์ → diff"
+        "summary": "ก่อนบอกว่าเสร็จ: ตรวจเป็นลำดับ ไวยากรณ์ → ชื่อซ้ำ → ด่าน → เทสต์ → diff",
+        "current_blob_sha": "eb8e343e0208ac567fe054e5adca699ed9f0e79e"
       },
       {
         "id": "tdd-loop",
@@ -24082,7 +24084,8 @@
         "category": "lab",
         "path": "skills/lab/research/research-method/Skill.md",
         "blob_sha": "851a898ad6eb7491ea5521b38cbb06fa1b0e0b17",
-        "summary": "เมื่อต้องหาสูตรโค้ดจากเว็บ (ห้องเรียนหรือเครื่องมือ research): ค้นจากแหล่งจริง สรุปเป็นสกิลฉบับร่างที่ต้องทดลองก่อนใช้"
+        "summary": "เมื่อต้องหาสูตรโค้ดจากเว็บ (ห้องเรียนหรือเครื่องมือ research): ค้นจากแหล่งจริง สรุปเป็นสกิลฉบับร่างที่ต้องทดลองก่อนใช้",
+        "current_blob_sha": "9b8f0a82d6242ccfc23787ddcbed0d708985a3fe"
       },
       {
         "id": "thai-text",
@@ -24198,7 +24201,7 @@
         "path": "skills/system/repo-self/reposcout-engine/Skill.md",
         "blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
         "summary": "เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ",
-        "current_blob_sha": "a13503f52636751dfee5d168fc4cde5ac6f38a21"
+        "current_blob_sha": "d4c831a1cf06a81e9ad2268424c0135af235e8ef"
       },
       {
         "id": "self-fix",

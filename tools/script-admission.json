@@ -1486,33 +1486,13 @@
       ]
     },
     {
-      "path": "js/openai-responses.js",
+      "path": "tools/test/wasm-benchmark.test.js",
       "change": "A",
-      "purpose": "Provide the OpenAI Responses API adapter using only the Android Native Vault credential route and existing chat provider orchestration.",
-      "rationale": "OpenAI credentials must never be persisted in browser settings or transported through caller-controlled headers; the adapter also needs deterministic streaming, endpoint, and failure behavior.",
-      "reuse_check": "Reuses the existing NativeBridge vault transport, provider selector, response cleaning, and status UI; adds no credential store, proxy, fallback provider, package, or external service.",
+      "purpose": "Verify the shared WASM fixture, isolated Android benchmark module, production dependency boundary, and benchmark CI wiring.",
+      "rationale": "The benchmark introduces a new executable regression script; explicitly admit it and run it through an existing trusted Script Filter regression entrypoint.",
+      "reuse_check": "Reuses the existing Script Filter regression workflow and tools/script-filter.test.js entrypoint; adds no privileged workflow, router, or CI lane.",
       "tests": [
-        "tools/check.js"
-      ]
-    },
-    {
-      "path": "tools/test/openai-responses.test.js",
-      "change": "A",
-      "purpose": "Exercise OpenAI Responses parsing, endpoint validation, Native Vault routing, and raw-key rejection with a fully offline fake transport.",
-      "rationale": "A new provider adapter crosses credential and network boundaries and requires deterministic behavior tests before its executable source can be admitted.",
-      "reuse_check": "Uses Node built-ins, VM isolation, and an injected fake fetch response; sends no network request and uses no real credential.",
-      "tests": [
-        "tools/check.js"
-      ]
-    },
-    {
-      "path": "js/ui-tools.js",
-      "change": "M",
-      "purpose": "Expose the OpenAI Responses settings fields and explicit Native Vault connection test in the existing settings interface.",
-      "rationale": "Provider credentials and readiness must be handled at the UI boundary without exposing raw keys, persisting them outside Native Vault, or silently enabling unsupported environments.",
-      "reuse_check": "Reuses the existing settings modal, setCfg Native Vault persistence, testOpenAI adapter, provider selector and status display; adds no new credential store, fetch client or provider fallback.",
-      "tests": [
-        "tools/check.js"
+        "tools/script-filter.test.js"
       ]
     }
   ],

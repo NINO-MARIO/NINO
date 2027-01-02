@@ -143,7 +143,6 @@
   "docs/NINO_TOOL_CAPABILITY_CATALOG.md": "Canonical inventory of CI tools, workflow lanes, repository agents, ChatGPT integrations, skills, evidence and limitations",
   "docs/NINO_TRAINING_DATA_CHANGELOG.md": "Immutable version history for the NINO specialist-routing evaluation dataset.",
   "docs/NINO_TRAINING_DATA_FOUNDATION.md": "Governance, schema, provenance, privacy, evaluation, and licensing rules for the synthetic NINO routing dataset.",
-  "docs/OPENAI_RESPONSES_PROVIDER_REINTEGRATION.md": "Design and verification record for safely restoring the OpenAI Responses provider with Native Vault-only credentials and no implicit provider fallback.",
   "docs/PR205_PERMANENT_IDENTITY.md": "กฎถาวรและแผนที่ตัวตน NINO: รักษา PR #205, บรรพบุรุษ Git, ความสามารถเดิม, หลักฐาน และขอบเขตความเป็นส่วนตัวของ MiM",
   "docs/PR_CONSOLIDATION_LEDGER.md": "Historical PR #291 consolidation snapshot with a dated continuation note; not a live PR queue or current exact-head evidence",
   "docs/PR_FRESHNESS_WATCHDOG_POLICY.md": "Operating policy for read-only PR freshness evidence, event-path regression requirements, fail-closed drift handling, and protected merge recovery.",
@@ -758,6 +757,19 @@
   "skills/library/keep/over-engineering/notebook.md": "Verified learning notes and evolution history for the over-engineering skill",
   "android/app/src/main/java/app/nino/MimLauncherActivity.kt": "Launcher entry for MiM; forwards directly to MainActivity chat and opens the existing MiM surface without the intro lobby.",
   "docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md": "Mandatory third-read policy for all NINO Agents: Agent-vs-Skill boundaries, modular skill taxonomy, progressive disclosure, selection/composition, routing, evolution, and validation.",
+  "docs/OPENAI_RESPONSES_PROVIDER_REINTEGRATION.md": "Design and verification record for safely restoring the OpenAI Responses provider with Native Vault-only credentials and no implicit provider fallback.",
   "js/openai-responses.js": "OpenAI Responses API adapter; routes only through the pinned Android Native Vault credential and preserves streaming without provider fallback.",
-  "tools/test/openai-responses.test.js": "Offline regression tests for OpenAI Responses parsing, exact endpoint policy and Native Vault-only request routing."
+  "tools/test/openai-responses.test.js": "Offline regression tests for OpenAI Responses parsing, exact endpoint policy and Native Vault-only request routing.",
+  "android/wasm-benchmark/README.md": "คู่มือ Benchmark WASM บน Android แบบแยกจาก NINO Production พร้อมขอบเขตและข้อจำกัดผลวัด",
+  "android/wasm-benchmark/build.gradle.kts": "Build configuration for the isolated test-only Android WASM benchmark APK; never included in :app production packaging.",
+  "android/wasm-benchmark/src/main/AndroidManifest.xml": "Manifest for the separate benchmark application; no network permission and distinct application ID.",
+  "android/wasm-benchmark/src/main/assets/fixture.hex": "Shared deterministic no-import WASM benchmark fixture encoded as hex for identical Chicory and Wasmi inputs.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/MainActivity.kt": "Standalone UI for running Chicory and Wasmi benchmark samples and exporting the evidence JSON report.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBridge.kt": "Narrow JNI adapter to the Wasmi benchmark library; test-only and no host capability imports.",
+  "android/wasm-benchmark/native-wasmi/Cargo.toml": "Pinned test-only Wasmi/JNI crate manifest for the isolated Android benchmark.",
+  "android/wasm-benchmark/native-wasmi/src/lib.rs": "Wasmi benchmark adapter with bounded fixture size/iteration count, no host imports, correctness checksum and timing samples.",
+  "tools/test/wasm-benchmark.test.js": "Node regression gate for the shared WASM fixture, isolated benchmark APK boundary, CI build wiring and file-role coverage.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/ChicoryBenchmarkActivity.kt": "Runs the Chicory interpreter in its own Android process and returns process-scoped benchmark measurements.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/WasmiBenchmarkActivity.kt": "Runs the Wasmi JNI interpreter in its own Android process and returns process-scoped benchmark measurements.",
+  "android/wasm-benchmark/src/main/java/app/nino/wasmbenchmark/BenchmarkContract.kt": "Engine-neutral intent keys shared by the benchmark orchestrator and isolated runtime processes."
 }
