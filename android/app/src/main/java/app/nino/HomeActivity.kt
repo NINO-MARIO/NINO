@@ -27,14 +27,16 @@ import android.widget.TextView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import app.nino.core.Shell
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.Base64
 
 /**
  * หน้าโฮมของ NINO (H2a-H3): หน้าจอเริ่มต้นของเครื่องเมื่อผู้ใช้เลือก NINO เป็นหน้าเริ่มต้น
@@ -43,24 +45,42 @@ import java.util.Base64
  * หน้าเว็บโฮมไม่เรียกเครือข่ายเองและบล็อกลิงก์ภายนอก; การดาวน์โหลดโมเดลทำผ่าน NativeLlm เฉพาะเมื่อผู้ใช้กดยืนยัน
  * ข้อความวินิจฉัย (diag): แถบเล็กที่มุมล่าง แสดงสถานะการโหลดและข้อผิดพลาดของหน้าโฮม ชั่วคราวเพื่อหาสาเหตุ
  */
-internal object HomeLlmEventScript {
+internal object HomeLlmEventMessage {
     private val allowedCallbacks = setOf(
         "ninoHomeLlmDone",
         "ninoHomeLlmError",
-        "ninoHomeLlmProgress"
+        "ninoHomeLlmProgress",
+        "ninoHomeLlmChunk"
     )
 
     fun build(name: String, payloadJson: String): String? {
         if (name !in allowedCallbacks) return null
-        val encoded = Base64.getEncoder().encodeToString(payloadJson.toByteArray(Charsets.UTF_8))
-        return "window.$name&&window.$name(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('$encoded'),function(c){return c.charCodeAt(0);}))))"
+        val payload = try { JSONObject(payloadJson) } catch (_: Exception) { return null }
+        return JSONObject()
+            .put("type", "nino-home-llm")
+            .put("name", name)
+            .put("payload", payload)
+            .toString()
     }
 }
 
 internal object HomeSaveUriPolicy {
-    fun allows(scheme: String?, authority: String?, hasWritePermission: Boolean): Boolean =
+    fun allows(
+        scheme: String?,
+        authority: String?,
+        normalizedPath: java.nio.file.Path,
+        providerPackage: String?,
+        applicationPackage: String,
+        hasWritePermission: Boolean
+    ): Boolean =
         scheme?.equals("content", ignoreCase = true) == true &&
-            !authority.isNullOrBlank() && hasWritePermission
+            !authority.isNullOrBlank() &&
+            !providerPackage.isNullOrBlank() &&
+            providerPackage != applicationPackage &&
+            hasWritePermission &&
+            !normalizedPath.startsWith(java.nio.file.Paths.get("/data")) &&
+            !normalizedPath.startsWith(java.nio.file.Paths.get("/proc")) &&
+            !normalizedPath.startsWith(java.nio.file.Paths.get("/sys"))
 }
 
 class HomeActivity : Activity() {
@@ -98,16 +118,15 @@ class HomeActivity : Activity() {
     private val renderTask = Runnable { renderQueued = false; renderDiag() }
     private val collapseTask = Runnable { collapsed = true; scheduleRender() }
     private lateinit var loader: WebViewAssetLoader
+    private var homeLlmReplyProxy: JavaScriptReplyProxy? = null
 
     private fun safeLlmRequestId(raw: String): String? =
         raw.takeIf { it.matches(Regex("^[A-Za-z0-9_-]{1,64}$")) }
 
     private fun homeLlmEvent(name: String, payload: JSONObject) {
-        val script = HomeLlmEventScript.build(name, payload.toString()) ?: return
+        val message = HomeLlmEventMessage.build(name, payload.toString()) ?: return
         ui.post {
-            if (!terminalDestroyed) {
-                web?.evaluateJavascript(script, null)
-            }
+            if (!terminalDestroyed) homeLlmReplyProxy?.postMessage(message)
         }
     }
 
@@ -532,6 +551,15 @@ class HomeActivity : Activity() {
         // localStorage ใช้เก็บการตั้งค่าของหน้าโฮม (วอลเปเปอร์ คอลัมน์ ขนาดไอคอน)
         view.settings.domStorageEnabled = true
         view.addJavascriptInterface(HomeBridge(), "NinoHome")
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(view, "NinoHomeEvents", setOf(MainActivity.ORIGIN)) { _, message, sourceOrigin, isMainFrame, replyProxy ->
+                if (isMainFrame && sourceOrigin.toString() == MainActivity.ORIGIN && message.data == "ready") {
+                    homeLlmReplyProxy = replyProxy
+                }
+            }
+        } else {
+            diag("WebMessageListener ไม่รองรับ — ปิดการส่งเหตุการณ์ LLM", problem = true)
+        }
         view.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
@@ -540,6 +568,7 @@ class HomeActivity : Activity() {
                 request.url.host != WebViewAssetLoader.DEFAULT_DOMAIN
 
             override fun onPageStarted(v: WebView, url: String?, favicon: Bitmap?) {
+                homeLlmReplyProxy = null
                 hadProblem = false
                 collapsed = false
                 progress = 0
@@ -570,6 +599,7 @@ class HomeActivity : Activity() {
             }
 
             override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
+                homeLlmReplyProxy = null
                 diag("เรนเดอร์หยุด didCrash=\${detail.didCrash()} — กำลังกู้คืนหน้าโฮม", problem = true)
                 val now = SystemClock.elapsedRealtime()
                 renderDeaths.add(now)
