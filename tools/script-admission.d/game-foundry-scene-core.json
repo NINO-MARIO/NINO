@@ -78,8 +78,18 @@
       "path": ".github/workflows/house-notify.yml",
       "change": "M",
       "purpose": "Run the existing Game Foundry preview browser regression in the current Terminal Agent browser job.",
-      "rationale": "The preview must be exercised by exact-head CI without creating a parallel workflow or test lane.",
-      "reuse_check": "Adds one step to the existing pinned-Playwright browser job; no permissions, secrets, triggers or runner privileges are expanded.",
+      "rationale": "The existing pinned-Playwright job runs the Game Foundry browser regression and exports the generated CODEMAP artifact for this branch only; no permissions, secrets, triggers or runner privileges are expanded.",
+      "reuse_check": "Reuses the existing browser integration job and pinned upload-artifact action; no new workflow lane or write permission.",
+      "tests": [
+        "tools/test/intro-lobby.test.js"
+      ]
+    },
+    {
+      "path": "service-worker.js",
+      "change": "M",
+      "purpose": "Serve the Game Foundry query-routed preview from the existing offline index cache when the network is unavailable.",
+      "rationale": "The browser URL contains a query parameter, so an exact cache miss must not fall back to index.html while discarding the query that selects the preview screen.",
+      "reuse_check": "Extends the existing navigation fallback and cache only; no new cache, storage, service or network dependency.",
       "tests": [
         "tools/test/intro-lobby.test.js"
       ]
