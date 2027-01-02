@@ -14,6 +14,18 @@ This skill is a **routing adapter**, not a replacement policy, agent, permission
 3. Read the relevant live state and task-specific policies. Do not treat historical chat summaries, old SHAs, old PRs, or generated snapshots as live GitHub truth.
 4. Read skills/_gates.md, select the smallest useful existing NINO skill composition, and read the actual Skill.md plus relevant notebook/docs before use.
 
+## Canonical policy sources
+
+Read the complete repository sources directly; this plugin only routes to them and never copies or overrides their authority:
+
+- `docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md`
+- `docs/EMPLOYEE_OPERATING_POLICY.md`
+- `docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md`
+- `docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md`
+- `docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md`
+- `AGENTS.md`
+- `skills/_gates.md`
+
 ## Repository invariants
 
 - Fetch the current full main HEAD SHA before creating a branch or deciding whether a PR is current.
