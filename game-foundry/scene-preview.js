@@ -55,6 +55,7 @@
     var x3 = x2 * cz - y1 * sz, y3 = x2 * sz + y1 * cz;
     return [x3 + p[0], y3 + p[1], z2 + p[2]];
   }
+  function axisPoint(x, vertical, depth, upAxis) { return upAxis === 'Z' ? [x, depth, vertical] : [x, vertical, depth]; }
   function project(point, upAxis) {
     if (upAxis === 'Z') return [point[0] - point[1], (point[0] + point[1]) * 0.5 - point[2], point[0] + point[1] - point[2]];
     return [point[0] - point[2], (point[0] + point[2]) * 0.5 - point[1], point[0] + point[2] - point[1]];
@@ -89,6 +90,7 @@
         while (current) {
           if (++steps > LIMITS.nodes) throw new Error('Transform ancestry exceeds the scene node budget.');
           result = applyLocal(result, current.transform || {});
+          if (!result.every(finite)) throw new Error('World transform is not finite.');
           current = current.parentId ? byId.get(current.parentId) : null;
         }
         return result;
@@ -117,19 +119,19 @@
         if (g.type === 'box') {
           var w = dims(g, 'width', 1) / 2, h = dims(g, 'height', 1) / 2, d = dims(g, 'depth', 1) / 2;
           var v = [
-            [-w,-h,-d],[w,-h,-d],[-w,h,-d],[w,h,-d],
-            [-w,-h,d],[w,-h,d],[-w,h,d],[w,h,d]
+            axisPoint(-w,-h,-d,upAxis),axisPoint(w,-h,-d,upAxis),axisPoint(-w,h,-d,upAxis),axisPoint(w,h,-d,upAxis),
+            axisPoint(-w,-h,d,upAxis),axisPoint(w,-h,d,upAxis),axisPoint(-w,h,d,upAxis),axisPoint(w,h,d,upAxis)
           ];
           addPolygon(node, [v[2],v[3],v[7],v[6]], shade(base,1.16), opacity);
           addPolygon(node, [v[4],v[5],v[7],v[6]], shade(base,0.88), opacity);
           addPolygon(node, [v[1],v[3],v[7],v[5]], shade(base,0.72), opacity);
         } else if (g.type === 'plane') {
           var pw = dims(g, 'width', 1) / 2, pd = dims(g, 'depth', 1) / 2;
-          addPolygon(node, [[-pw,0,-pd],[pw,0,-pd],[pw,0,pd],[-pw,0,pd]], shade(base,0.96), opacity);
+          addPolygon(node, [axisPoint(-pw,0,-pd,upAxis),axisPoint(pw,0,-pd,upAxis),axisPoint(pw,0,pd,upAxis),axisPoint(-pw,0,pd,upAxis)], shade(base,0.96), opacity);
         } else if (g.type === 'sphere') {
           var radius = dims(g, 'radius', 0.5);
           var center = projected(node, [0,0,0]);
-          var ax = projected(node, [radius,0,0]), ay = projected(node, [0,radius,0]), az = projected(node, [0,0,radius]);
+          var ax = projected(node, axisPoint(radius,0,0,upAxis)), ay = projected(node, axisPoint(0,radius,0,upAxis)), az = projected(node, axisPoint(0,0,radius,upAxis));
           var rx = Math.sqrt(Math.pow(ax[0]-center[0],2)+Math.pow(ay[0]-center[0],2)+Math.pow(az[0]-center[0],2));
           var ry = Math.sqrt(Math.pow(ax[1]-center[1],2)+Math.pow(ay[1]-center[1],2)+Math.pow(az[1]-center[1],2));
           shapes.push({type:'ellipse',center:center,rx:Math.max(0.5,rx),ry:Math.max(0.5,ry),color:base,opacity:opacity,depth:center[2],label:node.name,bounds:[[center[0]-rx,center[1]-ry],[center[0]+rx,center[1]+ry]]});
@@ -141,8 +143,8 @@
           var bottom = [], top = [];
           for (var ci = 0; ci < seg; ci++) {
             var angle = Math.PI * 2 * ci / seg;
-            bottom.push([rb*Math.cos(angle),-ch/2,rb*Math.sin(angle)]);
-            top.push([rt*Math.cos(angle),ch/2,rt*Math.sin(angle)]);
+            bottom.push(axisPoint(rb*Math.cos(angle),-ch/2,rb*Math.sin(angle),upAxis));
+            top.push(axisPoint(rt*Math.cos(angle),ch/2,rt*Math.sin(angle),upAxis));
           }
           for (var si = 0; si < seg; si++) {
             var sn = (si + 1) % seg;
@@ -156,8 +158,8 @@
           var outer=[], inner=[];
           for (var ti=0;ti<ts;ti++) {
             var ta=Math.PI*2*ti/ts;
-            outer.push(projected(node,[(major+minor)*Math.cos(ta),0,(major+minor)*Math.sin(ta)]));
-            inner.push(projected(node,[(major-minor)*Math.cos(-ta),0,(major-minor)*Math.sin(-ta)]));
+            outer.push(projected(node,axisPoint((major+minor)*Math.cos(ta),0,(major+minor)*Math.sin(ta),upAxis)));
+            inner.push(projected(node,axisPoint((major-minor)*Math.cos(-ta),0,(major-minor)*Math.sin(-ta),upAxis)));
           }
           shapes.push({type:'torus',outer:outer,inner:inner,color:base,opacity:opacity,depth:avg(outer.map(function(p){return p[2];})),label:node.name});
           rendered.add(node.id);
