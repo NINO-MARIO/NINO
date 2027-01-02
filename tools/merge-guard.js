@@ -156,6 +156,99 @@ function judgePullRequest(metadata) {
   return { ok: problems.length === 0, problems: problems };
 }
 
+
+const DEFAULT_WAIT_TIMEOUT_MS = 15 * 60 * 1000;
+const DEFAULT_POLL_INTERVAL_MS = 30 * 1000;
+const COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/i;
+
+function isRetryableCheckAssessment(assessment) {
+  if (!assessment || assessment.ok !== false || !Array.isArray(assessment.problems) || assessment.problems.length === 0) return false;
+  return assessment.problems.every(problem =>
+    problem === 'No check-runs exist for this exact commit' ||
+    /: required check is missing$/.test(problem) ||
+    /: latest required check is not complete \(/.test(problem)
+  );
+}
+
+async function waitForRequiredChecks(options) {
+  options = options || {};
+  if (typeof options.fetchPullRequest !== 'function' || typeof options.fetchCheckRuns !== 'function') {
+    throw new Error('fetchPullRequest and fetchCheckRuns adapters are required');
+  }
+  const expectedHeadSha = options.expectedHeadSha;
+  if (typeof expectedHeadSha !== 'string' || !COMMIT_SHA_PATTERN.test(expectedHeadSha)) {
+    throw new Error('A valid expected PR head SHA is required');
+  }
+  const timeoutMs = options.timeoutMs === undefined ? DEFAULT_WAIT_TIMEOUT_MS : options.timeoutMs;
+  const pollIntervalMs = options.pollIntervalMs === undefined ? DEFAULT_POLL_INTERVAL_MS : options.pollIntervalMs;
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new Error('timeoutMs must be a positive integer');
+  if (!Number.isSafeInteger(pollIntervalMs) || pollIntervalMs < 1) throw new Error('pollIntervalMs must be a positive integer');
+  const now = typeof options.now === 'function' ? options.now : Date.now;
+  const sleep = typeof options.sleep === 'function'
+    ? options.sleep
+    : ms => new Promise(resolve => setTimeout(resolve, ms));
+  const deadline = now() + timeoutMs;
+  let attempts = 0;
+
+  while (true) {
+    attempts += 1;
+    const pr = await options.fetchPullRequest();
+    if (!pr || pr.state !== 'open') throw new Error('PR must remain open while Merge Guard runs');
+    if (pr.draft !== false) throw new Error('PR must be ready and not draft');
+    if (!pr.base || pr.base.ref !== 'main') throw new Error('PR base must be main');
+    if (!pr.head || pr.head.sha !== expectedHeadSha) throw new Error('PR head changed during Merge Guard wait; a fresh synchronize run is required');
+    if (pr.mergeable === false) throw new Error('GitHub reports that the PR is not mergeable');
+
+    const checkRuns = await options.fetchCheckRuns(expectedHeadSha);
+    if (!Array.isArray(checkRuns)) throw new Error('Exact-head check-run adapter returned malformed data');
+    const assessment = judge(checkRuns, options.judgeOptions);
+    if (assessment.ok && pr.mergeable === true) {
+      return { ok: true, headSha: expectedHeadSha, requiredChecks: assessment.required.length, attempts: attempts, advisories: assessment.advisories };
+    }
+    const waitable = isRetryableCheckAssessment(assessment) || (assessment.ok && pr.mergeable == null);
+    if (!waitable) {
+      const details = assessment.problems.length ? assessment.problems.join('; ') : 'GitHub mergeability is still unknown';
+      throw new Error('Merge Guard cannot wait past a failed or ambiguous gate: ' + details);
+    }
+    const remaining = deadline - now();
+    if (remaining <= 0) {
+      throw new Error('Timed out waiting for exact-head required checks and GitHub mergeability: ' +
+        (assessment.problems.length ? assessment.problems.join('; ') : 'mergeable is not true'));
+    }
+    if (typeof options.onPoll === 'function') options.onPoll({ attempts: attempts, remainingMs: remaining, assessment: assessment, mergeable: pr.mergeable });
+    await sleep(Math.min(pollIntervalMs, remaining));
+  }
+}
+
+async function runWaitForChecksCli() {
+  const repo = process.env.REPO || process.env.GITHUB_REPOSITORY || '';
+  const prRaw = process.env.PR_NUMBER || '';
+  const expectedHeadSha = process.env.PR_HEAD_SHA || '';
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error('REPO must be an owner/name repository');
+  if (!/^\d+$/.test(prRaw) || Number(prRaw) < 1) throw new Error('PR_NUMBER must be a positive integer');
+  if (!COMMIT_SHA_PATTERN.test(expectedHeadSha)) throw new Error('PR_HEAD_SHA must be a full commit SHA');
+  const timeoutMs = process.env.MERGE_GUARD_WAIT_TIMEOUT_MS === undefined ? DEFAULT_WAIT_TIMEOUT_MS : Number(process.env.MERGE_GUARD_WAIT_TIMEOUT_MS);
+  const pollIntervalMs = process.env.MERGE_GUARD_POLL_INTERVAL_MS === undefined ? DEFAULT_POLL_INTERVAL_MS : Number(process.env.MERGE_GUARD_POLL_INTERVAL_MS);
+  const { execFileSync } = require('child_process');
+  const prNumber = Number(prRaw);
+  const fetchPullRequest = () => JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/pulls/' + prNumber], { encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 }));
+  const fetchCheckRuns = sha => {
+    const raw = execFileSync('gh', ['api', '--paginate', '--slurp', 'repos/' + repo + '/commits/' + sha + '/check-runs?per_page=100'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    const pages = JSON.parse(raw);
+    if (!Array.isArray(pages) || pages.some(page => !page || !Array.isArray(page.check_runs))) throw new Error('GitHub returned malformed exact-head check-run pages');
+    return pages.flatMap(page => page.check_runs);
+  };
+  const result = await waitForRequiredChecks({
+    expectedHeadSha: expectedHeadSha,
+    timeoutMs: timeoutMs,
+    pollIntervalMs: pollIntervalMs,
+    fetchPullRequest: fetchPullRequest,
+    fetchCheckRuns: fetchCheckRuns,
+    onPoll: state => console.log('WAIT  exact-head required checks/mergeability pending; attempt=' + state.attempts + ' remaining_ms=' + state.remainingMs)
+  });
+  console.log('PASS  required exact-head checks completed (' + result.requiredChecks + '); GitHub mergeable=true; head=' + result.headSha + '; attempts=' + result.attempts);
+}
+
 module.exports = {
   REQUIRED_CHECKS: REQUIRED_CHECKS,
   OPTIONAL_CHECKS: OPTIONAL_CHECKS,
@@ -167,10 +260,17 @@ module.exports = {
   judge: judge,
   judgeBase: judgeBase,
   judgePullRequestMetadata: judgePullRequestMetadata,
-  judgePullRequest: judgePullRequest
+  judgePullRequest: judgePullRequest,
+  isRetryableCheckAssessment: isRetryableCheckAssessment,
+  waitForRequiredChecks: waitForRequiredChecks
 };
 
-if (require.main === module) {
+if (require.main === module && process.argv.includes('--wait-for-checks')) {
+  runWaitForChecksCli().catch(error => {
+    console.error('FAIL  ' + (error && error.message ? error.message : String(error)));
+    process.exitCode = 1;
+  });
+} else if (require.main === module) {
   const arg = function (name) {
     const prefix = '--' + name + '=';
     const item = process.argv.find(function (x) { return x.indexOf(prefix) === 0; });

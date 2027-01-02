@@ -7,7 +7,8 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const {
   REQUIRED_CHECKS, OPTIONAL_CHECKS, NDS_REQUIRED_CHECKS,
-  SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
+  SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest,
+  waitForRequiredChecks
 } = require('../merge-guard.js');
 
 let nextRunId = 1;
@@ -173,7 +174,7 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(!shell.includes('.base.sha'), 'the PR embedded base SHA may be stale after main advances');
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
-  assert.ok(!shell.includes('--mergeable='), 'preserve the trusted ancestor shell interface; live mergeability is reconciled from the PR resource');
+  assert.ok(shell.includes('if [ "$MERGEABLE" != "true" ]'), 'the trusted shell guard must require explicit live GitHub mergeability');
   assert.ok(!shell.includes('--require-nds-browser='), 'NDS matrix admission is inferred by the shared judge from exact-head check identities');
   assert.ok(!shell.includes('REQUIRE_FLUX_SIM') && !shell.includes('android-sim.yml'), 'emulator API 34/35 is not a path-based merge requirement');
   assert.ok(!shell.includes('games/nds/*'), 'do not expand an unmapped ancestor shell script');
@@ -209,6 +210,7 @@ function runMergeGuardCliFixture(options) {
     base: 'main',
     base_sha: 'c'.repeat(40), // Deliberately stale PR snapshot; live main is authoritative.
     live_main_sha: 'a'.repeat(40),
+    mergeable: options.mergeable === undefined ? true : options.mergeable,
     main_moves: options.mainMoves === true,
     head_sha: 'b'.repeat(40),
     ahead_by: 14,
@@ -237,7 +239,7 @@ if (args.includes('/branches/main')) {
 } else if (args.includes('/pulls/507/files')) {
   process.stdout.write(f.files.join('\n') + '\n');
 } else if (args.includes('/pulls/507')) {
-  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.head_sha].join('\t') + '\n');
+  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.head_sha, String(f.mergeable)].join('\t') + '\n');
 } else if (args.includes('/compare/')) {
   process.stdout.write([String(f.ahead_by), String(f.behind_by), f.merge_base_sha].join('\t') + '\n');
 } else if (args.includes('/check-runs')) {
@@ -290,7 +292,148 @@ check('merge-guard CLI rejects incomplete exact-head check-run pagination', () =
   assert.ok(((result.stdout || '') + (result.stderr || '')).includes('check-run pagination incomplete'));
 });
 
-// Run the existing downstream consumer regression from this already trusted test entrypoint.
+check('merge-guard CLI rejects false or unknown GitHub mergeability', () => {
+  for (const mergeable of [false, null]) {
+    const result = runMergeGuardCliFixture({ mergeable: mergeable });
+    assert.notStrictEqual(result.status, 0);
+    assert.ok(((result.stdout || '') + (result.stderr || '')).includes('mergeability'));
+  }
+});
+
 require('./base-watchdog.test.js');
 require('./status-engine.test.js');
-console.log('PASS ' + passed + ' merge-guard test groups');
+
+function checkAsync(name, fn) {
+  return Promise.resolve().then(fn).then(() => {
+    passed++;
+    console.log('ok   ' + name);
+  });
+}
+
+function testPR(overrides) {
+  return Object.assign({
+    state: 'open',
+    draft: false,
+    mergeable: true,
+    base: { ref: 'main' },
+    head: { sha: 'b'.repeat(40) }
+  }, overrides || {});
+}
+
+(async function runWaiterTests() {
+  await checkAsync('trusted Actions waiter returns only after all required checks and mergeability are green', async () => {
+    const pr = testPR();
+    const result = await waitForRequiredChecks({
+      expectedHeadSha: pr.head.sha,
+      fetchPullRequest: async () => pr,
+      fetchCheckRuns: async () => allRequired(),
+      timeoutMs: 100,
+      pollIntervalMs: 10
+    });
+    assert.strictEqual(result.ok, true);
+    assert.strictEqual(result.requiredChecks, REQUIRED_CHECKS.length);
+    assert.strictEqual(result.attempts, 1);
+  });
+
+  await checkAsync('trusted Actions waiter retries pending checks and accepts the newest successful rerun', async () => {
+    const pr = testPR();
+    let calls = 0;
+    let clock = 0;
+    const result = await waitForRequiredChecks({
+      expectedHeadSha: pr.head.sha,
+      fetchPullRequest: async () => pr,
+      fetchCheckRuns: async () => {
+        calls++;
+        return calls === 1
+          ? allRequired().map(item => item.name === 'house' ? run('house', 'in_progress', null, '2026-12-21T16:01:00Z', 900) : item)
+          : allRequired();
+      },
+      timeoutMs: 100,
+      pollIntervalMs: 10,
+      now: () => clock,
+      sleep: async ms => { clock += ms; }
+    });
+    assert.strictEqual(result.ok, true);
+    assert.strictEqual(result.attempts, 2);
+  });
+
+  await checkAsync('trusted Actions waiter waits for GitHub mergeability to resolve true', async () => {
+    let calls = 0;
+    let clock = 0;
+    const pr = testPR();
+    const result = await waitForRequiredChecks({
+      expectedHeadSha: pr.head.sha,
+      fetchPullRequest: async () => {
+        calls++;
+        return calls === 1 ? testPR({ mergeable: null }) : pr;
+      },
+      fetchCheckRuns: async () => allRequired(),
+      timeoutMs: 100,
+      pollIntervalMs: 10,
+      now: () => clock,
+      sleep: async ms => { clock += ms; }
+    });
+    assert.strictEqual(result.ok, true);
+    assert.strictEqual(result.attempts, 2);
+  });
+
+  await checkAsync('trusted Actions waiter stops immediately on a failed required check', async () => {
+    const pr = testPR();
+    await assert.rejects(waitForRequiredChecks({
+      expectedHeadSha: pr.head.sha,
+      fetchPullRequest: async () => pr,
+      fetchCheckRuns: async () => allRequired().map(item => item.name === 'house' ? run('house', 'completed', 'failure') : item),
+      timeoutMs: 100,
+      pollIntervalMs: 10
+    }), /cannot wait past a failed or ambiguous gate/);
+  });
+
+  await checkAsync('trusted Actions waiter rejects PR head movement rather than reusing stale evidence', async () => {
+    let calls = 0;
+    const pr = testPR();
+    await assert.rejects(waitForRequiredChecks({
+      expectedHeadSha: pr.head.sha,
+      fetchPullRequest: async () => {
+        calls++;
+        return calls === 1 ? pr : testPR({ head: { sha: 'c'.repeat(40) } });
+      },
+      fetchCheckRuns: async () => [],
+      timeoutMs: 100,
+      pollIntervalMs: 10,
+      now: () => 0,
+      sleep: async () => {}
+    }), /head changed/);
+  });
+
+  await checkAsync('trusted Actions waiter fails closed on draft, wrong base, or non-mergeable PRs', async () => {
+    const pr = testPR();
+    for (const override of [{ draft: true }, { base: { ref: 'feature' } }, { mergeable: false }]) {
+      await assert.rejects(waitForRequiredChecks({
+        expectedHeadSha: pr.head.sha,
+        fetchPullRequest: async () => testPR(override),
+        fetchCheckRuns: async () => allRequired(),
+        timeoutMs: 100,
+        pollIntervalMs: 10
+      }));
+    }
+  });
+
+  await checkAsync('trusted Actions waiter times out on permanently missing required checks', async () => {
+    let clock = 0;
+    const pr = testPR();
+    await assert.rejects(waitForRequiredChecks({
+      expectedHeadSha: pr.head.sha,
+      fetchPullRequest: async () => pr,
+      fetchCheckRuns: async () => [],
+      timeoutMs: 20,
+      pollIntervalMs: 10,
+      now: () => clock,
+      sleep: async ms => { clock += ms; }
+    }), /Timed out waiting/);
+  });
+
+  console.log('PASS ' + passed + ' merge-guard test groups');
+})().catch(error => {
+  console.error(error && error.stack ? error.stack : error);
+  process.exitCode = 1;
+});
