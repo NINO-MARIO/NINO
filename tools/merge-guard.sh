@@ -9,11 +9,15 @@ fi
 PR="$1"
 REPO="$(printenv REPO || true)"
 if [ -z "$REPO" ]; then REPO=NINO-MARIO/NINO; fi
+export REPO
 
 read_meta() {
   # The PR resource's embedded base SHA can lag a moved main ref. Capture identity/state,
   # then prove ancestry against the live main branch SHA instead.
   gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .head.sha] | @tsv'
+}
+read_mergeable() {
+  gh api "repos/$REPO/pulls/$PR" --jq '.mergeable'
 }
 read_main() {
   gh api "repos/$REPO/branches/main" --jq '.commit.sha'
@@ -30,6 +34,12 @@ META="$(read_meta)"
 IFS=$'\t' read -r STATE DRAFT CHANGED BASE SHA <<< "$META"
 if [ "$BASE" != "main" ]; then
   echo "FAIL  PR base=$BASE; only main is an allowed base"
+  exit 1
+fi
+
+MERGEABLE="$(read_mergeable)"
+if [ "$MERGEABLE" != "true" ]; then
+  echo "FAIL  GitHub mergeability is $MERGEABLE; explicit mergeable=true is required"
   exit 1
 fi
 
@@ -73,6 +83,11 @@ if [ "$LATEST_META" != "$META" ]; then
   echo "FAIL  PR head/base/state changed during review; rerun the guard"
   exit 1
 fi
+LATEST_MERGEABLE="$(read_mergeable)"
+if [ "$LATEST_MERGEABLE" != "$MERGEABLE" ] || [ "$LATEST_MERGEABLE" != "true" ]; then
+  echo "FAIL  GitHub mergeability changed or is no longer true during review"
+  exit 1
+fi
 LATEST_BASE_SHA="$(read_main)"
 if [ "$LATEST_BASE_SHA" != "$BASE_SHA" ]; then
   echo "FAIL  live main changed during review; rerun the guard"
@@ -98,4 +113,4 @@ if [ "$LATEST_TOTAL" -ne "$TOTAL_CHECKS" ] || [ "$LATEST_SIGNATURE" != "$CHECK_S
   echo "FAIL  exact-head check-run snapshot changed during review; rerun the guard"
   exit 1
 fi
-echo "PASS  PR metadata, live-main ancestry and every exact-head check-run stayed unchanged"
+echo "PASS  PR metadata, GitHub mergeability, live-main ancestry and every exact-head check-run stayed unchanged"
