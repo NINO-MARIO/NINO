@@ -1,6 +1,7 @@
 package app.nino.wasmbenchmark
 
 import android.app.Activity
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -13,6 +14,8 @@ import android.widget.TextView
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
+import java.nio.file.InvalidPathException
+import java.nio.file.Paths
 import java.time.Instant
 
 /** Orchestrates two isolated engine processes and exports their common evidence report. */
@@ -180,8 +183,14 @@ class MainActivity : Activity() {
             REQUEST_SAVE_REPORT -> {
                 if (resultCode != RESULT_OK) return
                 val uri: Uri = data?.data ?: return
+                if (!isSafeExportUri(uri)) {
+                    statusView.text = "ปฏิเสธ URI ปลายทางที่ไม่ปลอดภัย"
+                    return
+                }
                 try {
-                    contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+                    val output = contentResolver.openOutputStream(uri)
+                        ?: error("Document provider did not open the selected destination")
+                    output.bufferedWriter().use {
                         it.write(latestReport ?: return)
                     }
                     statusView.text = "บันทึกรายงาน JSON แล้ว"
@@ -189,6 +198,19 @@ class MainActivity : Activity() {
                     statusView.text = "บันทึกไม่สำเร็จ: " + (error.message ?: "unknown")
                 }
             }
+        }
+    }
+
+    private fun isSafeExportUri(uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority.isNullOrBlank()) {
+            return false
+        }
+        val rawPath = uri.path ?: return false
+        return try {
+            val normalizedPath = Paths.get(rawPath).normalize()
+            !normalizedPath.startsWith(Paths.get("/data"))
+        } catch (_: InvalidPathException) {
+            false
         }
     }
 

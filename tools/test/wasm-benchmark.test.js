@@ -44,6 +44,16 @@ assert.doesNotMatch(orchestrator, /com\.dylibso\.chicory|WasmiBridge/,
   "orchestrator must not load either engine");
 assert.match(chicoryActivity, /ByteBufferMemory/);
 assert.match(wasmiActivity, /WasmiBridge/);
+assert.match(orchestrator, /uri\.scheme != ContentResolver\.SCHEME_CONTENT/,
+  "report export must accept only content:// document-provider URIs");
+assert.match(orchestrator, /uri\.authority\.isNullOrBlank\(\)/,
+  "report export must require an explicit content-provider authority");
+assert.match(orchestrator, /Paths\.get\(rawPath\)\.normalize\(\)/,
+  "report export must normalize provider paths before content resolution");
+assert.match(orchestrator, /normalizedPath\.startsWith\(Paths\.get\("\/data"\)\)/,
+  "report export must reject paths into Android private data storage");
+assert.match(orchestrator, /if \(!isSafeExportUri\(uri\)\)[\s\S]*?contentResolver\.openOutputStream\(uri\)/,
+  "report export must validate the selected URI before opening its content stream");
 assert.doesNotMatch(wasmiActivity, /ChicoryBenchmarkActivity/, "Wasmi process must not load Chicory classes");
 assert.match(rust, /wasmi/);
 assert.match(rust, /Module::new/);
