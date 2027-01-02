@@ -180,12 +180,16 @@ testGameFoundryRenderer();
     await P.waitForFunction(() => /JSON/i.test(document.getElementById('gf-status').textContent));
     assert.ok(await P.evaluate(() => document.getElementById('gf-preview-image').src.indexOf('blob:')===0),'invalid JSON keeps the last valid preview instead of crashing');
     const sw = await P.evaluate(async () => {
-      if (!('serviceWorker' in navigator)) return { available: false, controlled: false };
+      if (!('serviceWorker' in navigator)) return { available: false, active: false };
+      // The browser harness injects a native bridge mock, which intentionally suppresses boot.js SW registration.
+      window.NinoNative = null;
+      const registration = await navigator.serviceWorker.register('./service-worker.js');
       await navigator.serviceWorker.ready;
-      return { available: true, controlled: !!navigator.serviceWorker.controller };
+      return { available: true, active: !!registration.active };
     });
     assert.strictEqual(sw.available,true,'offline preview requires the existing service worker');
-    if (!sw.controlled) await P.reload({ waitUntil: 'load' });
+    assert.strictEqual(sw.active,true,'service worker installs for the app entrypoint');
+    await P.reload({ waitUntil: 'load' });
     await P.waitForFunction(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller), null, { timeout: 10000 });
     await h.ctx.setOffline(true);
     try {
