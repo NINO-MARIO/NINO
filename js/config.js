@@ -148,7 +148,7 @@ function keyedFetch(url, opts, value, how) {
         const native = window.ninoNative;
         if (!(native && native.keyVault && Number(native.bridgeLevel) >= 8 && window.ninoFetch))
             return Promise.reject(new Error('รหัส 9arm อยู่ในตู้นิรภัย แต่ Native Vault ยังไม่พร้อม'));
-        request.authVault = 'ninearm_key';
+        request.authVault = how.vault;
         delete request.authHeader;
         delete request.authQuery;
         return window.ninoFetch(target.toString(), request);

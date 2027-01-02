@@ -1504,6 +1504,16 @@
       "tests": [
         "tools/check.js"
       ]
+    },
+    {
+      "path": "js/ui-tools.js",
+      "change": "M",
+      "purpose": "Expose the OpenAI Responses settings fields and explicit Native Vault connection test in the existing settings interface.",
+      "rationale": "Provider credentials and readiness must be handled at the UI boundary without exposing raw keys, persisting them outside Native Vault, or silently enabling unsupported environments.",
+      "reuse_check": "Reuses the existing settings modal, setCfg Native Vault persistence, testOpenAI adapter, provider selector and status display; adds no new credential store, fetch client or provider fallback.",
+      "tests": [
+        "tools/check.js"
+      ]
     }
   ],
   "policy_base_ref": "main",

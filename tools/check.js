@@ -151,15 +151,23 @@ if (!files.includes(OPENAI_ADAPTER) || !files.includes(OPENAI_TEST)) {
   const openai = rd(OPENAI_ADAPTER);
   const config = rd('js/config.js');
   const native = rd(KT);
+  const ui = rd('js/ui-tools.js');
+  const providers = rd('js/llm-providers.js');
   const checks = [
     [openai.includes("const OPENAI_KEY = { vault: 'openai_key', bearer: true };"), 'adapter must use only the Native Vault key selector'],
     [/cfg\.openaiApiKey === KEY_PH/.test(openai) && /native\.keyVault/.test(openai), 'adapter must require the masked Native Vault placeholder'],
     [/Number\(native\.bridgeLevel \|\| 0\) >= 8/.test(openai), 'adapter must require the supported native bridge level'],
     [/how\.vault === 'openai_key' && value !== KEY_PH/.test(config), 'JavaScript transport must reject raw OpenAI credentials'],
+    [config.includes('request.authVault = how.vault;'), 'JavaScript transport must route the exact allowlisted vault slot'],
     [/target\.origin === 'https:\/\/api\.openai\.com'/.test(config) && /target\.pathname\.startsWith\('\/v1\/'\)/.test(config), 'OpenAI endpoint must use the exact HTTPS origin and API path'],
     [/url\.host\.equals\("api\.openai\.com", true\)/.test(native) && /url\.path\.startsWith\("\/v1\/"\)/.test(native), 'Native Vault must independently enforce the exact OpenAI host and path'],
     [/url\.query == null/.test(native) && /url\.ref == null/.test(native) && /authHeader\.isEmpty\(\)/.test(native) && /authQuery\.isEmpty\(\)/.test(native), 'Native Vault must reject caller-supplied query and authorization channels'],
-    [!/Authorization\s*:/i.test(openai), 'adapter must not construct an Authorization header']
+    [!/Authorization\s*:/i.test(openai), 'adapter must not construct an Authorization header'],
+    [ui.includes('window.ninoNative.keyVault') && ui.includes('Number(window.ninoNative.bridgeLevel || 0) >= 8'), 'OpenAI settings must require a ready Native Vault'],
+    [ui.includes("openaiKey.value = getCfg().openaiApiKey === KEY_PH ? KEY_PH : '';"), 'OpenAI settings must not leave a raw key visible after vault storage'],
+    [ui.includes("cfg.provider === 'openai' && !(window.ninoNative"), 'OpenAI settings must fail closed without Native Vault'],
+    [providers.includes("if (cfg.provider === 'openai') return;"), 'OpenAI must not trigger Gemini model discovery'],
+    [providers.includes("return openaiGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal });"), 'OpenAI chat must route to its explicit adapter without an implicit provider fallback']
   ];
   for (const [condition, label] of checks) {
     if (condition) ok(); else fail(label);
