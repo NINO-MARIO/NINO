@@ -47,11 +47,27 @@ check('unnamed check-run is malformed and fails closed', () => {
 check('a missing required check fails', () => {
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
 });
-check('Android APK is a required check, not an optional publication check', () => {
+check('Android APK is required unless the successful build planner intentionally skips it', () => {
   assert.ok(REQUIRED_CHECKS.includes('Android APK'));
   assert.ok(!OPTIONAL_CHECKS.has('Android APK'));
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'Android APK')).ok, false);
   assert.strictEqual(judge(allRequired().map(x => x.name === 'Android APK' ? run(x.name, 'completed', 'failure') : x)).ok, false);
+  const plannedSkip = judge(allRequired().map(x => x.name === 'Android APK' ? run(x.name, 'completed', 'skipped') : x));
+  assert.strictEqual(plannedSkip.ok, true);
+  assert.ok(plannedSkip.advisories.some(x => x.includes('intentionally skipped by successful build planner')));
+  for (const prerequisite of ['Decide what to build', 'Static checks and tests']) {
+    const failedPrerequisite = judge(allRequired().map(x =>
+      x.name === 'Android APK' ? run(x.name, 'completed', 'skipped') :
+      x.name === prerequisite ? run(x.name, 'completed', 'failure') : x
+    ));
+    assert.strictEqual(failedPrerequisite.ok, false, prerequisite);
+  }
+  const pendingPrerequisite = judge(allRequired().map(x =>
+    x.name === 'Android APK' ? run(x.name, 'completed', 'skipped') :
+    x.name === 'Static checks and tests' ? run(x.name, 'in_progress', null) : x
+  ));
+  assert.strictEqual(pendingPrerequisite.ok, false);
+  assert.ok(pendingPrerequisite.pending.some(x => x.startsWith('Android APK:')));
 });
 check('newest rerun supersedes older check-runs; latest success passes', () => {
   const runs = allRequired();
@@ -199,6 +215,10 @@ check('owner-upload workflow mirror keeps trusted read-only Merge Guard boundary
   assert.ok(!/^\s+pull_request:\s*$/m.test(workflow), 'must remain pull_request_target, not untrusted pull_request');
   assert.ok(!/contents:\s*write|pull-requests:\s*write|checks:\s*write/.test(workflow), 'must not grant write permissions');
   assert.ok(!workflow.includes('gh pr merge'), 'guard reports eligibility; it never auto-merges');
+  const androidWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/android.yml'), 'utf8');
+  assert.ok(androidWorkflow.includes('name: Decide what to build'));
+  assert.ok(androidWorkflow.includes('apk: ${{ steps.p.outputs.apk }}'));
+  assert.ok(androidWorkflow.includes("if: needs.plan.outputs.apk == 'true'"));
 });
 
 function runMergeGuardCliFixture(options) {

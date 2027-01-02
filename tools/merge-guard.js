@@ -101,6 +101,24 @@ function judge(checkRuns, options) {
       if (!problems.some(function (p) { return p.indexOf(name + ':') === 0; })) problems.push(name + ': required check is missing');
       return;
     }
+    if (name === 'Android APK' && run.status === 'completed' && run.conclusion === 'skipped') {
+      // The Android workflow deliberately skips the APK job when its trusted
+      // build planner says apk=false. Accept that skip only after both planner
+      // and shared static-check jobs have completed successfully.
+      const planner = latest.get('Decide what to build');
+      const staticChecks = latest.get('Static checks and tests');
+      const prerequisites = [planner, staticChecks];
+      if (prerequisites.some(item => item && item.status === 'completed' && item.conclusion !== 'success')) {
+        problems.push('Android APK: skipped although build planner and static checks did not both succeed');
+      } else if (prerequisites.some(item => !item || item.status !== 'completed')) {
+        const message = 'Android APK: latest required check is not complete (skipped pending successful build planner and static checks)';
+        problems.push(message);
+        pending.push(message);
+      } else {
+        advisories.push('Android APK: intentionally skipped by successful build planner; static checks and build plan passed');
+      }
+      return;
+    }
     if (run.status !== 'completed') {
       const message = name + ': latest required check is not complete (' + (run.status || 'unknown') + ')';
       problems.push(message);
