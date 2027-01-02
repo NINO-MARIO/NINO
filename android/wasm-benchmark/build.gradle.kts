@@ -56,11 +56,13 @@ val buildWasmiBenchmark by tasks.registering(Exec::class) {
             }
         }
     }
+    // cargo-ndk resolves Cargo metadata from its working directory; keep the
+    // crate root explicit rather than relying on --manifest-path passthrough.
+    workingDir(nativeCrate)
     commandLine(
         "cargo", "ndk", "-t", "arm64-v8a",
         "-o", nativeLibs.get().asFile.absolutePath,
-        "build", "--release",
-        "--manifest-path", nativeCrate.resolve("Cargo.toml").absolutePath
+        "build", "--release"
     )
 }
 
