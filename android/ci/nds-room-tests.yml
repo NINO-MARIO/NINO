@@ -28,6 +28,14 @@ on:
       - '.github/workflows/nds-room-tests.yml'
       - 'tools/file-roles.json'
       - 'docs/CI_EXTENDED_TOOLCHAIN.md'
+      # Policy, skill and plugin-only changes still need the Java/Kotlin CodeQL
+      # configuration that GitHub uses to compare this PR against main.
+      - 'docs/**'
+      - 'skills/**'
+      - 'plugins/**'
+      - '.agents/**'
+      - 'AGENTS.md'
+      - 'SKILLS.md'
   workflow_dispatch: {}
 
 permissions:
