@@ -171,7 +171,7 @@ function transition(task, event, evidence = {}, options = {}) {
       }
       if (task.state === 'repairing') {
         if (!task.lastFailure || evidence.headSha === task.lastFailure.headSha ||
-            evidence.diffDigest === task.lastFailure.diffDigest) {
+            evidence.diffDigest === task.lastFailure.candidateDiffDigest) {
           fail('repair must produce a new candidate SHA and a changed diff');
         }
         requireText(evidence.repairNote, 'repairNote', 16);
