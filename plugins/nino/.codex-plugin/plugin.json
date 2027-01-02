@@ -1,0 +1,27 @@
+{
+  "name": "nino",
+  "version": "1.0.0",
+  "description": "Repository-aware NINO engineering policies and reusable skills for Codex.",
+  "author": {
+    "name": "NINO-MARIO",
+    "url": "https://github.com/NINO-MARIO"
+  },
+  "homepage": "https://github.com/NINO-MARIO/NINO",
+  "repository": "https://github.com/NINO-MARIO/NINO",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "NINO",
+    "shortDescription": "NINO repository engineering guidance",
+    "longDescription": "A skill-only Codex plugin that routes Codex to NINO's canonical policies and existing skill library. It adds no tools, credentials, network endpoints, or external services.",
+    "developerName": "NINO-MARIO",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/NINO-MARIO/NINO",
+    "defaultPrompt": [
+      "Inspect this NINO repository and follow its current policies before proposing changes.",
+      "Find the existing NINO skill that owns this task and reuse it."
+    ]
+  }
+}

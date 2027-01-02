@@ -141,6 +141,9 @@
     }
 
     async function handleAsync(name, args) {
+        if (!window.NINO || !window.NINO.ToolCapabilityGateway || window.NINO.ToolCapabilityGateway.runtimeInstalled !== true) {
+            return { ok: false, error: 'TOOL_GATEWAY_UNAVAILABLE' };
+        }
         if (name === 'knowledge_search') {
             try { return await searchTool(args || {}); }
             catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 160) }; }
@@ -203,8 +206,15 @@
     /* ต่อเข้ากับเครื่องมือและพรอมต์ที่มีอยู่ ไม่แทนที่ */
     var dt = window.dispatchTool;
     if (typeof dt === 'function') window.dispatchTool = async function (call) {
+        if (!window.NINO || !window.NINO.ToolCapabilityGateway || window.NINO.ToolCapabilityGateway.runtimeInstalled !== true) {
+            return { ok: false, result: null, error: 'TOOL_GATEWAY_UNAVAILABLE' };
+        }
         var n = String(call && call.name || '');
-        if (n === 'knowledge_read' || n === 'knowledge_write' || n === 'knowledge_search') return handleAsync(n, (call && call.args) || {});
+        if (n === 'knowledge_read' || n === 'knowledge_write' || n === 'knowledge_search') {
+            return window.ninoKnowledgeTools && typeof window.ninoKnowledgeTools.handleAsync === 'function'
+                ? window.ninoKnowledgeTools.handleAsync(n, (call && call.args) || {})
+                : { ok: false, error: 'KNOWLEDGE_TOOL_GATE_UNAVAILABLE' };
+        }
         return dt.apply(this, arguments);
     };
     ['buildSystemPrompt', 'buildRoleplaySystemPrompt'].forEach(function (name) {

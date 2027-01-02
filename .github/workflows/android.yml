@@ -60,8 +60,15 @@ jobs:
       - name: Refresh generated NOW and manifests before static and regression tests
         run: |
           node tools/make-now.js
+          python3 tools/make-manifests.py
           node tools/gen-codemap.js --write
           python3 tools/make-manifests.py
+      - name: Preserve generated CODEMAP for candidate reconciliation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-generated-codemap-${{ github.sha }}
+          path: house/CODEMAP.md
+          retention-days: 3
       - name: Test APK compatibility and fail-closed signing gates
         run: |
           bash tools/test/apk-compat.test.sh
@@ -112,6 +119,36 @@ jobs:
           node tools/file-guardrails-check.js --self-test
           node tools/test/claude-session-bridge.test.js
           node tools/test/terminal-agent-workspace.test.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const marketplace = JSON.parse(fs.readFileSync('.agents/plugins/marketplace.json', 'utf8'));
+          assert.equal(marketplace.name, 'nino-local');
+          const entry = marketplace.plugins.find((p) => p.name === 'nino');
+          assert.ok(entry, 'NINO plugin must be discoverable');
+          assert.equal(entry.source.source, 'local');
+          assert.equal(entry.source.path, './plugins/nino');
+          assert.equal(entry.policy.installation, 'AVAILABLE');
+          const pluginRoot = path.resolve(entry.source.path);
+          const manifest = JSON.parse(fs.readFileSync(path.join(pluginRoot, '.codex-plugin/plugin.json'), 'utf8'));
+          assert.equal(manifest.name, 'nino');
+          assert.equal(manifest.version, '1.0.0');
+          assert.equal(manifest.skills, './skills/');
+          const skill = fs.readFileSync(path.join(pluginRoot, 'skills/nino-repository-engineering/SKILL.md'), 'utf8');
+          assert.ok(skill.startsWith('---\n'), 'Codex skill must have YAML frontmatter');
+          assert.ok(skill.includes('name: nino-repository-engineering'), 'Codex skill name must be declared');
+          assert.ok(skill.includes('description: Use when working in the NINO-MARIO/NINO repository'), 'Codex skill description must be declared');
+          for (const p of ['AGENTS.md','docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md','docs/EMPLOYEE_OPERATING_POLICY.md','docs/AGENT_AND_SKILL_ARCHITECTURE_POLICY.md','docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md','docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md','skills/_gates.md']) {
+            assert.ok(fs.existsSync(p), 'missing canonical NINO source: '+p);
+            assert.ok(skill.includes(p), 'Codex skill must route to '+p);
+          }
+          assert.ok(fs.existsSync(path.join(pluginRoot, 'README.md')));
+          assert.ok(!fs.existsSync(path.join(pluginRoot, '.mcp.json')));
+          assert.ok(!fs.existsSync(path.join(pluginRoot, '.app.json')));
+          assert.ok(!/sk-[A-Za-z0-9]{12,}/.test(skill+JSON.stringify(manifest)));
+          console.log('codex-plugin-contract: PASS');
+          NODE
           node tools/test/status-engine.test.js
           bash -n tools/merge-guard.sh
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)

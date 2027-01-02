@@ -1,0 +1,6 @@
+{
+  "mim/engine/67-tool-brain.js": "MiM Tool Brain catalog mapping tool risk tiers, approval requirements, mutation and network-access metadata.",
+  "mim/tests/engine-tests.js": "MiM engine regression runner, including the evaluation-fabric and native tool capability gateway suites.",
+  "mim/tests/tool-brain-test.js": "Offline regression tests for Tool Brain risk tiers, approval requirements and truthful network-access metadata.",
+  "tools/file-roles.d/tool-capability-gateway.json": "Sharded file-role registry entries for the native tool capability gateway and its regression files."
+}

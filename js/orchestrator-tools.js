@@ -60,6 +60,10 @@ function _runJsSandboxed(code, timeoutMs) {
 async function dispatchTool(call) {
     const a = call.args || {};
     try {
+        if (!window.NINO || !window.NINO.ToolCapabilityGateway ||
+            window.NINO.ToolCapabilityGateway.runtimeInstalled !== true) {
+            return { ok: false, result: null, error: 'TOOL_GATEWAY_UNAVAILABLE' };
+        }
         if (COMMON_TOOLS.test(String(call.name || '')))
             return await dispatchCommon(call);
         if (String(call.name || '').indexOf('gh_') === 0)

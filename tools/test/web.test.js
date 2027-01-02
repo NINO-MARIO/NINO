@@ -145,7 +145,7 @@ const S = sys.ninoSys;
 ['app_status', 'app_versions', 'app_build', 'app_rollback', 'app_logs', 'app_diag', 'term_exec', 'godview_snap', 'godview_compare', 'godview_dom', 'godview_list'].forEach(n => ok(S.TOOLS.test(n), 'tool registered: ' + n));
 ['gh_commit', 'sh', 'app_build_now', 'xapp_status'].forEach(n => ok(!S.TOOLS.test(n), 'not hijacked: ' + n));
 ok(S.BLOCK.length < 1700, 'prompt block stays small (' + S.BLOCK.length + ' chars)');
-const c2 = load('js/nino-sys.js', { toast() {} });
+const c2 = load('js/nino-sys.js', { toast() {}, NINO: { ToolCapabilityGateway: { runtimeInstalled: true } } });
 let calls = [];
 c2.dispatchTool = async (c) => { calls.push(c.name); return { ok: true, result: 'orig' }; };
 c2.buildSystemPrompt = () => 'BASE';
@@ -160,6 +160,50 @@ c2.ninoSys._hook();
   eq((c2.buildSystemPrompt().match(/ระบบแอปจริง/g) || []).length, 1, 'hook is idempotent (block appended once)');
   const r3 = await c2.dispatchTool({ name: 'app_versions' });
   ok(r3.ok === false && /APK/.test(r3.error), 'native-only tools explain themselves in the browser');
+  const c3 = load('js/nino-sys.js', { toast() {} });
+  c3.dispatchTool = async () => ({ ok: true, result: 'must not dispatch without gateway' });
+  c3.ninoSys._hook();
+  const blockedWithoutGateway = await c3.dispatchTool({ name: 'gh_status', args: {} });
+  ok(blockedWithoutGateway.ok === false && blockedWithoutGateway.error === 'TOOL_GATEWAY_UNAVAILABLE',
+    'system wrapper fails closed when the trusted gateway is unavailable');
+
+  // ---- Tool gateway runtime must not bypass authorization when providers are missing ----
+  {
+    const authorized = [], dispatched = [];
+    const fallback = load('js/tool-gateway-runtime.js', {
+      NINO: { ToolCapabilityGateway: { authorizeAndConsume: async call => { authorized.push(call.name); return { ok: true }; } } },
+      ninoGH: { run: async () => ({ ok: true, result: 'github' }) },
+      dispatchTool: async call => { dispatched.push(call.name); return { ok: true, result: 'fallback' }; }
+    });
+    await fallback.dispatchTool({ name: 'app_status', args: {} });
+    await fallback.dispatchTool({ name: 'knowledge_read', args: {} });
+    ok(authorized.includes('app_status') && authorized.includes('knowledge_read'),
+      'missing direct system/knowledge providers fall back through the global gateway');
+    ok(dispatched.length === 2, 'authorized fallback routes reach the original dispatcher');
+  }
+  {
+    const dispatched = [];
+    const noGateway = load('js/tool-gateway-runtime.js', {
+      NINO: {},
+      ninoGH: { run: async () => ({ ok: true }) },
+      dispatchTool: async call => { dispatched.push(call.name); return { ok: true }; }
+    });
+    const denied = await noGateway.dispatchTool({ name: 'skill_read', args: {} });
+    ok(denied.ok === false && /TOOL_GATEWAY_UNAVAILABLE/.test(denied.error) && dispatched.length === 0,
+      'missing capability gateway blocks global dispatch instead of leaving it unwrapped');
+  }
+  {
+    const authorized = [], dispatched = [];
+    const noGitHubProvider = load('js/tool-gateway-runtime.js', {
+      NINO: { ToolCapabilityGateway: { authorizeAndConsume: async call => { authorized.push(call.name); return { ok: true }; } } },
+      dispatchTool: async call => { dispatched.push(call.name); return { ok: true, result: 'fallback' }; }
+    });
+    await noGitHubProvider.dispatchTool({ name: 'gh_tree', args: {} });
+    ok(authorized.includes('gh_tree') && dispatched.includes('gh_tree'),
+      'missing direct GitHub provider does not bypass global authorization');
+    ok(noGitHubProvider.NINO.ToolCapabilityGateway.runtimeInstalled === false,
+      'runtime is not reported installed when the direct GitHub provider is missing');
+  }
 
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   // NDS Rust room entrypoint and player UX contract. These assertions run
